@@ -554,7 +554,7 @@ if(c.vy>0&&tAt(c.x,ny+1)===1){c.y=Math.floor((ny+1)/T)*T-2;c.vy*=-.3;c.vx*=.5;c.
 updCops(dt);updCiv(dt);updAir(dt);pl.hurt=Math.max(0,pl.hurt-dt);msgT-=dt;
 // prompt
 prompt='';const cand=inside?[inside]:B;for(const b of cand)for(const d of b.doors){if(Math.abs(pl.x-(b.x+d.lx)*T-8)<9&&Math.abs(pl.y-d.row*T)<3)prompt=inside?'W  Exit':'W  Enter '+b.n}
-if(nearChest())prompt='W  Open the brass chest';if(nearPlane())prompt='W  Board the airplane';if(nearBench())prompt='W  Use the workbench';if(pl.plane&&plane.tip>0)prompt=plane.ground?'D/A throttle  W/S pitch  E exit':'Shift fireworks  reverse = loop  E bail';{const nv=nearVendor();if(nv&&!prompt)prompt='W  Trade with '+nv.n}if(!prompt&&pl.near&&!pl.cover)prompt='RMB  Take cover';if(pl.cover)prompt='IN COVER  release RMB';
+if(nearChest())prompt='W  Open the brass chest';if(nearPlane())prompt='W  Board the airplane';if(nearBench())prompt='W  Use the workbench';if(pl.plane&&plane.tip>0)prompt=plane.ground?'D/A throttle  W/S pitch  click fire  E exit':'Shift fireworks  reverse = loop  E bail';{const nv=nearVendor();if(nv&&!prompt)prompt='W  Trade with '+nv.n}if(!prompt&&pl.near&&!pl.cover)prompt='RMB  Take cover';if(pl.cover)prompt='IN COVER  release RMB';
 
 // emitters
 const vis=(x,y,mg=40)=>x>camX-mg&&x<camX+VWz+mg&&y>camY-mg&&y<camY+VHz+mg;
@@ -699,20 +699,20 @@ if(Math.random()<dt*5){for(let i=0;i<26;i++){const a=Math.random()*6.283,v=40+Ma
 if(man&&Math.random()<dt*7){const e=loc(15,-9);P.push({x:e.x,y:e.y,vx:-p.vx*.1+(Math.random()-.5)*8,vy:-10-Math.random()*8,g:0,l:.9,m:.9,s0:1,s1:4,c:'#d0d0d0',a:.5})}
 if(p.hp<p.max*.45&&Math.random()<dt*(p.hp<p.max*.2?22:8)){const e=loc(10,-2);P.push({x:e.x,y:e.y,vx:(Math.random()-.5)*10,vy:-14,g:0,l:1.6,m:1.6,s0:2,s1:7,c:'#3a3430',a:.6});if(p.hp<p.max*.2)P.push({x:e.x,y:e.y,vx:(Math.random()-.5)*20,vy:-30,g:0,l:.35,m:.35,s0:1,s1:1,c:'#ff8a30',a:1,add:1})}
 const gm=loc(10,7);p.gx=gm.x;p.gy=gm.y;
-if(man&&fire&&p.cd<=0&&!(pl.dying>0)){p.cd=.11;const a=pl.ang+(Math.random()-.5)*.05,ox=p.gx+Math.cos(a)*12,oy=p.gy+Math.sin(a)*12;BUL.push({x:ox,y:oy,vx:Math.cos(a)*980+p.vx*.5,vy:Math.sin(a)*980+p.vy*.5,l:.8,dmg:1.5,c:'#ffe070'});FL.push({x:ox,y:oy,a,l:.06});p.kick=1;
+if(man&&fire&&p.cd<=0&&!(pl.dying>0)){p.cd=.11;const a=(p.dir>0?-p.pitch:Math.PI+p.pitch)+(Math.random()-.5)*.04,ox=p.gx+Math.cos(a)*12,oy=p.gy+Math.sin(a)*12;BUL.push({x:ox,y:oy,vx:Math.cos(a)*980+p.vx*.5,vy:Math.sin(a)*980+p.vy*.5,l:.8,dmg:3,c:'#ffe070'});FL.push({x:ox,y:oy,a,l:.06});p.kick=1;
 SHL.push({x:p.gx,y:p.gy,vx:-p.dir*40+p.vx*.6,vy:-30+p.vy*.6,r:0,vr:14,t:1,l:5,rest:0});if(SHL.length>60)SHL.shift();if(p.x<LAKEX)heat=Math.min(100,heat+.8);for(const c of COPS)if(!c.dead&&canSee(c)){if(!wanted){wanted=true;unseen=0;LK.x=pl.x}c.hostile=true}}
 if(man){pl.x=p.x;pl.y=p.y+8;pl.vx=p.vx;pl.vy=p.vy;pl.face=p.dir;pl.ground=false;pl.climb=false;pl.glide=false;pl.duck=false}}
 
 // ---------- police aircraft ----------
 let heat=0,airCD=0;const AIRC=[];
 function airTgt(){return pl.plane?{x:plane.x,y:plane.y,vx:plane.vx,vy:plane.vy}:{x:pl.x,y:pl.y-14,vx:pl.vx,vy:pl.vy}}
-function spawnAir(k){const s=Math.random()<.5?-1:1;if(k==='plane')AIRC.push({k,x:clamp(camX+VWz/2+s*(VWz/2+140),60,MW*T-60),y:50+Math.random()*90,ang:s>0?Math.PI:0,hp:8,max:8,cd:1.5,prop:0,dead:0,spin:0,leave:0,hit:0,vx:0,vy:0});
+function spawnAir(k){const s=Math.random()<.5?-1:1;if(k==='plane')AIRC.push({k,x:clamp(camX+VWz/2+s*(VWz/2+260),60,MW*T-60),y:50+Math.random()*90,ang:s>0?Math.PI:0,hp:8,max:8,cd:1.5,prop:0,dead:0,spin:0,leave:0,hit:0,vx:0,vy:0});
 else AIRC.push({k,x:clamp(camX+VWz/2+s*(VWz/2+200),90,MW*T-90),y:70+Math.random()*40,vx:0,vy:0,f:-s,hp:60,max:60,cd:3,burst:0,bt:0,la:Math.PI/2,ga:Math.PI/2,dead:0,leave:0,hit:0,rot:0})}
 function updAir(dt){const T0=airTgt(),flying=pl.plane&&!plane.ground&&!plane.dead;let contact=0;
 for(const a of AIRC)if(!a.dead&&!a.leave&&Math.hypot(a.x-T0.x,a.y-T0.y)<(a.k==='zep'?460:380))contact++;
-if(flying&&(pl.x<LAKEX||contact))heat=Math.min(100,heat+dt*(2.2+contact*2.8));else heat=Math.max(0,heat-dt*(contact&&pl.x<LAKEX?1.2:4.5));
+if(flying&&(pl.x<LAKEX||contact))heat=Math.min(100,heat+dt*(1.2+contact*1.8));else heat=Math.max(0,heat-dt*(contact&&pl.x<LAKEX?1.2:4.5));
 const wantP=(heat>=20)+(heat>=45)+(heat>=70),wantZ=heat>=60?1:0,live=k=>AIRC.filter(a=>a.k===k&&!a.dead&&!a.leave).length;airCD-=dt;
-if(airCD<=0&&live('plane')<wantP){spawnAir('plane');airCD=3.5;if(live('plane')===1){msg='Police aircraft inbound';msgT=2}}
+if(airCD<=0&&live('plane')<wantP){spawnAir('plane');airCD=7;if(live('plane')===1){msg='Police aircraft inbound';msgT=2}}
 else if(airCD<=0&&live('zep')<wantZ){spawnAir('zep');airCD=5;msg='Police zeppelin sighted';msgT=2.2}
 if(heat<8)for(const a of AIRC)a.leave=1;
 for(let i=AIRC.length-1;i>=0;i--){const a=AIRC[i];a.hit=Math.max(0,a.hit-dt);if(a.k==='plane')updPolPlane(a,dt,T0);else updZep(a,dt,T0);if(a.gone)AIRC.splice(i,1)}}
@@ -723,8 +723,9 @@ if(a.y>=gAt(a.x)-4){boom(a.x,gAt(a.x)-4,1);COIN.push({x:a.x,y:gAt(a.x)-14,vy:-12
 const dx=T0.x-a.x,dy=T0.y-a.y,dist=Math.hypot(dx,dy);let des;
 if(a.leave){des=dx>0?Math.PI+.25:-.25;if(dist>1100)a.gone=1}else{const ld=dist/720;des=Math.atan2(dy+T0.vy*ld,dx+T0.vx*ld);if(dist<85)des=a.ang}
 const gy=gAt(a.x),rt=Math.cos(a.ang)>=0;if(a.y>gy-95)des=rt?-.75:Math.PI+.75;if(a.y<45)des=rt?.45:Math.PI-.45;
-a.ang+=clamp(angD(des,a.ang),-2.1*dt,2.1*dt);const sp=a.leave?230:185;a.vx=Math.cos(a.ang)*sp;a.vy=Math.sin(a.ang)*sp;a.x+=a.vx*dt;a.y+=a.vy*dt;a.cd-=dt;
-const aim=Math.atan2(dy,dx);if(!a.leave&&canShootAt()&&dist<340&&Math.abs(angD(aim,a.ang))<.3&&a.cd<=0){a.cd=.55;const bx=a.x+Math.cos(a.ang)*22,by=a.y+Math.sin(a.ang)*22,ba=a.ang+(Math.random()-.5)*.08;EB.push({x:bx,y:by,vx:Math.cos(ba)*720,vy:Math.sin(ba)*720,l:1,dmg:1,c:'#ff5a5a',c2:'#ffc0c0'});FL.push({x:bx,y:by,a:ba,l:.05})}
+a.ang+=clamp(angD(des,a.ang),-1.6*dt,1.6*dt);a.spd=Math.min(1,(a.spd||0)+dt*.25);const sp=a.leave?200:95+55*a.spd;a.vx=Math.cos(a.ang)*sp;a.vy=Math.sin(a.ang)*sp;a.x+=a.vx*dt;a.y+=a.vy*dt;a.cd-=dt;
+if(Math.random()<dt*9){const c=Math.cos(a.ang),s2=Math.sin(a.ang),up=c>=0?1:-1,lx=-6,ly=-13*up;P.push({x:a.x+lx*c-ly*s2,y:a.y+lx*s2+ly*c,vx:-a.vx*.15+(Math.random()-.5)*8,vy:-12-Math.random()*8,g:0,l:1,m:1,s0:1,s1:5,c:'#d8d8d8',a:.55})}
+const aim=Math.atan2(dy,dx);if(!a.leave&&canShootAt()&&dist<340&&Math.abs(angD(aim,a.ang))<.3&&a.cd<=0){a.cd=.8;const bx=a.x+Math.cos(a.ang)*22,by=a.y+Math.sin(a.ang)*22,ba=a.ang+(Math.random()-.5)*.08;EB.push({x:bx,y:by,vx:Math.cos(ba)*720,vy:Math.sin(ba)*720,l:1,dmg:1,c:'#ff5a5a',c2:'#ffc0c0'});FL.push({x:bx,y:by,a:ba,l:.05})}
 if(pl.plane&&!plane.dead&&Math.abs(a.x-plane.x)<26&&Math.abs(a.y-plane.y)<12&&!(a.ram>0)){a.ram=1;hurtPlane(5);a.hp-=5;sparks((a.x+plane.x)/2,(a.y+plane.y)/2);if(a.hp<=0)killAir(a)}a.ram=Math.max(0,(a.ram||0)-dt)}
 function updZep(z,dt,T0){z.prop=(z.prop||0)+dt*30;
 if(z.dead){z.vy+=40*dt;z.y+=z.vy*dt;z.x+=z.vx*dt*.5;z.rot+=dt*.12*z.f;for(let i=0;i<3;i++)if(Math.random()<dt*20)P.push({x:z.x+(Math.random()-.5)*120,y:z.y+(Math.random()-.5)*30,vx:(Math.random()-.5)*20,vy:-40-Math.random()*30,g:0,l:.5,m:.5,s0:1,s1:1,c:Math.random()<.5?'#ff8a30':'#ffd070',a:1,add:1});
@@ -757,9 +758,10 @@ if(o.bat)batWing(c,cx-4,cy,o.flap,1);
 for(let x=-33;x<=-24;x++){const top=Math.round(-14+(x+33)*.9);Q(x,top-1,1,1,'#141014');Q(x,top,1,-2-top,x<-30?P.str:P.body)}Q(-34,-15,1,13,'#141014');
 for(let x=-30;x<=12;x++){const k=clamp((x+30)/18,0,1),top=Math.round(-1-3*k),bot=Math.round(1+3*k);Q(x,top-1,1,bot-top+3,'#141014');Q(x,top,1,bot-top+1,P.body);Q(x,top,1,1,P.hi);Q(x,bot,1,1,P.lo);if(x>-27)Q(x,1,1,1,P.str);if(x%6===0)Q(x,top+1,1,bot-top-1,shade(P.body,-14));if(x>-12&&x%4===0)Q(x,-3,1,1,P.acc)}
 Q(-35,-1,12,3,'#141014');Q(-34,0,10,1,P.wing);
-if(o.bi){Q(-12,4,30,4,'#141014');Q(-11,5,28,2,P.wing);Q(-11,6,28,1,P.wlo);Q(-6,-14,1,19,'#3a3a42');Q(8,-14,1,19,'#3a3a42')}
+if(o.bi){Q(-12,4,30,4,'#141014');Q(-11,5,28,2,P.wing);Q(-11,6,28,1,P.wlo);for(let x=-9;x<16;x+=6)Q(x,5,1,1,'#c9973f');for(const sx of [-6,8]){Q(sx,-14,1,19,'#c9973f');Q(sx+1,-14,1,19,'#7a5a2a')}L(-6,-13,8,4,'#7a5a2a')}
 if(o.bat)batWing(c,cx,cy,o.flap,0);
 Q(-3,-13,15,9,'#141014');Q(-2,-12,13,7,P.body);if(o.pilot)c.drawImage(o.pilot,0,0,12,9,cx-1,cy-13,12,9);c.globalAlpha=.45;Q(-1,-11,11,5,'#8ad0e0');c.globalAlpha=1;Q(-1,-11,11,1,'#c8eef8');Q(4,-12,1,7,'#141014');
+if(o.steam){Q(-25,-3,20,6,'#141014');Q(-24,-2,18,4,'#b87333');Q(-24,-2,18,1,'#e0a060');for(let x=-22;x<-6;x+=3)Q(x,0,1,1,'#7a4a20');disc(c,cx-14,cy-1,3,'#141014');disc(c,cx-14,cy-1,2,'#c9973f');for(let i=0;i<6;i++){const an=i*Math.PI/3+(o.prop||0)*.2;Q(Math.round(-14+Math.cos(an)*3),Math.round(-1+Math.sin(an)*3),1,1,'#e8c050')}Q(-8,-12,4,9,'#141014');Q(-7,-12,2,9,'#3a3a42');Q(-8,-13,4,1,'#c9973f');for(let x=-22;x<12;x++)Q(x,3,1,1,'#b87333');Q(6,-3,4,4,'#e8c050');Q(7,-2,2,2,'#2a3a6a')}
 Q(-15,-17,37,5,'#141014');Q(-14,-16,35,3,P.wing);Q(-14,-16,35,1,'#f4ecd8');Q(-14,-14,35,1,P.wlo);for(let x=-12;x<20;x+=5)Q(x,-15,1,1,P.wlo);Q(21,-15,1,2,P.wing);
 L(1,4,-8,-13,'#3a3a42');L(2,4,-7,-13,'#5a5c68');
 Q(12,-6,9,13,'#141014');Q(13,-5,7,11,P.acc);Q(13,-4,7,1,'#f0c860');Q(14,-5,1,11,shade(P.acc,-36));Q(18,-5,1,11,shade(P.acc,-36));Q(13,5,7,1,shade(P.acc,-50));Q(15,-9,2,4,'#3a3a42');Q(15,-10,2,1,'#6a6a72');
@@ -772,9 +774,9 @@ function blitPlane(x,y,r,sx,sy){g.save();g.translate(Math.round(x-camX),Math.rou
 function drawPlaneW(){const p=plane;if(p.dead||!vis2(p.x,p.y,90))return;const gy=gAt(p.x),h=gy-(p.y+PW);if(h<220){g.globalAlpha=.3*(1-h/220);R(g,Math.round(p.x-camX-22),Math.round(gy-camY-2),44,2,'#000');g.globalAlpha=1}
 paintPlane(pbc,PLP,{prop:p.prop,pv:p.pv,bat:1,flap:p.ground?0:Math.sin(t*7)*1.6,pilot:pl.plane?SP:null,rockets:1,hit:p.hit});
 blitPlane(p.x,p.y,p.dir>0?-p.pitch:p.pitch,p.turn,p.sy);
-const a=pl.plane?pl.ang:(p.dir>0?.2:Math.PI-.2),bx=Math.round(p.gx-camX),by=Math.round(p.gy-camY),kk=p.kick*2;disc(g,bx,by,2,'#c9973f');R(g,bx-1,by-1,1,1,'#f0c860');
+const a=p.dir>0?-p.pitch:Math.PI+p.pitch,bx=Math.round(p.gx-camX),by=Math.round(p.gy-camY),kk=p.kick*2;disc(g,bx,by,2,'#c9973f');R(g,bx-1,by-1,1,1,'#f0c860');
 for(let s=1;s<=11;s++){const px=Math.round(bx+Math.cos(a)*(s-kk)),py=Math.round(by+Math.sin(a)*(s-kk));R(g,px,py,2,2,s>9?'#c9973f':s<4?'#5a5c68':'#2a2a30')}}
-function drawAirc(a){if(a.k==='plane'){paintPlane(pbc,POLP,{prop:a.prop,pv:40,bi:1,pilot:CP,hit:a.hit});const up=Math.cos(a.ang)>=0;blitPlane(a.x,a.y,a.ang+(a.dead?a.spin:0),1,up?1:-1);return}
+function drawAirc(a){if(a.k==='plane'){paintPlane(pbc,POLP,{prop:a.prop,pv:40,bi:1,steam:1,pilot:CP,hit:a.hit});const up=Math.cos(a.ang)>=0;blitPlane(a.x,a.y,a.ang+(a.dead?a.spin:0),1,up?1:-1);return}
 const z=a,f=z.f,x=Math.round(z.x-camX),y=Math.round(z.y-camY);g.save();if(z.rot){g.translate(x,y);g.rotate(z.rot);g.translate(-x,-y)}
 for(let i=0;i<16;i++){const fx=x-f*(52+i),top=Math.round(y-12-i*1.1),hh=Math.round(i*1.1+6);R(g,fx,top,1,hh,i>11?'#c02a2a':'#3e4868');R(g,fx,y+6,1,hh,i>11?'#e8e0d0':'#3e4868')}
 for(let dy=-20;dy<=20;dy++){const hw=Math.round(72*Math.sqrt(Math.max(0,1-(dy/20.5)**2)));R(g,x-hw-1,y+dy,hw*2+2,1,'#141014');R(g,x-hw,y+dy,hw*2,1,dy<-12?'#a8b4cc':dy<-4?'#8a96b4':dy<6?'#727e9e':dy<13?'#5a6688':'#454e6c')}
