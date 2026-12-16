@@ -540,9 +540,17 @@ if(c.ko>0)vx=0;if(c.slow>0)vx*=.3;const fr=Math.round(c.oy/T),nx=c.x+vx*dt,ot=O(
 if(ob){const lx=vx>0?ob.x1+8:ob.x0-8,lt=O(Math.floor(lx/T),GY);if(c.hostile&&(!see||Math.sign(vx)===Math.sign(pl.x-c.x))&&(lt===STREET||lt===DECK)&&!obsAt(lx,GY*T-2,true)){c.vault={x0:c.x,x1:lx,h:ob.h,t:0,dur:.4+ob.h/70};c.face=vx>0?1:-1;continue}if(!see)c.dir*=-1;vx=0}
 if(vx&&((!c.hostile&&Math.abs(nx-c.ox)>(c.rng||8*T)&&Math.abs(nx-c.ox)>Math.abs(c.x-c.ox))||ot===AIR||wl)){if(!c.hostile)c.dir*=-1}else c.x=nx;
 if(!c.hostile&&vx)c.face=Math.sign(vx);c.vx=vx;if(vx)c.walk+=dt*9*(Math.sign(vx)*c.face||1)}
-{const _d=dt;for(let _s=0;_s<4;_s++){const dt=_d/4;for(let i=EB.length-1;i>=0;i--){const b=EB[i];b.x+=b.vx*dt*BSP;b.y+=b.vy*dt*BSP;b.l-=dt*BSP;{const o=obsAt(b.x,b.y,true);if(o){hitObs(o,1,b.x,b.y);EB.splice(i,1);continue}}
+{const _d=dt;for(let _s=0;_s<4;_s++){const dt=_d/4;for(let i=EB.length-1;i>=0;i--){const b=EB[i];b.x+=b.vx*dt*BSP;b.y+=b.vy*dt*BSP;b.l-=dt*BSP;{const o=obsAt(b.x,b.y,true);if(o){hitObs(o,1,b.x,b.y);ricochet(b,1);EB.splice(i,1);continue}}
 if(pl.plane&&!inside){if(Math.abs(b.x-plane.x)<22&&Math.abs(b.y-plane.y)<12){hurtPlane(b.dmg||1);sparks(b.x,b.y);EB.splice(i,1);continue}}else if(!inside&&!(pl.dying>0)&&Math.abs(b.x-(pl.ko>0?pl.x-pl.face*12:pl.x))<(pl.ko>0?13:6)&&b.y>pl.y-(pl.ko>0?10:pl.duck?14:24)&&b.y<pl.y&&!(pl.cover&&Math.sign(-b.vx)===pl.cover.side)){hurtPlayer(zoneOf(pl,b.x,b.y),b.dmg||1);sparks(b.x,b.y);EB.splice(i,1);continue}
-const o=O(Math.floor(b.x/T),Math.floor(b.y/T));if(b.l<=0||(o!==AIR&&o!==WATER&&o!==LADDER)){if(b.l>0)sparks(b.x,b.y);EB.splice(i,1)}}}}}
+const o=O(Math.floor(b.x/T),Math.floor(b.y/T));if(b.l<=0||(o!==AIR&&o!==WATER&&o!==LADDER)){if(b.l>0)ricochet(b);EB.splice(i,1)}}}}}
+// ricochet off walls, ground and props: a hot white flash, a spray of fast sparks thrown off the surface, and a glancing spark streak
+function ricochet(b,soft){const sp=Math.hypot(b.vx,b.vy)||1,ux=b.vx/sp,uy=b.vy/sp;let x=b.x-ux*2,y=b.y-uy*2;
+let nx=0,ny=0;if(!soft){const sx=tAt(b.x-ux*6,b.y)===1||solidT(O(Math.floor((b.x-ux*6)/T),Math.floor(b.y/T))),sy=tAt(b.x,b.y-uy*6)===1||solidT(O(Math.floor(b.x/T),Math.floor((b.y-uy*6)/T)));if(!sx&&sy)nx=-Math.sign(ux);else if(sx&&!sy)ny=-Math.sign(uy);else{nx=-ux;ny=-uy}}else{nx=-ux;ny=-uy}
+const rx=ux-2*(ux*nx+uy*ny)*nx,ry=uy-2*(ux*nx+uy*ny)*ny,ra=Math.atan2(ry,rx),na=Math.atan2(ny,nx);
+FL.push({x,y,a:0,l:.05,hit:1});LGT.push({x,y,r:46,c:'#ffd890',l:.1,m:.1});
+for(let i=0;i<16;i++){const a=(i<7?ra:na)+(Math.random()-.5)*(i<7?.5:1.9),v=(i<7?260:120)+Math.random()*(i<7?320:200);P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:520,l:.08+Math.random()*.22,m:.3,s0:1,s1:1,c:['#ffffff','#fff0b8','#ffd070','#ff9a40'][i%4],a:1,add:1,gr:i%3===0?2:0})}
+for(let k=1;k<=6;k++)P.push({x:x+Math.cos(ra)*k*2.5,y:y+Math.sin(ra)*k*2.5,vx:Math.cos(ra)*420,vy:Math.sin(ra)*420,g:0,l:.05+k*.006,m:.09,s0:1,s1:1,c:k<3?'#ffffff':'#ffd070',a:1,add:1});
+puff(x,y,2,'#a8a098',3)}
 function sparks(x,y){for(let i=0;i<9;i++){const a=Math.random()*6.283,s=70+Math.random()*140;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,g:320,l:.2+Math.random()*.25,m:.45,s0:1,s1:1,c:Math.random()<.5?'#ffd070':'#ff8a30',a:1,add:1})}puff(x,y,3,'#a8a098',30);FL.push({x,y,a:0,l:.05,hit:1})}
 const ship={x:900,y:(GY-21)*T};
 const CLOUDS=Array.from({length:9},(_,i)=>({x:i*260+hsh(i,4)%120,y:20+hsh(i,5)%70,w:30+hsh(i,6)%40}));
@@ -651,7 +659,7 @@ pl.sinceShot=(pl.sinceShot||0)+dt;if(pl.sinceShot>.18)pl.spread=Math.max(0,(pl.s
 for(let i=LGT.length-1;i>=0;i--){LGT[i].l-=dt;if(LGT[i].l<=0)LGT.splice(i,1)}
 for(let i=FL.length-1;i>=0;i--){FL[i].l-=dt;if(FL[i].l<=0)FL.splice(i,1)}
 {const _d=dt;for(let _s=0;_s<4;_s++){const dt=_d/4;for(let i=BUL.length-1;i>=0;i--){const b=BUL[i];b.x+=b.vx*dt*BSP;b.y+=b.vy*dt*BSP;b.l-=dt*BSP;
-if(!inside){if(hitAir(b)){BUL.splice(i,1);continue}const hb=c=>!c.dead&&Math.abs(b.x-(c.ko>0?c.x-c.face*12:c.x))<(c.ko>0?13:6)&&b.y>c.y-(c.ko>0?10:25)&&b.y<c.y,c=COPS.find(c=>palVis(c)&&hb(c))||CG.find(hb);if(c){hitCop(c,b);sparks(b.x,b.y);BUL.splice(i,1);continue}const v=CIV.find(q=>!q.dead&&palVis(q)&&Math.abs(b.x-(q.ko>0?q.x-q.face*12:q.x))<(q.ko>0?13:6)&&b.y>q.y-(q.ko>0?10:25)&&b.y<q.y);if(v){hitCop(v,b);sparks(b.x,b.y);BUL.splice(i,1);for(const q of CIV)if(!q.vendor&&Math.abs(q.x-v.x)<300)q.panic=6;continue}const o=obsAt(b.x,b.y);if(o){hitObs(o,b.dmg||1,b.x,b.y);BUL.splice(i,1);continue}}if(b.l<=0||tAt(b.x,b.y)===1){if(b.l>0)sparks(b.x-b.vx*.008,b.y-b.vy*.008);BUL.splice(i,1)}}}}
+if(!inside){if(hitAir(b)){BUL.splice(i,1);continue}const hb=c=>!c.dead&&Math.abs(b.x-(c.ko>0?c.x-c.face*12:c.x))<(c.ko>0?13:6)&&b.y>c.y-(c.ko>0?10:25)&&b.y<c.y,c=COPS.find(c=>palVis(c)&&hb(c))||CG.find(hb);if(c){hitCop(c,b);sparks(b.x,b.y);BUL.splice(i,1);continue}const v=CIV.find(q=>!q.dead&&palVis(q)&&Math.abs(b.x-(q.ko>0?q.x-q.face*12:q.x))<(q.ko>0?13:6)&&b.y>q.y-(q.ko>0?10:25)&&b.y<q.y);if(v){hitCop(v,b);sparks(b.x,b.y);BUL.splice(i,1);for(const q of CIV)if(!q.vendor&&Math.abs(q.x-v.x)<300)q.panic=6;continue}const o=obsAt(b.x,b.y);if(o){hitObs(o,b.dmg||1,b.x,b.y);ricochet(b,1);BUL.splice(i,1);continue}}if(b.l<=0||tAt(b.x,b.y)===1){if(b.l>0)ricochet(b);BUL.splice(i,1)}}}}
 for(let i=TX.length-1;i>=0;i--){TX[i].l-=dt;TX[i].y-=22*dt;if(TX[i].l<=0)TX.splice(i,1)}
 for(let i=SHL.length-1;i>=0;i--){const c=SHL[i];if(!c.rest){c.vy+=520*dt;const nx=c.x+c.vx*dt,ny=c.y+c.vy*dt;
 if(tAt(nx,c.y)===1){c.vx*=-.4}else c.x=nx;
@@ -683,7 +691,7 @@ const GC={};function gspr(col){if(GC[col])return GC[col];const c=document.create
 const BSP=1.7,TRC=['#ffffff','#fffbe8','#fff0b8','#ffe08a','#ffc860','#ffa848','#ff8a38','#e8702c'];
 // bullets: a bright white-hot head with a long warm streak behind it
 function drawTracer(b){const sp=Math.hypot(b.vx,b.vy)||1,ux=b.vx/sp,uy=b.vy/sp,L=Math.min(30,Math.max(12,sp*BSP*.016)),x=b.x-camX,y=b.y-camY;
-glow(x,y,6,'#ffd890',.9);glow(x-ux*L*.4,y-uy*L*.4,9,'#ff9a40',.35);
+glow(x,y,3,'#ffd890',.4);
 for(let s2=0;s2<L;s2++){const k=s2/L;g.globalAlpha=1-k*.85;R(g,Math.round(x-ux*s2),Math.round(y-uy*s2),1,1,TRC[Math.min(7,Math.floor(k*8))])}g.globalAlpha=1;R(g,Math.round(x)-1,Math.round(y),2,1,'#ffffff')}
 function glow(x,y,r,col,a){if(a<=0)return;g.globalAlpha=Math.min(1,a);g.drawImage(gspr(col),x-r,y-r,r*2,r*2);g.globalAlpha=1}
 function glowE(x,y,rx,ry,col,a){g.globalAlpha=Math.min(1,a);g.drawImage(gspr(col),x-rx,y-ry,rx*2,ry*2);g.globalAlpha=1}
@@ -755,7 +763,7 @@ if(tg){if(!(o.hostile&&(wanted||arrestW))){o.face=tg.x>=o.x?1:-1;o.ang=Math.atan
 {const _d=dt;for(let _s=0;_s<4;_s++){const dt=_d/4;for(let i=FB.length-1;i>=0;i--){const b=FB[i];b.x+=b.vx*dt*BSP;b.y+=b.vy*dt*BSP;b.l-=dt*BSP;let hit=false;
 if(b.side==='castle'){for(const o of COPS){if(o.dead||o.pg)continue;if(Math.abs(b.x-o.x)<6&&b.y>o.y-25&&b.y<o.y){npcDmg(o,b.dmg,b.x,b.y);hit=true;break}}if(!hit)hit=npcAirHit(b)}
 else for(const c of CG){if(c.dead)continue;if(Math.abs(b.x-c.x)<6&&b.y>c.y-25&&b.y<c.y){npcDmg(c,b.dmg,b.x,b.y);hit=true;break}}
-if(hit){sparks(b.x,b.y);FB.splice(i,1);continue}const o=O(Math.floor(b.x/T),Math.floor(b.y/T));if(b.l<=0||b.y<-200||(solidT(o)&&!(o===PAL&&!inPal))){if(b.l>0&&b.y>0)sparks(b.x,b.y);FB.splice(i,1)}}}}}
+if(hit){sparks(b.x,b.y);FB.splice(i,1);continue}const o=O(Math.floor(b.x/T),Math.floor(b.y/T));if(b.l<=0||b.y<-200||(solidT(o)&&!(o===PAL&&!inPal))){if(b.l>0&&b.y>0)ricochet(b);FB.splice(i,1)}}}}}
 
 // ---------- swimming: jellyfish-style pulse strokes ----------
 const BUBS=[],RIP=[];
