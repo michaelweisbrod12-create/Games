@@ -573,7 +573,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();if(!chestOpen)sel=(sel+(e.del
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 function update(dt){if(paused){prevUse=true;prevJump=true;return}
-t+=dt;{const it=HB[sel],a=attOf(it);const zt=pl.plane?1.45:(it&&WEAP[it.id].mag&&a.optic)?ATT[a.optic].zoom:1;zoom+=(zt-zoom)*Math.min(1,dt*4);if(Math.abs(zt-zoom)<.003)zoom=zt;VWz=Math.ceil(VW*zoom);VHz=Math.ceil(VH*zoom)}fade=Math.max(0,fade-dt*3);pl.land=Math.max(0,(pl.land||0)-dt);pl.punch=Math.max(0,(pl.punch||0)-dt);pl.guardT=Math.max(0,(pl.guardT||0)-dt);pl.slow=Math.max(0,(pl.slow||0)-dt);pl.limp=Math.max(0,(pl.limp||0)-dt);toast-=dt;cd-=dt;
+t+=dt;{const it=HB[sel],a=attOf(it);const zt=pl.plane?2.18:(it&&WEAP[it.id].mag&&a.optic)?ATT[a.optic].zoom:1;zoom+=(zt-zoom)*Math.min(1,dt*4);if(Math.abs(zt-zoom)<.003)zoom=zt;VWz=Math.ceil(VW*zoom);VHz=Math.ceil(VH*zoom)}fade=Math.max(0,fade-dt*3);pl.land=Math.max(0,(pl.land||0)-dt);pl.punch=Math.max(0,(pl.punch||0)-dt);pl.guardT=Math.max(0,(pl.guardT||0)-dt);pl.slow=Math.max(0,(pl.slow||0)-dt);pl.limp=Math.max(0,(pl.limp||0)-dt);toast-=dt;cd-=dt;
 if(wsOpen){let gp2=null;try{for(const q of navigator.getGamepads?navigator.getGamepads():[])if(q){gp2=q;break}}catch(e){}if(gp2&&gp2.buttons[1]&&gp2.buttons[1].pressed)wsOpen=false;prevUse=true;prevJump=true;return}
 if(shopOpen){let gp2=null;try{for(const q of navigator.getGamepads?navigator.getGamepads():[])if(q){gp2=q;break}}catch(e){}if(gp2&&gp2.buttons[1]&&gp2.buttons[1].pressed)shopOpen=null;prevUse=true;prevJump=true;return}
 if(chestOpen){let gp2=null;try{for(const q of navigator.getGamepads?navigator.getGamepads():[])if(q){gp2=q;break}}catch(e){}
@@ -971,7 +971,7 @@ const TOPY=new Float32Array(MW);for(let x=0;x<MW;x++){let y=0;while(y<MH-1){cons
 const gAt=px=>TOPY[clamp(Math.floor(px/T),0,MW-1)];
 const vis2=(x,y,mg=40)=>x>camX-mg&&x<camX+VWz+mg&&y>camY-mg&&y<camY+VHz+mg;
 const angD=(a,b)=>((a-b)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
-const ZB=document.createElement('canvas');ZB.width=Math.ceil(VW*1.85);ZB.height=Math.ceil(VH*1.85);const zbc=ZB.getContext('2d');zbc.imageSmoothingEnabled=false;
+const ZB=document.createElement('canvas');ZB.width=Math.ceil(VW*2.25);ZB.height=Math.ceil(VH*2.25);const zbc=ZB.getContext('2d');zbc.imageSmoothingEnabled=false;
 const plane={};function resetPlane(){Object.assign(plane,{x:HANG,y:GY*T-PW,vx:0,vy:0,dir:1,turn:1,sy:1,pitch:0,hp:40,max:40,fuel:3,prop:0,pv:0,ground:true,dead:0,sink:0,cd:0,boost:false,loop:0,roll:0,tip:0,hit:0,kick:0,gx:HANG+10,gy:GY*T-PW+7})}resetPlane();
 function loc(lx,ly,p=plane){const r=p.dir>0?-p.pitch:p.pitch,c=Math.cos(r),s=Math.sin(r),X=lx*p.turn,Y=ly*p.sy;return{x:p.x+X*c-Y*s,y:p.y+X*s+Y*c}}
 const nearPlane=()=>!inside&&!pl.plane&&!plane.dead&&!plane.sink&&plane.ground&&Math.abs(pl.x-plane.x)<30&&Math.abs(pl.y-(plane.y+PW))<14;
