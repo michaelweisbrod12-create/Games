@@ -679,14 +679,14 @@ if(ix&&Math.sign(ix)!==p.dir&&!p.loop&&!p.roll){if(p.ground){if(Math.abs(p.vx)<6
 if(p.loop){p.pitch+=dt*Math.PI/1.05;if(p.pitch>=Math.PI-p.lp0*.5){p.dir=-p.dir;p.pitch=Math.PI-p.pitch;p.turn=p.dir;p.sy=-1;p.loop=0;p.roll=.4}}
 else if(p.roll){p.roll=Math.max(0,p.roll-dt);const k=1-p.roll/.4;p.sy=-Math.cos(k*Math.PI);if(!p.roll)p.sy=1}
 if(p.ground){p.turn+=(p.dir-p.turn)*Math.min(1,dt*9)}
-if(!p.loop){if(up)p.pitch+=1.9*dt;if(down&&!p.ground)p.pitch-=1.9*dt;if(!up&&!down&&!p.ground)p.pitch*=Math.exp(-.5*dt);p.pitch=clamp(p.pitch,p.ground?-.05:-1.2,p.ground?.42:1.2)}
+if(!p.loop){if(up&&!p.stall)p.pitch+=1.9*dt;if(down&&!p.ground)p.pitch-=1.9*dt;if(!up&&!down&&!p.ground)p.pitch*=Math.exp(-.5*dt);{const f0=p.vx*(p.dir>0?Math.cos(p.pitch):-Math.cos(p.pitch));p.pitch=clamp(p.pitch,p.ground?-.05:-1.2,p.ground?(f0>110?.42:0):1.2)}if(!p.ground&&p.stall&&!p.loop)p.pitch-=1.7*dt}
 const ha=p.dir>0?-p.pitch:Math.PI+p.pitch,hx=Math.cos(ha),hy=Math.sin(ha),sp=Math.hypot(p.vx,p.vy),fwd=p.vx*hx+p.vy*hy;
-const thr=man?(p.loop?1:ix&&Math.sign(ix)===p.dir?1:p.ground?0:.45):0;
-p.boost=man&&boost&&p.fuel>0;let acc=thr*250;if(p.boost){acc+=360;p.fuel=Math.max(0,p.fuel-dt)}else p.fuel=Math.min(3,p.fuel+dt*(p.ground?1:.3));
-p.vx+=hx*acc*dt;p.vy+=hy*acc*dt;const dr=Math.exp(-(p.ground?(down?2.6:.5):1.1)*dt);p.vx*=dr;p.vy*=dr;
-if(!p.ground){const s2=Math.hypot(p.vx,p.vy),k=Math.min(1,dt*3.2*clamp(s2/110,0,1));p.vx+=(hx*s2-p.vx)*k;p.vy+=(hy*s2-p.vy)*k}
-p.vy+=330*(1-clamp(fwd/125,0,1))*dt;
-if(p.ground){if(fwd>105&&p.pitch>.12)p.vy=hy*fwd*.6;else p.vy=0}
+const thr=man?(p.loop?1:ix&&Math.sign(ix)===p.dir?1:0):0;
+p.boost=man&&boost&&p.fuel>0;let acc=thr*(p.ground?125:300);if(p.boost){acc+=360;p.fuel=Math.max(0,p.fuel-dt)}else p.fuel=Math.min(3,p.fuel+dt*(p.ground?1:.3));
+p.vx+=hx*acc*dt;p.vy+=hy*acc*dt;const dr=Math.exp(-(p.ground?(down?2.6:.3):.9)*dt);p.vx*=dr;p.vy*=dr;
+if(!p.ground){const s2=Math.hypot(p.vx,p.vy),k=Math.min(1,dt*3.2*clamp((s2-60)/80,0,1));p.vx+=(hx*s2-p.vx)*k;p.vy+=(hy*s2-p.vy)*k}
+p.stall=!p.ground&&fwd<105;if(!p.ground){const ga=330*hy*(p.loop?.4:1),lift=clamp((fwd-95)/55,0,1);p.vx+=hx*ga*dt;p.vy+=hy*ga*dt;p.vx-=330*hy*hx*(1-lift)*dt;p.vy+=330*(1-hy*hy)*(1-lift)*dt}
+if(p.ground){if(fwd>150&&p.pitch>.12)p.vy=hy*fwd*.6;else p.vy=0}
 {const s3=Math.hypot(p.vx,p.vy);if(s3>440){p.vx*=440/s3;p.vy*=440/s3}}
 const nx=p.x+p.vx*dt,nose=nx+Math.sign(p.vx||1)*24;
 if(gAt(nose)<p.y+PW-5&&Math.abs(p.vx)>1){const imp=Math.abs(p.vx);if(imp>70)hurtPlane((imp-50)/7);sparks(nose,p.y+6);p.vx=-p.vx*.25}else p.x=nx;
@@ -801,7 +801,7 @@ const x=a.x-camX,y=a.y-camY,f=a.f;for(let i=0;i<6;i++)glow(x-21+i*8+2,y+26,7,'#f
 if(!a.dead){const sx=x+f*25,sy=y+33;glow(sx,sy,10,'#fffbe0',.95);for(let s=14;s<320;s+=12)glow(sx+Math.cos(a.la)*s,sy+Math.sin(a.la)*s,5+s*.17,'#fff2c0',.12*(1-s/340))}else glow(x,y,100,'#ff6a20',.55)}
 if(vis2(FIRE.x,FIRE.y,140)){const f=.85+.15*Math.sin(t*13)+.06*Math.sin(t*31);glow(FIRE.x-camX,FIRE.y-camY-8,84,'#ff7a28',.62*f);glow(FIRE.x-camX,FIRE.y-camY-6,18,'#ffe0a0',.8*f);glowE(FIRE.x-camX,FIRE.y-camY,64,8,'#ff8030',.4*f)}
 const ph=(t*10)%(RWL.length+6);for(let i=0;i<RWL.length;i++){const l=RWL[i];if(!vis2(l.x,l.y))continue;const on=Math.abs(i-ph)<1.2;glow(l.x-camX,l.y-camY,on?14:6,on?'#ffe070':'#ff5030',on?.95:.5)}}
-function drawAirHUD(){if(pl.plane){const p=plane;panel(4,52,96,18);txt('PLANE',8,55,'#ffd98a');R(g,50,56,46,4,'#3a1010');R(g,50,56,Math.round(46*Math.max(0,p.hp)/p.max),4,p.hp>p.max*.35?'#d0a040':'#ff5030');R(g,50,63,46,3,'#141014');R(g,50,63,Math.round(46*p.fuel/3),3,p.boost?'#ff60d0':'#c08a40')}
+function drawAirHUD(){if(pl.plane){const p=plane;panel(4,52,96,18);txt('PLANE',8,55,'#ffd98a');R(g,50,56,46,4,'#3a1010');R(g,50,56,Math.round(46*Math.max(0,p.hp)/p.max),4,p.hp>p.max*.35?'#d0a040':'#ff5030');R(g,50,63,46,3,'#141014');R(g,50,63,Math.round(46*p.fuel/3),3,p.boost?'#ff60d0':'#c08a40');const spd=Math.hypot(p.vx,p.vy)|0;txt(spd+' km/h',104,57,p.stall||p.ground&&spd<150?'#ff9a60':'#f3e6c6');if(p.stall&&(t*4|0)%2)txt('STALL',VW/2,70,'#ff5040','center');else if(p.ground&&spd>30&&spd<150)txt('TAKE-OFF 150',VW/2,70,'#ffd98a','center')}
 if(heat>.5){const w=80,cxh=showMap&&!inside?VW-87:VW/2,x0=cxh-w/2,y0=showMap&&!inside?36:wanted||arrestW?24:6;txt('AIR PATROL',cxh,y0,heat>=60?((t*3|0)%2?'#ff5040':'#5aa8ff'):'#8ac0ff','center');R(g,x0,y0+10,w,4,'#141014');R(g,x0+1,y0+11,Math.round((w-2)*heat/100),2,heat>=70?'#ff5040':heat>=45?'#ffb040':'#5aa8ff');for(const th of [20,45,70])R(g,x0+1+Math.round((w-2)*th/100),y0+9,1,6,'#f3e6c6')}}
 
 function addTo(A,it){for(let i=0;i<A.length&&it.n>0;i++){const q=A[i];if(q&&q.id===it.id&&q.n<MAXS(q.id)){const k=Math.min(it.n,MAXS(q.id)-q.n);q.n+=k;it.n-=k}}for(let i=0;i<A.length&&it.n>0;i++)if(!A[i]){A[i]={...it};it.n=0}return it.n<=0}
