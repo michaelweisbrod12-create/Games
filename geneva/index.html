@@ -643,7 +643,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();if(!chestOpen)sel=(sel+(e.del
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 function update(dt){if(paused){prevUse=true;prevJump=true;return}
-if(LOAD){LOAD.t+=dt;prevUse=true;if(LOAD.t>=.5&&!LOAD.sw){LOAD.sw=1;curSec=LOAD.to;const S=SEC[curSec];if(pl.plane)plane.x=clamp(plane.x,S.x0*T+48,S.x1*T-48);const px=pl.plane?plane.x:pl.x;camX=Math.round(clamp(px-VWz/2,S.x0*T,S.x1*T-VWz))}if(LOAD.t>1.7)LOAD=null;else return}
+if(LOAD){LOAD.t+=dt;prevUse=true;if(LOAD.t>=.5&&!LOAD.sw){LOAD.sw=1;curSec=LOAD.to;const S=SEC[curSec];if(pl.plane){plane.x=clamp(plane.x,S.x0*T+48,S.x1*T-48);plane.grace=.8;plane.wlock=0}const px=pl.plane?plane.x:pl.x;camX=Math.round(clamp(px-VWz/2,S.x0*T,S.x1*T-VWz))}if(LOAD.t>1.7)LOAD=null;else return}
 {const px=pl.plane?plane.x:pl.x,ns=secOf(px);if(ns!==curSec&&!(pl.dying>0)){LOAD={t:0,to:ns,from:curSec};if(!pl.plane){pl.x+=(ns>curSec?1:-1)*10}}}
 t+=dt;{const it=HB[sel],a=attOf(it);const zt=pl.plane?2.18:(it&&WEAP[it.id].mag&&a.optic)?ATT[a.optic].zoom:1;zoom+=(zt-zoom)*Math.min(1,dt*4);if(Math.abs(zt-zoom)<.003)zoom=zt;VWz=Math.ceil(VW*zoom);VHz=Math.ceil(VH*zoom)}fade=Math.max(0,fade-dt*3);pl.land=Math.max(0,(pl.land||0)-dt);pl.punch=Math.max(0,(pl.punch||0)-dt);pl.guardT=Math.max(0,(pl.guardT||0)-dt);pl.slow=Math.max(0,(pl.slow||0)-dt);pl.limp=Math.max(0,(pl.limp||0)-dt);toast-=dt;cd-=dt;
 if(wsOpen){let gp2=null;try{for(const q of navigator.getGamepads?navigator.getGamepads():[])if(q){gp2=q;break}}catch(e){}if(gp2&&gp2.buttons[1]&&gp2.buttons[1].pressed)wsOpen=false;prevUse=true;prevJump=true;return}
@@ -924,9 +924,8 @@ if(open){wq.save();wq.beginPath();wq.rect(X0,0,X1-X0,H);wq.clip();wq.globalCompo
 // ---------- lake life: perch schools, féra, trout, a pike, crayfish, freshwater jellyfish, swans ----------
 const FISH=[],JELLY=[],CRAY=[],SWANS=[];
 {const L=WATERS[0],rnd2=mkR(913);
-const add=(sp,n,o)=>{const lead={sp,x:L.x0+40+rnd2()*(L.x1-L.x0-80),y:L.y0+30+rnd2()*120,vx:(rnd2()<.5?-1:1)*o.v,vy:0,ph:rnd2()*6,wt:0,len:o.len};for(let i=0;i<n;i++)FISH.push({...lead,lead:i?lead:null,ox:(rnd2()-.5)*o.sp*2,oy:(rnd2()-.5)*o.sp,x:lead.x+(rnd2()-.5)*30,y:lead.y+(rnd2()-.5)*16,ph:rnd2()*6,len:o.len*(.85+rnd2()*.3),me:i?null:lead});};
+const add=(sp,n,o)=>{const x0=L.x0+40+rnd2()*(L.x1-L.x0-80),y0=L.y0+30+rnd2()*120,v=(rnd2()<.5?-1:1)*o.v;let L0=null;for(let i=0;i<n;i++){const f={sp,x:x0+(i?(rnd2()-.5)*30:0),y:y0+(i?(rnd2()-.5)*16:0),vx:v,vy:0,ph:rnd2()*6,wt:0,len:o.len*(i?.85+rnd2()*.3:1),lead:L0,ox:(rnd2()-.5)*o.sp*2,oy:(rnd2()-.5)*o.sp,face:v<0?-1:1,pv:0};if(!i)L0=f;FISH.push(f)}};
 for(let s=0;s<9;s++)add('perch',7,{v:26,len:10,sp:22});for(let s=0;s<3;s++)add('fera',6,{v:34,len:13,sp:26});for(let i=0;i<9;i++)add('trout',1,{v:40,len:16,sp:0});for(let i=0;i<3;i++)add('pike',1,{v:18,len:34,sp:0});
-for(const f of FISH)if(!f.lead)Object.assign(f,{x:f.me.x,y:f.me.y});
 for(let i=0;i<22;i++)JELLY.push({x:L.x0+30+rnd2()*(L.x1-L.x0-60),y:L.y0+40+rnd2()*140,ph:rnd2()*6,vy:0,vx:(rnd2()-.5)*4,r:2.4+rnd2()*1.6});
 for(let i=0;i<10;i++)CRAY.push({x:L.x0+60+rnd2()*(L.x1-L.x0-120),dir:rnd2()<.5?-1:1,ph:rnd2()*6,pause:0});
 for(let i=0;i<6;i++)SWANS.push({x:L.x0+120+i*1300,dir:i?-1:1,ph:i*2})}
@@ -934,13 +933,13 @@ const bedY=x=>{const tx=clamp(Math.floor(x/T),LK0,LK1);let y=GY+1;while(y<MH-1&&
 function updLake(dt){const L=WATERS[0];
 for(const f of FISH){const ld=f.lead;let tx,ty;
 const dpx=f.x-pl.x,dpy=f.y-(pl.y-11),dpl=Math.hypot(dpx,dpy),scare=pl.swim&&dpl<(f.sp==='pike'?40:56);
-if(!ld){f.wt-=dt;if(f.wt<=0){f.wt=3+Math.random()*5;f.tx=L.x0+30+Math.random()*(L.x1-L.x0-60);f.ty=L.y0+18+Math.random()*Math.max(20,bedY(f.tx)-L.y0-40)}tx=f.tx;ty=f.ty}
-else{tx=ld.x+f.ox-Math.sign(ld.vx||1)*Math.abs(f.ox)*.4;ty=ld.y+f.oy}
-const base=f.sp==='pike'?18:f.sp==='trout'?40:f.sp==='fera'?34:28,dx=tx-f.x,dy=ty-f.y,d=Math.hypot(dx,dy)||1;
-let ax=dx/d*base*.9,ay=dy/d*base*.6;if(scare){ax+=dpx/dpl*260;ay+=dpy/dpl*200}
-if(f.sp==='pike'&&!scare&&Math.random()<dt*.06){f.vx+=Math.sign(f.vx||1)*120}
-f.vx+=(ax-f.vx*.8)*dt*1.6;f.vy+=(ay-f.vy*.8)*dt*1.6;const sp=Math.hypot(f.vx,f.vy),mx2=(scare?3:1.2)*base;if(sp>mx2){f.vx*=mx2/sp;f.vy*=mx2/sp}
-f.x+=f.vx*dt;f.y+=f.vy*dt;const by=bedY(f.x);f.x=clamp(f.x,L.x0+10,L.x1-10);f.y=clamp(f.y,L.y0+8,by-6);f.ph+=dt*(5+sp*.12)}
+if(!ld){f.wt-=dt;if(f.wt<=0||f.tx===undefined||Math.hypot(f.tx-f.x,f.ty-f.y)<30){f.wt=4+Math.random()*5;const dr=Math.random()<.2?-f.face:f.face;f.tx=clamp(f.x+dr*(120+Math.random()*320),L.x0+30,L.x1-30);f.ty=L.y0+18+Math.random()*Math.max(20,bedY(f.tx)-L.y0-40)}tx=f.tx;ty=f.ty}
+else{tx=ld.x+f.ox-ld.face*Math.abs(f.ox)*.4;ty=ld.y+f.oy}
+const base=f.sp==='pike'?18:f.sp==='trout'?40:f.sp==='fera'?34:28,dx=tx-f.x,dy=ty-f.y,d=Math.hypot(dx,dy)||1,arr=Math.min(1,d/(ld?36:70));
+let ax=dx/d*base*arr,ay=dy/d*base*.6*arr;if(ld){ax+=ld.vx*.85;ay+=ld.vy*.85}if(scare){ax+=dpx/dpl*260;ay+=dpy/dpl*200}
+if(f.sp==='pike'&&!scare&&Math.random()<dt*.06){f.vx+=f.face*120}
+f.vx+=(ax-f.vx)*Math.min(1,dt*1.5);f.vy+=(ay-f.vy)*Math.min(1,dt*1.5);const sp=Math.hypot(f.vx,f.vy),mx2=(scare?3:1.2)*base;if(sp>mx2){f.vx*=mx2/sp;f.vy*=mx2/sp}
+f.x+=f.vx*dt;f.y+=f.vy*dt;const by=bedY(f.x);f.x=clamp(f.x,L.x0+10,L.x1-10);f.y=clamp(f.y,L.y0+8,by-6);f.face=f.vx>6?1:f.vx<-6?-1:f.face;f.pv+=(clamp(f.vy/(Math.abs(f.vx)+20),-.5,.5)-f.pv)*Math.min(1,dt*3);f.ph+=dt*(5+sp*.12)}
 for(const j of JELLY){const u=(t*.9+j.ph)%1;j.vy+=(u<.18?-36:7)*dt;j.vy*=Math.exp(-1.8*dt);j.y+=j.vy*dt;j.x+=j.vx*dt+Math.sin(t*.3+j.ph)*2*dt;if(j.y>bedY(j.x)-20)j.vy=-20;if(j.y<L.y0+14)j.vy=6;if(j.x<L.x0+12||j.x>L.x1-12)j.vx*=-1}
 for(const c of CRAY){if(c.pause>0)c.pause-=dt;else{c.x+=c.dir*7*dt;c.ph+=dt*9;if(Math.random()<dt*.3)c.pause=1+Math.random()*3;if(c.x<L.x0+20||c.x>L.x1-20||Math.random()<dt*.05)c.dir*=-1}if(pl.swim&&Math.hypot(c.x-pl.x,bedY(c.x)-pl.y)<40){c.x-=c.dir*40*dt}}
 for(const w of SWANS){w.x+=w.dir*6*dt;if(w.x<L.x0+30||w.x>L.x1-30)w.dir*=-1;if(pl.swim&&Math.abs(w.x-pl.x)<36&&pl.y-15<L.y0+8)w.x+=Math.sign(w.x-pl.x)*30*dt}}
@@ -962,9 +961,9 @@ fq.fillStyle='#8a4024';for(const sy of [-1,1]){fq.beginPath();fq.ellipse(6.5*s,-
 }
 function drawLakeLife(k,SX,SY){
 for(const c of CRAY){const fr=c.pause>0?0:Math.floor(c.ph/1.57)&3,an=Math.floor(t*3+c.ph)&3;const sp=lifeSprite('c'+fr+an,28,14,90,255,()=>{const o={x:0,dir:1,ph:fr*1.57};drawCrayV(o,1,()=>12,()=>11)});blitLife(sp,c.x,bedY(c.x)-3,c.dir,k,SX,SY)}
-for(const f of FISH){const L=Math.round(f.len),pi=clamp(Math.round(f.vy/(Math.abs(f.vx)+20)/.25),-2,2),wf=Math.floor(f.ph/1.5708)&3,key=f.sp+L+'|'+pi+'|'+wf;
+for(const f of FISH){const L=Math.round(f.len),pi=clamp(Math.round(f.pv/.25),-2,2),wf=Math.floor(f.ph/1.5708)&3,key=f.sp+L+'|'+pi+'|'+wf;
 const sp=lifeSprite(key,Math.ceil(L*1.6)+6,Math.ceil(L*1.1)+6,110,255,()=>{const W=Math.ceil(L*1.6)+6,H=Math.ceil(L*1.1)+6;drawFish({sp:f.sp,len:L,vx:1,vy:pi*.25*21,ph:wf*1.5708+.6,x:0,y:0},1,()=>W>>1,()=>H>>1)});
-blitLife(sp,f.x,f.y,f.vx<0?-1:1,k,SX,SY)}}
+blitLife(sp,f.x,f.y,f.face,k,SX,SY)}}
 function drawJellies(k,SX,SY){for(const j of JELLY){const u=(t*.9+j.ph)%1,fr=Math.min(7,Math.floor(u*8)),R2=Math.round(j.r*2)/2;const sp=lifeSprite('j'+R2+'|'+fr,Math.ceil(R2*4)+4,Math.ceil(R2*5)+6,70,215,()=>{const uu=(fr+.5)/8;drawJellyV(uu,j.ph,R2,Math.ceil(R2*4)+4>>1,Math.ceil(R2*1.6)+2)});blitLife(sp,j.x,j.y+R2*1.4,1,k,SX,SY)}}
 function drawJellyV(u,ph,R2,x,y){{const k=1,j={ph},sq=u<.18?1-u/.18*.35:.65+.35*Math.min(1,(u-.18)/.5),r=R2;
 
@@ -991,9 +990,9 @@ function shipY(s){return (GY+1)*T+3-s.a.wl+Math.round(Math.sin(t*.8+s.ph)*1.2)}
 function drawShips(){for(const s of SHIPS){const x=Math.round(s.x-camX);if(x>VWz+20||x+s.a.c.width<-20)continue;g.drawImage(s.a.c,x,Math.round(shipY(s)-camY))}}
 function updShips(dt){for(const s of SHIPS){if(s.x-camX>VWz+60||s.x+s.a.c.width-camX<-60)continue;const y0=shipY(s);for(const q of s.a.S)if(Math.random()<dt*9)P.push({x:s.x+q.x+(Math.random()-.5)*4,y:y0+q.y,vx:6+Math.random()*8,vy:-18-Math.random()*12,g:-4,l:2.4+Math.random(),m:3.4,s0:2,s1:9,c:Math.random()<.5?'#6a6468':'#8a8488',a:.45})}
 if(Math.abs(CABIN.x-camX-200)<500&&Math.random()<dt*5)P.push({x:CABIN.x+52,y:CABIN.y-60,vx:4+Math.random()*4,vy:-12-Math.random()*6,g:-3,l:2.5,m:3,s0:2,s1:7,c:'#7a7478',a:.35})}
-function drawSwans(){for(const w of SWANS){if(!visL(w.x,(GY+1)*T,40))continue;const x=Math.round(w.x-camX),y=Math.round((GY+1)*T+wvOff(w.x)-2-camY),d=w.dir;
-const X=lx=>x+lx*d-(d<0?1:0);R(g,X(-7),y-5,14,5,'#f4f2ec');R(g,X(-8),y-4,2,3,'#f4f2ec');R(g,X(-6),y-6,10,1,'#ffffff');R(g,X(-7),y-1,14,1,'#c8c8c4');
-for(let i=0;i<6;i++)R(g,X(4+(i>3?1:0)),y-6-i,2,1,'#f4f2ec');R(g,X(5),y-12,3,2,'#f4f2ec');R(g,X(7),y-11,2,1,'#e07a20');R(g,X(6),y-12,1,1,'#141014')}}
+const SWAN=["............we....","...........wwwkoo.","...........ww.....","...........ww.....","...........ww.....","............ww....","............ww....","tt..........www...","www..gggggg.wwww..",".wwwwgggggggwwwww.",".wwwwwwwwwwwwwwww.","..wwwwwwwwwwwwww..","...ssssssssssss..."],SWC={w:'#f4f2ec',g:'#dcdad2',t:'#f4f2ec',s:'#b8bcc0',k:'#141014',e:'#141014',o:'#e07a20'};
+function drawSwans(){for(const w of SWANS){if(!visL(w.x,(GY+1)*T,40))continue;const x=Math.round(w.x-camX),yb=Math.round((GY+1)*T+wvOff(w.x)+1-camY),d=w.dir,nb=Math.sin(t*1.3+w.ph)>.6?1:0;
+for(let r=0;r<SWAN.length;r++){const row=SWAN[r],yy=yb-SWAN.length+r+(r<7?nb:0);for(let c=0;c<row.length;c++){const ch=row[c];if(ch==='.')continue;R(g,d>0?x+c-9:x+8-c,yy,1,1,SWC[ch])}}}}
 const visL=(x,y,mg=30)=>x>camX-mg&&x<camX+VWz+mg&&y>camY-mg&&y<camY+VHz+mg;
 
 // ---------- pause menu (Esc): resume, controls, settings, quit ----------
@@ -1113,13 +1112,13 @@ p.dead=25;if(pl.plane){pl.plane=false;pl.x=x;pl.face=p.dir;const gy=gAt(x);pl.y=
 function updPlane(dt,ix,up,down,boost,fire){const p=plane;p.tip=Math.max(0,p.tip-dt);p.hit=Math.max(0,p.hit-dt);p.kick=Math.max(0,p.kick-dt*10);p.cd-=dt;
 if(p.dead){p.dead-=dt;if(p.dead<=0){resetPlane();if(!pl.plane){msg='A new plane waits in the hangar';msgT=2}}return}
 if(p.sink){sinkStep(p,dt);return}
-const man=pl.plane;
+const man=pl.plane;p.grace=Math.max(0,(p.grace||0)-dt);
 // turning around: on the ground the plane swings round; in the air it pulls a half loop, then rolls upright
-const ca=pl.ang,far=Math.hypot(mx*zoom+camX-p.x,my*zoom+camY-p.y)>18||aimMode==='pad',beh=man&&far&&Math.cos(ca)*p.dir<-.15;if(beh&&!p.loop&&!p.roll){if(p.ground){if(Math.abs(p.vx)<60){p.dir=-p.dir;p.pitch=0}}else{p.loop=1;p.lp0=p.pitch}}
+const ca=pl.ang,far=Math.hypot(mx*zoom+camX-p.x,my*zoom+camY-p.y)>18||aimMode==='pad',beh0=man&&far&&Math.cos(ca)*p.dir<-.15,Sc=SEC[curSec],pin=p.dir<0?curSec>0&&camX<=Sc.x0*T+1:curSec<SEC.length-1&&camX>=Sc.x1*T-VWz-1;if(!pin||p.ground||!man)p.wlock=0;else if(beh0&&!p.loop&&!p.roll)p.wlock=1;const beh=beh0&&!p.wlock&&!(p.grace>0);if(beh&&!p.loop&&!p.roll){if(p.ground){if(Math.abs(p.vx)<60){p.dir=-p.dir;p.pitch=0}}else{p.loop=1;p.lp0=p.pitch}}
 if(p.loop){p.pitch+=dt*Math.PI/1.05;if(p.pitch>=Math.PI-p.lp0*.5){p.dir=-p.dir;p.pitch=Math.PI-p.pitch;p.turn=p.dir;p.sy=-1;p.loop=0;p.roll=.4}}
 else if(p.roll){p.roll=Math.max(0,p.roll-dt);const k=1-p.roll/.4;p.sy=-Math.cos(k*Math.PI);if(!p.roll)p.sy=1}
 if(p.ground){p.turn+=(p.dir-p.turn)*Math.min(1,dt*9)}
-if(!p.loop){if(man&&far&&!p.stall&&!beh&&!p.roll){const pt=clamp(Math.atan2(-Math.sin(ca),Math.cos(ca)*p.dir),-1.2,1.2);p.pitch+=clamp(pt-p.pitch,-2.2*dt,2.2*dt)}{const f0=p.vx*(p.dir>0?Math.cos(p.pitch):-Math.cos(p.pitch));p.pitch=clamp(p.pitch,p.ground?-.05:-1.2,p.ground?(f0>110?.42:0):1.2)}if(!p.ground&&p.stall&&!p.loop)p.pitch-=1.7*dt}
+if(!p.loop){if(p.wlock&&!p.stall)p.pitch+=clamp(-p.pitch,-1.2*dt,1.2*dt);if(man&&far&&!p.stall&&!beh&&!p.roll&&!p.wlock){const pt=clamp(Math.atan2(-Math.sin(ca),Math.cos(ca)*p.dir),-1.2,1.2);p.pitch+=clamp(pt-p.pitch,-2.2*dt,2.2*dt)}{const f0=p.vx*(p.dir>0?Math.cos(p.pitch):-Math.cos(p.pitch));p.pitch=clamp(p.pitch,p.ground?-.05:-1.2,p.ground?(f0>110?.42:0):1.2)}if(!p.ground&&p.stall&&!p.loop)p.pitch-=1.7*dt}
 const ha=p.dir>0?-p.pitch:Math.PI+p.pitch,hx=Math.cos(ha),hy=Math.sin(ha),sp=Math.hypot(p.vx,p.vy),fwd=p.vx*hx+p.vy*hy;
 const thr=man?(p.loop?1:(ix||up)?1:0):0;
 p.boost=man&&boost&&p.fuel>0;let acc=thr*(p.ground?125:300);if(p.boost){acc+=360;p.fuel=Math.max(0,p.fuel-dt)}else p.fuel=Math.min(3,p.fuel+dt*(p.ground?1:.3));
