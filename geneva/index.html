@@ -590,7 +590,7 @@ if(a&&!pl.pa&&pl.last!=='a'){tap=true;pl.last='a'}if(d&&!pl.pd&&pl.last!=='d'){t
 if(gp){const ax=gp.axes[0]||0,sg=ax>.5?1:ax<-.5?-1:0;if(sg&&sg!==pl.lsg){tap=true;pl.lsg=sg}}
 if(tap)pl.arrest-=.075;pl.arrest+=dt*.2*(1+.5*arrestCount);c.face=pl.x>=c.x?1:-1;c.x=pl.x-c.face*11;
 if(pl.arrest>=1)arrested();else if(pl.arrest<=0)breakFree();ix=0;jump=false;fire=false;use=false;up=false;down=false;duck=false;pl.vx=0}}
-const coverHeld=rdown&&!pl.detained||!!(gp&&gp.buttons[6]&&gp.buttons[6].value>.4);pl.near=null;
+const coverHeld=rdown&&!pl.detained&&!pl.plane||!!(gp&&gp.buttons[6]&&gp.buttons[6].value>.4);pl.near=null;
 if(!inside&&!pl.climb&&Math.abs(pl.y-GY*T)<2){let best=22;for(const b of B)for(const [ex,side] of [[b.x*T,1],[(b.x+b.w)*T,-1]]){const d=Math.abs(pl.x-ex);if(d<best){best=d;pl.near={ex,side}}}}
 if(coverHeld&&!inside&&!(pl.ko>0)&&(pl.cover||pl.near)){if(!pl.cover){pl.cover=pl.near;puff(pl.x,pl.y-4,4,'#a8a098',30)}ix=0;jump=false;fire=false;up=false;down=false;use=false;pl.vx=0;pl.x=pl.cover.ex-pl.cover.side*2}else pl.cover=null;
 // doors (press, not hold)
@@ -621,7 +621,7 @@ pl.vy+=(inWater?140:640)*dt;pl.vy=Math.min(pl.vy,inWater?55:420)}
 const wasG=pl.ground,pvy=pl.vy;moveX(pl.vx*dt);pl.ground=false;moveY(pl.vy*dt,down);if(!wasG&&pl.ground&&pvy>200){pl.land=.13;puff(pl.x,pl.y-1,5,'#a89c88',40)}if(!pl.ground)pl.ground=onPlatform()&&pl.vy>=0}
 pl.x=clamp(pl.x,8,MW*T-8);pl.y=Math.min(pl.y,(MH-1)*T);
 pl.moving=Math.abs(pl.vx)>8||(pl.climb&&pl.vy!==0);if(pl.moving)pl.walk+=dt*(run?13:9)*(pl.climb?1:(Math.sign(pl.vx)*pl.face||1));pl.kick=Math.max(0,(pl.kick||0)-dt*10);}
-updPlane(dt,pl.plane?ix:0,pl.plane&&up,pl.plane&&down,pl.plane&&duck,pl.plane&&fire);
+updPlane(dt,pl.plane?ix:0,pl.plane&&(up||rdown),pl.plane&&down,pl.plane&&duck,pl.plane&&fire);
 // camera
 {let ox=0,oy=0;if(!chestOpen){if(aimMode==='pad'){ox=Math.cos(padAim)*90;oy=Math.sin(padAim)*55}else{ox=clamp((mx-VW/2)*.5,-120,120);oy=clamp((my-VH/2)*.45,-70,70)}}if(pl.plane){ox=ox*.5+clamp(plane.vx*.45,-150,150);oy=oy*.5+clamp(plane.vy*.3,-60,60)}pl.cox=(pl.cox||0)+(ox-(pl.cox||0))*Math.min(1,dt*3.5);pl.coy=(pl.coy||0)+(oy-(pl.coy||0))*Math.min(1,dt*3.5);
 camX=Math.round(clamp(pl.x-VWz/2+pl.cox*zoom,0,MW*T-VWz));camY=Math.round(clamp(pl.y-20-VHz*.55+pl.coy*zoom,-SKYUP,MH*T-VHz))}
@@ -654,7 +654,7 @@ if(c.vy>0&&tAt(c.x,ny+1)===1){c.y=Math.floor((ny+1)/T)*T-2;c.vy*=-.3;c.vx*=.5;c.
 updCops(dt);updCastle(dt);updCiv(dt);updAir(dt);updSwimFX(dt);updLake(dt);pl.hurt=Math.max(0,pl.hurt-dt);msgT-=dt;
 // prompt
 prompt='';const cand=inside?[inside]:B;for(const b of cand)for(const d of b.doors){if(Math.abs(pl.x-(b.x+d.lx)*T-8)<9&&Math.abs(pl.y-d.row*T)<3)prompt=inside?'W  Exit':'W  Enter '+b.n}if(palDoor()!==null)prompt=inPal?'W  Leave the palace':'W  Enter Palais Royal';if(inPal&&!pl.plane&&(pl.x<PAL0*T-2||pl.x>(PAL1+1)*T+2||pl.y>GY*T+4))inPal=false;
-if(nearChest())prompt='W  Open the brass chest';if(nearPlane())prompt='W  Board the airplane';if(nearBench())prompt='W  Use the workbench';if(pl.plane&&plane.tip>0)prompt=plane.ground?'Mouse steers  D/W throttle  click fire  E exit':'Shift fireworks  cursor behind = loop  E bail';{const nv=nearVendor();if(nv&&!prompt)prompt='W  Trade with '+nv.n}if(!prompt&&pl.near&&!pl.cover)prompt='RMB  Take cover';if(pl.cover)prompt='IN COVER  release RMB';
+if(nearChest())prompt='W  Open the brass chest';if(nearPlane())prompt='W  Board the airplane';if(nearBench())prompt='W  Use the workbench';if(pl.plane&&plane.tip>0)prompt=plane.ground?'Mouse steers  right-click gas  left-click fire  E exit':'Shift fireworks  cursor behind = loop  E bail';{const nv=nearVendor();if(nv&&!prompt)prompt='W  Trade with '+nv.n}if(!prompt&&pl.near&&!pl.cover)prompt='RMB  Take cover';if(pl.cover)prompt='IN COVER  release RMB';
 
 // emitters
 const vis=(x,y,mg=40)=>x>camX-mg&&x<camX+VWz+mg&&y>camY-mg&&y<camY+VHz+mg;
@@ -879,7 +879,7 @@ const HUDSZ={small:2.6,medium:2,large:1.5};let hudS=HUDSZ[SET.hud]||2;
 function saveSet(){try{localStorage.setItem('geneva.settings',JSON.stringify(SET))}catch(e){}}
 const isFS=()=>!!document.fullscreenElement;
 function toggleFS(){try{if(isFS())document.exitFullscreen();else{const p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{msg='Fullscreen is blocked here. Try F11';msgT=2})}}catch(e){msg='Fullscreen is blocked here. Try F11';msgT=2}}
-const CTRL=[['A / D','Move'],['W / S','Climb ladders'],['W at a door','Enter or leave'],['Space','Jump'],['Space in the air','Rocket wings'],['Mouse','Aim'],['Click','Fire or punch'],['Right-click','Take cover'],['Shift','Duck'],['Ctrl','Run'],['R','Reload'],['1-9 / wheel','Pick item'],['W at a stall','Trade'],['W at the plane','Board (E to exit)'],['Mouse in the plane','Steer, D or W throttle'],['Shift while flying','Fireworks boost'],['WASD in water','Swim strokes'],['Space at the surface','Climb out'],['F','Fullscreen'],['Esc','This menu']];
+const CTRL=[['A / D','Move'],['W / S','Climb ladders'],['W at a door','Enter or leave'],['Space','Jump'],['Space in the air','Rocket wings'],['Mouse','Aim'],['Click','Fire or punch'],['Right-click','Take cover'],['Shift','Duck'],['Ctrl','Run'],['R','Reload'],['1-9 / wheel','Pick item'],['W at a stall','Trade'],['W at the plane','Board (E to exit)'],['Mouse in the plane','Steer'],['Right-click in the plane','Gas'],['Left-click in the plane','Fire'],['Shift while flying','Fireworks boost'],['WASD in water','Swim strokes'],['Space at the surface','Climb out'],['F','Fullscreen'],['Esc','This menu']];
 function quitGame(){if(/\/geneva\/?(index\.html)?$/.test(location.pathname))location.href='../';else location.reload()}
 function menuItems(){if(menuPg==='main')return[['Resume',()=>{paused=false}],['Controls',()=>{menuPg='controls';menuSel=0}],['Settings',()=>{menuPg='settings';menuSel=0}],['Quit',quitGame]];
 if(menuPg==='settings')return[['Fullscreen: '+(isFS()?'On':'Off'),toggleFS],['HUD size: '+SET.hud[0].toUpperCase()+SET.hud.slice(1),()=>{const o=['small','medium','large'];SET.hud=o[(o.indexOf(SET.hud)+1)%3];hudS=HUDSZ[SET.hud];saveSet();fit()}],['Pixel-perfect scaling: '+(SET.pixel?'On':'Off'),()=>{SET.pixel=!SET.pixel;saveSet();fit()}],['Back',()=>{menuPg='main';menuSel=2}]];
@@ -951,21 +951,44 @@ const gAt=px=>TOPY[clamp(Math.floor(px/T),0,MW-1)];
 const vis2=(x,y,mg=40)=>x>camX-mg&&x<camX+VWz+mg&&y>camY-mg&&y<camY+VHz+mg;
 const angD=(a,b)=>((a-b)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
 const ZB=document.createElement('canvas');ZB.width=Math.ceil(VW*1.85);ZB.height=Math.ceil(VH*1.85);const zbc=ZB.getContext('2d');zbc.imageSmoothingEnabled=false;
-const plane={};function resetPlane(){Object.assign(plane,{x:HANG,y:GY*T-PW,vx:0,vy:0,dir:1,turn:1,sy:1,pitch:0,hp:40,max:40,fuel:3,prop:0,pv:0,ground:true,dead:0,cd:0,boost:false,loop:0,roll:0,tip:0,hit:0,kick:0,gx:HANG+10,gy:GY*T-PW+7})}resetPlane();
+const plane={};function resetPlane(){Object.assign(plane,{x:HANG,y:GY*T-PW,vx:0,vy:0,dir:1,turn:1,sy:1,pitch:0,hp:40,max:40,fuel:3,prop:0,pv:0,ground:true,dead:0,sink:0,cd:0,boost:false,loop:0,roll:0,tip:0,hit:0,kick:0,gx:HANG+10,gy:GY*T-PW+7})}resetPlane();
 function loc(lx,ly,p=plane){const r=p.dir>0?-p.pitch:p.pitch,c=Math.cos(r),s=Math.sin(r),X=lx*p.turn,Y=ly*p.sy;return{x:p.x+X*c-Y*s,y:p.y+X*s+Y*c}}
-const nearPlane=()=>!inside&&!pl.plane&&!plane.dead&&plane.ground&&Math.abs(pl.x-plane.x)<30&&Math.abs(pl.y-(plane.y+PW))<14;
+const nearPlane=()=>!inside&&!pl.plane&&!plane.dead&&!plane.sink&&plane.ground&&Math.abs(pl.x-plane.x)<30&&Math.abs(pl.y-(plane.y+PW))<14;
 function boardPlane(){pl.plane=true;pl.glide=false;pl.cover=null;pl.duck=false;pl.climb=false;pl.reloading=0;plane.tip=6;puff(plane.x,plane.y,6,'#e8e0d0',40)}
 function exitPlane(){const p=plane;pl.plane=false;pl.face=p.dir;pl.x=clamp(p.x-p.dir*16,10,MW*T-10);if(p.ground){pl.y=p.y+PW;pl.vx=0;pl.vy=0}else{pl.y=p.y+10;pl.vx=p.vx*.4;pl.vy=Math.min(0,p.vy*.4)-80;pl.fuel=FUEL}if(hits(pl.x,pl.y))pl.x=p.x;pl.ground=p.ground;puff(pl.x,pl.y-12,5,'#e8e0d0',40)}
 function boom(x,y,s=1){for(let i=0;i<60*s;i++){const a=Math.random()*6.283,v=40+Math.random()*200*s;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,g:160,l:.4+Math.random()*.8,m:1.2,s0:1,s1:1,c:['#ffd070','#ff8a30','#ff5020','#ffffff'][i%4],a:1,add:1,gr:i%6===0?3:0})}
 for(let i=0;i<20*s;i++){const a=Math.random()*6.283,v=30+Math.random()*120*s;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:300,l:.8+Math.random()*.8,m:1.6,s0:1,s1:1,c:FWC[i%FWC.length],a:1,add:1,gr:5})}
 puff(x,y,14*s,'#5a5048',90*s);puff(x,y,8*s,'#2a2420',60*s);LGT.push({x,y,r:140*s,c:'#ff9040',l:.6,m:.6});FL.push({x,y,a:0,l:.05,hit:1})}
-function hurtPlane(d){const p=plane;if(p.dead)return;p.hp-=d;p.hit=.12;TX.push({x:p.x+6,y:p.y-22,s:'-'+(+d.toFixed(1)),l:.7,c:'#ffb070'});if(p.hp<=0)explodePlane()}
+function hurtPlane(d){const p=plane;if(p.dead||p.sink)return;p.hp-=d;p.hit=.12;TX.push({x:p.x+6,y:p.y-22,s:'-'+(+d.toFixed(1)),l:.7,c:'#ffb070'});if(p.hp<=0)explodePlane()}
 function planeDebris(x,y,vx,vy,P,bat){const pcs=[PIX(14,3,P.wing,'#f4ecd8'),PIX(10,3,P.wing,P.wlo),PIX(9,5,P.body,P.hi),PIX(7,4,P.body,P.lo),PIX(6,6,P.acc,'#f0c860'),PIX(2,11,'#5a3a1e','#e8c050'),PIX(4,4,'#141014','#3a3a42'),PIX(5,3,P.str,P.body),PIX(3,7,'#5a5c68','#8a8c98')];if(bat)pcs.push(PIX(9,5,'#6a2836','#4a1824'),PIX(7,4,'#6a2836','#2a1418'),PIX(7,2,'#c02a2a','#e8c050'));
 for(let i=0;i<pcs.length*2;i++){const img=pcs[i%pcs.length],a=Math.random()*6.283,v=60+Math.random()*180;DEB.push({x:x+(Math.random()-.5)*30,y:y+(Math.random()-.5)*10,vx:vx*.4+Math.cos(a)*v,vy:vy*.4+Math.sin(a)*v-90,r:Math.random()*6,vr:(Math.random()-.5)*24,img,ox:img.width>>1,oy:img.height>>1,l:12+Math.random()*4,rest:0,burn:i%3===0?3+Math.random()*4:0})}}
+function waterAtP(x,y){for(const w of WATERS)if(!w.canal&&x>=w.x0&&x<w.x1&&y>=w.y0&&y<w.y1&&tAt(x,y)===3)return w;return null}
+function ditchPlane(w){const p=plane,sy=w.y0,sp=Math.hypot(p.vx,p.vy),k=clamp(sp/250,.8,1.8);
+// big splash: a tall crown, a wide sheet of spray, mist and a heavy ripple
+for(let i=0;i<5;i++)splash(p.x+(i-2)*12+p.vx*.04,sy,2.2*k);
+for(let i=0;i<Math.round(160*k);i++){const a=-Math.PI/2+(Math.random()-.5)*(i%3?1.1:2.6),v=(90+Math.random()*330)*k;P.push({x:p.x+(Math.random()-.5)*44,y:sy-1,vx:Math.cos(a)*v+p.vx*.25,vy:Math.sin(a)*v,g:480,l:.7+Math.random()*.9,m:1.4,s0:1,s1:Math.random()<.3?2:1,c:['#ffffff','#e8f8ff','#9ad8f0','#c4ecff'][i%4],a:1,add:i%4===0?1:0})}
+for(let i=0;i<Math.round(90*k);i++){const v=200+Math.random()*420*k,sp2=(Math.random()-.5)*60;P.push({x:p.x+sp2,y:sy-1,vx:sp2*1.2+p.vx*.15,vy:-v,g:520,l:.9+Math.random()*.9,m:1.6,s0:2,s1:Math.random()<.5?3:2,c:['#ffffff','#e8f8ff','#bfe8ff'][i%3],a:1,add:i%5<2?1:0})}
+for(let i=0;i<70;i++)P.push({x:p.x+(Math.random()-.5)*90,y:sy-4-Math.random()*20,vx:(Math.random()-.5)*50+p.vx*.1,vy:-10-Math.random()*30,g:0,l:1.4+Math.random(),m:2.2,s0:2,s1:9,c:'#e8f4ff',a:.35});
+RIP.push({x:p.x,y:sy,l:2.4,m:2.4,s:5});RIP.push({x:p.x+30,y:sy,l:1.8,m:1.8,s:3});RIP.push({x:p.x-30,y:sy,l:1.8,m:1.8,s:3});
+LGT.push({x:p.x,y:sy-10,r:120,c:'#c8f0ff',l:.35,m:.35});
+let bed=Math.floor(sy/T),tx=Math.floor(p.x/T);while(bed<MH-1&&O(tx,bed)===WATER)bed++;
+p.sink={t:0,bed:bed*T,sy,rest:0};p.vx*=.35;p.vy=Math.min(p.vy*.3,60);p.ground=false;p.loop=0;p.roll=0;p.sy=1;p.turn=p.dir;p.boost=false;p.stall=false;p.hit=0;
+if(pl.plane){pl.plane=false;pl.face=p.dir;pl.x=clamp(p.x-p.dir*10,10,MW*T-10);pl.y=sy+20;pl.vx=p.vx*.6-p.dir*40;pl.vy=-40;pl.ground=false;pl.glide=false;pl.climb=false;msg='DITCHED!  Swim for it';msgT=2.4}else{msg='Your plane sank';msgT=2}}
+function sinkStep(p,dt){const s=p.sink;s.t+=dt;p.pv*=Math.exp(-3*dt);p.prop+=p.pv*dt;
+if(!s.rest){p.vx*=Math.exp(-1.6*dt);p.vy+=(62-p.vy)*Math.min(1,dt*1.5);p.x+=p.vx*dt;p.y+=p.vy*dt;
+p.pitch+=clamp(-.55-p.pitch,-.6*dt,.6*dt)+Math.sin(s.t*1.7)*.15*dt;
+let tx=Math.floor((p.x+p.dir*20)/T);if(O(tx,Math.floor((p.y+8)/T))!==WATER&&O(tx,Math.floor((p.y+8)/T))!==AIR){p.vx=0}
+let by=Math.floor(s.sy/T)+1,cx=Math.floor(p.x/T);while(by<MH-1&&O(cx,by)===WATER)by++;s.bed=by*T;
+if(p.y+PW>=s.bed){p.y=s.bed-PW;s.rest=1;p.vx=0;p.vy=0;p.pitch=clamp(p.pitch,-.15,.15);for(let i=0;i<24;i++)P.push({x:p.x+(Math.random()-.5)*50,y:s.bed-2,vx:(Math.random()-.5)*40,vy:-8-Math.random()*14,g:-4,l:1.6+Math.random(),m:2.4,s0:2,s1:6,c:'#b8a070',a:.5})}
+if(Math.random()<dt*18)BUBS.push({x:p.x+(Math.random()-.5)*30,y:p.y+4,r:.8+Math.random()*2.2,vy:-25-Math.random()*25,ph:Math.random()*6,l:4})}
+else{p.pitch*=Math.exp(-2*dt);if(Math.random()<dt*2.5)BUBS.push({x:p.x+(Math.random()-.5)*20,y:p.y+2,r:.6+Math.random()*1.4,vy:-20-Math.random()*15,ph:Math.random()*6,l:4})}
+if(s.t>30){resetPlane();if(!pl.plane){msg='A new plane waits in the hangar';msgT=2}}
+const gm=loc(10,7);p.gx=gm.x;p.gy=gm.y}
 function explodePlane(){const p=plane,x=p.x,y=p.y;boom(x,y,1.6);boom(x+(Math.random()-.5)*20,y-6,.8);planeDebris(x,y,p.vx,p.vy,PLP,1);
 p.dead=25;if(pl.plane){pl.plane=false;pl.x=x;pl.face=p.dir;const gy=gAt(x);pl.y=gy;pl.vx=0;pl.vy=0;pl.ground=true;pl.glide=false;pl.ko=0;pl.cover=null;pl.hp=0;pl.dying=2.2;pl.thud=0;dropDebris(pl,HATP,0,2.2);for(let i=0;i<14;i++)bleed(pl);msg='SHOT DOWN';msgT=2.4}else{msg='Your plane went down';msgT=2.4}}
 function updPlane(dt,ix,up,down,boost,fire){const p=plane;p.tip=Math.max(0,p.tip-dt);p.hit=Math.max(0,p.hit-dt);p.kick=Math.max(0,p.kick-dt*10);p.cd-=dt;
 if(p.dead){p.dead-=dt;if(p.dead<=0){resetPlane();if(!pl.plane){msg='A new plane waits in the hangar';msgT=2}}return}
+if(p.sink){sinkStep(p,dt);return}
 const man=pl.plane;
 // turning around: on the ground the plane swings round; in the air it pulls a half loop, then rolls upright
 const ca=pl.ang,far=Math.hypot(mx*zoom+camX-p.x,my*zoom+camY-p.y)>18||aimMode==='pad',beh=man&&far&&Math.cos(ca)*p.dir<-.15;if(beh&&!p.loop&&!p.roll){if(p.ground){if(Math.abs(p.vx)<60){p.dir=-p.dir;p.pitch=0}}else{p.loop=1;p.lp0=p.pitch}}
@@ -981,6 +1004,7 @@ if(!p.ground){const s2=Math.hypot(p.vx,p.vy),k=Math.min(1,dt*3.2*clamp((s2-60)/8
 p.stall=!p.ground&&fwd<105;if(!p.ground){const ga=330*hy*(p.loop?.4:1),lift=clamp((fwd-95)/55,0,1);p.vx+=hx*ga*dt;p.vy+=hy*ga*dt;p.vx-=330*hy*hx*(1-lift)*dt;p.vy+=330*(1-hy*hy)*(1-lift)*dt}
 if(p.ground){if(fwd>150&&p.pitch>.12)p.vy=hy*fwd*.6;else p.vy=0}
 {const s3=Math.hypot(p.vx,p.vy);if(s3>440){p.vx*=440/s3;p.vy*=440/s3}}
+{const w=waterAtP(p.x,p.y+PW+1)||waterAtP(p.x+hx*22,p.y+PW+hy*22);if(w){ditchPlane(w);return}}
 const nx=p.x+p.vx*dt,nose=nx+Math.sign(p.vx||1)*24;
 if(gAt(nose)<p.y+PW-5&&Math.abs(p.vx)>1){const imp=Math.abs(p.vx);if(imp>70)hurtPlane((imp-50)/7);sparks(nose,p.y+6);p.vx=-p.vx*.25}else p.x=nx;
 p.y+=p.vy*dt;if(p.y<-SKYUP+34){p.y=-SKYUP+34;if(p.vy<0)p.vy=0}
@@ -1066,8 +1090,8 @@ if(o.rockets){Q(-36,-6,1,11,'#5a5c68');for(const y of [-5,-1,3]){Q(-42,y-1,9,4,'
 L(1,4,4,10,'#3a3a42');L(2,4,5,10,'#3a3a42');disc(c,cx+5,cy+11,3,'#141014');disc(c,cx+5,cy+11,1,'#c9973f');Q(-28,3,1,4,'#3a3a42');Q(-29,7,3,1,'#141014');
 if(o.hit>0){c.globalCompositeOperation='source-atop';c.globalAlpha=.6;c.fillStyle='#ffffff';c.fillRect(0,0,96,56);c.globalAlpha=1;c.globalCompositeOperation='source-over'}}
 function blitPlane(x,y,r,sx,sy){g.save();g.translate(Math.round(x-camX),Math.round(y-camY));g.rotate(r);g.scale(sx||1e-3,sy||1e-3);g.drawImage(PBUF,-48,-28);g.restore()}
-function drawPlaneW(){const p=plane;if(p.dead||!vis2(p.x,p.y,90))return;const gy=gAt(p.x),h=gy-(p.y+PW);if(h<220){g.globalAlpha=.3*(1-h/220);R(g,Math.round(p.x-camX-22),Math.round(gy-camY-2),44,2,'#000');g.globalAlpha=1}
-paintPlane(pbc,PLP,{prop:p.prop,pv:p.pv,bat:1,flap:p.ground?0:Math.sin(t*7)*1.6,pilot:pl.plane?SP:null,rockets:1,hit:p.hit});
+function drawPlaneW(){const p=plane;if(p.dead||!vis2(p.x,p.y,90))return;const gy=gAt(p.x),h=gy-(p.y+PW);if(h<220&&!p.sink){g.globalAlpha=.3*(1-h/220);R(g,Math.round(p.x-camX-22),Math.round(gy-camY-2),44,2,'#000');g.globalAlpha=1}
+paintPlane(pbc,PLP,{prop:p.prop,pv:p.pv,bat:1,flap:p.ground||p.sink?0:Math.sin(t*7)*1.6,pilot:pl.plane?SP:null,rockets:1,hit:p.hit});
 blitPlane(p.x,p.y,p.dir>0?-p.pitch:p.pitch,p.turn,p.sy);
 const a=p.dir>0?-p.pitch:Math.PI+p.pitch,bx=Math.round(p.gx-camX),by=Math.round(p.gy-camY),kk=p.kick*2;disc(g,bx,by,2,'#c9973f');R(g,bx-1,by-1,1,1,'#f0c860');
 for(let s=1;s<=11;s++){const px=Math.round(bx+Math.cos(a)*(s-kk)),py=Math.round(by+Math.sin(a)*(s-kk));R(g,px,py,2,2,s>9?'#c9973f':s<4?'#5a5c68':'#2a2a30')}}
