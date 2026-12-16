@@ -508,7 +508,7 @@ if(pl.cover&&Math.sign(c.x-pl.x)===pl.cover.side)return false;return !losBlocked
 function hitCop(c,b,crr=.1){if(c.cg){castleW=18;for(const o of CG)if(!o.dead&&Math.abs(o.x-c.x)<520)o.hostile=true}else if(!c.bandit){wanted=true;unseen=0;LK.x=pl.x}const z=zoneOf(c,b.x,b.y),cr=Math.random()<crr,dm=+((b.dmg||1)*(cr?2:1)*ZM[z]).toFixed(2);c.hp-=dm;c.hurt=.15;if(z==='legs')c.slow=5;TX.push({x:c.x+6,y:c.y-30,s:'-'+dm,l:.8,c:z==='head'?'#ff6040':z==='legs'?'#c0b090':'#ffe0a0'});if(cr)TX.push({x:c.x,y:c.y-32,s:c.hp>0?'CRITICAL KO!':'CRIT!',l:1.2,c:'#ffd040'});if(cr&&c.hp>0){c.ko=2;c.thud=0}for(let k=0;k<5;k++)P.push({x:b.x,y:b.y,vx:(Math.random()-.5)*70,vy:-30-Math.random()*50,g:320,l:.5,m:.5,s0:2,s1:2,c:'#a01818',a:1});
 if(!c.cg)for(const o of COPS)if(!o.dead&&Math.abs(o.x-c.x)<(o.sn||c.sn?480:260)){if(!o.hostile)o.cd=.6;o.hostile=true}
 if(c.hp<=0){c.dead=true;c.dt=0;c.thud=0;c.ko=0;dropDebris(c,c.hat||(c.sn?HATS:HATC),c.civ?0:(c.sn?WEAP.rifle.grid:ARM),29);c.hostile=false;c.ang=0}}
-function respawn(){inPal=false;castleW=0;FB.length=0;CG.forEach(resetCG);pl.swim=0;pl.plane=false;resetPlane();heat=0;AIRC.length=0;wsOpen=false;arrestW=false;arrestCount=0;pl.detained=null;shopOpen=null;wanted=false;unseen=0;pl.glide=false;pl.fuel=FUEL;pl.reloading=0;pl.slow=0;pl.limp=0;pl.fallY=null;DEB.length=0;STN.length=0;pl.ko=0;pl.dying=0;pl.thud=0;pl.hp=MAXHP;pl.x=SPAWNX;pl.y=GY*T;pl.vx=pl.vy=0;pl.climb=false;inside=null;fade=1;EB.length=0;COPS.forEach(resetCop);msg='Back at the Château de Chillon';msgT=2}
+function respawn(){inPal=false;castleW=0;FB.length=0;CG.forEach(resetCG);pl.swim=0;pl.plane=false;resetPlane();heat=0;AIRC.length=0;FLAK.length=0;wsOpen=false;arrestW=false;arrestCount=0;pl.detained=null;shopOpen=null;wanted=false;unseen=0;pl.glide=false;pl.fuel=FUEL;pl.reloading=0;pl.slow=0;pl.limp=0;pl.fallY=null;DEB.length=0;STN.length=0;pl.ko=0;pl.dying=0;pl.thud=0;pl.hp=MAXHP;pl.x=SPAWNX;pl.y=GY*T;pl.vx=pl.vy=0;pl.climb=false;inside=null;fade=1;EB.length=0;COPS.forEach(resetCop);msg='Back at the Château de Chillon';msgT=2}
 const STORY=5*T;
 function fallLand(h){if(h<=STORY||pl.dying>0||pl.plane)return;const st=h/STORY;
 if(st>=4){pl.hp=0;pl.ko=0;pl.cover=null;pl.glide=false;pl.dying=2.2;pl.thud=0;dropDebris(pl,HATP,pl.grid,2.2);for(let i=0;i<10;i++)bleed(pl);puff(pl.x,pl.y-1,12,'#a89c88',70);msg='FELL '+st.toFixed(1)+' STORIES';msgT=2.4;return}
@@ -667,7 +667,7 @@ if(c.vy>0&&tAt(c.x,ny+1)===1){c.y=Math.floor((ny+1)/T)*T-1;if(c.vy>60&&Math.rand
 else if(c.vy<0&&tAt(c.x,ny)===1){c.vy=0}else c.y=ny;c.r+=c.vr*dt}else c.l-=dt;if(c.l<=0)SHL.splice(i,1)}
 for(let i=DEB.length-1;i>=0;i--){const c=DEB[i];if(!c.rest){c.vy+=500*dt;const nx=c.x+c.vx*dt,ny=c.y+c.vy*dt;if(tAt(nx,c.y)===1)c.vx*=-.4;else c.x=nx;
 if(c.vy>0&&tAt(c.x,ny+1)===1){c.y=Math.floor((ny+1)/T)*T-2;c.vy*=-.3;c.vx*=.5;c.vr*=.4;if(Math.abs(c.vy)<25){c.vy=0;c.vx=0;c.rest=1;c.r=Math.round(c.r/Math.PI)*Math.PI}}else c.y=ny;c.r+=c.vr*dt}c.l-=dt;if(c.burn>0){c.burn-=dt;if(Math.random()<dt*12)P.push({x:c.x,y:c.y,vx:(Math.random()-.5)*8,vy:-14,g:0,l:1.2,m:1.2,s0:1,s1:5,c:'#3a3430',a:.5});if(Math.random()<dt*10)P.push({x:c.x,y:c.y,vx:(Math.random()-.5)*14,vy:-24,g:0,l:.3,m:.3,s0:1,s1:1,c:'#ff8a30',a:1,add:1})}if(c.l<=0)DEB.splice(i,1)}
-updCops(dt);updCastle(dt);updCiv(dt);updAir(dt);updSwimFX(dt);updLake(dt);pl.hurt=Math.max(0,pl.hurt-dt);msgT-=dt;
+updCops(dt);updCastle(dt);updCiv(dt);updAir(dt);updAA(dt);updSwimFX(dt);updLake(dt);pl.hurt=Math.max(0,pl.hurt-dt);msgT-=dt;
 // prompt
 prompt='';const cand=inside?[inside]:B;for(const b of cand)for(const d of b.doors){if(Math.abs(pl.x-(b.x+d.lx)*T-8)<9&&Math.abs(pl.y-d.row*T)<3)prompt=inside?'W  Exit':'W  Enter '+b.n}if(palDoor()!==null)prompt=inPal?'W  Leave the palace':'W  Enter Palais Royal';if(inPal&&!pl.plane&&(pl.x<PAL0*T-2||pl.x>(PAL1+1)*T+2||pl.y>GY*T+4))inPal=false;
 if(nearChest())prompt='W  Open the brass chest';if(nearPlane())prompt='W  Board the airplane';if(nearBench())prompt='W  Use the workbench';if(pl.plane&&plane.tip>0)prompt=plane.ground?'Mouse steers  right-click gas  left-click fire  E exit':'Shift fireworks  cursor behind = loop  E bail';{const nv=nearVendor();if(nv&&!prompt)prompt='W  Trade with '+nv.n}if(!prompt&&pl.near&&!pl.cover)prompt='RMB  Take cover';if(pl.cover)prompt='IN COVER  release RMB';
@@ -1091,6 +1091,36 @@ const gxp=z.x+z.f*18,gyp=z.y+33;z.ga+=angD(Math.atan2(T0.y-gyp,T0.x-gxp),z.ga)*M
 if(!z.leave&&canShootAt()&&dist<440&&z.cd<=0&&z.burst<=0){z.burst=3;z.bt=0}
 if(z.burst>0){z.bt-=dt;if(z.bt<=0){z.burst--;z.bt=.16;const ba=z.ga+(Math.random()-.5)*.12,bx=gxp+Math.cos(ba)*9,by=gyp+Math.sin(ba)*9;EB.push({x:bx,y:by,vx:Math.cos(ba)*620,vy:Math.sin(ba)*620,l:1.2,dmg:1.5,c:'#ff8a3a',c2:'#ffd0a0'});FL.push({x:bx,y:by,a:ba,l:.06});if(z.burst===0)z.cd=2.4}}
 if(z.hp<z.max*.5&&Math.random()<dt*8)P.push({x:z.x+(Math.random()-.5)*80,y:z.y-8,vx:(Math.random()-.5)*10,vy:-14,g:0,l:2,m:2,s0:2,s1:8,c:'#3a3430',a:.5})}
+// ---------- heavy anti-aircraft guns: one on the city side, one at the castle; one flak shell every 4 seconds ----------
+const AAG=[{x:196*T+8,side:'city'},{x:428*T+8,side:'castle'}];for(const q of AAG){q.y=gAt(q.x);q.ang=-Math.PI/2;q.cd=2;q.kick=0;q.flash=0}const FLAK=[];
+function aaTarget(q){const R2=950;let best=null,bd=R2;const flying=pl.plane&&!plane.dead&&!plane.ground&&!plane.sink;
+if(flying&&(q.side==='city'?(heat>0||wanted):castleW>0)){const d=Math.hypot(plane.x-q.x,plane.y-q.y);if(d<bd){bd=d;best={x:plane.x,y:plane.y,vx:plane.vx,vy:plane.vy,pl:1}}}
+if(q.side==='castle')for(const a of AIRC){if(a.dead)continue;const d=Math.hypot(a.x-q.x,a.y-q.y);if(d<bd){bd=d;best={x:a.x,y:a.y,vx:a.vx||0,vy:a.vy||0,a}}}return best}
+function updAA(dt){const SP=820;for(const q of AAG){q.cd-=dt;q.kick=Math.max(0,q.kick-dt*3);q.flash=Math.max(0,q.flash-dt);const tg=aaTarget(q);let ta=-Math.PI/2;
+if(tg){let px=tg.x,py=tg.y;for(let k=0;k<3;k++){const tt=Math.hypot(px-q.x,py-(q.y-14))/SP;px=tg.x+tg.vx*tt;py=tg.y+tg.vy*tt}ta=Math.atan2(py-(q.y-14),px-q.x);if(ta>-.15)ta=-.15;if(ta<-Math.PI+.15)ta=-Math.PI+.15;
+const da=((ta-q.ang+Math.PI*3)%(Math.PI*2))-Math.PI;q.ang+=clamp(da,-1.6*dt,1.6*dt);
+if(q.cd<=0&&Math.abs(da)<.06){q.cd=4;q.kick=1;q.flash=.12;const a=q.ang,mx=q.x+Math.cos(a)*22,my=q.y-14+Math.sin(a)*22,fuse=Math.hypot(px-q.x,py-(q.y-14))/SP;
+FLAK.push({x:mx,y:my,vx:Math.cos(a)*SP,vy:Math.sin(a)*SP,l:fuse+.05,side:q.side});FL.push({x:mx,y:my,a,l:.12});LGT.push({x:mx,y:my,r:120,c:'#ffd070',l:.25,m:.25});
+for(let i=0;i<14;i++)P.push({x:mx,y:my,vx:Math.cos(a)*(40+Math.random()*90)+(Math.random()-.5)*50,vy:Math.sin(a)*(40+Math.random()*90)+(Math.random()-.5)*50,g:-10,l:1+Math.random(),m:2,s0:2,s1:7,c:'#8a8278',a:.55})}}
+else{const da=((ta-q.ang+Math.PI*3)%(Math.PI*2))-Math.PI;q.ang+=clamp(da,-.5*dt,.5*dt)}}
+for(let i=FLAK.length-1;i>=0;i--){const f=FLAK[i];f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=40*dt;f.l-=dt;let near=false;
+if(f.side==='city'||castleW>0){if(pl.plane&&!plane.dead&&Math.hypot(plane.x-f.x,plane.y-f.y)<20)near=true}if(f.side==='castle')for(const a of AIRC)if(!a.dead&&Math.hypot(a.x-f.x,a.y-f.y)<(a.k==='zep'?40:20))near=true;
+if(f.l<=0||near||tAt(f.x,f.y)===1){flakBurst(f);FLAK.splice(i,1)}}}
+function flakBurst(f){const x=f.x,y=f.y;boom(x,y,.7);LGT.push({x,y,r:150,c:'#ffb060',l:.3,m:.3});
+for(let i=0;i<22;i++){const a=Math.random()*6.283,v=20+Math.random()*60;P.push({x:x+Math.cos(a)*6,y:y+Math.sin(a)*6,vx:Math.cos(a)*v,vy:Math.sin(a)*v-8,g:-6,l:1.8+Math.random()*1.4,m:3.2,s0:3,s1:11,c:i%3?'#2a2624':'#4a4440',a:.7})}
+for(let i=0;i<18;i++){const a=Math.random()*6.283,v=180+Math.random()*260;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:300,l:.2+Math.random()*.3,m:.5,s0:1,s1:1,c:i%2?'#ffd070':'#ffffff',a:1,add:1})}
+const fall=d=>clamp(1-(d-18)/42,0,1);
+if((f.side==='city'||castleW>0)&&pl.plane&&!plane.dead){const k=fall(Math.hypot(plane.x-x,plane.y-y));if(k>0)hurtPlane(+(14*k).toFixed(1))}
+if(f.side==='castle')for(const a of AIRC){if(a.dead)continue;const k=fall(Math.hypot(a.x-x,a.y-y)-(a.k==='zep'?30:0));if(k>0){a.hp-=12*k;a.hit=.12;if(a.hp<=0){killAir(a);msg=a.k==='plane'?'Castle flak downed a police plane':'Castle flak brought down the zeppelin';msgT=2}}}}
+function drawAA(){for(const q of AAG){if(!vis2(q.x,q.y,80))continue;const x=Math.round(q.x-camX),y=Math.round(q.y-camY),cg=q.side==='castle',bd=cg?'#3a4a30':'#3b3d48',bl=cg?'#5a6a48':'#5a5c68';
+// sandbag ring and turntable
+for(let i=0;i<5;i++){R(g,x-21+i*8,y-6,8,6,'#8a7a5a');R(g,x-21+i*8,y-6,8,1,'#a8966e');R(g,x-21+i*8,y-1,8,1,'#5a4e38')}for(let i=0;i<4;i++){R(g,x-17+i*9,y-11,8,5,'#9a8a66');R(g,x-17+i*9,y-11,8,1,'#b8a67e')}
+R(g,x-9,y-15,18,5,bd);R(g,x-9,y-15,18,1,bl);R(g,x-3,y-19,6,5,'#c9973f');R(g,x-2,y-19,4,1,'#f0c860');
+// twin heavy barrels with a brass breech, recoil on fire
+const a=q.ang,ca=Math.cos(a),sa=Math.sin(a),kk=q.kick*5;for(const off of [-2,2]){const ox=-sa*off,oy=ca*off;for(let s2=0;s2<26;s2++){const d=s2-kk,px=Math.round(x+ca*d+ox),py=Math.round(y-15+sa*d+oy);R(g,px,py,2,2,s2>23?'#1a1a1e':s2<6?'#c9973f':bd)}}
+R(g,Math.round(x+ca*6-1),Math.round(y-15+sa*6-1),3,3,'#7a5634');R(g,x-12,y-13,4,4,'#2a2a30');R(g,x+8,y-13,4,4,'#2a2a30');
+if(q.flash>0){const mx=x+ca*28,my=y-15+sa*28;glow(mx,my,22,'#ffe0a0',.9*q.flash/.12);R(g,Math.round(mx)-2,Math.round(my)-2,4,4,'#ffffff')}}
+for(const f of FLAK){const x=f.x-camX,y=f.y-camY;glow(x,y,3,'#ffd890',.5);for(let s2=0;s2<10;s2++){g.globalAlpha=1-s2/10;R(g,Math.round(x-f.vx*s2*.003),Math.round(y-f.vy*s2*.003),2,2,s2<2?'#ffffff':'#ffb050')}g.globalAlpha=1}}
 function killAir(a){a.dead=1;heat=Math.min(100,heat+6);if(a.k==='plane'){boom(a.x,a.y,1.2);planeDebris(a.x,a.y,Math.cos(a.ang)*150,Math.sin(a.ang)*150,POLP,0);DEB.push({x:a.x,y:a.y-6,vx:(Math.random()-.5)*80,vy:-140,r:0,vr:9,img:HATC,ox:6,oy:3,l:12,rest:0});const gy=gAt(a.x);COIN.push({x:a.x,y:Math.min(a.y,gy-14),vy:-60,n:15,l:60,rest:0});a.gone=1;msg='Police plane down';msgT=1.6}else{a.vy=0;boom(a.x,a.y+10,1);msg='The zeppelin is going down!';msgT=2.4}}
 function hitAir(b){for(const a of AIRC){if(a.dead)continue;const dx=b.x-a.x,dy=b.y-a.y;let hit=false;if(a.k==='plane')hit=Math.abs(dx)<20&&Math.abs(dy)<9;else hit=(dx/72)**2+(dy/21)**2<1||(Math.abs(dx)<27&&dy>20&&dy<33);
 if(hit){a.hp-=b.dmg||1;a.hit=.1;sparks(b.x,b.y);heat=Math.min(100,heat+1.5);TX.push({x:b.x,y:b.y-8,s:'-'+(+(b.dmg||1).toFixed(1)),l:.6,c:'#9ad0ff'});if(a.hp<=0)killAir(a);return true}}return false}
@@ -1301,7 +1331,7 @@ for(const s2 of STN){if(!vis(s2.x,s2.y))continue;const o=s2.o;g.globalAlpha=o===
 for(const c of DEB){if(!vis(c.x,c.y))continue;g.globalAlpha=Math.min(1,c.l/2);g.save();g.translate(Math.round(c.x-camX),Math.round(c.y-camY));g.rotate(c.r);g.drawImage(c.img,-c.ox,-c.oy);g.restore();g.globalAlpha=1}
 for(const c of SHL){if(!vis(c.x,c.y))continue;const a=c.l<1?c.l:1;g.globalAlpha=a;const len=c.t===3?3:2,cx=Math.round(c.x-camX),cy=Math.round(c.y-camY),dx=Math.round(Math.cos(c.r)),dy=Math.round(Math.sin(c.r));
 const body=c.t===2?'#c02a2a':'#d8a84a',head=c.t===2?'#e0b050':'#ffe08a';for(let k=0;k<=len;k++)R(g,cx+dx*k,cy+dy*k,1,1,k===len?head:body);if(c.t===3)R(g,cx+dx,cy+dy-(dy?0:1),1,1,'#b88a30');g.globalAlpha=1}
-if(!inside){drawHideoutFX();drawPalaceFX();drawPlaneW()}
+if(!inside){drawHideoutFX();drawPalaceFX();drawAA();drawPlaneW()}
 drawPlayer();if(!inside)drawSwans();
 if(pl.cover){const c=pl.cover,x0=c.side>0?c.ex:c.ex-12;g.drawImage(wc,x0,pl.y-34,12,34,x0-camX,pl.y-34-camY,12,34)}
 if(!inside)for(const c of COPS)if(vis(c.x,c.y,40)&&palVis(c))drawCop(c);if(!inside)for(const c of CG)if(vis(c.x,c.y,40))drawCop(c);
