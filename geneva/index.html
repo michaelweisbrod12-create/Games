@@ -1140,12 +1140,12 @@ const pr=x-24,l=Math.round(6*Math.abs(Math.cos(t*4)));R(g,pr,y+36-l,1,l*2+1,'#5a
 function drawHideoutFX(){if(!vis2(FIRE.x,FIRE.y,60))return;const x=FIRE.x-camX,y=FIRE.y-camY;for(let i=0;i<9;i++){const fh=4+Math.random()*11|0;R(g,x-6+(Math.random()*12|0),y-4-fh,2,fh,['#f8a030','#f8d060','#e05020','#fff0b0'][i%4])}}
 function updHideout(dt,vis){if(vis(FIRE.x,FIRE.y,80)&&Math.random()<dt*14)P.push({x:FIRE.x+(Math.random()-.5)*8,y:FIRE.y-8,vx:(Math.random()-.5)*20,vy:-30-Math.random()*40,g:-8,l:.8+Math.random(),m:1.8,s0:1,s1:1,c:Math.random()<.5?'#ffb040':'#ffe080',a:1,add:1})}
 function airLights(){const p=plane;
-if(!p.dead&&vis2(p.x,p.y,90)){const ha=p.dir>0?-p.pitch:Math.PI+p.pitch,n=loc(22,1);glow(n.x-camX,n.y-camY,9,'#fff0c0',.7);if(0)for(let s=1;s<7;s++)glow(n.x-camX+Math.cos(ha)*s*15,n.y-camY+Math.sin(ha)*s*15,5+s*3,'#fff0c0',.11);
+if(!p.dead&&vis2(p.x,p.y,90)){const ha=p.dir>0?-p.pitch:Math.PI+p.pitch,n=loc(22,1);glow(n.x-camX,n.y-camY,9,'#fff0c0',.7);if(pl.plane)for(let s=1;s<7;s++)glow(n.x-camX+Math.cos(ha)*s*15,n.y-camY+Math.sin(ha)*s*15,5+s*3,'#fff0c0',.11);
 const wt=loc(-14,-15),wn=loc(21,-15);if((t*2|0)%2){glow(wt.x-camX,wt.y-camY,6,'#30ff60',.9);glow(wn.x-camX,wn.y-camY,6,'#ff3030',.9)}const ck=loc(4,-9);glow(ck.x-camX,ck.y-camY,9,'#ffb060',pl.plane?.45:.15);
 if(p.boost){const tl=loc(-44,0);glow(tl.x-camX,tl.y-camY,46,FWC[(t*12|0)%7],.6);glow(tl.x-camX,tl.y-camY,11,'#ffffff',.95)}}
 for(const a of AIRC){if(!vis2(a.x,a.y,160))continue;const bl=(t*3|0)%2;if(a.k==='plane'){glow(a.x-camX,a.y-camY-15,6,bl?'#ff3030':'#3070ff',.9);if(a.dead)glow(a.x-camX,a.y-camY,28,'#ff7020',.6);else{const nx=a.x+Math.cos(a.ang)*24,ny=a.y+Math.sin(a.ang)*24;glow(nx-camX,ny-camY,8,'#fff0c0',.6)}continue}
 const x=a.x-camX,y=a.y-camY,f=a.f;for(let i=0;i<6;i++)glow(x-21+i*8+2,y+26,7,'#ffc860',.45);glow(x-f*64,y-20,7,bl?'#ff3030':'#3070ff',.95);glow(x+f*26,y+28,6,bl?'#3070ff':'#ff3030',.9);
-if(!a.dead){const sx=x+f*25,sy=y+33;glow(sx,sy,10,'#fffbe0',.95);}else glow(x,y,100,'#ff6a20',.55)}
+if(!a.dead){const sx=x+f*25,sy=y+33;glow(sx,sy,10,'#fffbe0',.95);for(let s=14;s<320;s+=12)glow(sx+Math.cos(a.la)*s,sy+Math.sin(a.la)*s,5+s*.17,'#fff2c0',.12*(1-s/340))}else glow(x,y,100,'#ff6a20',.55)}
 {const bx=ROYAL.x-camX,by=ROYAL.y+Math.sin(t*1.1)*1.5-camY;if(vis2(ROYAL.x,ROYAL.y,120)){for(let i=0;i<4;i++)glow(bx-13+i*9,by+35,7,'#ffc860',.5);glow(bx-56,by,6,(t*2|0)%2?'#ff40ff':'#ffd040',.9);glow(bx,by-7,16,'#ffd070',.25)}}
 if(vis2(FIRE.x,FIRE.y,140)){const f=.85+.15*Math.sin(t*13)+.06*Math.sin(t*31);glow(FIRE.x-camX,FIRE.y-camY-8,84,'#ff7a28',.62*f);glow(FIRE.x-camX,FIRE.y-camY-6,18,'#ffe0a0',.8*f);glowE(FIRE.x-camX,FIRE.y-camY,64,8,'#ff8030',.4*f)}
 const ph=(t*10)%(RWL.length+6);for(let i=0;i<RWL.length;i++){const l=RWL[i];if(!vis2(l.x,l.y))continue;const on=Math.abs(i-ph)<1.2;glow(l.x-camX,l.y-camY,on?14:6,on?'#ffe070':'#ff5030',on?.95:.5)}}
@@ -1320,8 +1320,7 @@ else{glow(x,y,60,'#ffc070',.75*k);glow(x,y,20,'#fff2c8',k);glow(x,y,7,'#ffffff',
 const ca=Math.cos(f.a),sa=Math.sin(f.a);for(let s2=1;s2<11;s2++)R(g,Math.round(x+ca*s2),Math.round(y+sa*s2),1,1,'#ffffff');for(let s2=-4;s2<=4;s2++)R(g,Math.round(x-sa*s2+ca*2),Math.round(y+ca*s2+sa*2),1,1,'#fff0c0');
 R(g,0,0,VW,VH,'#3a2410');g.globalAlpha=1}}
 g.imageSmoothingEnabled=false;g.globalCompositeOperation='source-over';
-if(!inside)for(const c of COPS){if(c.dead||c.ko>0||c.vault||!vis(c.x,c.y,320))continue;const fa=c.sn?c.ang:(c.face>0?0:Math.PI),hw=c.sn?.6:.75,len=(c.sn?520:300)*.55,ex=c.x+c.face*3-camX,ey=c.y-21-camY,col=c.hostile?'#ff6a5a':'#f0e8c8';g.globalAlpha=c.hostile?.16:.09;
-for(const a of [fa-hw,fa+hw])for(let s2=8;s2<len;s2+=4){const px=ex+Math.cos(a)*s2,py=ey+Math.sin(a)*s2;if(obsAt(px+camX,py+camY,true)||tAt(px+camX,py+camY)===1)break;R(g,Math.round(px),Math.round(py),1,1,col)}g.globalAlpha=1}
+
 }
 function drawHUD(VW,VH){const HSc=HUDC.width/384;
 // reticle
