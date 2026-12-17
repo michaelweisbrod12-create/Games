@@ -1949,37 +1949,54 @@ for(let i=0;i<4;i++){const w=16-4*i,top=lo-4*(i+1),x=s.up?X0+16-w:X0;R(g,x,top,w
 const px0=s.up?X0-2:X0+18,px1=s.up?X0+18:X0-2,py0=lo-14,py1=hiY-14;for(let i=0;i<=20;i++){const x=Math.round(px0+(px1-px0)*i/20),y=Math.round(py0+(py1-py0)*i/20);R(g,x,y,1,2,'#2a2a30');if(i%5===0)R(g,x,y+1,1,y+13<=lo?Math.max(1,(s.up?lo-4*Math.min(4,i/5+1):lo)-y):12,'#3a3a42')}
 for(const [x,y] of [[px0,py0],[px1,py1]]){R(g,Math.round(x)-1,y-1,3,15,'#2a2a30');R(g,Math.round(x)-1,y-2,3,1,'#c9973f')}}}
 // ---------- the road and the car ----------
-const RD0=12,RD1=305,ROAD=document.createElement('canvas');ROAD.width=(RD1-RD0)*T;ROAD.height=16;{const c=ROAD.getContext('2d'),W=ROAD.width;
-R(c,0,0,W,16,'#2a2622');for(let r=0;r<3;r++){const y=3+r*4;for(let x=((r%2)*4)-4;x<W;x+=8){const v=hsh(x,r,91)%3;R(c,x+1,y,6,3,['#3e3a36','#46423c','#38342f'][v]);R(c,x+1,y,6,1,['#4e4a44','#56524a','#48443e'][v])}}
-R(c,0,0,W,2,'#9a948a');R(c,0,2,W,1,'#5a544c');R(c,0,15,W,1,'#1e1a16');
-for(let tx=RD0;tx<RD1;tx++){if(O(tx,GY)===LADDER){const X=(tx-RD0)*T;R(c,X+2,5,12,7,'#1a1816');R(c,X+3,6,10,5,'#4a4a52');for(let i=0;i<3;i++)R(c,X+4+i*3,7,2,3,'#2a2a30')}if(tx%9===0){const X=(tx-RD0)*T+4;R(c,X,8,8,1,'#8a8270')}}
-R(c,0,2,4,14,'#7a746a');R(c,W-4,2,4,14,'#7a746a')}
-function drawRoad(){if(covA<.05)return;const sx=RD0*T-camX,y=(GY+1)*T-camY;if(sx>VWz||sx+ROAD.width<0)return;g.globalAlpha=covA;g.drawImage(ROAD,Math.round(sx),y);g.globalAlpha=1}
-const CAR={x:142*T,vx:0,dir:1,spin:0,puff:0};const CARY=()=>(GY+1)*T+14;
-const nearCar=()=>!inside&&!inPal&&!pl.car&&!pl.plane&&Math.abs(pl.x-CAR.x)<26&&Math.abs(pl.y-GY*T)<3;
+const RD0=12,RD1=419,RH=14,ROAD=document.createElement('canvas');ROAD.width=(RD1-RD0)*T;ROAD.height=RH;{const c=ROAD.getContext('2d'),W=ROAD.width;
+R(c,0,0,W,RH,'#2a2622');for(let r=0;r<3;r++){const y=2+r*4;for(let x=((r%2)*4)-4;x<W;x+=8){const v=hsh(x,r,91)%3;R(c,x+1,y,6,3,['#3e3a36','#46423c','#38342f'][v]);R(c,x+1,y,6,1,['#4e4a44','#56524a','#48443e'][v])}}
+R(c,0,0,W,1,'#1e1a16');R(c,0,RH-1,W,1,'#1e1a16')}
+// road height: flat in the city, a gentle ramp over the Colline (always at or below the terrace you walk on)
+const RPTS=[[0,0],[306,0],[314,1],[322,2],[332,3],[346,4],[357,4],[367,3],[377,2],[385,1],[392,0],[2000,0]];
+function roadLv(x){const tx=x/T;for(let i=0;i+1<RPTS.length;i++){const [a,ha]=RPTS[i],[b,hb]=RPTS[i+1];if(tx>=a&&tx<=b){const k=(tx-a)/(b-a),e=k*k*(3-2*k);return ha+(hb-ha)*(.35*k+.65*e)}}return 0}
+const roadTop=x=>(GY-roadLv(x))*T+4;
+const LADT=[];for(let tx=RD0;tx<RD1;tx++)if(O(tx,GY)===LADDER)LADT.push(tx);
+function drawRoad(){if(covA<.05)return;g.globalAlpha=covA;const a=Math.max(RD0*T,camX),b=Math.min(RD1*T,camX+VWz);if(b<=a){g.globalAlpha=1;return}
+const H0=305*T,H1=393*T;
+for(const [p,q] of [[a,Math.min(b,H0)],[Math.max(a,H1),b]])if(q>p)g.drawImage(ROAD,p-RD0*T,0,q-p,RH,Math.round(p-camX),GY*T+4-camY,q-p,RH);
+const ha=Math.max(a,H0),hb=Math.min(b,H1),base=GY*T+4+RH-camY;
+for(let wx=ha-(ha%2);wx<hb;wx+=2){const sx=Math.round(wx-camX),y=Math.round(roadTop(wx)-camY);g.drawImage(ROAD,wx-RD0*T,0,2,RH,sx,y,2,RH);const e0=y+RH;if(base>e0){R(g,sx,e0,2,base-e0,'#5a524a');for(let yy=e0+((GY*T-camY-e0)%6+6)%6;yy<base;yy+=6)R(g,sx,yy,2,1,'#3e3832');if(((wx>>3)+((e0+camY)>>3))%2===0)R(g,sx,e0,1,Math.min(5,base-e0),'#6a625a');R(g,sx,e0,2,1,'#1e1a16')}}
+// manhole lids over the sewer ladders
+for(const tx of LADT){const X=tx*T-camX;if(X<-16||X>VWz)continue;if(pl.climb&&Math.abs(pl.x-(tx*T+8))<12)continue;const Y=GY*T-camY;R(g,X+1,Y,14,4,'#2a2a30');R(g,X+1,Y,14,1,'#5a5a64');R(g,X+3,Y+2,10,1,'#3e3e48');R(g,X+2,Y+1,1,1,'#7a7a84');R(g,X+13,Y+1,1,1,'#7a7a84')}
+g.globalAlpha=1}
+const CAR={x:142*T,vx:0,dir:1,spin:0,puff:0,sy:0,sv:0,pa:0,pv:0,pvx:0};
+const nearCar=()=>!inside&&!inPal&&!pl.car&&!pl.plane&&Math.abs(pl.x-CAR.x)<26&&Math.abs(pl.y-(GY-roadLv(CAR.x))*T)<20&&pl.ground;
 function enterCar(){pl.car=true;pl.duck=false;pl.cover=null;pl.vx=0;pl.x=CAR.x;msg='A / D to drive · E to get out';msgT=2}
-function exitCar(){pl.car=false;pl.x=CAR.x-CAR.dir*6;pl.y=GY*T;pl.vx=0;pl.vy=0;pl.ground=true;pl.fallY=null;CAR.vx=0}
-function driveCar(dt,ix,out){if(out||pl.dying>0||inside){exitCar();return}const acc=ix*340,mx2=270;if(ix){CAR.vx+=acc*dt;CAR.dir=ix>0?1:-1}else CAR.vx*=Math.exp(-1.6*dt);if(Math.abs(CAR.vx)<2&&!ix)CAR.vx=0;CAR.vx=clamp(CAR.vx,-mx2,mx2);
-CAR.x+=CAR.vx*dt;const lo=(RD0+2)*T,hi=(RD1-2)*T;if(CAR.x<lo||CAR.x>hi){CAR.x=clamp(CAR.x,lo,hi);CAR.vx=0}CAR.spin+=CAR.vx*dt/6;pl.x=CAR.x;pl.y=GY*T;pl.vx=CAR.vx;pl.vy=0;pl.ground=true;pl.face=CAR.dir;
-CAR.puff-=dt*(1+Math.abs(CAR.vx)/60);if(CAR.puff<=0){CAR.puff=.18;P.push({x:CAR.x-CAR.dir*24,y:CARY()-6,vx:-CAR.dir*20+(Math.random()-.5)*10,vy:-10-Math.random()*8,g:0,l:.7,m:.9,s0:2,s1:5,c:'#8a8680',a:.6})}}
-function drawCar(){const d=CAR.dir,cx=Math.round(CAR.x-camX),by=Math.round(CARY()-camY);if(cx<-60||cx>VWz+60)return;const Q=(lx,y,w,h,col)=>R(g,d>0?cx+lx:cx-lx-w,by+y,w,h,col);
-g.globalAlpha=.35;R(g,cx-22,by-1,44,2,'#000');g.globalAlpha=1;
-// chassis, running board, fenders
+function exitCar(){pl.car=false;pl.x=CAR.x-CAR.dir*6;pl.y=gAt(pl.x);pl.vx=0;pl.vy=0;pl.ground=true;pl.fallY=null;CAR.vx=0}
+function driveCar(dt,ix,out){if(out||pl.dying>0||inside){exitCar();return}const sl=(roadTop(CAR.x+6)-roadTop(CAR.x-6))/12;
+if(ix){CAR.vx+=ix*320*dt;CAR.dir=ix>0?1:-1}else CAR.vx*=Math.exp(-1.5*dt);CAR.vx+=sl*260*dt;if(Math.abs(CAR.vx)<2&&!ix)CAR.vx=0;const mx2=270-Math.abs(sl)*120;CAR.vx=clamp(CAR.vx,-mx2,mx2);
+CAR.x+=CAR.vx*dt;const lo=(RD0+2)*T,hi=(RD1-3)*T;if(CAR.x<lo||CAR.x>hi){CAR.x=clamp(CAR.x,lo,hi);CAR.sv+=Math.abs(CAR.vx)*.08;CAR.vx=0}CAR.spin+=CAR.vx*dt/6;
+pl.x=CAR.x;pl.y=roadTop(CAR.x)-4;pl.vx=CAR.vx;pl.vy=0;pl.ground=true;pl.face=CAR.dir;
+CAR.puff-=dt*(1+Math.abs(CAR.vx)/60);if(CAR.puff<=0){CAR.puff=.18;P.push({x:CAR.x-CAR.dir*24,y:roadTop(CAR.x)+RH-8,vx:-CAR.dir*20+(Math.random()-.5)*10,vy:-10-Math.random()*8,g:0,l:.7,m:.9,s0:2,s1:5,c:'#8a8680',a:.6})}}
+function carPhys(dt){// suspension: body bounce on bumps and slope changes, pitch on throttle and brakes
+const ax=(CAR.vx-CAR.pvx)/Math.max(dt,1e-3);CAR.pvx=CAR.vx;const sp=Math.abs(CAR.vx);
+if(sp>20&&Math.random()<dt*sp/40)CAR.sv+=(Math.random()-.4)*sp*.09;
+const curv=(roadTop(CAR.x+10)+roadTop(CAR.x-10)-2*roadTop(CAR.x))/100;CAR.sv+=curv*sp*sp*dt*.15;
+CAR.sv+=(-70*CAR.sy-5*CAR.sv)*dt;CAR.sy=clamp(CAR.sy+CAR.sv*dt,-3,3);
+CAR.pv+=(-80*CAR.pa-6*CAR.pv-clamp(ax,-600,600)*.016*Math.sign(CAR.dir||1))*dt;CAR.pa=clamp(CAR.pa+CAR.pv*dt,-.12,.12)}
+const CARC=document.createElement('canvas');CARC.width=72;CARC.height=48;const carc=CARC.getContext('2d');carc.imageSmoothingEnabled=false;
+function carBody(){const G0=g;g=carc;carc.clearRect(0,0,72,48);const d=1,cx=36,by=42;const Q=(lx,y,w,h,col)=>R(g,cx+lx,by+y,w,h,col);
 Q(-22,-10,46,4,'#141014');Q(-21,-9,44,2,'#1e1e24');Q(-14,-8,26,2,'#3a3a42');
 for(const wx of [-15,15]){Q(wx-8,-15,16,3,'#141014');Q(wx-7,-14,14,1,'#2a2a32')}
-// hood and brass radiator
 Q(8,-20,14,10,'#141014');Q(9,-19,12,8,'#22222a');Q(9,-19,12,1,'#3a3a46');Q(21,-22,4,12,'#141014');Q(22,-21,2,10,'#d8a84a');Q(22,-21,1,10,'#f0d070');Q(17,-24,2,2,'#c9973f');
-// headlamp
 Q(23,-15,3,3,'#c9973f');Q(24,-14,2,1,'#fff4c0');
-// cab with roof and pillars
 Q(-18,-34,24,24,'#141014');Q(-17,-31,22,21,'#22222a');Q(-19,-35,27,3,'#141014');Q(-18,-34,25,1,'#3a3a46');Q(-17,-31,2,21,'#1a1a20');Q(4,-31,2,21,'#1a1a20');
 Q(-14,-30,9,8,'#6a8a9a');Q(-14,-30,9,2,'#9ab8c4');Q(-3,-30,6,8,'#6a8a9a');Q(-3,-30,6,2,'#9ab8c4');Q(6,-31,1,10,'#c9973f');
-// driver or empty seat
 if(pl.car){Q(-11,-28,6,6,SKINS[LOOK.skin]||'#e8c49a');Q(-12,-33,8,4,HATCOL[LOOK.hatc]||'#3a2a22');Q(-11,-24,7,3,(COATS[LOOK.coat]||COATS[0])[0])}else Q(-12,-25,7,3,'#5a3a22');
 Q(-18,-16,22,1,'#c9973f');Q(-6,-14,3,1,'#c9973f');Q(-22,-14,3,4,'#141014');Q(-22,-13,2,2,'#c02a2a');
-// spoked wheels
-for(const wx of [-15,15]){const X=d>0?cx+wx:cx-wx,Y=by-6;disc(g,X,Y,6,'#141014');disc(g,X,Y,5,'#2a2a30');disc(g,X,Y,4,'#8a6a3a');disc(g,X,Y,3,'#141014');for(let k=0;k<6;k++){const an=CAR.spin*d+k*Math.PI/3;R(g,Math.round(X+Math.cos(an)*2.6),Math.round(Y+Math.sin(an)*2.6),1,1,'#c9a060')}disc(g,X,Y,1,'#c9973f')}}
-function carLights(){if(inside||covA<.5)return;const cx=CAR.x-camX+CAR.dir*25,cy=CARY()-14-camY;if(DAYK<.6||STM.k>.4){glow(cx,cy,10,'#fff0c0',.9);glowE?glowE(cx+CAR.dir*30,cy+2,40,8,'#ffe0a0',.35*(1-DAYK*.5)):0}}
+// leaf springs over each axle
+for(const wx of [-15,15]){Q(wx-5,-7,10,1,'#5a5a64');Q(wx-3,-6,6,1,'#3a3a42')}g=G0}
+function drawCar(){carPhys(1/60);const d=CAR.dir;if(CAR.x-camX<-60||CAR.x-camX>VWz+60)return;const xl=CAR.x-15,xr=CAR.x+15,yl=roadTop(xl)+RH-3,yr=roadTop(xr)+RH-3,a=Math.atan2(yr-yl,xr-xl);
+g.globalAlpha=.35;R(g,Math.round(CAR.x-camX)-22,Math.round((yl+yr)/2-camY)-1,44,2,'#000');g.globalAlpha=1;
+carBody();g.save();g.translate(Math.round(CAR.x-camX),Math.round((yl+yr)/2-6+CAR.sy-camY));g.rotate(a+CAR.pa*d);g.scale(d,1);g.drawImage(CARC,-36,-36);g.restore();
+for(const [wx,wy] of [[xl,yl],[xr,yr]]){const X=Math.round(wx-camX),Y=Math.round(wy-6-camY);disc(g,X,Y,6,'#141014');disc(g,X,Y,5,'#2a2a30');disc(g,X,Y,4,'#8a6a3a');disc(g,X,Y,3,'#141014');for(let k=0;k<6;k++){const an=CAR.spin+k*Math.PI/3;R(g,Math.round(X+Math.cos(an)*2.6),Math.round(Y+Math.sin(an)*2.6),1,1,'#c9a060')}disc(g,X,Y,1,'#c9973f')}}
+function carLights(){if(inside||covA<.5)return;const cx=CAR.x-camX+CAR.dir*25,cy=roadTop(CAR.x)+RH-20+CAR.sy-camY;if(DAYK<.6||STM.k>.4){glow(cx,cy,10,'#fff0c0',.9);glowE(cx+CAR.dir*30,cy+2,40,8,'#ffe0a0',.35*(1-DAYK*.5))}}
 
 function fit(){let s=Math.min(innerWidth/VW,innerHeight/VH);if(SET.pixel&&s>=1)s=Math.floor(s);s=Math.max(.5,s);cv.style.width=VW*s+'px';cv.style.height=VH*s+'px';for(const q of [WFX,HUDC]){q.style.width=cv.style.width;q.style.height=cv.style.height}const dp=Math.min(2,devicePixelRatio||1),ww=Math.max(VW*2,Math.min(1920,Math.round(VW*s*dp)));if(WFX.width!==ww){WFX.width=ww;WFX.height=Math.round(ww*VH/VW)}const hw=Math.round(VW*hudS),hh=Math.round(VH*hudS);if(HUDC.width!==hw||HUDC.height!==hh){HUDC.width=hw;HUDC.height=hh;hudg.imageSmoothingEnabled=false}}
 addEventListener('resize',fit);fit();
