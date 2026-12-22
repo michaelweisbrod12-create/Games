@@ -418,7 +418,7 @@ const DKX=i=>AE0*T+127+i*78,airOut=()=>plane.x>OW*T&&!plane.dead&&!plane.sink,in
 function nearDesk(){if(curSec!==13||inside||pl.plane||!pl.ground||Math.abs(pl.y-GY*T)>4)return null;for(let i=0;i<3;i++)if(Math.abs(pl.x-DKX(i))<37)return AECL[i];return null}
 function openDesk(c){const ids=Object.keys(AESLOT).sort((a,b)=>OWNED.has(b)-OWNED.has(a)||AESLOT[a]-AESLOT[b]);mdown=false;shopOpen={desk:1,c,ids,sel:Math.max(0,ids.indexOf(PTYPE)),tabs:['desk'],tab:0,mx,my}}
 function deskPick(i){const S=shopOpen,k=S.ids[i];if(!k)return;S.sel=i;const q=PTYPES[k],n=bayNo(k);
-if(!OWNED.has(k)){S.say='That one is not yours yet. The aviation counter in town sells it.';return}
+if(!OWNED.has(k)){S.say='That one is not yours yet. The Intendance in Chillon castle sells it.';return}
 if(k===PTYPE&&inBay()){S.say='Your '+q.n+' is already waiting in bay '+n+'.';return}
 PTYPE=k;resetPlane();const x=aeBay(AESLOT[k]);Object.assign(plane,{x,gx:x+10,ap:1});shopOpen=null;prevUse=prevJump=true;TX.push({x:S.c.x+4,y:GY*T-62,s:'BAY '+n+', GOOD FLIGHT!',l:2.2,c:'#8ff0ff'});msg='Checked in: '+q.n+' waits in the hangar, bay '+n;msgT=3.4}
 const DKR={x:42,y:14,w:300,h:188},dkRow=i=>DKR.y+34+i*22;
