@@ -866,7 +866,7 @@ if(gp){const ax=gp.axes[0]||0,sg=ax>.5?1:ax<-.5?-1:0;if(sg&&sg!==pl.lsg){tap=tru
 if(tap)pl.arrest-=.075;pl.arrest+=dt*.2*(1+.5*arrestCount);c.face=pl.x>=c.x?1:-1;c.x=pl.x-c.face*11;
 if(pl.arrest>=1)arrested();else if(pl.arrest<=0)breakFree();ix=0;jump=false;fire=false;use=false;up=false;down=false;duck=false;pl.vx=0}}
 const coverHeld=rdown&&!pl.detained&&!pl.plane||!!(gp&&gp.buttons[6]&&gp.buttons[6].value>.4);pl.near=null;
-if(!inside&&!pl.climb&&Math.abs(pl.y-GY*T)<2){let best=22;for(const b of B)for(const [ex,side] of [[b.x*T,1],[(b.x+b.w)*T,-1]]){const d=Math.abs(pl.x-ex);if(d<best){best=d;pl.near={ex,side}}}{const sd=Math.cos(pl.ang)>=0?1:-1;let bd=pl.near?Math.abs(pl.x-pl.near.ex):999;for(const o of OBS){const ex=sd>0?o.x0:o.x1,d=Math.abs(pl.x-(ex-sd*3));if(d<56&&d<bd){bd=d;pl.near={ex,side:sd,ob:o}}}}}
+if(!inside&&!pl.climb&&Math.abs(pl.y-GY*T)<2){{const sd=Math.cos(pl.ang)>=0?1:-1;let bd=999;for(const o of OBS){const ex=sd>0?o.x0:o.x1,d=Math.abs(pl.x-(ex-sd*3));if(d<56&&d<bd){bd=d;pl.near={ex,side:sd,ob:o}}}}}
 if(coverHeld&&!inside&&!(pl.ko>0)&&(pl.cover||pl.near)){if(!pl.cover){pl.cover=pl.near;puff(pl.x,pl.y-4,4,'#a8a098',30)}ix=0;jump=false;fire=false;up=false;down=false;use=false;pl.vx=0;pl.x=pl.cover.ex-pl.cover.side*(pl.cover.ob?3:2)}else pl.cover=null;if(pl.cover&&pl.cover.ob&&!OBS.includes(pl.cover.ob))pl.cover=null;
 // doors (press, not hold)
 let usedDoor=false;if(use&&!prevUse){const nv=nearVendor(),nc=nearCounter();if(nearPlane()){boardPlane();usedDoor=true}else if(nearParked()){takeParked(nearParked());usedDoor=true}else if(nc){usedDoor=true;mdown=false;if(nc.kp&&nc.kp.angry>0){msg='Get out, thief!';msgT=1.5}else openShop(nc)}else if(nearCar()){enterCar();usedDoor=true}else if(aptUse()){usedDoor=true;mdown=false}else if(nearBench()){openWS();usedDoor=true}else if(nearChest()){chestOpen=true;usedDoor=true;mdown=false}else if(nv){usedDoor=true;mdown=false;if(nv.angry>0){msg='Get out, thief!';msgT=1.5}else shopOpen=nv}else usedDoor=useDoor()}prevUse=use;
@@ -1729,7 +1729,6 @@ for(const c of SHL){if(!vis(c.x,c.y))continue;const a=c.l<1?c.l:1;g.globalAlpha=
 const body=c.t===2?'#c02a2a':'#d8a84a',head=c.t===2?'#e0b050':'#ffe08a';for(let k=0;k<=len;k++)R(g,cx+dx*k,cy+dy*k,1,1,k===len?head:body);if(c.t===3)R(g,cx+dx,cy+dy-(dy?0:1),1,1,'#b88a30');g.globalAlpha=1}
 if(!inside){drawShips();drawHideoutFX();drawPalaceFX();drawAA();drawParked();drawPlaneW()}
 drawPick();drawPlayer();if(!inside){const cv2=coverObs();for(const o of OBS)if(o.x1>camX-60&&o.x0<camX+VW+60){if(o===cv2&&!pl.cover)g.globalAlpha=.72;drawObs(o);g.globalAlpha=1}}drawFishLine();if(!inside)drawSwans();
-if(pl.cover&&!pl.cover.ob){const c=pl.cover,x0=c.side>0?c.ex:c.ex-12;g.drawImage(wc,x0,pl.y-34,12,34,x0-camX,pl.y-34-camY,12,34)}
 if(!inside)for(const c of COPS)if(vis(c.x,c.y,40)&&palVis(c))drawCop(c);if(!inside)for(const c of CG)if(vis(c.x,c.y,40))drawCop(c);
 if(!inside)for(const a of AIRC)if(vis(a.x,a.y,160))drawAirc(a);
 if(!inside)drawCar();
