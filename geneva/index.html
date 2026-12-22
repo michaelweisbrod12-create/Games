@@ -146,7 +146,7 @@ f:{n:'Fuel tank',tn:['standard','Large tank','Touring tank','Endurance tank'],m:
 Object.assign(UPG,{a:{n:'Body',tn:['standard','Steel braces','Roll cage','Carbon safety cell'],m:[0,15,35,60],pc:['+15','+20','+25'],kg:[0,45,95,60],pr:[900,2400,6000],d:'KM/H, LESS DAMAGE'},
 s:{n:'Seatbelt',tn:['lap belt','3-point belt','Sport harness','6-point harness'],m:[0,15,35,60],pc:['+15','+20','+25'],kg:[0,1,3,5],pr:[300,1000,2800],d:'KM/H BEFORE YOU FLY OUT'}});
 // how fast a hit has to be to throw you out: 75 km/h in every car as it is sold, more only with parts
-const ejKmh=c=>75+UPG.a.m[c.up.a||0]+UPG.s.m[c.up.s||0];
+const ejKmh=c=>90+UPG.a.m[c.up.a||0]+UPG.s.m[c.up.s||0];
 const carHpMax=c=>Math.round(CARM[c.id].hp*(1-.6*(c.wr||0)));
 // d = damage that a repair takes out, w = damage that stays
 function carCond(c){const d=clamp(1-(c.hp??1e9)/carHpMax(c),0,1),w=c.wr||0;return{d,w,acc:1-.24*d-.45*w,top:1-.12*d-.24*w,brk:1-.2*d-.4*w,grip:1-.12*d-.25*w}}
@@ -843,6 +843,7 @@ for(let i=3;i<SEC.length;i++){wTo(SEC[i].x0);groundFill(SEC[i].x0,SEC[i].x1,GY+1
 for(const [i,k] of [[4,'slum'],[5,'slum'],[6,'town'],[7,'town'],[8,'town'],[9,'villa']]){const q=QUAYS.find(z=>z[0]===i);pave(SEC[i].x0,q?SEC[i].x0+q[1]:SEC[i].x1,k);southRoofs(SEC[i].x0,q?SEC[i].x0+q[1]-1:SEC[i].x1,GY*T+24,k)}southRoofs(SEC[3].x0,PIT0-1,GY*T+48+SWK,'slum');
 // jetties: planks, posts and a last lamp
 for(const [s,a,b] of QUAYS){wTo(SEC[s].x0);const X0=(SEC[s].x0+a)*T,X1=(SEC[s].x0+b)*T;for(let x=X0;x<X1;x+=44){R(m,x+8,G+8,5,72,'#2c2438');R(m,x+8,G+8,1,72,'#4a4058');R(m,x+7,G-9,7,9,'#3a3048');R(m,x+7,G-10,7,1,'#6a5c80')}for(let x=X0;x<X1;x+=6)R(m,x,G+1,1,4,'#1c1a2c');lampAt(SEC[s].x0+b-3,'#38e8ff')}
+mTo(1);
 // ----- Les Pâquis
 let p=SEC[3].x0;endWall(p,p+6,150);for(let i=0;i<9;i++){const x=(p+5)*T+i*9,h=26-i*2.6|0;R(m,x,G-h,12,h,['#3a3040','#2c2434','#443444'][i%3]);R(m,x,G-h,12,1,'#5a4a5c')}graffiti((p+1)*T,G-60,9,1);
 alleyUp(p+53,120,'slum','PLACE CORNAVIN','#38e8ff');drum(p+28.3);
@@ -1985,6 +1986,7 @@ const gAt=px=>TOPY[clamp(Math.floor(px/T),0,MW-1)];
 const vis2=(x,y,mg=40)=>x>camX-mg&&x<camX+VWz+mg&&y>camY-mg&&y<camY+VHz+mg;
 const angD=(a,b)=>((a-b)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
 const ZB=document.createElement('canvas');ZB.width=Math.ceil(VW*2.25);ZB.height=Math.ceil(VH*2.25);const zbc=ZB.getContext('2d');zbc.imageSmoothingEnabled=false;
+const WB=document.createElement('canvas');WB.width=ZB.width*2;WB.height=ZB.height*2;const wbx=WB.getContext('2d');let WN=2,WQ=2;
 const PLP0={};const PTYPES={
 moi:{n:'Moineau Trainer',d:'Slow, patient, forgiving',hp:300,T0:42,max:340,vs:160,H0:1600,sp:2.2,turn:1.8,dmg:14,guns:1,price:12000,pal:PLP0,opt:{trn:1}},
 bat:{n:'Chauve-Souris',d:'Stealth fighter, twin rockets',hp:400,T0:235,max:620,vs:168,H0:4800,sp:.7,turn:2.6,dmg:20,guns:1,price:480000,pal:'PLP',opt:{bat:1,rockets:1}},
@@ -2506,7 +2508,7 @@ for(let i=0;i<8;i++){const an=-rot*1.6+i*Math.PI/4;R(g,Math.round(cx+28+Math.cos
 txt(S.n.toUpperCase(),cx,cy+30,'#8ff0ff','center');txt(LOAD.hd||(LOAD.to>LOAD.from?'heading east':'heading west'),cx,cy+42,'#5c5f80','center');R(g,cx-60,cy+56,120,4,'#151622');R(g,cx-60,cy+56,Math.round(120*Math.min(1,q/1.3)),4,'#7a5cff');
 for(let i=0;i<5;i++){const u=(q*.8+i/5)%1;g.globalAlpha=(1-u)*.35*a;disc(g,Math.round(cx-2+Math.sin(i*2+q)*6),Math.round(cy-18-u*40),Math.round(2+u*6),'#5f6284')}}
 g.globalAlpha=1;g.restore()}
-function draw(){if(Math.abs(zoom-1)>.001){const G0=g;g=zbc;drawWorld(VWz,VHz);g=G0;g.imageSmoothingEnabled=zoom>1;g.drawImage(ZB,0,0,VWz,VHz,0,0,VW,VH);g.imageSmoothingEnabled=false}else drawWorld(VW,VH);{const G0=g;g=hudg;g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.clearRect(0,0,HUDC.width,HUDC.height);drawHUD(HUDC.width,HUDC.height);drawLoad(HUDC.width,HUDC.height);g=G0}drawWaterFX()}
+function draw(){const z1=Math.abs(zoom-1)<=.001,W=z1?VW:VWz,H=z1?VH:VHz,G0=g;WN=zoom>1.3?WQ:zoom<.8?Math.min(4,Math.floor(768/W)):1;g=wbx;g.setTransform(WN,0,0,WN,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;drawWorld(W,H);g.setTransform(1,0,0,1,0,0);g=G0;g.imageSmoothingEnabled=cv.width/(W*WN)<1.7;g.drawImage(WB,0,0,W*WN,H*WN,0,0,cv.width,cv.height);g.imageSmoothingEnabled=false;{const G0=g;g=hudg;g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.clearRect(0,0,HUDC.width,HUDC.height);drawHUD(HUDC.width,HUDC.height);drawLoad(HUDC.width,HUDC.height);g=G0}drawWaterFX()}
 function skyDark(VW,VH){if(camY>-SKYUP)return;for(let y=0;y<VH;y+=6){const a=clamp((-(y+camY)-SKYUP)/9000,0,1);if(a<=0)break;g.globalAlpha=Math.min(.93,a*1.15);R(g,0,y,VW,6,'#04040f')}g.globalAlpha=1;const n=clamp((-camY-4200)/4000,0,1);if(n>0)for(let i=0;i<120;i++){const x=((hsh(i,5,77)%1700-camX*.01)%VW+VW)%VW|0,y=hsh(i,6,77)%(VH*.7|0);g.globalAlpha=n*(Math.sin(t*1.9+i*2.1)>-.3?.95:.4);R(g,x,y,1,1,i%4?'#ffffff':'#ffe8c0')}g.globalAlpha=1}
 // ---------- the high sky ----------
 // Clouds come from a grid over the whole sky, so they are always in the same place (they only drift). Some you pass behind, most you fly right through.
@@ -3821,8 +3823,8 @@ else if(k.t>.5){c.tk=null;c.back=car}return true}
 return false}
 
 // ---------- a bad wreck: out through the windshield, a hard landing, then a three second crawl ----------
-// EJV: 75 km/h in px/s. Hitting something at that speed or more throws the driver.
-const EJV=167,ejV=()=>ejKmh(MYC())/KPH;let SHK=0;
+// EJV: 90 km/h in px/s for the base car (see ejKmh). Hitting something at that speed or more throws the driver.
+const EJV=200,ejV=()=>ejKmh(MYC())/KPH;let SHK=0;
 const EJP={fly:[0,1.3,-.55,-1.2,.35,-1.55,.5,1.5,.25,1.1,.4],lie:[0,1.5,-.12,-1.5,.12,-1.62,.3,.95,.9,-.5,.5]};
 function ejPose(o){const e=o.ej;if(e.ph==='fly')return[EJP.fly,16];if(e.ph==='slide'||e.ph==='lie')return[EJP.lie,18];
 if(e.ph==='up'){const k=clamp(e.t/.8,0,1),q=POSE.crouch.slice();return[k<.55?q:POSE.stand,7]}
@@ -4423,7 +4425,7 @@ function updPick(){if(pl.plane||pl.car||pl.dying>0)return;for(const q of PICK)if
 function drawPick(){for(const q of PICK){if(!pickOn(q)||!vis2(q.x,q.y,40))continue;const x=Math.round(q.x-camX),y=Math.round(q.y-camY),ic=armIcon(q.a,q.s),b=Math.round(Math.sin(t*2.2)*2);R(g,x-9,y-3,18,3,'#07070f');R(g,x-8,y-3,16,1,ARMCOL[q.a]);g.drawImage(ic,x-(ic.width>>1),y-14-(ic.height>>1)+b)}}
 function pickLights(){for(const q of PICK){if(!pickOn(q)||!vis2(q.x,q.y,60)||(q.ug&&covA>.5))continue;const x=q.x-camX,y=q.y-camY,c=ARMCOL[q.a];glow(x,y-14,30,c,.55+.15*Math.sin(t*3));glowE(x,y-2,20,6,c,.8);for(let i=0;i<5;i++){const u=(t*.6+i/5)%1;g.globalAlpha=(1-u)*.8;R(g,Math.round(x+Math.sin(i*2.4)*8),Math.round(y-4-u*30),1,2,c)}g.globalAlpha=1}}
 
-function fit(){let s=Math.min(innerWidth/VW,innerHeight/VH);if(SET.pixel&&s>=1)s=Math.floor(s);s=Math.max(.5,s);cv.style.width=VW*s+'px';cv.style.height=VH*s+'px';for(const q of [WFX,HUDC]){q.style.width=cv.style.width;q.style.height=cv.style.height}const dp=Math.min(2,devicePixelRatio||1),ww=Math.max(VW*2,Math.min(1920,Math.round(VW*s*dp)));if(WFX.width!==ww){WFX.width=ww;WFX.height=Math.round(ww*VH/VW)}const hw=Math.round(VW*hudS),hh=Math.round(VH*hudS);if(HUDC.width!==hw||HUDC.height!==hh){HUDC.width=hw;HUDC.height=hh;hudg.imageSmoothingEnabled=false}}
+function fit(){let s=Math.min(innerWidth/VW,innerHeight/VH);if(SET.pixel&&s>=1)s=Math.floor(s);s=Math.max(.5,s);cv.style.width=VW*s+'px';cv.style.height=VH*s+'px';for(const q of [WFX,HUDC]){q.style.width=cv.style.width;q.style.height=cv.style.height}const dp=Math.min(2,devicePixelRatio||1),ww=Math.max(VW*2,Math.min(1920,Math.round(VW*s*dp)));if(cv.width!==ww){cv.width=ww;cv.height=Math.round(ww*VH/VW)}if(WFX.width!==ww){WFX.width=ww;WFX.height=Math.round(ww*VH/VW)}const hw=Math.round(VW*hudS),hh=Math.round(VH*hudS);if(HUDC.width!==hw||HUDC.height!==hh){HUDC.width=hw;HUDC.height=hh;hudg.imageSmoothingEnabled=false}}
 addEventListener('resize',fit);fit();
 // ---------- dev mode tools, top right: start over, and a list of places to jump to ----------
 const DEV0={HB:JSON.stringify(HB),CS:JSON.stringify(CS)},DVB=[];let dvOpen=false,dvSure=0;
@@ -4441,8 +4443,8 @@ function dvBtn(x,y,w,h,s,f,o={}){DVB.push({x,y,w,h,f});const k=HUDC.width/384,hv
 function drawDev(W,H){DVB.length=0;if(!SET.dev||paused||shopOpen||wsOpen||chestOpen||aptUI||LOAD)return;g.font='8px "Press Start 2P", monospace';const s='DAY '+DAY+'  00:00',cw=g.measureText(s).width+26|0,X=W-cw-8,sure=dvSure>t;dvBtn(X-84,4,84,14,dvOpen?'Go to -':'Go to +',()=>{dvOpen=!dvOpen},{on:dvOpen});dvBtn(X-84-64,4,60,14,sure?'Sure?':'Reset',dvReset,{red:1,on:sure,c:sure?'#ffd040':'#ff8a9a'});
 if(dvOpen){const L=DVL(),n=Math.ceil(L.length/2),w=162,x0=Math.max(4,Math.min(W-2*w-6,X-2*w));L.forEach((q,i)=>dvBtn(x0+(i/n|0)*(w+2),20+(i%n)*15,w,14,q[0],()=>dvGo(q),{l:1}))}}
 function dvClick(e){if(!SET.dev||!DVB.length||e.button===2)return false;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*HUDC.width,y=(e.clientY-r.top)/r.height*HUDC.height;for(const b of [...DVB].reverse())if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h){b.f();return true}if(dvOpen){dvOpen=false;return true}return false}
-let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(frame)}
+let last=performance.now(),slowT=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;slowT=Math.max(0,slowT+(dt>.0215?dt:-dt*2));if(slowT>2.5){slowT=0;if(WN>1&&zoom>1.3)WQ=1}update(dt);draw();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 }
 </script>
