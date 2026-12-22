@@ -1501,7 +1501,7 @@ addEventListener('keydown',e=>{K[e.code]=1;if(e.ctrlKey&&/^(Key[ADEFQRSW]|Digit\
 addEventListener('keyup',e=>{K[e.code]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;mdown=false;rdown=false});
 cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect(),ox0=mx,oy0=my;mx=(e.clientX-r.left)/r.width*VW;my=(e.clientY-r.top)/r.height*VH;mMove+=Math.hypot(mx-ox0,my-oy0);aimMode='mouse'});
-cv.addEventListener('mousedown',e=>{if(paused){menuClick(e);e.preventDefault();return}if(aptUI){const r=cv.getBoundingClientRect();uiClick((e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH);e.preventDefault();return}if(wsOpen){const r=cv.getBoundingClientRect();wsClick(wsHit((e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH));e.preventDefault();return}if(shopOpen){const r=cv.getBoundingClientRect();shopClick(shopHit((e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH));e.preventDefault();return}if(chestOpen){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*VW,y=(e.clientY-r.top)/r.height*VH,h=chestHit(x,y);if(h==='close')closeChest();else if(h)clickSlot(h.A,h.i,e.shiftKey);e.preventDefault();return}if(e.button===2)rdown=true;else mdown=true;aimMode='mouse';cv.focus();e.preventDefault()});
+cv.addEventListener('mousedown',e=>{if(paused){menuClick(e);e.preventDefault();return}if(dvClick(e)){e.preventDefault();return}if(aptUI){const r=cv.getBoundingClientRect();uiClick((e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH);e.preventDefault();return}if(wsOpen){const r=cv.getBoundingClientRect();wsClick(wsHit((e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH));e.preventDefault();return}if(shopOpen){const r=cv.getBoundingClientRect();shopClick(shopHit((e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH));e.preventDefault();return}if(chestOpen){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*VW,y=(e.clientY-r.top)/r.height*VH,h=chestHit(x,y);if(h==='close')closeChest();else if(h)clickSlot(h.A,h.i,e.shiftKey);e.preventDefault();return}if(e.button===2)rdown=true;else mdown=true;aimMode='mouse';cv.focus();e.preventDefault()});
 addEventListener('mouseup',e=>{if(e.button===2)rdown=false;else mdown=false});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(pl.car&&!paused&&!chestOpen&&!shopOpen)setCarSpeed(CSET+(e.deltaY>0?-5:5));else if(!chestOpen)sel=(sel+(e.deltaY>0?1:-1)+9)%9},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1914,7 +1914,7 @@ let paused=false,menuPg='main',menuSel=0;const SET={hud:'medium',pixel:false,dev
 try{Object.assign(SET,JSON.parse(localStorage.getItem('geneva.settings')||'{}'))}catch(e){}
 const HUDSZ={small:2.6,medium:2,large:1.5};let hudS=HUDSZ[SET.hud]||2;
 // dev mode: endless jetpack fuel, ammo and gold; your own gold comes back when it is switched off
-function setDev(on){if(on)realGold=gold;else gold=realGold;SET.dev=on;saveSet();devTick()}
+function setDev(on){dvOpen=false;if(on)realGold=gold;else gold=realGold;SET.dev=on;saveSet();devTick()}
 const goldTxt=()=>SET.dev?'Infinite gold':num(gold)+' gold';
 function devTick(){if(!SET.dev)return;gold=999999;pl.fuel=FUEL;for(const q of HB)if(q&&WEAP[q.id].mag)q.mag=magCap(q)}
 function saveSet(){try{localStorage.setItem('geneva.settings',JSON.stringify(SET))}catch(e){}}
@@ -2730,7 +2730,7 @@ for(const p of TX){g.globalAlpha=Math.min(1,p.l*2);txt(p.s,Math.round((p.x-camX)
 if(pl.hurt>0){g.globalAlpha=pl.hurt*.6;R(g,0,0,VW,VH,'#3f2e67');g.globalAlpha=1}
 if(msgT>0){g.globalAlpha=Math.min(1,msgT);g.font='8px "Press Start 2P", monospace';const w3=g.measureText(msg).width+16|0;panel((VW-w3)/2|0,90,w3,18);txt(msg,VW/2|0,95,'#8ff0ff','center');g.globalAlpha=1}
 if(prompt){const w2=g.measureText(prompt).width+16|0;const rd=pl.car||pl.plane,pc=rd?Math.min(VW/2,VW-236-w2/2)|0:VW/2|0,py=VH-(rd?58:50);panel(pc-(w2>>1),py,w2,16);txt(prompt,pc,py+4,'#e6ecff','center')}
-if(toast>0&&!paused){g.globalAlpha=Math.min(1,toast);panel(VW/2-110,48,220,30);txt('GENEVA',VW/2,53,'#8ff0ff','center');txt('Esc: menu and controls',VW/2,65,'#e6ecff','center');g.globalAlpha=1}
+drawDev(VW,VH);if(toast>0&&!paused){g.globalAlpha=Math.min(1,toast);panel(VW/2-110,48,220,30);txt('GENEVA',VW/2,53,'#8ff0ff','center');txt('Esc: menu and controls',VW/2,65,'#e6ecff','center');g.globalAlpha=1}
 if(pl.detained){const w=120,x0=VW/2-60,y0=40;R(g,x0-2,y0-2,w+4,10,'#141014');R(g,x0,y0,Math.round(w*clamp(pl.arrest,0,1)),6,'#0cc7e4');R(g,x0,y0,Math.round(w*clamp(pl.arrest,0,1)),1,'#83e4fc');txt('MASH  A / D',VW/2,y0+12,(t*6|0)%2?'#ffffff':'#8ff0ff','center')}
 drawHeatHUD(VW);
 for(let i=0;i<HB.length;i++){const hx2=6+i*24,hy2=VH-26;panel(hx2,hy2,22,22);if(i===sel){R(g,hx2,hy2,22,2,'#38e8ff');R(g,hx2,hy2+20,22,2,'#38e8ff');R(g,hx2,hy2,2,22,'#38e8ff');R(g,hx2+20,hy2,2,22,'#38e8ff')}
@@ -4420,6 +4420,22 @@ function pickLights(){for(const q of PICK){if(!pickOn(q)||!vis2(q.x,q.y,60)||(q.
 
 function fit(){let s=Math.min(innerWidth/VW,innerHeight/VH);if(SET.pixel&&s>=1)s=Math.floor(s);s=Math.max(.5,s);cv.style.width=VW*s+'px';cv.style.height=VH*s+'px';for(const q of [WFX,HUDC]){q.style.width=cv.style.width;q.style.height=cv.style.height}const dp=Math.min(2,devicePixelRatio||1),ww=Math.max(VW*2,Math.min(1920,Math.round(VW*s*dp)));if(WFX.width!==ww){WFX.width=ww;WFX.height=Math.round(ww*VH/VW)}const hw=Math.round(VW*hudS),hh=Math.round(VH*hudS);if(HUDC.width!==hw||HUDC.height!==hh){HUDC.width=hw;HUDC.height=hh;hudg.imageSmoothingEnabled=false}}
 addEventListener('resize',fit);fit();
+// ---------- dev mode tools, top right: start over, and a list of places to jump to ----------
+const DEV0={HB:JSON.stringify(HB),CS:JSON.stringify(CS)},DVB=[];let dvOpen=false,dvSure=0;
+const DVL=()=>[['Your flat',0,0,()=>spawnApt()],['Pâquis, garage',3,HMX+16-SEC[3].x0],['Old town, stores',0,20],['Palais Royal',0,209],['Port',0,401],['Rue de Berne',4,60],['Ruelle du Fond',5,60],['Casino',6,82],['Rue de Lausanne',7,20],['Cornavin station',8,128],['Cologny villas',9,34],['Car dealer',10,100],['Workshop, tow yard',11,60],['Parking lot',12,60],['Airport',13,(AE0*T+44)/T-SEC[13].x0],['Chillon castle',2,999-SEC[2].x0],['Chillon airfield',2,HANG/T-SEC[2].x0-3],['Lake shore, east',2,8]];
+// everything a jump has to leave behind: fights, shots, open windows, doors half way through
+function dvClear(){dvOpen=false;shopOpen=null;wsOpen=false;chestOpen=false;aptUI=null;FILL=null;LOAD=null;AT=null;FS=null;inPal=false;wanted=false;heat=0;unseen=0;arrestW=false;clearPolice();for(const a of [BUL,EB,SHL,DEB,FL,LGT,P,RIB,AIRC,FLAK])a.length=0;Object.assign(pl,{hp:MAXHP,ko:0,dying:0,limp:0,slow:0,swim:0,climb:false,glide:false,detained:null,dr:null,dc:null,ga:null,gw:0,aw:0,u:0,dzA:null,fallY:null,vx:0,vy:0,duck:false,slide:0,ej:null,wk:null})}
+function dvGo([n,s,x,f]){const drv=pl.car&&!pl.trn&&!CAR.dead&&!f&&hasRoad(s);dvClear();pl.trn=null;if(pl.plane){pl.plane=false;resetPlane()}if(pl.car&&!drv){pl.car=false;parkCar()}
+if(f)f();else{inside=null;curSec=s;const X=(SEC[s].x0+x)*T+8;if(drv){Object.assign(CAR,{gar:0,x:X,ly:laneY(2),lane:2,dir:1,turn:1,vx:0,vl:0,w:null,yw:null,perp:0,ut:null});pl.x=X;pl.dz=0}else{placeIn(X,gAt(X));pl.dz=9}camX=Math.round(clamp(X-VWz/2,SEC[s].x0*T,SEC[s].x1*T-VWz))}fade=1;pl.grace=5;msg=n;msgT=1.6}
+// back to the very start: money, cars, planes, parts, armor, looks, bag, chest, clock
+function dvReset(){if(!(dvSure>t)){dvSure=t+2.5;return}dvSure=0;if(pl.car)pl.car=false;pl.trn=null;pl.plane=false;dvClear();CARS=[newCar('grillon')];CUR=0;SPOTS=1;mkAptAgain();applyCar(true);TRK=null;TWS=null;WARR=0;for(const k in GPRE)delete GPRE[k];
+for(const k in PTYPES){Object.assign(PUP[k],{t:0,l:0,g:0,b:0,w:0,f:0});PFO[k]=0;PFU[k]=PTYPES[k].tank}OWNED.clear();OWNED.add('moi');OWNED.add('hov');PTYPE='moi';
+OWNA.clear();for(const s of ARMS)GEAR[s]=null;for(const k in LOOK)LOOK[k]=0;saveLook();saveArm();HB=JSON.parse(DEV0.HB);CS=JSON.parse(DEV0.CS);sel=0;held=null;CREEL.length=0;COIN.length=0;realGold=40;TOD=19.6;DAY=1;STM.on=STM.k=0;STM.cd=200;CIV.forEach(resetCiv);respawn();parkCar();CAR.hp=CAR.max;savePlanes();saveCars();
+msg='Everything is back to the start';msgT=2.6}
+function dvBtn(x,y,w,h,s,f,o={}){DVB.push({x,y,w,h,f});const k=HUDC.width/384,hv=mx*k>=x&&mx*k<x+w&&my*k>=y&&my*k<y+h;panel(x,y,w,h);if(hv||o.on)R(g,x+1,y+1,w-2,h-2,o.red?'#7a1c30':'#3c34a0');txt(s,x+(o.l?6:w>>1),y+((h-7)>>1),o.c||'#e6ecff',o.l?'left':'center')}
+function drawDev(W,H){DVB.length=0;if(!SET.dev||paused||shopOpen||wsOpen||chestOpen||aptUI||LOAD)return;g.font='8px "Press Start 2P", monospace';const s='DAY '+DAY+'  00:00',cw=g.measureText(s).width+26|0,X=W-cw-8,sure=dvSure>t;dvBtn(X-84,4,84,14,dvOpen?'Go to -':'Go to +',()=>{dvOpen=!dvOpen},{on:dvOpen});dvBtn(X-84-64,4,60,14,sure?'Sure?':'Reset',dvReset,{red:1,on:sure,c:sure?'#ffd040':'#ff8a9a'});
+if(dvOpen){const L=DVL(),n=Math.ceil(L.length/2),w=162,x0=Math.max(4,Math.min(W-2*w-6,X-2*w));L.forEach((q,i)=>dvBtn(x0+(i/n|0)*(w+2),20+(i%n)*15,w,14,q[0],()=>dvGo(q),{l:1}))}}
+function dvClick(e){if(!SET.dev||!DVB.length||e.button===2)return false;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*HUDC.width,y=(e.clientY-r.top)/r.height*HUDC.height;for(const b of [...DVB].reverse())if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h){b.f();return true}if(dvOpen){dvOpen=false;return true}return false}
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
