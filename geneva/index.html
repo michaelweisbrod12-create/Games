@@ -821,7 +821,7 @@ const torch=(x,y)=>{R(m,x,y,3,6,'#21222e');R(m,x-1,y-2,5,3,'#212444');R(m,x,y-5,
 // castle rock and footings in the shallows
 for(let x=961*T;x<967*T;x+=4){const hgt=10+hsh(x,7)%14;R(m,x,G0+T,4,hgt+60,hsh(x,8)%2?'#4b4d67':'#3f4057')}
 // the shore below the castle: boulders on the step, reeds in the shallows, mooring posts
-for(let x=944*T;x<958*T;x+=3){if(hsh(x,11)%3)continue;const tx=Math.floor(x/T),bed=LBED(tx)*T,top=G0+2-hsh(x,12)%9;for(let y=top;y<bed;y++)R(m,x+((y>>3)&1),y,1,1,y<G0+T?'#3a685c':'#374e49');if(hsh(x,13)%2){R(m,x,top-4,2,5,'#3c34a0');R(m,x,top-4,1,1,'#393f6c')}}
+for(let x=944*T;x<958*T;x+=3){if(hsh(x,11)%3)continue;const tx=Math.floor(x/T),bed=LBED(tx)*T,top=(tx<955?LKS*T-13:bed-19)-hsh(x,12)%11;for(let y=top;y<bed;y++)R(m,x+((y>>3)&1),y,1,1,y<LKS*T-9?'#3a685c':'#374e49');if(hsh(x,13)%2){R(m,x,top-4,2,5,'#3c34a0');R(m,x,top-4,1,1,'#393f6c')}}
 for(const [bx,r] of [[956*T+6,7],[958*T+2,9],[959*T+10,6],[953*T+8,5]]){const by=LBED(Math.floor(bx/T))*T;disc(m,bx,by,r,'#3d3f55');disc(m,bx-2,by-2,r-3,'#4b4d68');R(m,bx-r+3,by-r+2,3,1,'#606385')}
 for(const px of [957*T+4,958*T+12]){R(m,px,G0-6,4,(GY+3)*T-G0+6,'#222546');R(m,px+1,G0-6,1,(GY+3)*T-G0+6,'#31355f');R(m,px-1,G0-7,6,2,'#16172c');R(m,px,G0+4,4,1,'#101121')}
 R(m,957*T+6,G0+1,24,1,'#4e5372');
@@ -1452,7 +1452,7 @@ function drawWaterTop(w){const cx=Math.floor(camX),a=Math.max(w.x0,cx),b=Math.mi
 // behind it: the harbour mole by the city, open water further out
 if(w.lake){const G=GY*T-Math.round(camY),H=Y-G,mole=Math.min(b,470*T);R(g,a-cx,G,n,H+1,'#142c50');for(let i=0;i<14;i++){const x=((hsh(i,7,154)%900+t*2)%900+900)%900-60;R(g,x|0,G+3+hsh(i,8,154)%Math.max(1,H-5),10+hsh(i,9,154)%22,1,'#1f4470')}
 if(mole>a){R(g,a-cx,G+4,mole-a,H-4,'#23263c');R(g,a-cx,G+4,mole-a,2,'#4c5278');for(let x=Math.floor(a/22)*22;x<mole;x+=22)if(x>=a)R(g,x-cx,G+6,1,H-6,'#191b2c');for(let x=Math.ceil(a/88)*88;x<mole;x+=88){R(g,x-cx,G-5,2,9,'#2f3454');R(g,x-cx-1,G-7,4,2,'#8ff0ff')}}
-for(let x=Math.ceil((Math.max(a,mole)-20)/64)*64;x<b;x+=64)if(x>=mole){const o=Math.round(Math.sin(t*1.1+x)*.8);R(g,x-cx,Y-2+o,4,3,'#ff7a3a');R(g,x-cx,Y-2+o,4,1,'#ffc08a')}}
+}
 for(const [i,v,s] of [[0,0,0],[1,5,.5],[2,-8,.8]]){let x=a;const off=Math.round(v*t+(s?Math.sin(t*.5+i)*3:0));while(x<b){const o=(((x+off)%512)+512)%512,q=Math.min(512-o,b-x);g.globalAlpha=i===2?.55+.25*Math.sin(t*.9):1;g.drawImage(WTX[i],o,sy,q,h,x-cx,Y,q,h);x+=q}}g.globalAlpha=1;
 R(g,a-cx,Y,n,1,'#0e2744');R(g,a-cx,Y+1,n,1,'#4f8fb4');
 // posts and piers that stand in it, with a little foam round their feet
@@ -1460,9 +1460,9 @@ for(const p of w.pil||[]){if(p.x+p.w<a||p.x>b)continue;const y=w.y0-Math.round(h
 if(w.pier){const [p0,p1]=w.pier,G=GY*T-Math.round(camY);if(p1>a&&p0<b){for(let x=p0+22;x<p1;x+=48){const y=w.y0-Math.round(h*.3)-Math.round(camY);R(g,x-cx,G+6,6,y-G-6,'#23263c');R(g,x-cx,G+6,1,y-G-6,'#565c86');R(g,x-cx-2,y,10,1,'#9fe0ee');R(g,x-cx-1,y+1,8,1,'#54acc8')}
 R(g,p0-cx,G,p1-p0,8,'#0e0f1a');R(g,p0-cx,G,p1-p0,6,'#4a4058');R(g,p0-cx,G,p1-p0,1,'#7a6c90');for(let x=p0;x<p1;x+=7)R(g,x-cx,G+1,1,5,'#2c2438');R(g,p1-cx-2,G,2,8,'#2c2438')}}
 if(w.lad!==undefined&&w.lad>=a&&w.lad<b){const x=w.lad-cx,y0=w.ly0-Math.round(camY),y1=w.y0-Math.round(camY);R(g,x+3,y0,2,y1-y0,'#4a5290');R(g,x+11,y0,2,y1-y0,'#4a5290');for(let y=y0+2;y<y1;y+=4)R(g,x+3,y,10,1,'#6a74b8')}}
-function drawWaterSurf(VW,VH){for(const w of WATERS){if(!wOpen(w))continue;drawWaterTop(w);
+function drawWaterSurf(VW,VH){for(const w of WATERS){if(!wOpen(w))continue;drawWaterTop(w.lake?{...w,x1:930*T}:w);
 // the near edge, where the surface folds down into the cut
-const cx=Math.floor(camX),a=Math.max(w.x0,cx),b=Math.min(w.x1,cx+VW+2);for(let px=a;px<b;px+=2){const sy=Math.round(w.y0+wvOff(px)),X=px-cx,Y=sy-Math.round(camY);R(g,X,Y,2,w.y0+WTOP-sy,'#1f4c74');R(g,X,Y,2,1,'#bdf0fa');R(g,X,Y+1,2,1,'#5a9ac8')}}}
+const cx=Math.floor(camX),a=Math.max(w.x0,cx),b=Math.min(w.x1,cx+VW+2);for(let px=a;px<b;px+=2){const sy=Math.round(w.y0+wvOff(px)),X=px-cx,Y=sy-Math.round(camY);if(sy>w.y0)R(g,X,Y-(sy-w.y0),2,sy-w.y0,'#26769c');R(g,X,Y,2,w.y0+WTOP-sy,'#1f4c74');R(g,X,Y,2,1,'#bdf0fa');R(g,X,Y+1,2,1,'#5a9ac8')}}}
 // ---------- water plants, drawn in the game's own pixels ----------
 const WEEDC=[['#0f4a3c','#1f7a58','#46b27a'],['#1b4a2c','#3a7a3c','#7ab84e'],['#3a2a4e','#6a3f7c','#a765a8']];
 function drawWeeds(w,k,X0,X1,YB){const cx=Math.floor(camX),cy=Math.round(camY),px=(x,y,wd,h,c)=>{wq.fillStyle=c;wq.fillRect(Math.round((x-cx)*k),Math.round((y-cy)*k),Math.ceil(wd*k),Math.ceil(h*k))};
@@ -2094,7 +2094,8 @@ if(forA>0)lay(FOR2,.55,.84,0,930*T,1,[16,'34,36,74',.28]);
 if(curSec===1){lay(LAKEW,.45,.7,0,S0,0,[10,'74,60,124',.3])}
 
 if(!inside&&ship.x-camX>-130&&ship.x-camX<VW+130)drawAirship('mid',ship.x-camX,ship.y-camY+Math.sin(t*.6)*2,1,0);
-// world
+// world, with the lake behind the rocks, reeds and posts of the castle shore
+if(!inside&&curSec===2&&camX<962*T){const w=WATERS[0];if(wOpen({...w,x1:961*T}))drawWaterTop({...w,x0:930*T,x1:961*T})}
 {const nw=curSec>2,c=curSec>9?wc3:nw?wc2:wc,ox=curSec>9?camX-OX3*T:nw?camX-OW*T:camX;if(nw)R(g,0,(GY+9)*T-camY,VW,VH,'#12131d');if(camY<0){const h=VH+camY;if(h>0)g.drawImage(c,ox,0,VW,h,0,-camY,VW,h)}else{const h=nw?Math.min(VH,c.height-camY):VH;if(h>0)g.drawImage(c,ox,camY,VW,h,0,0,VW,h)}}drawPalFacade(VW);if(!inside)drawWaterSurf(VW,VH);
 const tx0=camX>>4,ty0=camY>>4;
 const ug=!inside&&!pl.wk&&!pl.ej&&pl.y>(GY+1)*T+4&&!isGorge(Math.floor(pl.x/T));covA+=((ug?0:1)-covA)*Math.min(1,1/60*5);
