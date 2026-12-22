@@ -1964,9 +1964,8 @@ CAR.x+=CAR.vx*dt;const lo=(RD0+2)*T,hi=(RD1-3)*T;if(CAR.x<lo||CAR.x>hi){CAR.x=cl
 pl.x=CAR.x;pl.y=roadTop(CAR.x)-4;pl.vx=CAR.vx;pl.vy=0;pl.ground=true;pl.face=CAR.dir;
 CAR.puff-=dt*(1+Math.abs(CAR.vx)/60);if(CAR.puff<=0){CAR.puff=.18;P.push({x:CAR.x-CAR.dir*24,y:roadTop(CAR.x)+RH-8,vx:-CAR.dir*20+(Math.random()-.5)*10,vy:-6-Math.random()*6,g:0,l:.45,m:.6,s0:1,s1:3,c:'#6a5cc0',a:.4})}}
 // Heights are where the tyre would touch, y down. Each wheel falls on its own and is only stopped by the road,
-// so bumps throw it up and it hangs down when the body lifts.
-function roadBump(x){const n=Math.floor(x/92),c=n*92+14+hsh(n,3,7)%60,d=Math.abs(x-c);return -.5*(1+Math.sin(x*.13))-(d<8?(1.2+hsh(n,5,9)%18/10)*Math.cos(d/8*Math.PI/2):0)}
-const carRoad=x=>roadTop(x)+RH-3+roadBump(x);
+// so on a flat road it stays put, and it only lifts over hill crests or when the car pitches hard.
+const carRoad=x=>roadTop(x)+RH-3;
 function carPhys(){const dt=clamp(t-(CAR.pt??t),0,.05);CAR.pt=t;const x=CAR.x,gl=carRoad(x-15),gr=carRoad(x+15),W=CAR.w,mid=(gl+gr)/2;
 if(!W||Math.abs(CAR.b-mid)>40){CAR.w=[{y:gl,v:0},{y:gr,v:0}];CAR.b=mid;CAR.bv=0;CAR.pa=Math.atan2(gr-gl,30);CAR.pv=0;CAR.pvx=CAR.vx}
 else if(dt>0){const ax=clamp((CAR.vx-CAR.pvx)/dt,-700,700);CAR.pvx=CAR.vx;const N=Math.ceil(dt*300),h=dt/N,K=150,C=9,GR=380;
