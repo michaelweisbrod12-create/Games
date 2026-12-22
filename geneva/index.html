@@ -2139,23 +2139,37 @@ const rayAir=(S,x,y)=>{for(const a of S.air){const dx=x-a.x,dy=y-a.y;if(a.k==='p
 function rayStop(S,x,y,c,s){let q;if(q=rayBox(S,x,y+S.D))return{k:'box',o:q};if(S.cov.length&&S.cov.some(v=>x>=v.x0&&x<=v.x1&&y>=v.by-v.h&&y<=v.by))return{k:'cover'};
 if(q=rayWho(S,x,y))return{k:'who',o:q};if(q=rayAir(S,x,y))return{k:'air',o:q};
 if(tAt(x,y)===1){const p=paveGap(x,y,S.D);if(!(p&&s<Math.abs(c)*3&&y+s*S.sp*.004-gAt(x)<DZM-S.D-1))return{k:'wall'}}return null}
-const RSEE={cover:4,wall:5,who:10,air:34};
-// one bullet path: d = where it stops, k = what stopped it, see = how far the light goes, so the thing that was hit is lit too
+const RSEE={cover:4,wall:5,who:6,air:8};
+// one bullet path: d = where it stops, k = what stopped it, see = how far the light goes: into the thing that was hit, whose own outline is then cut free, so the shadow starts behind it
 function castRay(S,a){const c=Math.cos(a),s=Math.sin(a);if(S.shut)return{a,d:0,see:0,k:'box',o:S.shut.o};if(S.low&&crouchBlock(a,S.hy,S.ox,S.oy))return{a,d:0,see:0,k:'cover'};
 const at=d=>rayStop(S,S.ox+c*d,S.oy+s*d,c,s);let max=S.far,lim=S.range<=S.far,wet=false;for(let d=0;d<max;d+=1.5){let h=at(d);
 if(h){if(d>0)for(let w=.75;w>.15;w/=2){const q=at(d-w);if(q){h=q;d-=w}}
-let see=d+RSEE[h.k];if(h.k==='box')for(see=d+.5;see<d+30&&rayBox(S,S.ox+c*see,S.oy+s*see+S.D)===h.o;)see+=.5;else if(h.k==='air'&&h.o.k!=='plane')see=d+60;else if(h.k==='who'&&h.o.ko>0)see=d+30;return{a,d,see,k:h.k,o:h.o}}
+let see=d+RSEE[h.k];if(h.k==='box')for(see=d+.5;see<d+30&&rayBox(S,S.ox+c*see,S.oy+s*see+S.D)===h.o;)see+=.5;else if(h.k==='who')see=h.o.ko>0||Math.abs(c)<.3?d+6:d+clamp((h.o.x-S.ox)/c-d,1,8);return{a,d,see,k:h.k,o:h.o}}
 if(!wet&&tAt(S.ox+c*d,S.oy+s*d)===3){wet=true;const m=d+Math.max(0,S.sp-38)/6.5;if(m<max){max=m;lim=true}}}
 return{a,d:max,see:max,k:'',lim}}
 // the fan: even rays, then extra ones wherever two neighbours stop at different depths, so shadow edges are sharp
 function castFan(S,a0,a1,n){const L=[];let p=null;const split=(u,v,k)=>{if(k<=0||Math.abs(u.see-v.see)<7&&u.o===v.o)return;const m=castRay(S,(u.a+v.a)/2);split(u,m,k-1);L.push(m);split(m,v,k-1)};for(let i=0;i<=n;i++){const r=castRay(S,a0+(a1-a0)*i/n);if(p)split(p,r,4);L.push(r);p=r}return L}
 const VGC=document.createElement('canvas');VGC.width=768;VGC.height=432;const vgc=VGC.getContext('2d');
-function drawSights(W,H){RAYS=null;const k=pl.ads||0,it=HB[sel];if(k<=0||pl.plane||pl.car||!it||!WEAP[it.id].mag)return;const S=rayScene(),e=k*k*(3-2*k),a=pl.ang,z=zoom,X=(S.ox-camX)/z,Y=(S.oy+S.D-camY)/z,px=(pl.x-camX)/z,py=(pl.y+S.D-camY)/z-12/z,c=vgc,D=q=>q/360,err=Math.max(S.err,.004),hole=Math.max(12,err/RAYF+3)+(1-e)*50,A=.82*e,
-fan=castFan(S,a-(hole+6)*RAYF,a+(hole+6)*RAYF,96),core=castFan(S,a-err,a+err,err>.08?40:14);RAYS={S,fan,core};
-const at=(r,q)=>[X+Math.cos(r.a)*q/z,Y+Math.sin(r.a)*q/z],area=(L,f)=>{c.beginPath();c.moveTo(X,Y);for(const r of L)c.lineTo(...at(r,r.lim?r.see*f:r.see));c.closePath()},soft=o=>{if(!c.createConicGradient)return'rgba(0,0,0,'+o+')';const q=c.createConicGradient(a-Math.PI,X,Y),v=n=>'rgba(0,0,0,'+n+')';q.addColorStop(0,v(0));q.addColorStop(.5-D(hole+6),v(0));q.addColorStop(.5-D(hole+2),v(o*.45));q.addColorStop(.5-D(hole),v(o));q.addColorStop(.5+D(hole),v(o));q.addColorStop(.5+D(hole+2),v(o*.45));q.addColorStop(.5+D(hole+6),v(0));q.addColorStop(1,v(0));return q};
+// outlines of everything the light touches (people, police, guards, aircraft, obstacles), drawn from the same art as the world
+const SILM=document.createElement('canvas'),SILO=document.createElement('canvas'),slm=SILM.getContext('2d'),slo=SILO.getContext('2d');
+const SHADE=.46; // how dark the cut-off part of the view is; outside the view it is .82
+function outlines(hit){const W=VWz+2,H=VHz+2;for(const q of[SILM,SILO])if(q.width<W||q.height<H){q.width=W+64;q.height=H+64}
+slm.setTransform(1,0,0,1,0,0);slm.globalCompositeOperation='source-over';slm.globalAlpha=1;slm.imageSmoothingEnabled=false;slm.clearRect(0,0,SILM.width,SILM.height);const G0=g,Z0=ZO;g=slm;
+for(const o of hit){if(o.x0!==undefined){g.drawImage(obsArt(o).cv,Math.round(o.x0-camX)-OAX,GY*T+o.dz-camY-OAH);drawObsN(o)}else if(o.hurt>0&&!AIRC.includes(o)){const h=o.hurt;o.hurt=0;atDz(o,()=>CIV.includes(o)?drawCiv(o):drawCop(o));o.hurt=h}else if(AIRC.includes(o))drawAirc(o);else atDz(o,()=>CIV.includes(o)?drawCiv(o):drawCop(o))}g=G0;ZO=Z0;
+// only the part of the screen that holds them needs any work
+let x0=1e9,y0=1e9,x1=0,y1=0;for(const o of hit){const b=o.x0!==undefined?[o.x0-OAX,GY*T+o.dz-OAH,o.x1+OAX+8,GY*T+o.dz+6]:AIRC.includes(o)?[o.x-130,o.y-60,o.x+130,o.y+60]:[o.x-40,o.y+(o.dz||0)-62,o.x+40,o.y+(o.dz||0)+8];x0=Math.min(x0,b[0]-camX);y0=Math.min(y0,b[1]-camY);x1=Math.max(x1,b[2]-camX);y1=Math.max(y1,b[3]-camY)}
+x0=Math.floor(clamp(x0,0,W));y0=Math.floor(clamp(y0,0,H));const w=Math.ceil(clamp(x1,0,W))-x0,h=Math.ceil(clamp(y1,0,H))-y0;if(w<=0||h<=0)return null;slo.globalCompositeOperation='source-over';slo.clearRect(x0,y0,w,h);slo.drawImage(SILM,x0,y0,w,h,x0,y0,w,h);return[x0,y0,w,h]}
+function drawSights(W,H){RAYS=null;const k=pl.ads||0,it=HB[sel];if(k<=0||pl.plane||pl.car||!it||!WEAP[it.id].mag)return;const S=rayScene(),e=k*k*(3-2*k),a=pl.ang,z=zoom,X=(S.ox-camX)/z,Y=(S.oy+S.D-camY)/z,px=(pl.x-camX)/z,py=(pl.y+S.D-camY)/z-12/z,c=vgc,D=q=>q/360,err=Math.max(S.err,.004),hole=Math.max(12,err/RAYF+3)+(1-e)*50,A=.82*e,half=1-SHADE/.82,
+fan=castFan(S,a-(hole+6)*RAYF,a+(hole+6)*RAYF,96),core=castFan(S,a-err,a+err,err>.08?40:14),hit=[...new Set(fan.map(r=>r.o).filter(Boolean))];RAYS={S,fan,core,hit};
+const at=(r,q)=>[X+Math.cos(r.a)*q/z,Y+Math.sin(r.a)*q/z],area=(L,f)=>{c.beginPath();c.moveTo(X,Y);for(const r of L)c.lineTo(...at(r,r.lim?r.see*f:r.see));c.closePath()},soft=(o,q0=c,x=X,y=Y)=>{if(!q0.createConicGradient)return'rgba(0,0,0,'+o+')';const q=q0.createConicGradient(a-Math.PI,x,y),v=n=>'rgba(0,0,0,'+n+')';q.addColorStop(0,v(0));q.addColorStop(.5-D(hole+6),v(0));q.addColorStop(.5-D(hole+2),v(o*.45));q.addColorStop(.5-D(hole),v(o));q.addColorStop(.5+D(hole),v(o));q.addColorStop(.5+D(hole+2),v(o*.45));q.addColorStop(.5+D(hole+6),v(0));q.addColorStop(1,v(0));return q};
 c.setTransform(2,0,0,2,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,384,216);c.fillStyle='rgba(4,3,16,'+A+')';c.fillRect(0,0,384,216);
-// cut the lit area out of the dark; three passes, so a path that runs out of range fades instead of ending in a line
-c.globalCompositeOperation='destination-out';c.fillStyle=soft(.76);for(const f of[.84,.92,1]){area(fan,f);c.fill()}
+// the whole view cone first gets the shadow level: still visible, only darker
+c.globalCompositeOperation='destination-out';c.fillStyle=soft(half);const E=[a-(hole+6)*RAYF,a+(hole+6)*RAYF];c.beginPath();c.moveTo(X,Y);c.arc(X,Y,900,E[0],E[1]);c.closePath();c.fill();
+// then the light itself; three passes, so a path that runs out of range fades instead of ending in a line
+c.fillStyle=soft(.76);for(const f of[.84,.92,1]){area(fan,f);c.fill()}
+// whatever the light hits stands in front of the shadow: fully lit inside the view, shadow level where it sticks out of it
+const bx=hit.length&&outlines(hit);if(bx){const [u,v,w,h]=bx;slm.globalCompositeOperation='destination-in';slm.fillStyle=soft(1,slm,X*z,Y*z);slm.fillRect(u,v,w,h);slo.globalCompositeOperation='destination-out';slo.fillStyle=soft(1,slo,X*z,Y*z);slo.fillRect(u,v,w,h);
+c.imageSmoothingEnabled=false;c.drawImage(SILM,u,v,w,h,u/z,v/z,w/z,h/z);c.globalAlpha=half;c.drawImage(SILO,u,v,w,h,u/z,v/z,w/z,h/z);c.globalAlpha=1}
 {const r=c.createRadialGradient(px,py,8/z,px,py,34/z);r.addColorStop(0,'rgba(0,0,0,.75)');r.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=r;c.fillRect(0,0,384,216)}
 // the paths this gun can really take right now, in warm light, and a bright edge on whatever they would hit
 c.globalCompositeOperation='source-over';c.fillStyle='rgba(255,150,64,'+.13*e+')';for(const f of[.84,1]){area(core,f);c.fill()}
