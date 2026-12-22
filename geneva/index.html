@@ -1397,7 +1397,7 @@ pl.near=null;pl.cover=null;
 {const it=HB[sel],Wq=it&&WEAP[it.id],on=(rdown||!!(gp&&gp.buttons[6]&&gp.buttons[6].value>.4))&&Wq&&Wq.mag&&!pl.detained&&!(pl.ko>0)&&!(pl.dying>0)&&!(pl.reloading>0)&&!(pl.slide>0)&&!pl.climb&&!pl.swim;pl.ads=clamp((pl.ads||0)+(on?dt/.17:-dt/.13),0,1);if(pl.ads>.2)run=false}
 // doors (press, not hold)
 let usedDoor=false;if(use&&!prevUse){const nv=nearVendor(),nc=nearCounter();if(nearDesk()){openDesk(nearDesk());usedDoor=true}else if(nearPlane()){boardPlane();usedDoor=true}else if(nearParked()){takeParked(nearParked());usedDoor=true}else if(nc){usedDoor=true;mdown=false;if(nc.kp&&nc.kp.angry>0){msg='Get out, thief!';msgT=1.5}else openShop(nc)}else if(nearCar()&&!/^E  (Enter|Go down)/.test(prompt)){startEnter();usedDoor=true}else if(alleyFirst()&&alleyUse()){usedDoor=true}else if(aptUse()){usedDoor=true;mdown=false}else if(nearBench()){openWS();usedDoor=true}else if(nearChest()){chestOpen=true;usedDoor=true;mdown=false}else if(nv){usedDoor=true;mdown=false;if(nv.angry>0){msg='Get out, thief!';msgT=1.5}else shopOpen=nv}else usedDoor=!(pl.u>0)&&useDoor()||alleyUse()}prevUse=use;const dnP=down&&!prevDn;prevDn=down;if(noGun())fire=false;
-pl.down=down;const inWater=tAt(pl.x,pl.y-8)===3;if(inWater&&!pl.plane)fire=false;else pl.swim=0;{const dn=duck&&!pl.duckP;pl.duckP=duck;pl.slideCd=Math.max(0,(pl.slideCd||0)-dt);if(dn&&pl.ground&&!inWater&&!pl.climb&&!pl.cover&&!(pl.limp>0)&&!(pl.slide>0)&&!(pl.slideCd>0)&&Math.abs(pl.vx)>55){pl.slide=.62;pl.slideCd=.9;pl.sdir=Math.sign(pl.vx);puff(pl.x,pl.y-2,6,'#8a88a0',50)}}
+pl.down=down;const inWater=tAt(pl.x,pl.y-8)===3;if(inWater&&!pl.plane)fire=false;else pl.swim=0;{const dn=duck&&!pl.duckP;pl.duckP=duck;pl.slideCd=Math.max(0,(pl.slideCd||0)-dt);if(dn&&pl.ground&&!inWater&&!pl.climb&&!pl.cover&&!(pl.limp>0)&&!(pl.slide>0)&&!(pl.slideCd>0)&&run&&Math.abs(pl.vx)>92){pl.slide=.62;pl.slideCd=.9;pl.sdir=Math.sign(pl.vx);puff(pl.x,pl.y-2,6,'#8a88a0',50)}}
 if(pl.slide>0){pl.slide-=dt;if(!pl.ground&&pl.vy>60||inWater||pl.climb||pl.cover||pl.ko>0||pl.dying>0||(pl.slide<.5&&Math.abs(pl.vx)<20))pl.slide=0;else if(Math.random()<dt*40)P.push({x:pl.x+pl.sdir*8,y:pl.y-1,vx:-pl.sdir*(30+Math.random()*90),vy:-20-Math.random()*50,g:320,l:.12+Math.random()*.18,m:.3,s0:1,s1:1,c:Math.random()<.5?'#ffd070':'#9ae8ff',a:1,add:1})}
 pl.duck=(duck||pl.slide>0)&&pl.ground&&!pl.climb&&!pl.cover&&!inWater;crouchTick();
 // ladders
@@ -1779,7 +1779,7 @@ function saveSet(){try{localStorage.setItem('geneva.settings',JSON.stringify(SET
 const isFS=()=>!!document.fullscreenElement;
 document.addEventListener('fullscreenchange',()=>{const k=navigator.keyboard;if(k&&k.lock){if(document.fullscreenElement)k.lock(['KeyW','KeyA','KeyS','KeyD','KeyE','KeyR','KeyQ']).catch(()=>{});else k.unlock()}});
 function toggleFS(){try{if(isFS())document.exitFullscreen();else{const p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{msg='Fullscreen is blocked here. Try F11';msgT=2})}}catch(e){msg='Fullscreen is blocked here. Try F11';msgT=2}}
-const CTRL=[['A / D','Move'],['W / S','Sidewalk, road, climb'],['E','Enter doors, car, alley'],['Space','Jump'],['Ctrl while moving','Slide, then crouch'],['Space in the air','Jetpack on or off'],['WASD with the jetpack','Fly, no key hovers'],['Mouse','Aim'],['Click','Fire, punch or stab'],['Aim high','Hit the face'],['Ctrl + aim high','Uppercut'],['Aim low','Kick, or stomp'],['Right-click','Aim down sights'],['Shift','Run'],['Ctrl or C','Crouch, dodge punches'],['R','Reload'],['1-9 / wheel','Pick item'],['E at a stall','Trade'],['E at the airport desk','Choose your plane'],['E at the plane','Board or exit'],['A / D in the plane','Fly left, right, turn'],['W / S in the plane','Nose up, nose down'],['Click or Space in it','Fire'],['Shift while flying','Afterburner'],['A D W S in the hoverjet','Fly, set height'],['A D W S in the car','Drive, brake, lanes'],['Space in the car','Handbrake, drift'],['Wheel in the car','Set the speed'],['WASD in water','Swim strokes'],['Space at the surface','Climb out'],['F','Fullscreen'],['Esc','This menu']];
+const CTRL=[['A / D','Move'],['W / S','Sidewalk, road, climb'],['E','Enter doors, car, alley'],['Space','Jump'],['Ctrl while running','Slide, then crouch'],['Space in the air','Jetpack on or off'],['WASD with the jetpack','Fly, no key hovers'],['Mouse','Aim'],['Click','Fire, punch or stab'],['Aim high','Hit the face'],['Ctrl + aim high','Uppercut'],['Aim low','Kick, or stomp'],['Right-click','Aim down sights'],['Shift','Run'],['Ctrl or C','Crouch, dodge punches'],['R','Reload'],['1-9 / wheel','Pick item'],['E at a stall','Trade'],['E at the airport desk','Choose your plane'],['E at the plane','Board or exit'],['A / D in the plane','Fly left, right, turn'],['W / S in the plane','Nose up, nose down'],['Click or Space in it','Fire'],['Shift while flying','Afterburner'],['A D W S in the hoverjet','Fly, set height'],['A D W S in the car','Drive, brake, lanes'],['Space in the car','Handbrake, drift'],['Wheel in the car','Set the speed'],['WASD in water','Swim strokes'],['Space at the surface','Climb out'],['F','Fullscreen'],['Esc','This menu']];
 function quitGame(){if(/\/geneva\/?(index\.html)?$/.test(location.pathname))location.href='../';else location.reload()}
 function menuItems(){if(menuPg==='main')return[['Resume',()=>{paused=false}],['Controls',()=>{menuPg='controls';menuSel=0}],['Settings',()=>{menuPg='settings';menuSel=0}],['Quit',quitGame]];
 if(menuPg==='settings')return[['Fullscreen: '+(isFS()?'On':'Off'),toggleFS],['HUD size: '+SET.hud[0].toUpperCase()+SET.hud.slice(1),()=>{const o=['small','medium','large'];SET.hud=o[(o.indexOf(SET.hud)+1)%3];hudS=HUDSZ[SET.hud];saveSet();fit()}],['Pixel-perfect scaling: '+(SET.pixel?'On':'Off'),()=>{SET.pixel=!SET.pixel;saveSet();fit()}],['Dev mode: '+(SET.dev?'On':'Off'),()=>setDev(!SET.dev)],['Back',()=>{menuPg='main';menuSel=2}]];
@@ -3641,6 +3641,14 @@ ko:[0,-.98,.62,2.3,1.75,1.9,.95,1.3,.2,.02,-.15],thrown:[5,-1.12,.5,1.75,.7,1.35
 buckle:[0,.28,.35,1.1,1.9,.2,1.7,-.2,.4,.3,.4],dead:[0,-1.52,-.05,1.5,.08,1.62,.5,-2.6,-.3,2.4,.4],
 climb:[0,.02,.12,.9,1.5,.1,.5,2.7,.5,2.2,.9],up:[0,.1,-.06,.75,1.3,-.35,.7,-.8,.7,1,.9],fall:[0,-.06,.1,.4,.6,-.4,.7,1.9,.5,-1.6,-.4],
 land:[0,.3,-.1,.9,1.5,.2,1.3,-.5,.4,.5,.7],glide:[0,.55,-.35,-.25,.3,-.5,.45,-.5,.3,.3,.4],swim:[0,1.35,-.9,-.2,.2,.1,.3,1.6,.2,1.2,.3]};
+// squatting: the hips stay low and the knees point forward; each foot is put down in front, carries the weight back and is lifted forward again
+const SQH=5.4;
+function legTo(q,i,fx,fy){const d=clamp(Math.hypot(fx,fy),2,THI+SHI-.05),a=Math.atan2(fx,fy)+Math.acos(clamp((THI*THI+d*d-SHI*SHI)/(2*THI*d),-1,1));q[i]=a;q[i+1]=Math.PI-Math.acos(clamp((THI*THI+SHI*SHI-d*d)/(2*THI*SHI),-1,1))}
+function squatPose(o,w,mv){const q=[0,.42,-.34,0,0,0,0,.3,.9,.5,.9];if(o.cover)q[1]=.06;
+if(!mv){const b=Math.sin(t*2)*.15;legTo(q,3,4.2,SQH+b);legTo(q,5,1.8,SQH+b);q[1]+=b*.12;return[q,18]}
+const c=w*1.95/(Math.PI*2),h=SQH+Math.abs(Math.sin(c*Math.PI*2))*.5;
+for(const [i,ph,x] of [[3,0,1.7],[5,.5,3.6]]){const u=((c+ph)%1+1)%1;let fx,l=0;if(u<.6)fx=4.4-7.6*u/.6;else{const k=(u-.6)/.4;fx=-3.2+7.6*(k*k*(3-2*k));l=Math.sin(k*Math.PI)*2.2}legTo(q,i,fx+x,h-l)}
+q[1]+=Math.sin(c*Math.PI*4)*.03;q[7]+=Math.sin(c*Math.PI*2)*.12;q[9]-=Math.sin(c*Math.PI*2)*.12;return[q,34]}
 function poseFor(o){const w=o.walk||0;if(o.ej&&!(o.dying>0))return ejPose(o);
 if(o.dead||o.dying>0){const tt=o.dead?o.dt:2.2-o.dying;return[tt<.16?POSE.buckle:POSE.dead,tt<.16?22:11]}
 if(o.ko>0)return o.ko>1.72?[POSE.thrown,20]:[POSE.ko,14];
@@ -3650,7 +3658,7 @@ if(!o.ground)return[(o.vy||0)<0?POSE.up:POSE.fall,14];
 if(o.slide>0)return[POSE.slide,20];
 {const w2=wrest(o);if(w2)return wrestPose(w2)}
 const dv=o.wk||o.ej||o===pl&&!onWalk()?0:o.dv||0,mv=Math.abs(o.vx||0)>8||dv>8;
-if(o.duck||o.cover){const q=POSE.crouch.slice();if(o.cover)q[1]=-.02;if(mv){q[3]+=Math.sin(w)*.35;q[5]-=Math.sin(w)*.35}else q[1]+=Math.sin(t*2)*.02;return[q,18]}
+if(o.duck||o.cover)return squatPose(o,w,mv);
 if(o.land>0)return[POSE.land,26];
 if(mv&&o.limp>0){const s=Math.sin(w),c=Math.cos(w);return[[s<0?1.2:0,.2+(s<0?.1:0),-.16,.5*s,.2+Math.max(0,c)*.7,-.16*s,.06,-.3*s,.5,.55,1.1],30]}
 if(mv){const sp=Math.max(Math.abs(o.vx||0),dv*1.25),r=clamp((sp-60)/70,0,1),A=.52+r*.34,s=Math.sin(w),c=Math.cos(w);
