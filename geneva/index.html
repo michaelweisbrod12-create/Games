@@ -1322,7 +1322,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 function update(dt){devTick();if(paused){prevUse=true;prevJump=true;return}
 if(AT){atTick(dt);return}
-if(LOAD){LOAD.t+=dt;prevUse=true;if(LOAD.t>=.5&&!LOAD.sw){LOAD.sw=1;curSec=LOAD.to;const S=SEC[curSec];if(LOAD.px!=null){pl.x=LOAD.px;if(pl.car){CAR.x=pl.x;CAR.w=null}else pl.y=GY*T}if(LOAD.fn)LOAD.fn();if(pl.plane){plane.x=clamp(plane.x,S.x0*T+48,S.x1*T-48);plane.grace=.8;plane.wlock=0}const px=pl.plane?plane.x:pl.x;camX=Math.round(clamp(px-VWz/2,S.x0*T,S.x1*T-VWz))}if(LOAD.t>1.7)LOAD=null;else return}
+if(LOAD){LOAD.t+=dt;prevUse=true;if(LOAD.t>=.5&&!LOAD.sw){LOAD.sw=1;curSec=LOAD.to;const S=SEC[curSec];if(LOAD.px!=null){pl.x=LOAD.px;if(pl.car){CAR.x=pl.x;CAR.w=null}else pl.y=GY*T}if(LOAD.fn)LOAD.fn();if(pl.plane){plane.x=clamp(plane.x,S.x0*T+48,S.x1*T-48);plane.grace=.8}const px=pl.plane?plane.x:pl.x;camX=Math.round(clamp(px-VWz/2,S.x0*T,S.x1*T-VWz))}if(LOAD.t>1.7)LOAD=null;else return}
 {const px=pl.plane?plane.x:pl.x,ns=secOf(px);if(airLink()){}else if(ns!==curSec&&!(pl.dying>0)){LOAD={t:0,to:ns,from:curSec};if(!pl.plane){pl.x+=(ns>curSec?1:-1)*10}}}
 t+=dt;tickSky(dt);{const it=HB[sel],a=attOf(it);const zt=pl.plane?PT().opt.hov?1.75:2.18:(inside||inPal)?.5:(it&&WEAP[it.id].mag&&a.optic)?ATT[a.optic].zoom:1;zoom+=(zt-zoom)*Math.min(1,dt*4);if(Math.abs(zt-zoom)<.003)zoom=zt;VWz=Math.ceil(VW*zoom);VHz=Math.ceil(VH*zoom)}fade=Math.max(0,fade-dt*3);pl.land=Math.max(0,(pl.land||0)-dt);fightTick(dt);pl.slow=Math.max(0,(pl.slow||0)-dt);pl.limp=Math.max(0,(pl.limp||0)-dt);toast-=dt;cd-=dt;
 if(aptUI){let gp2=null;try{for(const q of navigator.getGamepads?navigator.getGamepads():[])if(q){gp2=q;break}}catch(e){}if(gp2&&gp2.buttons[1]&&gp2.buttons[1].pressed)aptUI=null;prevUse=true;prevJump=true;return}if(wsOpen){let gp2=null;try{for(const q of navigator.getGamepads?navigator.getGamepads():[])if(q){gp2=q;break}}catch(e){}if(gp2&&gp2.buttons[1]&&gp2.buttons[1].pressed)wsOpen=false;prevUse=true;prevJump=true;return}
@@ -1337,6 +1337,7 @@ if(Math.abs(ax)>.25)ix=ax;if(ay<-.5||bt(12))up=true;if(ay>.5||bt(13))down=true;i
 const rx=gp.axes[2]||0,ry=gp.axes[3]||0;if(Math.hypot(rx,ry)>.3){aimMode='pad';padAim=Math.atan2(ry,rx)}
 jump=jump||bt(0);fire=fire||bt(7);const lb=bt(4),rb=bt(5);if(lb&&!prevLB){if(pl.car)setCarSpeed(CSET-5);else sel=(sel+8)%9}if(rb&&!prevRB){if(pl.car)setCarSpeed(CSET+5);else sel=(sel+1)%9}prevLB=lb;prevRB=rb;run=run||bt(10);duck=duck||bt(1);use=use||bt(2);mapB=bt(8);if(bt(3))wantReload=true}
 if(mapB&&!prevMap)showMap=!showMap;prevMap=mapB;
+if(pl.plane||pl.car||pl.climb)pl.jk=0;else if(pl.glide)pl.jk=1;else if(pl.jk){if(!up&&!down)pl.jk=0;else if(pl.ground)up=down=false}
 const eK=!!K.KeyE||!!(gp&&gp.buttons[2]&&gp.buttons[2].pressed),eP=eK&&!prevE;prevE=eK;
 if(pl.ej){ejTick(dt);prevUse=use;prevJump=jump;fire=false;pl.near=null;pl.cover=null;pl.ads=0}else if(pl.wk){plWalk(dt);prevUse=use;prevJump=jump;fire=false;pl.near=null;pl.cover=null;pl.ads=0}else if(pl.car){driveCar(dt,ix,eP,up,down);prevUse=use;prevJump=jump;pl.near=null;pl.cover=null;pl.ads=0}else if(pl.plane){if(eP)exitPlane();prevUse=use;prevJump=jump;pl.near=null;pl.cover=null;pl.ads=0}else{ZO=dzOf(pl);
 if(pl.dying>0){pl.dying-=dt;if(pl.dying<1.7&&Math.random()<dt*16)bleed(pl);fire=false;if(pl.dying<.7)fade=Math.max(fade,1-pl.dying/.7);if(pl.dying<=0)respawn()}
@@ -1355,7 +1356,7 @@ pl.down=down;const inWater=tAt(pl.x,pl.y-8)===3;if(inWater&&!pl.plane)fire=false
 if(pl.slide>0){pl.slide-=dt;if(!pl.ground&&pl.vy>60||inWater||pl.climb||pl.cover||pl.ko>0||pl.dying>0||(pl.slide<.5&&Math.abs(pl.vx)<20))pl.slide=0;else if(Math.random()<dt*40)P.push({x:pl.x+pl.sdir*8,y:pl.y-1,vx:-pl.sdir*(30+Math.random()*90),vy:-20-Math.random()*50,g:320,l:.12+Math.random()*.18,m:.3,s0:1,s1:1,c:Math.random()<.5?'#ffd070':'#9ae8ff',a:1,add:1})}
 pl.duck=(duck||pl.slide>0)&&pl.ground&&!pl.climb&&!pl.cover&&!inWater;crouchTick();
 // ladders
-if(!pl.climb&&!usedDoor){if(up&&tAt(pl.x,pl.y-4)===4||(dnP||down&&!onPave())&&!(pl.u>0)&&tAt(pl.x,pl.y+2)===4){pl.climb=true;pl.x=Math.floor(pl.x/T)*T+8;pl.vx=0;pl.vy=0}}
+if(!pl.climb&&!usedDoor&&!pl.glide&&!pl.jk){if(up&&tAt(pl.x,pl.y-4)===4||(dnP||down&&!onPave())&&!(pl.u>0)&&tAt(pl.x,pl.y+2)===4){pl.climb=true;pl.x=Math.floor(pl.x/T)*T+8;pl.vx=0;pl.vy=0}}
 const jp=jump&&!prevJump;prevJump=jump;
 if(pl.climb){pl.vy=((down?1:0)-(up?1:0))*68;pl.vx=0;
 if(jp){pl.climb=false;pl.vy=-170;pl.vx=ix*80}
@@ -1367,10 +1368,11 @@ if(!pl.climb){pl.ground=onPlatform();
 if(pl.ground||inWater)pl.fuel=Math.min(FUEL,(pl.fuel??FUEL)+dt*1.2);
 if(jp&&!pl.ground&&!inWater&&!(pl.ko>0)&&!(pl.dying>0)){if(pl.glide)pl.glide=false;else{pl.glide=true;puff(pl.x,pl.y-18,6,'#e8dcc0',50)}}
 if(pl.glide&&(pl.ground||inWater||pl.dying>0||pl.ko>0))pl.glide=false;
-if(pl.glide){const d=pl.ang;if((pl.fuel??FUEL)>0){if(!SET.dev)pl.fuel=Math.max(0,(pl.fuel??FUEL)-dt);pl.vx+=Math.cos(d)*560*dt;pl.vy+=Math.sin(d)*560*dt+150*dt;const dr=Math.exp(-1.4*dt);pl.vx*=dr;pl.vy*=dr;
+if(pl.glide){// W A S D pick the way, no key hovers; the mouse only aims the gun
+const jy=(down?1:0)-(up?1:0),jn=ix&&jy?.75:1,d=jetDir(ix,jy,dt);if((pl.fuel??FUEL)>0){if(!SET.dev)pl.fuel=Math.max(0,(pl.fuel??FUEL)-dt*(ix||jy<0?1:.5));pl.vx+=ix*jn*560*dt;if(jy)pl.vy+=jy*jn*(jy<0?430:330)*dt;const dr=Math.exp(-1.4*dt);pl.vx*=ix?dr:Math.exp(-2.6*dt);pl.vy*=jy?dr:Math.exp(-4*dt);if(!jy)pl.vy+=Math.sin(t*4)*12*dt;
 const ex=pl.x-pl.face*8,ey=pl.y-11;jetSparks(ex,ey,d+Math.PI,pl.vx,pl.vy,Math.random()<dt*70?1:0);
 if(pl.fuel<=0){puff(ex,ey,10,'#5a5a78',40);for(let i=0;i<3;i++)jetSparks(ex,ey,d+Math.PI,pl.vx,pl.vy,4)}}
-else{pl.vy+=170*dt;pl.vy=Math.min(pl.vy,55);pl.vx+=(Math.cos(d)*150-pl.vx)*Math.min(1,dt*.8)}
+else{pl.vy+=170*dt;pl.vy=Math.min(pl.vy,55);pl.vx+=(ix*150-pl.vx)*Math.min(1,dt*1.6)}
 const spd=Math.hypot(pl.vx,pl.vy);if(spd>290){pl.vx*=290/spd;pl.vy*=290/spd}if(pl.y<-SKYUP+40&&pl.vy<0)pl.vy=0}
 else if(inWater){swimStep(dt,ix,(down?1:0)-((up||jump)?1:0),jp)}
 else{const lp=pl.limp>0,sp=(pl.duck?34:run&&!lp?128:78)*(1-.45*(pl.ads||0))*(pl.slow>0?.3:1)*(lp?(Math.sin(pl.walk)>0?.62:.22):1);if(pl.slide>0)pl.vx=pl.sdir*(70+190*Math.pow(clamp(pl.slide/.62,0,1),1.3));else pl.vx+=(ix*sp*(inWater?.6:1)-pl.vx)*Math.min(1,dt*14);
@@ -1382,10 +1384,10 @@ if(pl.climb||pl.plane)pl.fallY=pl.y;
 pl.x=clamp(pl.x,curSec>2?(SEC[curSec].x0+(curSec===3?6:1))*T:8,(curSec>2?SEC[curSec].x1:OW)*T-8);pl.y=Math.min(pl.y,(MH-1)*T);airWalk();
 pl.moving=Math.abs(pl.vx)>8||(pl.climb&&pl.vy!==0);if(pl.moving)pl.walk+=dt*(pl.climb?9:clamp(Math.abs(pl.vx)*.17,5,21)*(Math.sign(pl.vx)*pl.face||1));depthTick(dt,ix,up,down,dnP);pl.kick=Math.max(0,(pl.kick||0)-dt*10);}
 if(pl.plane||pl.car||inside){pl.dz=0;pl.u=0;pl.hid=false}ZO=0;
-updPlane(dt,pl.plane?ix:0,pl.plane&&(up||rdown),pl.plane&&down,pl.plane&&duck,pl.plane&&fire,pl.plane&&up);
+updPlane(dt,pl.plane?ix:0,pl.plane&&up,pl.plane&&down,pl.plane&&duck,pl.plane&&(fire||jump));
 linkTick();
 // camera
-{let ox=0,oy=0;if(!chestOpen){if(aimMode==='pad'){ox=Math.cos(padAim)*90;oy=Math.sin(padAim)*55}else{ox=clamp((mx-VW/2)*.5,-120,120);oy=clamp((my-VH/2)*.45,-70,70)}}if(pl.plane){ox=ox*.5+clamp(plane.vx*(PT().opt.hov?.3:.45),PT().opt.hov?-95:-150,PT().opt.hov?95:150);oy=oy*.5+clamp(plane.vy*.3,-60,60)}const ad=pl.ads||0;if(ad>0&&!pl.plane&&!chestOpen){const c=Math.cos(pl.ang),s=Math.sin(pl.ang);ox=clamp(ox+c*125*ad,-162,162);oy=clamp(oy+s*85*ad,-74,72)}const cr=Math.min(1,dt*(ad>0?6.5:3.5));pl.cox=(pl.cox||0)+(ox-(pl.cox||0))*cr;pl.coy=(pl.coy||0)+(oy-(pl.coy||0))*cr;
+{let ox=0,oy=0;if(!chestOpen){if(aimMode==='pad'){ox=Math.cos(padAim)*90;oy=Math.sin(padAim)*55}else{ox=clamp((mx-VW/2)*.5,-120,120);oy=clamp((my-VH/2)*.45,-70,70)}}if(pl.plane){const hv=PT().opt.hov;if(!hv)ox=plane.dir*36,oy=0;ox=ox*.5+clamp(plane.vx*(PT().opt.hov?.3:.45),PT().opt.hov?-95:-150,PT().opt.hov?95:150);oy=oy*.5+clamp(plane.vy*.3,-60,60)}const ad=pl.ads||0;if(ad>0&&!pl.plane&&!chestOpen){const c=Math.cos(pl.ang),s=Math.sin(pl.ang);ox=clamp(ox+c*125*ad,-162,162);oy=clamp(oy+s*85*ad,-74,72)}const cr=Math.min(1,dt*(ad>0?6.5:3.5));pl.cox=(pl.cox||0)+(ox-(pl.cox||0))*cr;pl.coy=(pl.coy||0)+(oy-(pl.coy||0))*cr;
 {const S=SEC[curSec];xCam(dt);camX=Math.round(clamp(pl.x-VWz/2+pl.cox*zoom+XCM,S.x0*T,S.x1*T-VWz))}WCM=clamp(WCM+(onWalk()&&Math.abs(pl.y-gAt(pl.x))<60?dt:-dt)*40,0,16);if(inside)WCM=0;camY=Math.round(clamp(pl.y-20-VHz*.55+WCM+pl.coy*zoom,-SKYUP,MH*T-VHz));CAR.cam=clamp((CAR.cam||0)+(pl.car||pl.wk||pl.ej?dt*2.5:pl.dz>DZM+2&&onRoad()?dt*1.6:polView()||xNear()?dt*1.2:-dt*1.2),0,1);if(CAR.cam>0&&!inside){const k=CAR.cam*CAR.cam*(3-2*CAR.cam),y=roadTop(pl.car?CAR.x:pl.x)+RH+30+cdsCam(dt)-VHz;if(y>camY)camY=Math.round(camY+(y-camY)*k)}alleyCam(dt);garDoorTick(dt);PCM=clamp(PCM+(curSec===3&&!inside&&!pl.plane&&(pl.car?CAR.x:pl.x)>PIT0*T-90?dt:-dt)*60,0,52);camY=Math.min(MH*T-VHz,camY+Math.round(PCM));if(inside)roomCam();if(SHK>0){SHK-=dt;if(!inside){camX+=Math.round((Math.random()-.5)*14*SHK);camY+=Math.round((Math.random()-.5)*14*SHK)}}}
 // aim + fire
 const GA=gunAt(pl),hx=pl.plane?plane.gx:pl.x+pl.face*GA[0],hy=pl.plane?plane.gy:pl.y+GA[1];ZO=pl.plane?0:dzOf(pl);pl.ang=aimMode==='pad'?padAim:Math.atan2(my*zoom+camY-hy-ZO,mx*zoom+camX-hx);if(!pl.plane)pl.face=Math.cos(pl.ang)>=0?1:-1;if(pl.cover)pl.face=-pl.cover.side;if(pl.detained)pl.face=pl.detained.x>=pl.x?1:-1;
@@ -1422,7 +1424,7 @@ if(c.vy>0&&tAt(c.x,ny+1)===1){c.y=Math.floor((ny+1)/T)*T-2;c.vy*=-.3;c.vx*=.5;c.
 updCops(dt);ZO=0;updCastle(dt);updCiv(dt);ZO=0;carsTick(dt);updAir(dt);updAA(dt);updShips(dt);updSwimFX(dt);updLake(dt);pl.hurt=Math.max(0,pl.hurt-dt);msgT-=dt;
 // prompt
 prompt='';const cand=inside?[inside]:B;for(const b of cand)for(const d of b.doors){if(Math.abs(pl.x-(b.x+d.lx)*T-8)<9&&Math.abs(pl.y-d.row*T)<3)prompt=inside?'E  Exit':'E  Enter '+b.n}if(palDoor()!==null)prompt=inPal?'E  Leave the palace':'E  Enter Palais Royal';if(inPal&&!pl.plane&&(pl.x<PAL0*T-2||pl.x>(PAL1+1)*T+2||pl.y>GY*T+4))inPal=false;
-if(nearChest())prompt='E  Open the storage locker';if(nearPlane())prompt='E  Board the '+PT().n+(OWNED.size>1&&Math.abs(plane.x-HANG)<40?'   Q  Swap plane':'');if(nearBench())prompt='E  Use the workbench';{const k=nearParked();if(k&&!nearPlane())prompt='E  Fly the '+PTYPES[k].n}if(pl.plane&&plane.tip>0)prompt=PT().opt.hov?'A D fly  W S height  mouse aims  Shift boost  E exit':plane.ground?'Mouse steers  right-click gas  left-click fire  E exit':'Shift afterburner  cursor behind = loop  E bail';{const nv=nearVendor();if(nv&&!prompt)prompt='E  Trade with '+nv.n}{const nc=nearCounter();if(nc&&!prompt)prompt=nc.kp&&nc.kp.angry>0?'The shopkeeper glares at you':'E  Shop · '+nc.n}aptPrompt();if(nearCar()&&(!prompt||onPave()&&pl.dz>12))prompt='E  Drive your car';if(pl.car){const q=xHere();prompt=pl.trn?pl.trn.lp&&pl.trn.c===undefined&&!pl.trn.lot&&pl.trn.d<LPX?'S  Down to the parking lot':'':CAR.bay?'E  Get out     A D  Drive on':curSec===0&&CAR.dir>0&&CAR.x>CDS.xs-330&&CAR.x<CDS.cx-60?'Hold S in the circle: down to the parking lot':inLot()&&(bayNear(0)>=0||bayNear(1)>=0)?(bayNear(0)>=0?'W  Park up here   ':'')+(bayNear(1)>=0?'   S  Park down here':''):nearGar()&&Math.abs(CAR.vx)<200?'W  Into your garage':q&&Math.abs(CAR.x-q.cx)<150&&Math.abs(CAR.vx)<200?'W  Turn up '+SEC[q.to].n:Math.abs(CAR.vx)<4&&msgT<=0?'E  get out':''}{const a=nearAlley('up'),b=nearAlley('dn');if(pl.ga)prompt='';
+if(nearChest())prompt='E  Open the storage locker';if(nearPlane())prompt='E  Board the '+PT().n+(OWNED.size>1&&Math.abs(plane.x-HANG)<40?'   Q  Swap plane':'');if(nearBench())prompt='E  Use the workbench';{const k=nearParked();if(k&&!nearPlane())prompt='E  Fly the '+PTYPES[k].n}if(pl.plane&&plane.tip>0)prompt=PT().opt.hov?'A D fly  W S height  mouse aims  Shift boost  E exit':plane.ground?'A D gas  W take off  S brake  Space fire  E exit':'A D fly and turn  W S up and down  Shift boost  E bail';{const nv=nearVendor();if(nv&&!prompt)prompt='E  Trade with '+nv.n}{const nc=nearCounter();if(nc&&!prompt)prompt=nc.kp&&nc.kp.angry>0?'The shopkeeper glares at you':'E  Shop · '+nc.n}aptPrompt();if(nearCar()&&(!prompt||onPave()&&pl.dz>12))prompt='E  Drive your car';if(pl.car){const q=xHere();prompt=pl.trn?pl.trn.lp&&pl.trn.c===undefined&&!pl.trn.lot&&pl.trn.d<LPX?'S  Down to the parking lot':'':CAR.bay?'E  Get out     A D  Drive on':curSec===0&&CAR.dir>0&&CAR.x>CDS.xs-330&&CAR.x<CDS.cx-60?'Hold S in the circle: down to the parking lot':inLot()&&(bayNear(0)>=0||bayNear(1)>=0)?(bayNear(0)>=0?'W  Park up here   ':'')+(bayNear(1)>=0?'   S  Park down here':''):nearGar()&&Math.abs(CAR.vx)<200?'W  Into your garage':q&&Math.abs(CAR.x-q.cx)<150&&Math.abs(CAR.vx)<200?'W  Turn up '+SEC[q.to].n:Math.abs(CAR.vx)<4&&msgT<=0?'E  get out':''}{const a=nearAlley('up'),b=nearAlley('dn');if(pl.ga)prompt='';
 else if(pl.u>0){const e=ALE.find(q=>q.s===curSec&&q.d==='up'&&Math.abs(q.x-pl.x)<60);prompt=e?'W  On to '+SEC[e.to.s].n+'     S  Back':''}
 else if(onWalk()&&pl.dz>DZM+2)prompt=b&&!b.closed&&(!rdHere()||pl.dz>RDM+1)?'S  On to '+SEC[b.to.s].n+'     W  Back':nearCar()?prompt:b&&!b.closed&&!pl.ga?'E  Into the alley to '+SEC[b.to.s].n:'';
 else if(b&&!b.closed&&(pl.dz>12&&!nearCar()||!prompt&&!a))prompt='E  Cross to the alley to '+SEC[b.to.s].n;
@@ -1731,7 +1733,7 @@ function devTick(){if(!SET.dev)return;gold=999999;pl.fuel=FUEL;for(const q of HB
 function saveSet(){try{localStorage.setItem('geneva.settings',JSON.stringify(SET))}catch(e){}}
 const isFS=()=>!!document.fullscreenElement;
 function toggleFS(){try{if(isFS())document.exitFullscreen();else{const p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{msg='Fullscreen is blocked here. Try F11';msgT=2})}}catch(e){msg='Fullscreen is blocked here. Try F11';msgT=2}}
-const CTRL=[['A / D','Move'],['W / S','Sidewalk, road, climb'],['E','Enter doors, car, alley'],['Space','Jump'],['Shift while moving','Slide, then crouch'],['Space in the air','Jetpack, aim to steer'],['Mouse','Aim'],['Click','Fire, punch or stab'],['Aim high','Hit the face'],['Shift + aim high','Uppercut'],['Aim low','Kick, or stomp'],['Right-click','Aim down sights'],['Shift','Duck, dodge punches'],['Ctrl','Run'],['R','Reload'],['1-9 / wheel','Pick item'],['E at a stall','Trade'],['E at the plane','Board or exit'],['Mouse in the plane','Steer'],['Right-click in the plane','Gas'],['Left-click in the plane','Fire'],['Shift while flying','Afterburner'],['A D W S in the hoverjet','Fly, set height'],['A D W S in the car','Drive, change lanes'],['Wheel in the car','Set the speed'],['WASD in water','Swim strokes'],['Space at the surface','Climb out'],['F','Fullscreen'],['Esc','This menu']];
+const CTRL=[['A / D','Move'],['W / S','Sidewalk, road, climb'],['E','Enter doors, car, alley'],['Space','Jump'],['Shift while moving','Slide, then crouch'],['Space in the air','Jetpack on or off'],['WASD with the jetpack','Fly, no key hovers'],['Mouse','Aim'],['Click','Fire, punch or stab'],['Aim high','Hit the face'],['Shift + aim high','Uppercut'],['Aim low','Kick, or stomp'],['Right-click','Aim down sights'],['Shift','Duck, dodge punches'],['Ctrl','Run'],['R','Reload'],['1-9 / wheel','Pick item'],['E at a stall','Trade'],['E at the plane','Board or exit'],['A / D in the plane','Fly left, right, turn'],['W / S in the plane','Nose up, nose down'],['Click or Space in it','Fire'],['Shift while flying','Afterburner'],['A D W S in the hoverjet','Fly, set height'],['A D W S in the car','Drive, change lanes'],['Wheel in the car','Set the speed'],['WASD in water','Swim strokes'],['Space at the surface','Climb out'],['F','Fullscreen'],['Esc','This menu']];
 function quitGame(){if(/\/geneva\/?(index\.html)?$/.test(location.pathname))location.href='../';else location.reload()}
 function menuItems(){if(menuPg==='main')return[['Resume',()=>{paused=false}],['Controls',()=>{menuPg='controls';menuSel=0}],['Settings',()=>{menuPg='settings';menuSel=0}],['Quit',quitGame]];
 if(menuPg==='settings')return[['Fullscreen: '+(isFS()?'On':'Off'),toggleFS],['HUD size: '+SET.hud[0].toUpperCase()+SET.hud.slice(1),()=>{const o=['small','medium','large'];SET.hud=o[(o.indexOf(SET.hud)+1)%3];hudS=HUDSZ[SET.hud];saveSet();fit()}],['Pixel-perfect scaling: '+(SET.pixel?'On':'Off'),()=>{SET.pixel=!SET.pixel;saveSet();fit()}],['Dev mode: '+(SET.dev?'On':'Off'),()=>setDev(!SET.dev)],['Back',()=>{menuPg='main';menuSel=2}]];
@@ -1904,23 +1906,30 @@ if(s.t>30){resetPlane();if(!pl.plane){msg='A new plane waits in the hangar';msgT
 const gm=loc(10,7);p.gx=gm.x;p.gy=gm.y}
 function explodePlane(){const p=plane,x=p.x,y=p.y;boom(x,y,1.6);boom(x+(Math.random()-.5)*20,y-6,.8);planeDebris(x,y,p.vx,p.vy,PLP,1);
 p.dead=25;if(pl.plane){pl.plane=false;pl.x=x;pl.face=p.dir;const gy=gAt(x);pl.y=gy;pl.vx=0;pl.vy=0;pl.ground=true;pl.glide=false;pl.ko=0;pl.cover=null;pl.hp=0;pl.dying=2.2;pl.thud=0;dropDebris(pl,null,0,2.2);for(let i=0;i<14;i++)bleed(pl);msg='SHOT DOWN';msgT=2.4}else{msg='Your plane went down';msgT=2.4}}
-function updPlane(dt,ix,up,down,boost,fire,hovUp){const p=plane;p.tip=Math.max(0,p.tip-dt);p.hit=Math.max(0,p.hit-dt);p.kick=Math.max(0,p.kick-dt*10);p.cd-=dt;
+// where W and S point the nose: level without a key, never into a stall, and flatter close to the ground so it can land
+function planeNose(p,ix,up,down){const sp=Math.hypot(p.vx,p.vy);if(up&&!down){const top=ix?.8:1.1;return p.ground?.42:Math.min(top,clamp((sp-125)/70,.08,1)*top)}
+if(down&&!up){if(p.ground)return 0;const x=p.x+p.vx*.35,h=Math.min(planeFloor(p,p.x),planeFloor(p,x))-p.y-PW;return-Math.min(ix?.8:1.1,.13+Math.max(0,h-24)/170)}return 0}
+const planeFloor=(p,x)=>{const w=waterAtX(x);return w?Math.min(w.y0,gAt(x)):Math.min(gAt(x),x===p.x?aeRoof(p):1e9)};
+function updPlane(dt,ix,up,down,boost,fire){const p=plane;p.tip=Math.max(0,p.tip-dt);p.hit=Math.max(0,p.hit-dt);p.kick=Math.max(0,p.kick-dt*10);p.cd-=dt;
 if(p.dead){p.dead-=dt;if(p.dead<=0){resetPlane();if(!pl.plane){msg='A new plane waits in the hangar';msgT=2}}return}
 if(p.sink){sinkStep(p,dt);return}
-if((PTYPES[p.type]||PTYPES.bat).opt.hov){hovStep(p,dt,ix,rdown,up&&!rdown||hovUp,down,boost,fire);return}
+if((PTYPES[p.type]||PTYPES.bat).opt.hov){hovStep(p,dt,ix,up,down,boost,fire);return}
 const man=pl.plane,PQ=PTYPES[p.type]||PTYPES.bat;p.grace=Math.max(0,(p.grace||0)-dt);
 // turning around: on the ground the plane swings round; in the air it pulls a half loop, then rolls upright
-const ca=pl.ang,far=Math.hypot(mx*zoom+camX-p.x,my*zoom+camY-p.y)>18||aimMode==='pad',beh0=man&&far&&Math.cos(ca)*p.dir<-.15,Sc=SEC[curSec],pin=p.dir<0?curSec>0&&camX<=Sc.x0*T+1:(curSec<2||curSec===13)&&camX>=Sc.x1*T-VWz-1;if(!pin||p.ground||!man)p.wlock=0;else if(beh0&&!p.loop&&!p.roll)p.wlock=1;const beh=beh0&&!p.wlock&&!(p.grace>0);if(beh&&!p.loop&&!p.roll){if(p.ground){if(Math.abs(p.vx)<60){p.dir=-p.dir;p.pitch=0}}else{p.loop=1;p.lp0=p.pitch}}
+// D flies right, A flies left: the key against the flying direction brakes on the ground and turns round in the air
+// at the two ends of the world it turns round by itself; the key still held there counts again once let go
+const rim=man&&!p.ground&&p.x<OW*T&&(p.dir<0?p.x<150:p.x>OW*T-150);if(rim&&!p.loop&&!p.roll){p.loop=1;p.lp0=p.pitch;p.rim=p.dir;msg='End of the map';msgT=1.6}if(p.rim){if(ix*p.rim>0&&man)ix=-ix;else p.rim=0}
+const back=man&&ix&&ix*p.dir<0&&!p.rim;p.bk=back?(p.bk||0)+dt:0;if(back&&!p.loop&&!p.roll){if(p.ground){if(Math.abs(p.vx)<60){p.dir=-p.dir;p.pitch=0}}else if(p.bk>.09){p.loop=1;p.lp0=p.pitch}}
 if(p.loop){p.pitch+=dt*Math.PI/1.05*PQ.turn/2.2;if(p.pitch>=Math.PI-p.lp0*.5){p.dir=-p.dir;p.pitch=Math.PI-p.pitch;p.turn=p.dir;p.sy=-1;p.loop=0;p.roll=.4}}
 else if(p.roll){p.roll=Math.max(0,p.roll-dt);const k=1-p.roll/.4;p.sy=-Math.cos(k*Math.PI);if(!p.roll)p.sy=1}
 if(p.ground){p.turn+=(p.dir-p.turn)*Math.min(1,dt*9)}
-if(!p.loop){if(p.wlock&&!p.stall)p.pitch+=clamp(-p.pitch,-1.2*dt,1.2*dt);if(man&&far&&!p.stall&&!beh&&!p.roll&&!p.wlock){const pt=clamp(Math.atan2(-Math.sin(ca),Math.cos(ca)*p.dir),-1.2,1.2);p.pitch+=clamp(pt-p.pitch,-PQ.turn*dt,PQ.turn*dt)}{const f0=p.vx*(p.dir>0?Math.cos(p.pitch):-Math.cos(p.pitch));p.pitch=clamp(p.pitch,p.ground?-.05:-1.2,p.ground?(f0>110?.42:0):1.2)}if(!p.ground&&p.stall&&!p.loop)p.pitch-=1.7*dt}
+if(!p.loop){if(man&&!p.stall&&!p.roll){const pt=planeNose(p,ix,up,down),r=PQ.turn*(up||down||pt>p.pitch&&p.pitch<0?1:.6)*dt;p.pitch+=clamp(pt-p.pitch,-r,r)}{const f0=p.vx*(p.dir>0?Math.cos(p.pitch):-Math.cos(p.pitch));p.pitch=clamp(p.pitch,p.ground?-.05:-1.2,p.ground?(f0>110?.42:0):1.2)}if(!p.ground&&p.stall&&!p.loop)p.pitch-=1.7*dt}
 const ha=p.dir>0?-p.pitch:Math.PI+p.pitch,hx=Math.cos(ha),hy=Math.sin(ha),sp=Math.hypot(p.vx,p.vy),fwd=p.vx*hx+p.vy*hy;
-const thr=man?(p.loop?1:(ix||up)?1:0):0;
-p.boost=man&&boost&&p.fuel>0;let acc=thr*(p.ground?125:PQ.thr);if(p.boost){acc+=360;p.fuel=Math.max(0,p.fuel-dt)}else p.fuel=Math.min(3,p.fuel+dt*(p.ground?1:.3));
-p.vx+=hx*acc*dt;p.vy+=hy*acc*dt;const dr=Math.exp(-(p.ground?(down?2.6:p.float?.8:.3):.9)*dt);p.vx*=dr;p.vy*=dr;
+const thr=!man?0:p.loop?1:p.ground?(back||down?0:ix||up?1:0):ix||up?1:down?0:clamp((215-fwd)/70,0,.75);
+p.boost=man&&boost&&p.fuel>0;let acc=thr*(p.ground?125:PQ.thr*(up&&!down&&!p.loop?1.25:1));if(p.boost){acc+=360;p.fuel=Math.max(0,p.fuel-dt)}else p.fuel=Math.min(3,p.fuel+dt*(p.ground?1:.3));
+p.vx+=hx*acc*dt;p.vy+=hy*acc*dt;const dr=Math.exp(-(p.ground?(down||back?2.6:p.float?.8:.3):.9)*dt);p.vx*=dr;p.vy*=dr;
 if(!p.ground){const s2=Math.hypot(p.vx,p.vy),k=Math.min(1,dt*3.2*clamp((s2-60)/80,0,1));p.vx+=(hx*s2-p.vx)*k;p.vy+=(hy*s2-p.vy)*k}
-p.stall=!p.ground&&fwd<105;if(!p.ground){const ga=330*hy*(p.loop?.4:1),lift=clamp((fwd-95)/55,0,1);p.vx+=hx*ga*dt;p.vy+=hy*ga*dt;p.vx-=330*hy*hx*(1-lift)*dt;p.vy+=330*(1-hy*hy)*(1-lift)*dt}
+p.stall=!p.ground&&!p.loop&&!p.roll&&fwd<105;if(!p.ground){const ga=330*hy*(p.loop?.4:1),lift=clamp((fwd-95)/55,0,1);p.vx+=hx*ga*dt;p.vy+=hy*ga*dt;p.vx-=330*hy*hx*(1-lift)*dt;p.vy+=330*(1-hy*hy)*(1-lift)*dt}
 if(p.ground){if(fwd>150&&p.pitch>.12)p.vy=hy*fwd*.6;else p.vy=0}
 {const s3=Math.hypot(p.vx,p.vy);if(s3>PQ.max){p.vx*=PQ.max/s3;p.vy*=PQ.max/s3}}
 if(!PQ.opt.boat){const w=waterAtP(p.x,p.y+PW+1)||waterAtP(p.x+hx*22,p.y+PW+hy*22);if(w){ditchPlane(w);return}}else if(!waterAtX(p.x)){const w=waterAtP(p.x,p.y+PW+1);if(w){ditchPlane(w);return}}
@@ -2026,14 +2035,13 @@ function hovHit(x,y,hard,back){const p=plane,d=Math.pow(Math.max(0,hard-60),2)/5
 for(let i=0;i<n;i++){const a=(back?Math.PI*(back>0?1.25:-.25):-Math.PI/2)+(Math.random()-.5)*(back?1.7:2.8),v=(60+Math.random()*150)*(.5+hard/260);P.push({x:x+(Math.random()-.5)*8,y:y+(Math.random()-.5)*4,vx:Math.cos(a)*v+p.vx*.25,vy:Math.sin(a)*v,g:420,l:.35+Math.random()*.75,m:.9,s0:1,s1:Math.random()<.2?2:1,c:'#ff8a30',a:1,add:1,sk:1})}
 LGT.push({x,y,r:16+hard*.09,c:'#ffb060',l:.16,m:.16});if(hard>140)puff(x,y,Math.round(hard/45),'#8a86a8',60);
 if(d>=1){hurtPlane(d);p.hit=Math.min(p.hit,.045)}return !!p.dead}
-function hovStep(p,dt,ix,gas,up,down,boost,fire){const man=pl.plane,PQ=PTYPES[p.type];p.grace=Math.max(0,(p.grace||0)-dt);p.stun=Math.max(0,(p.stun||0)-dt);p.loop=0;p.roll=0;p.sy=1;p.stall=false;p.wlock=0;
+function hovStep(p,dt,ix,up,down,boost,fire){const man=pl.plane,PQ=PTYPES[p.type];p.grace=Math.max(0,(p.grace||0)-dt);p.stun=Math.max(0,(p.stun||0)-dt);p.loop=0;p.roll=0;p.sy=1;p.stall=false;
 if(p.hh==null)p.hh=44;
-// the cursor picks the side it faces; at a map edge the view stops scrolling, so it keeps facing the way it flies
-const ca=pl.ang,Sc=SEC[curSec],pin=p.vx<-20&&curSec>0&&camX<=Sc.x0*T+1||p.vx>20&&curSec<2&&camX>=Sc.x1*T-VWz-1;
-if(man&&!pin&&!(p.grace>0)&&Math.abs(Math.cos(ca))>.15&&Math.hypot(mx*zoom+camX-p.x,my*zoom+camY-p.y)>18)p.dir=Math.cos(ca)>0?1:-1;
+// it faces the way you fly; the mouse only aims the turret
+const ca=pl.ang;if(man&&ix)p.dir=ix>0?1:-1;
 p.turn+=(p.dir-p.turn)*Math.min(1,dt*10);
 if(man&&up)p.hh=Math.min(HOVMAX,p.hh+70*dt);if(man&&down)p.hh=Math.max(HOVMIN,p.hh-70*dt);
-const th=man&&!p.stun?(ix||(gas?p.dir:0)):0;p.boost=!!(man&&boost&&th&&p.fuel>0);if(p.boost)p.fuel=Math.max(0,p.fuel-dt);else p.fuel=Math.min(3,p.fuel+dt*.5);
+const th=man&&!p.stun?ix:0;p.boost=!!(man&&boost&&th&&p.fuel>0);if(p.boost)p.fuel=Math.max(0,p.fuel-dt);else p.fuel=Math.min(3,p.fuel+dt*.5);
 p.thx=(p.thx||0)+(th-(p.thx||0))*Math.min(1,dt*8);
 p.vx+=th*(PQ.thr+(p.boost?230:0))*dt;p.vx*=Math.exp(-(th&&th*p.vx>0?.8:man?1.3:2.4)*dt);if(Math.abs(p.vx)>PQ.max)p.vx=PQ.max*Math.sign(p.vx);
 // sideways move: a wall of ground in front stops it, hard if it was fast
@@ -2340,7 +2348,7 @@ c.lineCap='round';for(const [w,o] of[[3.4,.22],[1.3,.85]]){c.lineWidth=w/Math.sq
 c.setTransform(1,0,0,1,0,0);const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;g.drawImage(VGC,0,0,W,H);g.imageSmoothingEnabled=sm}
 function drawHUD(VW,VH){drawSights(VW,VH);const HSc=HUDC.width/384;
 // reticle
-let rx,ry;if(aimMode==='pad'){rx=((pl.x-camX)/zoom+Math.cos(pl.ang)*60)*HSc;ry=((pl.y-18-camY)/zoom+Math.sin(pl.ang)*60)*HSc}else{rx=mx*HSc;ry=my*HSc}rx|=0;ry|=0;
+let rx,ry;if(aimMode==='pad'){rx=((pl.x-camX)/zoom+Math.cos(pl.ang)*60)*HSc;ry=((pl.y-18-camY)/zoom+Math.sin(pl.ang)*60)*HSc}else{rx=mx*HSc;ry=my*HSc}if(pl.plane&&!PT().opt.hov&&!paused){const p=plane,a=p.dir>0?-p.pitch:Math.PI+p.pitch;rx=((p.gx-camX+Math.cos(a)*110)/zoom)*HSc;ry=((p.gy-camY+Math.sin(a)*110)/zoom)*HSc}rx|=0;ry|=0;
 if(!paused&&!chestOpen&&!shopOpen&&!wsOpen&&!aptUI){for(const [c,o] of[['#000',1],['#75e6f8',0]]){R(g,rx-3+o,ry+o,2,1,c);R(g,rx+2+o,ry+o,2,1,c);R(g,rx+o,ry-3+o,1,2,c);R(g,rx+o,ry+2+o,1,2,c)}R(g,rx,ry,1,1,'#fff')}
 // HUD
 const name=placeName();g.font='8px "Press Start 2P", monospace';panel(4,4,g.measureText(name).width+14|0,16);txt(name,11,8,'#8ff0ff');drawClock(VW,VH);
@@ -3680,7 +3688,9 @@ for(let d=0;d<L;d++){const k=d/L,hw=w*.5*Math.sqrt(1-k)*(1+.22*Math.sin(d*.8-t*8
 for(let j=1;j<4;j++)glow(x+c*L*j*.19,y+s*L*j*.19,w*(1-j*.14),'#ffffff',.7*(1-j*.2)*pw);glow(x,y,w*1.3,'#ffffff',.6*pw)}
 function jetGround(wx,wy,pw,r=1){const D=wx>pl.x-30&&wx<pl.x+30&&!pl.plane?dzOf(pl):0,gy=gAt(wx)+D,h=gy-D-wy;if(h<0||h>150)return;const k=(1-h/150)*pw;glowE(wx-camX,gy-camY,70*r*(.5+k*.5),9,'#5a9cff',.65*k);glowE(wx-camX,gy-camY,30*r,5,'#c8b0ff',.55*k)}
 function jetSparks(x,y,a,vx,vy,n){for(let i=0;i<n;i++){const v=170+Math.random()*190,b=a+(Math.random()-.5)*.3;P.push({x,y,vx:Math.cos(b)*v+vx*.3,vy:Math.sin(b)*v+vy*.3,g:0,l:.06+Math.random()*.16,m:.22,s0:1,s1:1,c:['#ffffff','#9ae8ff','#7a8cff','#b06aff'][Math.random()*4|0],a:1,add:1})}if(Math.random()<.35)P.push({x:x+Math.cos(a)*22,y:y+Math.sin(a)*22,vx:Math.cos(a)*50+(Math.random()-.5)*20,vy:Math.sin(a)*50,g:-6,l:.7,m:.7,s0:2,s1:6,c:'#5a5a78',a:.22})}
-function jetpackLights(){pl.jpw=(pl.jpw||0)+(((pl.glide&&(pl.fuel??FUEL)>0)?1:0)-(pl.jpw||0))*.25;if(pl.jpw<.03)return;const f=pl.face,a=pl.ang+Math.PI;for(const o of [[-10,-11],[-5,-11]])drawJet(pl.x+f*o[0]-camX,pl.y+dzOf(pl)+o[1]-camY,a+Math.sin(t*9+o[0])*.03,26,2.6,pl.jpw);jetGround(pl.x-f*8,pl.y-10,pl.jpw,1)}
+// which way the nozzles push: up a little while hovering, leaning over with A and D
+function jetDir(ix,jy,dt){const a=Math.atan2(jy<0?-1:jy>0?-.35:-.7,ix*.9),o=pl.jd??-Math.PI/2;return pl.jd=o+(a-o)*Math.min(1,dt*12)}
+function jetpackLights(){pl.jpw=(pl.jpw||0)+(((pl.glide&&(pl.fuel??FUEL)>0)?1:0)-(pl.jpw||0))*.25;if(pl.jpw<.03)return;const f=pl.face,a=(pl.jd??-Math.PI/2)+Math.PI;for(const o of [[-10,-11],[-5,-11]])drawJet(pl.x+f*o[0]-camX,pl.y+dzOf(pl)+o[1]-camY,a+Math.sin(t*9+o[0])*.03,26,2.6,pl.jpw);jetGround(pl.x-f*8,pl.y-10,pl.jpw,1)}
 
 // ---------- sky lanes, holograms, neon light and wet reflections ----------
 function drawTraffic(VW,lv){if(inside||curSec===2)return;const gs=GY*T-camY,f=lv===2?.2:.5,n=lv===2?16:7,ka=(curSec===1?.55:1);
