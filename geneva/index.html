@@ -1158,7 +1158,7 @@ addEventListener('blur',()=>{for(const k in K)K[k]=0;mdown=false;rdown=false});
 cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect(),ox0=mx,oy0=my;mx=(e.clientX-r.left)/r.width*VW;my=(e.clientY-r.top)/r.height*VH;mMove+=Math.hypot(mx-ox0,my-oy0);aimMode='mouse'});
 cv.addEventListener('mousedown',e=>{if(paused){menuClick(e);e.preventDefault();return}if(aptUI){const r=cv.getBoundingClientRect();uiClick((e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH);e.preventDefault();return}if(wsOpen){const r=cv.getBoundingClientRect();wsClick(wsHit((e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH));e.preventDefault();return}if(shopOpen){const r=cv.getBoundingClientRect();shopClick(shopHit((e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH));e.preventDefault();return}if(chestOpen){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*VW,y=(e.clientY-r.top)/r.height*VH,h=chestHit(x,y);if(h==='close')closeChest();else if(h)clickSlot(h.A,h.i,e.shiftKey);e.preventDefault();return}if(e.button===2)rdown=true;else mdown=true;aimMode='mouse';cv.focus();e.preventDefault()});
 addEventListener('mouseup',e=>{if(e.button===2)rdown=false;else mdown=false});
-cv.addEventListener('wheel',e=>{e.preventDefault();if(!chestOpen)sel=(sel+(e.deltaY>0?1:-1)+9)%9},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(pl.car&&!paused&&!chestOpen&&!shopOpen)setCarSpeed(CSET+(e.deltaY>0?-5:5));else if(!chestOpen)sel=(sel+(e.deltaY>0?1:-1)+9)%9},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 function update(dt){if(paused){prevUse=true;prevJump=true;return}
@@ -1176,7 +1176,7 @@ let gp=null;try{for(const q of navigator.getGamepads?navigator.getGamepads():[])
 if(gp){const bt=i=>gp.buttons[i]&&(gp.buttons[i].pressed||gp.buttons[i].value>.4);const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
 if(Math.abs(ax)>.25)ix=ax;if(ay<-.5||bt(12))up=true;if(ay>.5||bt(13))down=true;if(bt(14))ix=-1;if(bt(15))ix=1;
 const rx=gp.axes[2]||0,ry=gp.axes[3]||0;if(Math.hypot(rx,ry)>.3){aimMode='pad';padAim=Math.atan2(ry,rx)}
-jump=jump||bt(0);fire=fire||bt(7);const lb=bt(4),rb=bt(5);if(lb&&!prevLB)sel=(sel+8)%9;if(rb&&!prevRB)sel=(sel+1)%9;prevLB=lb;prevRB=rb;run=run||bt(10);duck=duck||bt(1);use=use||bt(2)||ay<-.6||bt(12);mapB=bt(8);if(bt(3))wantReload=true}
+jump=jump||bt(0);fire=fire||bt(7);const lb=bt(4),rb=bt(5);if(lb&&!prevLB){if(pl.car)setCarSpeed(CSET-5);else sel=(sel+8)%9}if(rb&&!prevRB){if(pl.car)setCarSpeed(CSET+5);else sel=(sel+1)%9}prevLB=lb;prevRB=rb;run=run||bt(10);duck=duck||bt(1);use=use||bt(2)||ay<-.6||bt(12);mapB=bt(8);if(bt(3))wantReload=true}
 if(mapB&&!prevMap)showMap=!showMap;prevMap=mapB;
 const eK=!!K.KeyE||!!(gp&&gp.buttons[2]&&gp.buttons[2].pressed),eP=eK&&!prevE;prevE=eK;
 if(pl.wk){plWalk(dt);prevUse=use;prevJump=jump;fire=false;pl.near=null;pl.cover=null;pl.ads=0}else if(pl.car){driveCar(dt,ix,eP,up,down);prevUse=use;prevJump=jump;pl.near=null;pl.cover=null;pl.ads=0}else if(pl.plane){if(eP)exitPlane();prevUse=use;prevJump=jump;pl.near=null;pl.cover=null;pl.ads=0}else{
@@ -1536,7 +1536,7 @@ const HUDSZ={small:2.6,medium:2,large:1.5};let hudS=HUDSZ[SET.hud]||2;
 function saveSet(){try{localStorage.setItem('geneva.settings',JSON.stringify(SET))}catch(e){}}
 const isFS=()=>!!document.fullscreenElement;
 function toggleFS(){try{if(isFS())document.exitFullscreen();else{const p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{msg='Fullscreen is blocked here. Try F11';msgT=2})}}catch(e){msg='Fullscreen is blocked here. Try F11';msgT=2}}
-const CTRL=[['A / D','Move'],['W / S','Climb ladders'],['W at a door','Enter or leave'],['Space','Jump'],['Shift while moving','Slide, then crouch'],['Space in the air','Jetpack, aim to steer'],['Mouse','Aim'],['Click','Fire or punch'],['Right-click','Aim down sights'],['Shift','Duck behind obstacles'],['Ctrl','Run'],['R','Reload'],['1-9 / wheel','Pick item'],['W at a stall','Trade'],['W at the plane','Board (E to exit)'],['Mouse in the plane','Steer'],['Right-click in the plane','Gas'],['Left-click in the plane','Fire'],['Shift while flying','Afterburner'],['A D W S in the hoverjet','Fly, set height'],['A D W S in the car','Drive, change lanes'],['WASD in water','Swim strokes'],['Space at the surface','Climb out'],['F','Fullscreen'],['Esc','This menu']];
+const CTRL=[['A / D','Move'],['W / S','Climb ladders'],['W at a door','Enter or leave'],['Space','Jump'],['Shift while moving','Slide, then crouch'],['Space in the air','Jetpack, aim to steer'],['Mouse','Aim'],['Click','Fire or punch'],['Right-click','Aim down sights'],['Shift','Duck behind obstacles'],['Ctrl','Run'],['R','Reload'],['1-9 / wheel','Pick item'],['W at a stall','Trade'],['W at the plane','Board (E to exit)'],['Mouse in the plane','Steer'],['Right-click in the plane','Gas'],['Left-click in the plane','Fire'],['Shift while flying','Afterburner'],['A D W S in the hoverjet','Fly, set height'],['A D W S in the car','Drive, change lanes'],['Wheel in the car','Set the speed'],['WASD in water','Swim strokes'],['Space at the surface','Climb out'],['F','Fullscreen'],['Esc','This menu']];
 function quitGame(){if(/\/geneva\/?(index\.html)?$/.test(location.pathname))location.href='../';else location.reload()}
 function menuItems(){if(menuPg==='main')return[['Resume',()=>{paused=false}],['Controls',()=>{menuPg='controls';menuSel=0}],['Settings',()=>{menuPg='settings';menuSel=0}],['Quit',quitGame]];
 if(menuPg==='settings')return[['Fullscreen: '+(isFS()?'On':'Off'),toggleFS],['HUD size: '+SET.hud[0].toUpperCase()+SET.hud.slice(1),()=>{const o=['small','medium','large'];SET.hud=o[(o.indexOf(SET.hud)+1)%3];hudS=HUDSZ[SET.hud];saveSet();fit()}],['Pixel-perfect scaling: '+(SET.pixel?'On':'Off'),()=>{SET.pixel=!SET.pixel;saveSet();fit()}],['Back',()=>{menuPg='main';menuSel=2}]];
@@ -2318,12 +2318,16 @@ const roadSec=()=>curSec===3?1:0,allCars=()=>{const r=roadSec(),L=r?TRAFW:TRAF;r
 const nearCar=()=>!pl.wk&&!inside&&!inPal&&!pl.car&&!pl.plane&&!CAR.dead&&Math.abs(pl.x-CAR.x)<26&&Math.abs(pl.y-(GY-roadLv(CAR.x))*T)<20&&pl.ground;
 function enterCar(){pl.car=true;CAR.exq=0;pl.duck=false;pl.cover=null;pl.vx=0;pl.x=CAR.x;msg='A D drive · W S change lanes · E gets out';msgT=4}
 function exitCar(){pl.car=false;pl.x=CAR.x-CAR.dir*6;pl.y=gAt(pl.x);pl.vx=0;pl.vy=0;pl.ground=true;pl.fallY=null;CAR.vx=0;CAR.slow=0;CAR.turn=CAR.dir}
-function driveCar(dt,ix,out,up,down){if(pl.dying>0||inside){exitCar();return}if(out)CAR.exq=1;if(CAR.exq){ix=0;up=down=false;if(Math.abs(CAR.vx)<10&&CAR.turn===CAR.dir){startExit();return}CAR.vx-=Math.sign(CAR.vx)*Math.min(Math.abs(CAR.vx),380*dt)}const sl=(roadTop(CAR.x+6)-roadTop(CAR.x-6))/12;
+// speed selector: 0 to 150 km/h, set with the mouse wheel or by dragging the bar under the car's health
+let CSET=80;const KPH=.45,SBX=8,SBY=74,SBW=88;
+function setCarSpeed(v){CSET=clamp(Math.round(v/5)*5,0,150)}
+function carSelTick(){const k=HUDC.width/384,x=mx*k,y=my*k;if(mdown&&!CAR.mp)CAR.drag=x>=2&&x<=102&&y>=68&&y<=92;if(!mdown)CAR.drag=false;CAR.mp=mdown;if(CAR.drag)setCarSpeed((x-SBX)/SBW*150)}
+function driveCar(dt,ix,out,up,down){carSelTick();if(pl.dying>0||inside){exitCar();return}if(out)CAR.exq=1;if(CAR.exq){ix=0;up=down=false;if(Math.abs(CAR.vx)<10&&CAR.turn===CAR.dir){startExit();return}CAR.vx-=Math.sign(CAR.vx)*Math.min(Math.abs(CAR.vx),380*dt)}const sl=(roadTop(CAR.x+6)-roadTop(CAR.x-6))/12;
 const v0=Math.abs(CAR.vx),want=ix>0?1:ix<0?-1:0,flip=CAR.turn!==CAR.dir;let brake=false;
 if(flip){CAR.vx=0;CAR.turn=clamp(CAR.turn+CAR.dir*dt*7,-1,1)}
 else if(want&&want!==CAR.dir){brake=true;CAR.vx-=Math.sign(CAR.vx)*Math.min(v0,430*dt);if(Math.abs(CAR.vx)<.5){CAR.vx=0;CAR.dir=want}}
-else{if(want)CAR.vx+=want*320*dt;else CAR.vx*=Math.exp(-1.5*dt);CAR.vx+=sl*260*dt;if(Math.abs(CAR.vx)<2&&!want)CAR.vx=0}
-CAR.slow=brake||flip||!want&&v0>3&&Math.abs(CAR.vx)<v0?.12:Math.max(0,CAR.slow-dt);const mx2=270-Math.abs(sl)*120;CAR.vx=clamp(CAR.vx,-mx2,mx2);
+else{const top=CSET/KPH;if(want&&v0<=top)CAR.vx+=want*Math.min((172-.3*v0)*dt,top-v0);else if(want){CAR.vx-=Math.sign(CAR.vx)*Math.min(v0-top,170*dt);brake=v0-top>4}else CAR.vx*=Math.exp(-1.5*dt);CAR.vx+=sl*260*dt;if(Math.abs(CAR.vx)<2&&!want)CAR.vx=0}
+CAR.slow=brake||flip||!want&&v0>3&&Math.abs(CAR.vx)<v0?.12:Math.max(0,CAR.slow-dt);const mx2=150/KPH-Math.abs(sl)*120;CAR.vx=clamp(CAR.vx,-mx2,mx2);
 // W and S slide it across the road, quicker when it is rolling
 {const w=((down?1:0)-(up?1:0))*(22+34*clamp(Math.abs(CAR.vx)/110,0,1));CAR.vl+=(w-CAR.vl)*Math.min(1,dt*9);CAR.ly=clamp(CAR.ly+CAR.vl*dt,laneY(0)-1,laneY(3)+1)}
 moveCar(CAR,dt);
@@ -2414,7 +2418,9 @@ function drawCars(){if(curSec!==0&&curSec!==3||covA<.05){for(const c of allCars(
 function carLights(){if(inside||covA<.5||curSec!==0&&curSec!==3)return;for(const c of allCars())if(carSeen(c)&&c.w){const tn=c.turn,cx=c.x-camX+tn*27,gy=roadTop(c.x)+c.ly-camY,cy=gy-8+c.sy,nk=DAYK<.6||STM.k>.4;if(nk&&!c.dead){glow(cx,cy,9,'#d8f6ff',.85);glowE(cx+tn*34,cy+4,12+34*Math.abs(tn),7,'#9ae4ff',.42*(1-DAYK*.5))}glowE(c.x-camX,gy-1,34,6,c.st?c.st.nc:'#a03aff',c.dead?.15:c.st?.45:.75);
 const tx=c.x-camX-tn*28,b=c.stop>0&&Math.abs(c.vx)<3||c.dead?0:c.brk;if(!c.dead)glow(tx,cy-1,8,'#ff2f7a',.4);if(b>.03){glow(tx,cy-1,26,'#ff2018',.7*b);glow(tx,cy-1,9,'#ff7a60',.9*b);glowE(tx-tn*16,gy,32,5,'#ff2018',.65*b)}
 if((c.stop>0||c.dead)&&(t*2.6|0)%2){glow(tx,cy-1,15,'#ff9a2a',.8);glow(cx,cy,15,'#ff9a2a',.8)}}}
-function drawCarHUD(){if(!pl.car)return;panel(4,52,96,14);txt('CAR',8,55,'#ffd98a');R(g,50,57,46,4,'#3a1010');R(g,50,57,Math.round(46*Math.max(0,CAR.hp)/CAR.max),4,CAR.hp>CAR.max*.35?'#d0a040':'#ff5030');txt((Math.abs(CAR.vx)*.45|0)+' km/h',104,55,'#f3e6c6')}
+function drawCarHUD(){if(!pl.car)return;panel(4,52,96,14);txt('CAR',8,55,'#ffd98a');R(g,50,57,46,4,'#3a1010');R(g,50,57,Math.round(46*Math.max(0,CAR.hp)/CAR.max),4,CAR.hp>CAR.max*.35?'#d0a040':'#ff5030');txt((Math.abs(CAR.vx)*.45|0)+' km/h',104,55,'#f3e6c6');
+panel(4,69,96,24);const v=Math.abs(CAR.vx)*KPH,X=k=>SBX+Math.round(k/150*SBW),sp=Math.round(clamp(v/150,0,1)*SBW);R(g,SBX,SBY,SBW,4,'#1c1a38');R(g,SBX,SBY,sp,4,v>80.5?'#ff6a2a':'#38e8ff');for(let k=0;k<=150;k+=10)R(g,Math.min(X(k),SBX+SBW-1),SBY+5,1,k%50?1:2,'#6a6890');R(g,X(80),SBY-2,1,8,'#ffcc30');
+const kx=clamp(X(CSET),SBX+1,SBX+SBW-2);R(g,kx-2,SBY-3,5,10,'#07070f');R(g,kx-1,SBY-2,3,8,CAR.drag?'#ffffff':'#e6ecff');txt('0',8,83,'#8a88b0');txt(''+CSET,52,83,CSET>80?'#ff9a5a':'#8ff0ff','center');txt('150',97,83,'#8a88b0','right')}
 
 // ---------- alleys: the way up and down between the parallel streets ----------
 // Every alley joins the south side of one street to the north side of the next. a = the street above (you go down with S), b = the street below (you go up with W).
@@ -2495,12 +2501,12 @@ function startPull(c,why,fine){if(PH>0||!pl.car||c.dead||!(c.m==='patrol'||c.m==
 function flee(c,why='Fleeing the police'){c.m='chase';c.mt=0;crime(26,30);msg=why;msgT=2;for(const o of COPS)if(o.tk&&o.pc===c){o.tk=null;o.hostile=true}}
 function drivePol(c,dt){c.stop=0;if(c.dead){brakeCar(c,dt);return}c.mt+=dt;const pv=Math.abs(CAR.vx),near=Math.abs(CAR.x-c.x);
 if(c.m==='patrol'||c.m==='leave'){driveNpc(c,dt);if(c.m==='patrol'&&pl.car&&PH<=0&&near<400&&c.turn===c.dir){c.sp=pv>LIMIT?(c.sp||0)+dt:0;if(c.sp>.3)startPull(c,'Speeding: '+(pv*.45|0)+' in an 80 zone',60+Math.round((pv-LIMIT)*.6))}return}
-if(c.m==='pull'){if(PH>0){c.m='chase';c.mt=0;return}c.lead=pl.car?pv*(CAR.dir===c.dir?1:0):0;polGo(c,CAR.x-CAR.dir*(CARL*2+16),laneOf(CAR.ly),350,dt);
+if(c.m==='pull'){if(PH>0){c.m='chase';c.mt=0;return}c.lead=pl.car?pv*(CAR.dir===c.dir?1:0):0;polGo(c,CAR.x-CAR.dir*(CARL*2+16),laneOf(CAR.ly),430,dt);
 if((!pl.car||pv<7)&&near<CARL*2+60&&Math.abs(c.vx)<14){c.hold+=dt;if(c.hold>.35){c.m='stopd';c.mt=0;c.off=addOfficer(c,0,{tk:{ph:'go',t:0}});c.crew--}}else c.hold=0;
 if(pl.car&&(c.mt>13&&pv>70||near>900&&c.mt>5))flee(c);else if(!pl.car&&Math.abs(pl.x-CAR.x)>220)flee(c);else if(c.mt>2.6&&pv>40&&msgT<=0){msg='Pull over and stop';msgT=1}return}
 if(c.m==='stopd'){brakeCar(c,dt);if(PH>0){c.m='park';c.mt=0;return}const o=c.off;if(o&&o.tk&&o.tk.ph!=='done'&&(pl.car&&pv>45||Math.abs(pl.x-c.x)>280)){flee(c,'You drove off');return}
 if(!o||!COPS.includes(o)){polLeave(c);c.mt=0}return}
-if(c.m==='chase'){if(PH<=0){polLeave(c);return}if(pl.car){c.lead=pv*(CAR.dir===c.dir?1:0);polGo(c,CAR.x-CAR.dir*(CARL*2+10),laneOf(CAR.ly),330,dt);if(pv<12&&near<150&&Math.abs(c.vx)<16){c.hold=(c.hold||0)+dt;if(c.hold>.4){c.m='park';c.mt=0}}else c.hold=0}
+if(c.m==='chase'){if(PH<=0){polLeave(c);return}if(pl.car){c.lead=pv*(CAR.dir===c.dir?1:0);polGo(c,CAR.x-CAR.dir*(CARL*2+10),laneOf(CAR.ly),410,dt);if(pv<12&&near<150&&Math.abs(c.vx)<16){c.hold=(c.hold||0)+dt;if(c.hold>.4){c.m='park';c.mt=0}}else c.hold=0}
 else{c.lead=0;const tx=clamp(pl.x-Math.sign(pl.x-c.x)*46,14*T,408*T);polGo(c,tx,c.dir>0?3:0,300,dt);if(Math.abs(tx-c.x)<30&&Math.abs(c.vx)<14||c.mt>14){c.m='park';c.mt=0}}return}
 if(c.m==='resp'){if(PH<=0){polLeave(c);return}if(pl.car&&unseen<4&&near<420&&pv>60){c.m='chase';c.mt=0;return}c.lead=0;const kb=c.dir>0?3:0,A=roadAhead(c,c.ly);if(c.lane===kb&&A.v<20&&A.gap<130&&(c.tx-c.x)*c.dir>A.gap&&Math.abs(c.tx-c.x)<300)c.tx=c.x+c.dir*Math.max(4,A.gap-9);if(c.lane!==kb&&Math.abs(c.tx-c.x)<30&&(c.nx=(c.nx||0)+1)<4)c.tx=clamp(c.tx+c.dir*56,16*T,404*T);polGo(c,c.tx,kb,330,dt);if(Math.abs(c.tx-c.x)<16&&Math.abs(c.vx)<16||c.mt>16){c.m='park';c.mt=0}return}
 // parked: the crew gets out one after the other; when it is all over they walk back and drive off
