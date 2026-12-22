@@ -1035,7 +1035,7 @@ txt(P?PTYPES[pk].n:WEAP[id].name,SHP.x+44,ry+3,'#e6ecff');ptxt(g,P?PTYPES[pk].d+
 const bx=SHP.x+SHP.w-106,sx=SHP.x+SHP.w-56;if(own){R(g,bx,ry+3,46,16,'#1d2b28');txt('Owned',bx+23,ry+7,'#7abeaf','center')}else{R(g,bx,ry+3,46,16,hv&&hv.buy===i?'#4a3aa0':'#232050');txt(price+'g',bx+23,ry+7,gold>=price?'#ffd040':'#474a70','center')}
 if(!P){R(g,sx,ry+3,46,16,hv&&hv.steal===i?'#3e2d65':'#231a39');txt('Steal',sx+23,ry+7,'#faa5d2','center')}});
 const fy=SHP.y+SHP.h-20;if(DEPT[dk].sell&&CREEL.length){let sum=0;for(const f of CREEL)sum+=fishPrice(f);R(g,SHP.x+SHP.w-160,fy,78,16,hv==='sellall'?'#3a685e':'#243f39');txt('Sell all',SHP.x+SHP.w-121,fy+4,'#88e0cb','center');ptxt(g,'CREEL '+CREEL.length+'/'+CREELMAX+' · ALL FOR '+sum+'G',SHP.x+10,fy+6,'#9ae8ff');R(g,SHP.x+SHP.w-76,fy,68,16,hv==='close'?'#4a3aa0':'#232050');txt('Done',SHP.x+SHP.w-42,fy+4,'#fff','center');R(g,(mx|0)-2,my|0,5,1,'#fff');R(g,mx|0,(my|0)-2,1,5,'#fff');return}
-const hint=dk==='aero'?'Bought planes park at the Chillon hangar':S.tabs.length>1?'A D or tabs switch department':'W or Esc to leave';
+const hint=dk==='aero'?'Bought planes park at the Chillon hangar':S.tabs.length>1?'A D or tabs switch department':'E or Esc to leave';
 if(!DEPT[dk].armor)ptxt(g,hint,SHP.x+10,fy+6,'#8f96c8');R(g,SHP.x+SHP.w-76,fy,68,16,hv==='close'?'#4a3aa0':'#232050');txt('Done',SHP.x+SHP.w-42,fy+4,'#fff','center');
 R(g,(mx|0)-2,my|0,5,1,'#fff');R(g,mx|0,(my|0)-2,1,5,'#fff')}
 const myCover=o=>!inside&&pl.x+4>o.x0&&pl.x-4<o.x1&&Math.abs(pl.y-GY*T)<3;function coverObs(){if(inside||pl.plane||Math.abs(pl.y-GY*T)>2)return null;let best=null;for(const o of OBS)if(pl.x+3>o.x0&&pl.x-3<o.x1&&(!best||o.h>best.h))best=o;return best}
@@ -1193,12 +1193,12 @@ if(shopOpen){let gp2=null;try{for(const q of navigator.getGamepads?navigator.get
 if(chestOpen){let gp2=null;try{for(const q of navigator.getGamepads?navigator.getGamepads():[])if(q){gp2=q;break}}catch(e){}
 const a=!!(gp2&&gp2.buttons[0]&&gp2.buttons[0].pressed),bb=!!(gp2&&gp2.buttons[1]&&gp2.buttons[1].pressed);
 if(a&&!prevPA){for(let i=0;i<CS.length;i++)if(CS[i]){const it={...CS[i]};addTo(HB,it);CS[i]=it.n>0?it:null}}if(bb&&!prevPB)closeChest();prevPA=a;prevPB=bb;prevUse=true;prevJump=true;return}
-let ix=((K.KeyD||K.ArrowRight)?1:0)-((K.KeyA||K.ArrowLeft)?1:0);let up=!!(K.KeyW||K.ArrowUp),down=!!(K.KeyS||K.ArrowDown),jump=!!K.Space,run=!!(K.ControlLeft||K.ControlRight),duck=!!(K.ShiftLeft||K.ShiftRight),fire=mdown,use=!!(K.KeyW||K.ArrowUp||K.KeyE),mapB=false;
+let ix=((K.KeyD||K.ArrowRight)?1:0)-((K.KeyA||K.ArrowLeft)?1:0);let up=!!(K.KeyW||K.ArrowUp),down=!!(K.KeyS||K.ArrowDown),jump=!!K.Space,run=!!(K.ControlLeft||K.ControlRight),duck=!!(K.ShiftLeft||K.ShiftRight),fire=mdown,use=!!K.KeyE,mapB=false;
 let gp=null;try{for(const q of navigator.getGamepads?navigator.getGamepads():[])if(q){gp=q;break}}catch(e){}
 if(gp){const bt=i=>gp.buttons[i]&&(gp.buttons[i].pressed||gp.buttons[i].value>.4);const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
 if(Math.abs(ax)>.25)ix=ax;if(ay<-.5||bt(12))up=true;if(ay>.5||bt(13))down=true;if(bt(14))ix=-1;if(bt(15))ix=1;
 const rx=gp.axes[2]||0,ry=gp.axes[3]||0;if(Math.hypot(rx,ry)>.3){aimMode='pad';padAim=Math.atan2(ry,rx)}
-jump=jump||bt(0);fire=fire||bt(7);const lb=bt(4),rb=bt(5);if(lb&&!prevLB){if(pl.car)setCarSpeed(CSET-5);else sel=(sel+8)%9}if(rb&&!prevRB){if(pl.car)setCarSpeed(CSET+5);else sel=(sel+1)%9}prevLB=lb;prevRB=rb;run=run||bt(10);duck=duck||bt(1);use=use||bt(2)||ay<-.6||bt(12);mapB=bt(8);if(bt(3))wantReload=true}
+jump=jump||bt(0);fire=fire||bt(7);const lb=bt(4),rb=bt(5);if(lb&&!prevLB){if(pl.car)setCarSpeed(CSET-5);else sel=(sel+8)%9}if(rb&&!prevRB){if(pl.car)setCarSpeed(CSET+5);else sel=(sel+1)%9}prevLB=lb;prevRB=rb;run=run||bt(10);duck=duck||bt(1);use=use||bt(2);mapB=bt(8);if(bt(3))wantReload=true}
 if(mapB&&!prevMap)showMap=!showMap;prevMap=mapB;
 const eK=!!K.KeyE||!!(gp&&gp.buttons[2]&&gp.buttons[2].pressed),eP=eK&&!prevE;prevE=eK;
 if(pl.ej){ejTick(dt);prevUse=use;prevJump=jump;fire=false;pl.near=null;pl.cover=null;pl.ads=0}else if(pl.wk){plWalk(dt);prevUse=use;prevJump=jump;fire=false;pl.near=null;pl.cover=null;pl.ads=0}else if(pl.car){driveCar(dt,ix,eP,up,down);prevUse=use;prevJump=jump;pl.near=null;pl.cover=null;pl.ads=0}else if(pl.plane){if(eP)exitPlane();prevUse=use;prevJump=jump;pl.near=null;pl.cover=null;pl.ads=0}else{
@@ -1213,7 +1213,7 @@ if(pl.arrest>=1)arrested();else if(pl.arrest<=0)breakFree();ix=0;jump=false;fire
 pl.near=null;pl.cover=null;
 {const it=HB[sel],Wq=it&&WEAP[it.id],on=(rdown||!!(gp&&gp.buttons[6]&&gp.buttons[6].value>.4))&&Wq&&Wq.mag&&!pl.detained&&!(pl.ko>0)&&!(pl.dying>0)&&!(pl.reloading>0)&&!(pl.slide>0)&&!pl.climb&&!pl.swim;pl.ads=clamp((pl.ads||0)+(on?dt/.17:-dt/.13),0,1);if(pl.ads>.2)run=false}
 // doors (press, not hold)
-let usedDoor=false;if(use&&!prevUse){const nv=nearVendor(),nc=nearCounter();if(nearPlane()){boardPlane();usedDoor=true}else if(nearParked()){takeParked(nearParked());usedDoor=true}else if(nc){usedDoor=true;mdown=false;if(nc.kp&&nc.kp.angry>0){msg='Get out, thief!';msgT=1.5}else openShop(nc)}else if(nearCar()){startEnter();usedDoor=true}else if((eP||!onPave()||pl.dz<3||!nearAptDoor())&&aptUse()){usedDoor=true;mdown=false}else if(nearBench()){openWS();usedDoor=true}else if(nearChest()){chestOpen=true;usedDoor=true;mdown=false}else if(nv){usedDoor=true;mdown=false;if(nv.angry>0){msg='Get out, thief!';msgT=1.5}else shopOpen=nv}else usedDoor=(eP||!onPave()||pl.dz<3)&&!(pl.u>0)&&useDoor()}prevUse=use;const dnP=down&&!prevDn;prevDn=down;if(pl.u>12||pl.dz>DZM+4)fire=false;
+let usedDoor=false;if(use&&!prevUse){const nv=nearVendor(),nc=nearCounter();if(nearPlane()){boardPlane();usedDoor=true}else if(nearParked()){takeParked(nearParked());usedDoor=true}else if(nc){usedDoor=true;mdown=false;if(nc.kp&&nc.kp.angry>0){msg='Get out, thief!';msgT=1.5}else openShop(nc)}else if(nearCar()&&!/^E  (Enter|Go down)/.test(prompt)){startEnter();usedDoor=true}else if(alleyFirst()&&alleyUse()){usedDoor=true}else if(aptUse()){usedDoor=true;mdown=false}else if(nearBench()){openWS();usedDoor=true}else if(nearChest()){chestOpen=true;usedDoor=true;mdown=false}else if(nv){usedDoor=true;mdown=false;if(nv.angry>0){msg='Get out, thief!';msgT=1.5}else shopOpen=nv}else usedDoor=!(pl.u>0)&&useDoor()||alleyUse()}prevUse=use;const dnP=down&&!prevDn;prevDn=down;if(pl.u>12||pl.dz>DZM+4)fire=false;
 pl.down=down;const inWater=tAt(pl.x,pl.y-8)===3;if(inWater&&!pl.plane)fire=false;else pl.swim=0;{const dn=duck&&!pl.duckP;pl.duckP=duck;pl.slideCd=Math.max(0,(pl.slideCd||0)-dt);if(dn&&pl.ground&&!inWater&&!pl.climb&&!pl.cover&&!(pl.limp>0)&&!(pl.slide>0)&&!(pl.slideCd>0)&&Math.abs(pl.vx)>55){pl.slide=.62;pl.slideCd=.9;pl.sdir=Math.sign(pl.vx);puff(pl.x,pl.y-2,6,'#8a88a0',50)}}
 if(pl.slide>0){pl.slide-=dt;if(!pl.ground&&pl.vy>60||inWater||pl.climb||pl.cover||pl.ko>0||pl.dying>0||(pl.slide<.5&&Math.abs(pl.vx)<20))pl.slide=0;else if(Math.random()<dt*40)P.push({x:pl.x+pl.sdir*8,y:pl.y-1,vx:-pl.sdir*(30+Math.random()*90),vy:-20-Math.random()*50,g:320,l:.12+Math.random()*.18,m:.3,s0:1,s1:1,c:Math.random()<.5?'#ffd070':'#9ae8ff',a:1,add:1})}
 pl.duck=(duck||pl.slide>0)&&pl.ground&&!pl.climb&&!pl.cover&&!inWater;crouchTick();
@@ -1282,8 +1282,13 @@ for(let i=DEB.length-1;i>=0;i--){const c=DEB[i];if(!c.rest){c.vy+=500*dt;const n
 if(c.vy>0&&tAt(c.x,ny+1)===1){c.y=Math.floor((ny+1)/T)*T-2;c.vy*=-.3;c.vx*=.5;c.vr*=.4;if(Math.abs(c.vy)<25){c.vy=0;c.vx=0;c.rest=1;c.r=Math.round(c.r/Math.PI)*Math.PI}}else c.y=ny;c.r+=c.vr*dt}c.l-=dt;if(c.burn>0){c.burn-=dt;if(Math.random()<dt*12)P.push({x:c.x,y:c.y,vx:(Math.random()-.5)*8,vy:-14,g:0,l:1.2,m:1.2,s0:1,s1:5,c:'#3a3430',a:.5});if(Math.random()<dt*10)P.push({x:c.x,y:c.y,vx:(Math.random()-.5)*14,vy:-24,g:0,l:.3,m:.3,s0:1,s1:1,c:'#ff8a30',a:1,add:1})}if(c.l<=0)DEB.splice(i,1)}
 updCops(dt);ZO=0;updCastle(dt);updCiv(dt);ZO=0;carsTick(dt);updAir(dt);updAA(dt);updShips(dt);updSwimFX(dt);updLake(dt);pl.hurt=Math.max(0,pl.hurt-dt);msgT-=dt;
 // prompt
-prompt='';const cand=inside?[inside]:B;for(const b of cand)for(const d of b.doors){if(Math.abs(pl.x-(b.x+d.lx)*T-8)<9&&Math.abs(pl.y-d.row*T)<3)prompt=inside?'W  Exit':'W  Enter '+b.n}if(palDoor()!==null)prompt=inPal?'W  Leave the palace':'W  Enter Palais Royal';if(inPal&&!pl.plane&&(pl.x<PAL0*T-2||pl.x>(PAL1+1)*T+2||pl.y>GY*T+4))inPal=false;
-if(nearChest())prompt='W  Open the storage locker';if(nearPlane())prompt='W  Board the '+PT().n+(OWNED.size>1&&Math.abs(plane.x-HANG)<40?'   Q  Swap plane':'');if(nearBench())prompt='W  Use the workbench';{const k=nearParked();if(k&&!nearPlane())prompt='W  Fly the '+PTYPES[k].n}if(pl.plane&&plane.tip>0)prompt=PT().opt.hov?'A D fly  W S height  mouse aims  Shift boost  E exit':plane.ground?'Mouse steers  right-click gas  left-click fire  E exit':'Shift afterburner  cursor behind = loop  E bail';{const nv=nearVendor();if(nv&&!prompt)prompt='W  Trade with '+nv.n}{const nc=nearCounter();if(nc&&!prompt)prompt=nc.kp&&nc.kp.angry>0?'The shopkeeper glares at you':'W  Shop · '+nc.n}aptPrompt();if(nearCar()&&!prompt)prompt='W  Drive your car';if(pl.car){const q=xHere();prompt=pl.trn?'':q&&Math.abs(CAR.x-q.cx)<150&&Math.abs(CAR.vx)<200?'W  Turn up '+SEC[q.to].n:Math.abs(CAR.vx)<4&&msgT<=0?'E  get out':''}{const a=nearAlley('up'),b=nearAlley('dn');if(a&&!prompt)prompt=(a.xc?'W  Walk up ':'W  Up the alley to ')+SEC[a.to.s].n;else if(b&&prompt[0]==='W'&&!b.closed)prompt+='     S  Alley to '+SEC[b.to.s].n;else if(b&&!prompt)prompt=b.closed?'This alley is fenced off':'S  Down the alley to '+SEC[b.to.s].n}if(CVR.some(c=>c.over)&&!prompt)prompt='BEHIND COVER  stand up to shoot';
+prompt='';const cand=inside?[inside]:B;for(const b of cand)for(const d of b.doors){if(Math.abs(pl.x-(b.x+d.lx)*T-8)<9&&Math.abs(pl.y-d.row*T)<3)prompt=inside?'E  Exit':'E  Enter '+b.n}if(palDoor()!==null)prompt=inPal?'E  Leave the palace':'E  Enter Palais Royal';if(inPal&&!pl.plane&&(pl.x<PAL0*T-2||pl.x>(PAL1+1)*T+2||pl.y>GY*T+4))inPal=false;
+if(nearChest())prompt='E  Open the storage locker';if(nearPlane())prompt='E  Board the '+PT().n+(OWNED.size>1&&Math.abs(plane.x-HANG)<40?'   Q  Swap plane':'');if(nearBench())prompt='E  Use the workbench';{const k=nearParked();if(k&&!nearPlane())prompt='E  Fly the '+PTYPES[k].n}if(pl.plane&&plane.tip>0)prompt=PT().opt.hov?'A D fly  W S height  mouse aims  Shift boost  E exit':plane.ground?'Mouse steers  right-click gas  left-click fire  E exit':'Shift afterburner  cursor behind = loop  E bail';{const nv=nearVendor();if(nv&&!prompt)prompt='E  Trade with '+nv.n}{const nc=nearCounter();if(nc&&!prompt)prompt=nc.kp&&nc.kp.angry>0?'The shopkeeper glares at you':'E  Shop · '+nc.n}aptPrompt();if(nearCar()&&(!prompt||onPave()&&pl.dz>12))prompt='E  Drive your car';if(pl.car){const q=xHere();prompt=pl.trn?'':q&&Math.abs(CAR.x-q.cx)<150&&Math.abs(CAR.vx)<200?'W  Turn up '+SEC[q.to].n:Math.abs(CAR.vx)<4&&msgT<=0?'E  get out':''}{const a=nearAlley('up'),b=nearAlley('dn');if(pl.ga)prompt='';
+else if(pl.u>0){const e=ALE.find(q=>q.s===curSec&&q.d==='up'&&Math.abs(q.x-pl.x)<60);prompt=e?'W  On to '+SEC[e.to.s].n+'     S  Back':''}
+else if(onWalk()&&pl.dz>DZM+2)prompt=b?'S  On to '+SEC[b.to.s].n+'     W  Back':'';
+else if(b&&!b.closed&&(pl.dz>12&&!nearCar()||!prompt&&!a))prompt='E  Cross to the alley to '+SEC[b.to.s].n;
+else if(a&&!prompt)prompt=(a.xc?'E  Walk up ':'E  Up the alley to ')+SEC[a.to.s].n;
+else if(b&&!prompt)prompt='This alley is fenced off'}if(CVR.some(c=>c.over)&&!prompt)prompt='BEHIND COVER  stand up to shoot';
 
 // emitters
 const vis=(x,y,mg=40)=>x>camX-mg&&x<camX+VWz+mg&&y>camY-mg&&y<camY+VHz+mg;
@@ -1559,7 +1564,7 @@ const HUDSZ={small:2.6,medium:2,large:1.5};let hudS=HUDSZ[SET.hud]||2;
 function saveSet(){try{localStorage.setItem('geneva.settings',JSON.stringify(SET))}catch(e){}}
 const isFS=()=>!!document.fullscreenElement;
 function toggleFS(){try{if(isFS())document.exitFullscreen();else{const p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{msg='Fullscreen is blocked here. Try F11';msgT=2})}}catch(e){msg='Fullscreen is blocked here. Try F11';msgT=2}}
-const CTRL=[['A / D','Move'],['W / S','Climb ladders'],['W at a door','Enter or leave'],['Space','Jump'],['Shift while moving','Slide, then crouch'],['Space in the air','Jetpack, aim to steer'],['Mouse','Aim'],['Click','Fire or punch'],['Right-click','Aim down sights'],['Shift','Duck behind obstacles'],['Ctrl','Run'],['R','Reload'],['1-9 / wheel','Pick item'],['W at a stall','Trade'],['W at the plane','Board (E to exit)'],['Mouse in the plane','Steer'],['Right-click in the plane','Gas'],['Left-click in the plane','Fire'],['Shift while flying','Afterburner'],['A D W S in the hoverjet','Fly, set height'],['A D W S in the car','Drive, change lanes'],['Wheel in the car','Set the speed'],['WASD in water','Swim strokes'],['Space at the surface','Climb out'],['F','Fullscreen'],['Esc','This menu']];
+const CTRL=[['A / D','Move'],['W / S','Sidewalk, ladders'],['E','Enter doors, car, alley'],['Space','Jump'],['Shift while moving','Slide, then crouch'],['Space in the air','Jetpack, aim to steer'],['Mouse','Aim'],['Click','Fire or punch'],['Right-click','Aim down sights'],['Shift','Duck behind obstacles'],['Ctrl','Run'],['R','Reload'],['1-9 / wheel','Pick item'],['E at a stall','Trade'],['E at the plane','Board or exit'],['Mouse in the plane','Steer'],['Right-click in the plane','Gas'],['Left-click in the plane','Fire'],['Shift while flying','Afterburner'],['A D W S in the hoverjet','Fly, set height'],['A D W S in the car','Drive, change lanes'],['Wheel in the car','Set the speed'],['WASD in water','Swim strokes'],['Space at the surface','Climb out'],['F','Fullscreen'],['Esc','This menu']];
 function quitGame(){if(/\/geneva\/?(index\.html)?$/.test(location.pathname))location.href='../';else location.reload()}
 function menuItems(){if(menuPg==='main')return[['Resume',()=>{paused=false}],['Controls',()=>{menuPg='controls';menuSel=0}],['Settings',()=>{menuPg='settings';menuSel=0}],['Quit',quitGame]];
 if(menuPg==='settings')return[['Fullscreen: '+(isFS()?'On':'Off'),toggleFS],['HUD size: '+SET.hud[0].toUpperCase()+SET.hud.slice(1),()=>{const o=['small','medium','large'];SET.hud=o[(o.indexOf(SET.hud)+1)%3];hudS=HUDSZ[SET.hud];saveSet();fit()}],['Pixel-perfect scaling: '+(SET.pixel?'On':'Off'),()=>{SET.pixel=!SET.pixel;saveSet();fit()}],['Back',()=>{menuPg='main';menuSel=2}]];
@@ -2247,14 +2252,14 @@ function sleepBed(){const night=TOD>=20||TOD<6;if(!night&&!STM.on){msg='Not tire
 if(night){if(TOD>=20)DAY++;TOD=7}else TOD=Math.min(23.5,TOD+3);STM.on=0;STM.k=0;STM.dur=0;STM.fl=0;STM.cd=260+Math.random()*420;
 pl.hp=MAXHP;pl.limp=0;pl.slow=0;fade=3;const h=Math.floor(TOD);msg=(night?'Slept until ':'Slept through the storm. ')+('0'+h).slice(-2)+':00 · Day '+DAY;msgT=3}
 function rackUse(){const it=HB[sel];if(it&&WEAP[it.id].mag){const i=RACK.indexOf(null);if(i<0){msg='The rack is full';msgT=1.4;return}RACK[i]=it;HB[sel]=null;msg='Hung the '+WEAP[it.id].name+' on the rack';msgT=1.4;return}
-let i=-1;for(let k=RACK.length-1;k>=0;k--)if(RACK[k]){i=k;break}if(i<0){msg='The rack is empty. Hold a gun and press W to hang it';msgT=2;return}
+let i=-1;for(let k=RACK.length-1;k>=0;k--)if(RACK[k]){i=k;break}if(i<0){msg='The rack is empty. Hold a gun and press E to hang it';msgT=2;return}
 const j=HB[sel]?HB.indexOf(null):sel;if(j<0){msg='Your bag is full';msgT=1.4;return}HB[j]=RACK[i];RACK[i]=null;sel=j;msg='Took the '+WEAP[HB[j].id].name;msgT=1.4}
 function aptUse(){if(nearAptDoor()){enterApt();return true}const s=aptSpot();if(!s)return false;
 switch(s.k){case 'exit':exitApt();return true;case 'bed':sleepBed();return true;case 'rack':rackUse();return true;case 'ward':aptUI='ward';return true;case 'mirror':aptUI='mirror';return true;case 'stove':aptUI='cook';return true}return false}
-function aptPrompt(){if(nearAptDoor()){prompt='W  Go down to your flat';return}const s=aptSpot();if(!s)return;
+function aptPrompt(){if(nearAptDoor()){prompt='E  Go down to your flat';return}const s=aptSpot();if(!s)return;
 const it=HB[sel];let r=null;for(let k=RACK.length-1;k>=0;k--)if(RACK[k]){r=RACK[k];break}
-prompt={exit:'W  Up the stairs to the street',bed:(TOD>=20||TOD<6||STM.on)?'W  Sleep':'W  Bed (sleep at night or in a storm)',chest:'W  Open the storage locker',ward:'W  Wardrobe',mirror:'W  Mirror',stove:'W  Cook at the stove',bench:'W  Use the workbench',
-rack:it&&WEAP[it.id].mag?'W  Hang the '+WEAP[it.id].name:r?'W  Take the '+WEAP[r.id].name:'Weapons rack (empty)'}[s.k]}
+prompt={exit:'E  Up the stairs to the street',bed:(TOD>=20||TOD<6||STM.on)?'E  Sleep':'E  Bed (sleep at night or in a storm)',chest:'E  Open the storage locker',ward:'E  Wardrobe',mirror:'E  Mirror',stove:'E  Cook at the stove',bench:'E  Use the workbench',
+rack:it&&WEAP[it.id].mag?'E  Hang the '+WEAP[it.id].name:r?'E  Take the '+WEAP[r.id].name:'Weapons rack (empty)'}[s.k]}
 function drawAptDoor(){const x=Math.round(AX-camX),y=Math.round(GY*T-camY);R(g,x-12,y-36,24,36,'#141014');R(g,x-11,y-35,22,35,'#484a64');for(let i=0;i<4;i++)R(g,x-11,y-35+i*9,22,1,'#323445');R(g,x-8,y-30,16,30,'#07070b');
 for(let i=0;i<5;i++){R(g,x-8,y-6-i*5,16-i*3,1,'#262735')}R(g,x-13,y-38,26,3,'#7a5cff');R(g,x-6,y-46,12,7,'#101120');R(g,x-6,y-46,12,1,'#7a5cff');ptxt(g,'N 7',x-5,y-45,'#8ff0ff');
 R(g,x+13,y-34,1,6,'#21222e');R(g,x+11,y-28,5,4,'#2e2f3f');R(g,x+12,y-27,3,2,'#a2ebfd')}
@@ -2466,21 +2471,24 @@ const onPave=()=>onWalk()&&Math.abs(pl.y-gAt(pl.x))<3;
 const dzMax=()=>{const q=QUAYS.find(z=>z[0]===curSec);return q&&pl.x>(SEC[curSec].x0+q[1])*T-4?3:DZM};
 const alHalf=e=>e.xc?36:Math.abs(e.x-(SEC[7].x0+213)*T-8)<2?46:35;
 // through to the other end of the alley
-function alSwitch(to,walk){curSec=to.s;pl.x=to.x;pl.y=GY*T;pl.vx=0;pl.fallY=null;pl.u=0;pl.aw=0;fade=1;for(const a of [BUL,EB,SHL,DEB,FL,LGT,P,RIB])a.length=0;if(to.d==='up'){pl.u=ALEN-8;pl.dz=0;pl.aw=walk?1:0}else if(to.d==='dn')pl.dz=nearEdge(to.s)+38;else pl.dz=9;const S=SEC[curSec];camX=Math.round(clamp(pl.x-VWz/2+(pl.cox||0)*zoom,S.x0*T,S.x1*T-VWz));msg=S.n;msgT=1.8}
+function alSwitch(to,walk){curSec=to.s;pl.x=to.x;pl.y=GY*T;pl.vx=0;pl.fallY=null;pl.u=0;pl.aw=0;pl.ga=null;fade=1;for(const a of [BUL,EB,SHL,DEB,FL,LGT,P,RIB])a.length=0;if(to.d==='up'){pl.u=ALEN-8;pl.dz=0;pl.aw=walk?1:0}else if(to.d==='dn')pl.dz=nearEdge(to.s)+38;else pl.dz=9;const S=SEC[curSec];camX=Math.round(clamp(pl.x-VWz/2+(pl.cox||0)*zoom,S.x0*T,S.x1*T-VWz));msg=S.n;msgT=1.8}
 function goAlley(e){alSwitch(e.to,1)}
-function depthTick(dt,ix,up,down,dnP){pl.dz=pl.dz||0;pl.u=pl.u||0;pl.hid=false;if(!onWalk()){pl.dz=0;pl.u=0;pl.aw=0;pl.dzA=null;return}
+// E at an alley: standing at the kerb means the alley across the road, anywhere else the one between the houses (or a door)
+const alleyFirst=()=>{const b=nearAlley('dn');return !!b&&pl.dz>12&&!pl.u};
+function alleyUse(){if(pl.u>0||pl.dz>DZM||pl.ga)return false;const a=nearAlley('up'),b=nearAlley('dn'),e=b&&(!a||pl.dz>12)?b:a;if(!e)return false;if(e.closed){msg='Fenced off. No way through yet';msgT=1.6;return true}pl.ga=e;return true}
+function depthTick(dt,ix,up,down,dnP){pl.dz=pl.dz||0;pl.u=pl.u||0;pl.hid=false;if(!onWalk()){pl.dz=0;pl.u=0;pl.aw=0;pl.ga=null;pl.dzA=null;return}
 const busy=pl.detained||pl.ko>0||pl.dying>0,air=!onPave();if(busy)up=down=false;
-if(air){if(pl.ground&&!pl.u)pl.dz=Math.max(0,pl.dz-60*dt);if(!pl.u&&pl.dz<=DZM)return;up=down=false}
+if(air){if(pl.ground&&!pl.u)pl.dz=Math.max(0,pl.dz-60*dt);if(!pl.u&&pl.dz<=DZM)return;up=down=false;pl.ga=null}
 if(up||down){pl.aw=0;pl.dzA=null}if(pl.aw)down=true;
+if(pl.ga){const a=pl.ga,U=a.d==='up';if(busy||pl.u<=0&&pl.dz<=DZM&&ix||(U?down||pl.u>34:up||pl.dz>nearEdge(curSec)+10)||a.s!==curSec)pl.ga=null;else{const d=a.x-pl.x;if(Math.abs(d)>(U?alHalf(a)-8:12))pl.x+=Math.sign(d)*60*dt;if(U)up=true;else down=true}}
 const v=(pl.duck?24:pl.limp>0?26:K.ControlLeft||K.ControlRight?74:50)*(1-.45*(pl.ads||0)),dz0=pl.dz,u0=pl.u,ed=nearEdge(curSec);
 if(pl.u>0){// inside an alley going away from you
 const e=ALE.find(q=>q.s===curSec&&q.d==='up'&&Math.abs(q.x-pl.x)<60);if(!e){pl.u=0;return}
 pl.u=Math.max(0,pl.u+((up?1:0)-(down?1:0))*v*1.75*dt);const L=alHalf(e);let a=-L,b=L;if(!e.xc&&L<40){if(pl.u>14&&pl.u<66)b=17;if(pl.u>26&&pl.u<68)a=-24}pl.x=clamp(pl.x,e.x+a,e.x+b);if(!pl.u)pl.aw=0;
 if(pl.u>=ALEN){alSwitch(e.to);return}}
 else{const e=ALE.find(q=>q.s===curSec&&q.d==='dn'&&Math.abs(q.x-pl.x)<24),mx=dzMax();
-if(up){if(pl.dz>0)pl.dz=Math.max(0,pl.dz-v*dt);else{const a=ALE.find(q=>q.s===curSec&&q.d==='up'&&Math.abs(q.x-pl.x)<alHalf(q)-3);if(a)pl.u=1;else if(dz0<=0&&pl.wl===0&&!ix){pl.wl=1;if(useDoor()||nearAptDoor()&&aptUse())return}}}else pl.wl=0;
-if(dz0>0&&pl.dz<=0)pl.wl=0;
-if(down){if(pl.dz<mx)pl.dz=Math.min(mx,pl.dz+v*dt);else if(e&&e.closed){if(dnP){msg='Fenced off. No way through yet';msgT=1.6}}else if(e&&mx===DZM)pl.dz+=v*1.15*dt;else if(pl.dz>mx)pl.dz=Math.max(mx,pl.dz-60*dt)}
+if(up){if(pl.dz>0)pl.dz=Math.max(0,pl.dz-v*dt);else{if(pl.ga&&pl.ga.d==='up')pl.u=1}}
+if(down){if(pl.dz<mx)pl.dz=Math.min(mx,pl.dz+v*dt);else if(pl.dz>DZM||pl.ga&&e&&mx===DZM)pl.dz+=v*1.15*dt;else if(pl.dz>mx)pl.dz=Math.max(mx,pl.dz-60*dt)}
 if(pl.dz>DZM){const a=ALE.find(q=>q.s===curSec&&q.d==='dn'&&!q.closed&&Math.abs(q.x-pl.x)<40);if(!a)pl.dz=Math.max(DZM,pl.dz-90*dt);else{if(pl.dz>DZM+2)pl.x=clamp(pl.x,a.x-19,a.x+19);if(pl.dz>=ed+44){alSwitch(a.to);return}}}
 else if(pl.dz>mx)pl.dz=Math.max(mx,pl.dz-60*dt);
 if(pl.dzA!=null){const d=pl.dzA-pl.dz;pl.dz+=Math.sign(d)*Math.min(Math.abs(d),40*dt);if(Math.abs(d)<.5)pl.dzA=null}
