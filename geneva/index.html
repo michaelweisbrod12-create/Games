@@ -1943,12 +1943,16 @@ for(let wx=ha-(ha%2);wx<hb;wx+=2){const sx=Math.round(wx-camX),y=Math.round(road
 // manhole lids over the sewer ladders
 for(const tx of LADT){const X=tx*T-camX;if(X<-16||X>VWz)continue;if(pl.climb&&Math.abs(pl.x-(tx*T+8))<12)continue;const Y=GY*T-camY;R(g,X+1,Y,14,4,'#21222e');R(g,X+1,Y,14,1,'#464861');R(g,X+3,Y+2,10,1,'#323344');R(g,X+2,Y+1,1,1,'#5e6082');R(g,X+13,Y+1,1,1,'#5e6082')}
 g.globalAlpha=1}
-const CAR={x:142*T,vx:0,dir:1,spin:0,puff:0,sy:0,sv:0,pa:0,pv:0,pvx:0};
+const CAR={x:142*T,vx:0,dir:1,turn:1,slow:0,brk:0,spin:0,puff:0,sy:0,sv:0,pa:0,pv:0,pvx:0};
 const nearCar=()=>!inside&&!inPal&&!pl.car&&!pl.plane&&Math.abs(pl.x-CAR.x)<26&&Math.abs(pl.y-(GY-roadLv(CAR.x))*T)<20&&pl.ground;
 function enterCar(){pl.car=true;pl.duck=false;pl.cover=null;pl.vx=0;pl.x=CAR.x;msg='A / D to drive · E to get out';msgT=2}
-function exitCar(){pl.car=false;pl.x=CAR.x-CAR.dir*6;pl.y=gAt(pl.x);pl.vx=0;pl.vy=0;pl.ground=true;pl.fallY=null;CAR.vx=0}
+function exitCar(){pl.car=false;pl.x=CAR.x-CAR.dir*6;pl.y=gAt(pl.x);pl.vx=0;pl.vy=0;pl.ground=true;pl.fallY=null;CAR.vx=0;CAR.slow=0;CAR.turn=CAR.dir}
 function driveCar(dt,ix,out){if(out||pl.dying>0||inside){exitCar();return}const sl=(roadTop(CAR.x+6)-roadTop(CAR.x-6))/12;
-if(ix){CAR.vx+=ix*320*dt;CAR.dir=ix>0?1:-1}else CAR.vx*=Math.exp(-1.5*dt);CAR.vx+=sl*260*dt;if(Math.abs(CAR.vx)<2&&!ix)CAR.vx=0;const mx2=270-Math.abs(sl)*120;CAR.vx=clamp(CAR.vx,-mx2,mx2);
+const v0=Math.abs(CAR.vx),want=ix>0?1:ix<0?-1:0,flip=CAR.turn!==CAR.dir;let brake=false;
+if(flip){CAR.vx=0;CAR.turn=clamp(CAR.turn+CAR.dir*dt*7,-1,1)}
+else if(want&&want!==CAR.dir){brake=true;CAR.vx-=Math.sign(CAR.vx)*Math.min(v0,430*dt);if(Math.abs(CAR.vx)<.5){CAR.vx=0;CAR.dir=want}}
+else{if(want)CAR.vx+=want*320*dt;else CAR.vx*=Math.exp(-1.5*dt);CAR.vx+=sl*260*dt;if(Math.abs(CAR.vx)<2&&!want)CAR.vx=0}
+CAR.slow=brake||flip||!want&&v0>3&&Math.abs(CAR.vx)<v0?.12:Math.max(0,CAR.slow-dt);const mx2=270-Math.abs(sl)*120;CAR.vx=clamp(CAR.vx,-mx2,mx2);
 CAR.x+=CAR.vx*dt;const lo=(RD0+2)*T,hi=(RD1-3)*T;if(CAR.x<lo||CAR.x>hi){CAR.x=clamp(CAR.x,lo,hi);CAR.sv+=Math.abs(CAR.vx)*.08;CAR.vx=0}CAR.spin+=CAR.vx*dt/6;
 pl.x=CAR.x;pl.y=roadTop(CAR.x)-4;pl.vx=CAR.vx;pl.vy=0;pl.ground=true;pl.face=CAR.dir;
 CAR.puff-=dt*(1+Math.abs(CAR.vx)/60);if(CAR.puff<=0){CAR.puff=.18;P.push({x:CAR.x-CAR.dir*24,y:roadTop(CAR.x)+RH-8,vx:-CAR.dir*20+(Math.random()-.5)*10,vy:-6-Math.random()*6,g:0,l:.45,m:.6,s0:1,s1:3,c:'#6a5cc0',a:.4})}}
@@ -1967,14 +1971,14 @@ for(let lx=-27;lx<=28;lx++){const y=top(lx);Q(lx,y-1,1,-3-y+1,'#07070f')}for(let
 for(let lx=-12;lx<=11;lx++){const y=top(lx)+2;if(y<-16){Q(lx,y,1,-16-y,'#16304a');Q(lx,y,1,1,'#7ad8f8')}}
 if(pl.car){g.drawImage(headPart(MYL),4,2,10,13,cx-6,by-26,10,11);Q(-5,-16,9,1,MYL.tc)}for(let i=0;i<8;i++)Q(5+i-3,-24+i,1,1,'#b8f0ff');Q(-3,-25,1,9,'#22243c');
 Q(-26,-9,52,1,'#8f5cff');Q(-12,-14,14,1,'#0e0f1c');Q(2,-14,1,7,'#0e0f1c');Q(-1,-12,3,1,'#38e8ff');Q(14,-13,10,1,'#2e3150');
-Q(-28,-15,2,5,'#07070f');Q(-28,-14,2,3,'#ff3f8a');Q(-27,-21,9,2,'#07070f');Q(-26,-21,7,1,'#5a6090');Q(-22,-19,2,2,'#07070f');
+Q(-28,-15,2,5,'#07070f');Q(-28,-14,2,3,CAR.brk>.3?'#ff2a20':'#a8285c');if(CAR.brk>.3){Q(-28,-15,1,6,'#ffe0d0');Q(-26,-13,4,2,'#ff2a20')}Q(-27,-21,9,2,'#07070f');Q(-26,-21,7,1,'#5a6090');if(CAR.brk>.3)Q(-27,-21,3,1,'#ff5040');Q(-22,-19,2,2,'#07070f');
 Q(24,-10,4,2,'#f0fcff');Q(20,-10,4,1,'#9aeaff');Q(-24,-4,48,1,'#07070f');Q(-20,-3,40,1,'#c04aff');
 for(const wx of [-15,15]){for(let i=-7;i<=7;i++){const hh=Math.round(Math.sqrt(49-i*i));Q(wx+i,-5-hh,1,hh+4,'#07070f')}}g=G0}
-function drawCar(){carPhys(1/60);const d=CAR.dir;if(CAR.x-camX<-60||CAR.x-camX>VWz+60)return;const xl=CAR.x-15,xr=CAR.x+15,yl=roadTop(xl)+RH-3,yr=roadTop(xr)+RH-3,a=Math.atan2(yr-yl,xr-xl);
+function drawCar(){carPhys(1/60);CAR.brk+=((CAR.slow>0?1:0)-CAR.brk)*.3;const tn=CAR.turn,d=(tn<0?-1:1)*Math.max(.05,Math.abs(tn));if(CAR.x-camX<-60||CAR.x-camX>VWz+60)return;const xl=CAR.x-15,xr=CAR.x+15,yl=roadTop(xl)+RH-3,yr=roadTop(xr)+RH-3,a=Math.atan2(yr-yl,xr-xl);
 g.globalAlpha=.35;R(g,Math.round(CAR.x-camX)-22,Math.round((yl+yr)/2-camY)-1,44,2,'#000');g.globalAlpha=1;
-carBody();g.save();g.translate(Math.round(CAR.x-camX),Math.round((yl+yr)/2-6+CAR.sy-camY));g.rotate(a+CAR.pa*d);g.scale(d,1);g.drawImage(CARC,-36,-36);g.restore();
-for(const [wx,wy] of [[xl,yl],[xr,yr]]){const X=Math.round(wx-camX),Y=Math.round(wy-6-camY);disc(g,X,Y,6,'#141014');disc(g,X,Y,5,'#2a2a30');disc(g,X,Y,4,'#c04aff');disc(g,X,Y,3,'#141014');for(let k=0;k<6;k++){const an=CAR.spin+k*Math.PI/3;R(g,Math.round(X+Math.cos(an)*2.6),Math.round(Y+Math.sin(an)*2.6),1,1,'#38e8ff')}disc(g,X,Y,1,'#ffffff')}}
-function carLights(){if(inside||covA<.5)return;const cx=CAR.x-camX+CAR.dir*27,cy=roadTop(CAR.x)+RH-13+CAR.sy-camY;if(DAYK<.6||STM.k>.4){glow(cx,cy,10,'#d8f6ff',.9);glowE(cx+CAR.dir*34,cy+3,46,9,'#9ae4ff',.45*(1-DAYK*.5))}const gy2=roadTop(CAR.x)+RH-4-camY;glowE(CAR.x-camX,gy2,36,8,'#a03aff',.75);glow(CAR.x-camX-CAR.dir*28,cy-2,10,'#ff2f7a',.8)}
+carBody();g.save();g.translate(Math.round(CAR.x-camX),Math.round((yl+yr)/2-6+CAR.sy-camY));g.rotate(a+CAR.pa*tn);g.scale(d,1);g.drawImage(CARC,-36,-36);g.restore();
+for(const k0 of [-1,1]){const wx=CAR.x+15*k0*tn,wy=(yl+yr)/2+(yr-yl)/2*k0*tn;g.save();g.translate(Math.round(wx-camX),Math.round(wy-6-camY));g.scale(Math.abs(d),1);const X=0,Y=0;disc(g,X,Y,6,'#141014');disc(g,X,Y,5,'#2a2a30');disc(g,X,Y,4,'#c04aff');disc(g,X,Y,3,'#141014');for(let k=0;k<6;k++){const an=CAR.spin+k*Math.PI/3;R(g,Math.round(X+Math.cos(an)*2.6),Math.round(Y+Math.sin(an)*2.6),1,1,'#38e8ff')}disc(g,X,Y,1,'#ffffff');g.restore()}}
+function carLights(){if(inside||covA<.5)return;const tn=CAR.turn,cx=CAR.x-camX+tn*27,cy=roadTop(CAR.x)+RH-13+CAR.sy-camY;if(DAYK<.6||STM.k>.4){glow(cx,cy,10,'#d8f6ff',.9);glowE(cx+tn*34,cy+3,12+34*Math.abs(tn),9,'#9ae4ff',.45*(1-DAYK*.5))}const gy2=roadTop(CAR.x)+RH-4-camY;glowE(CAR.x-camX,gy2,36,8,'#a03aff',.75);const tx=CAR.x-camX-tn*28,b=CAR.brk;glow(tx,cy-2,8,'#ff2f7a',.4);if(b>.03){glow(tx,cy-2,30,'#ff2018',.75*b);glow(tx,cy-2,10,'#ff7a60',.95*b);glow(CAR.x-camX-tn*26,cy-10,8,'#ff3020',.7*b);glowE(tx-tn*16,gy2+1,34,7,'#ff2018',.7*b)}}
 
 // ---------- gunfire, crowds and police reinforcements ----------
 let GUNT=99,GUNX=0,CRT=0,RFT=3;
