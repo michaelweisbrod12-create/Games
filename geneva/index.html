@@ -978,7 +978,7 @@ const nearVendor=()=>inside?null:CIV.find(v=>v.vendor&&!v.dead&&Math.abs(v.x-pl.
 function alertPolice(r){for(const c of COPS)if(!c.dead&&Math.abs(c.x-pl.x)<r)c.hostile=true;unseen=0;LK.x=pl.x}
 function arrested(){const fine=Math.floor(gold/2);respawn();gold-=fine;msg='ARRESTED  fined '+fine+' gold';msgT=3}
 function breakFree(){const c=pl.detained;pl.detained=null;pl.grace=1.6;arrestCount++;c.ko=2;c.thud=0;c.kb=-c.face*90;puff(pl.x,pl.y-12,8,'#a89c88',60);crime(16);alertPolice(1100)}
-function updCiv(dt){crowdTick(dt);for(const v of CIV){if(v.gone||v.sec&&v.sec!==curSec)continue;v.hurt=Math.max(0,v.hurt-dt);v.angry=Math.max(0,v.angry-dt);if(v.dead){v.dt+=dt;if(v.dt>.5&&v.dt<26&&Math.random()<dt*(3+14*Math.exp(-v.dt/5)))bleed(v);if(v.dt>30)resetCiv(v);continue}
+function updCiv(dt){crowdTick(dt);for(const v of CIV){if(v.gone||v.sec&&v.sec!==curSec)continue;v.hurt=Math.max(0,v.hurt-dt);v.angry=Math.max(0,v.angry-dt);if(v.dead){v.dt+=dt*(v.mur&&v.dt>8?.35:1);if(v.dt>.5&&v.dt<26&&Math.random()<dt*(3+14*Math.exp(-v.dt/5)))bleed(v);if(v.dt>30)resetCiv(v);continue}
 if(v.ko>0){v.ko-=dt;continue}if(v.vendor){if(Math.abs(pl.x-v.x)<120)v.face=pl.x>=v.x?1:-1;continue}
 let vx=0;if(v.flee||v.panic>0){v.panic-=dt;vx=(v.x>=(v.flee?GUNX:pl.x)?1:-1)*110;if(v.flee&&Math.abs(v.x-pl.x)>VWz/2+50){v.gone=1;v.x=-99999;continue}}else if(v.pause>0)v.pause-=dt;else{vx=v.dir*v.spd;if(Math.random()<dt*.18)v.pause=1+Math.random()*4;if(Math.random()<dt*.05)v.dir*=-1}
 const vr=Math.round(v.oy/T),nx=v.x+vx*dt,ot=O(Math.floor((nx+Math.sign(vx)*6)/T),vr);if(vx&&(ot===AIR||solidT(O(Math.floor((nx+Math.sign(vx)*6)/T),vr-1))||nx<(v.minX||13*T)||nx>(v.maxX||298*T))){v.dir=-Math.sign(vx);if(v.flee){v.gone=1;v.x=-99999;continue}if(v.panic>0)v.panic=0;vx=0}else v.x=nx;
@@ -1072,9 +1072,9 @@ let wanted=false,unseen=0;const LK={x:0};
 function canSee(c){if(c.sec&&c.sec!==curSec||inside||pl.dying>0||c.dead)return false;const dx=pl.x-c.x,dy=(pl.y-18)-(c.y-21),dist=Math.hypot(dx,dy),R0=(c.sn?520:300)*(pl.duck?.6:1);if(dist>R0)return false;if(c.ko>0)return dist<120;
 const fa=c.sn?c.ang:(c.face>0?0:Math.PI),da=Math.abs((((Math.atan2(dy,dx)-fa)%(Math.PI*2))+Math.PI*3)%(Math.PI*2)-Math.PI);if(dist>36&&da>(c.sn?.6:.75))return false;
 if(pl.cover&&Math.sign(c.x-pl.x)===pl.cover.side)return false;return !losBlocked(c)}
-function hitCop(c,b,crr=.1){if(c.cg){castleW=18;for(const o of CG)if(!o.dead&&Math.abs(o.x-c.x)<520)o.hostile=true}else if(!c.bandit)crime(c.civ?11:12,24);const z=zoneOf(c,b.x,b.y),cr=Math.random()<crr,dm=Math.max(1,Math.round((b.dmg||10)*(cr?2:1)*ZM[z]));c.hp-=dm;c.hurt=.15;if(z==='legs')c.slow=5;TX.push({x:c.x+6,y:c.y-39,s:'-'+dm,l:.8,c:z==='head'?'#ff6040':z==='legs'?'#c0b090':'#ffe0a0'});if(cr)TX.push({x:c.x,y:c.y-44,s:c.hp>0?'CRITICAL KO!':'CRIT!',l:1.2,c:'#ffd040'});if(cr&&c.hp>0){c.ko=2;c.thud=0}for(let k=0;k<5;k++)P.push({x:b.x,y:b.y,vx:(Math.random()-.5)*70,vy:-30-Math.random()*50,g:320,l:.5,m:.5,s0:2,s1:2,c:'#a01818',a:1});
+function hitCop(c,b,crr=.1){if(c.cg){castleW=18;for(const o of CG)if(!o.dead&&Math.abs(o.x-c.x)<520)o.hostile=true}else if(!c.bandit&&(!c.civ||t-HLD<1||witness(c)))crime(c.civ?6:9,24);const z=zoneOf(c,b.x,b.y),cr=Math.random()<crr,dm=Math.max(1,Math.round((b.dmg||10)*(cr?2:1)*ZM[z]));c.hp-=dm;c.hurt=.15;if(z==='legs')c.slow=5;TX.push({x:c.x+6,y:c.y-39,s:'-'+dm,l:.8,c:z==='head'?'#ff6040':z==='legs'?'#c0b090':'#ffe0a0'});if(cr)TX.push({x:c.x,y:c.y-44,s:c.hp>0?'CRITICAL KO!':'CRIT!',l:1.2,c:'#ffd040'});if(cr&&c.hp>0){c.ko=2;c.thud=0}for(let k=0;k<5;k++)P.push({x:b.x,y:b.y,vx:(Math.random()-.5)*70,vy:-30-Math.random()*50,g:320,l:.5,m:.5,s0:2,s1:2,c:'#a01818',a:1});
 if(!c.cg)for(const o of COPS)if(!o.dead&&Math.abs(o.x-c.x)<(o.sn||c.sn?480:260)){if(!o.hostile)o.cd=.6;o.hostile=true}
-if(c.hp<=0){if(!c.cg&&!c.bandit)crime(c.civ?13:22);c.dead=true;c.dt=0;c.thud=0;c.ko=0;dropDebris(c,null,c.civ?0:(c.sn?WEAP.rifle.grid:WEAP.pistol.grid),29);c.hostile=false;c.ang=0}}
+if(c.hp<=0){if(!c.cg&&!c.bandit){c.mur=1;c.found=0;if(!c.civ||t-HLD<1||witness(c))crime(c.civ?9:15)}c.dead=true;c.dt=0;c.thud=0;c.ko=0;dropDebris(c,null,c.civ?0:(c.sn?WEAP.rifle.grid:WEAP.pistol.grid),29);c.hostile=false;c.ang=0}}
 function respawn(){inPal=false;castleW=0;FB.length=0;CG.forEach(resetCG);pl.swim=0;pl.plane=false;if(pl.car)exitCar();AT=null;if(CAR.x>OW*T){CAR.x=142*T;CAR.ly=laneY(0);CAR.vx=0;CAR.dir=CAR.turn=-1;CAR.w=null}resetPlane();heat=0;AIRC.length=0;FLAK.length=0;wsOpen=false;arrestW=false;arrestCount=0;pl.detained=null;shopOpen=null;wanted=false;unseen=0;clearPolice();pl.glide=false;pl.fuel=FUEL;pl.reloading=0;pl.slow=0;pl.limp=0;pl.fallY=null;DEB.length=0;STN.length=0;pl.ko=0;pl.dying=0;pl.thud=0;pl.hp=MAXHP;pl.x=SPAWNX;pl.y=GY*T;curSec=secOf(SPAWNX);LOAD=null;pl.vx=pl.vy=0;pl.climb=false;inside=null;fade=1;EB.length=0;COPS.forEach(resetCop);spawnApt();msg='Back home in your flat';msgT=2}
 const STORY=5*T;
 function fallLand(h){if(h<=STORY||pl.dying>0||pl.plane)return;const st=h/STORY;
@@ -1091,7 +1091,7 @@ else if(c.ko>0){if(c.cd<=0&&Math.random()<dt*.5){const a=c.ang+(Math.random()-.5
 else{c.aim=0;if(c.hostile){c.face=LK.x>=c.x?1:-1;const ta=c.face>0?.12:Math.PI-.12;c.ang+=(((ta-c.ang)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*3)}else{c.ang=c.face>0?.08:Math.PI-.08;if(Math.random()<dt*.08)c.face*=-1}}}
 function updCops(dt){if(!wanted&&!arrestW&&armed()&&!(pl.dying>0))for(const c of COPS)if(!c.pg&&canSee(c)&&!c.ko&&!c.wk&&!noCops(curSec)){crime(6);c.hostile=true;TX.push({x:c.x,y:c.y-46,s:'HALT!',l:1,c:'#ffd040'});break}
 if(wanted||arrestW){let any=false;for(const c of COPS)if(canSee(c)){any=true;c.hostile=true}heatSeen(any,dt)}else for(const c of COPS)c.hostile=false;for(const c of COPS){c.kick=Math.max(0,c.kick-dt*10);c.slow=Math.max(0,(c.slow||0)-dt);c.hurt=Math.max(0,c.hurt-dt);
-if(c.dead){c.dt+=dt;if(c.dt>.5&&c.dt<26&&Math.random()<dt*(3+14*Math.exp(-c.dt/5)))bleed(c);if(c.dt>30)resetCop(c);continue}if(c.ko>0)c.ko-=dt;
+if(c.dead){c.dt+=dt*(c.mur&&c.dt>8?.35:1);if(c.dt>.5&&c.dt<26&&Math.random()<dt*(3+14*Math.exp(-c.dt/5)))bleed(c);if(c.dt>30)resetCop(c);continue}if(c.ko>0)c.ko-=dt;
 if(c.sn){snUpdate(c,dt);continue}if((c.wk||c.tk||c.back)&&copDuty(c,dt))continue;
 if(c.vault){const v=c.vault;v.t+=dt;const k=Math.min(1,v.t/v.dur);c.x=v.x0+(v.x1-v.x0)*k;c.y=c.oy-Math.sin(k*Math.PI)*(v.h+9);c.ground=false;c.vy=k<.5?-1:1;c.walk+=dt*6;if(k>=1){c.vault=null;c.y=c.oy;c.ground=true;c.vy=0;puff(c.x,c.y-1,4,'#a89c88',30)}continue}
 const dx=pl.x-c.x,dy=(pl.y-(pl.ko>0?8:pl.duck?13:18))-(c.y-(c.ko>0?12:21)),dist=Math.hypot(dx,dy),see=c.hostile&&canSee(c);let vx=0;
@@ -1356,7 +1356,7 @@ function npcAirHit(b){for(const a of AIRC){if(a.dead)continue;const dx=b.x-a.x,d
 function fireFB(c,tx,ty,side,spread,dmg){const a=Math.atan2(ty-(c.y-21),tx-c.x)+(Math.random()-.5)*spread*2,bx=c.x+Math.cos(a)*14,by=c.y-21+Math.sin(a)*14;FB.push({x:bx,y:by,vx:Math.cos(a)*560,vy:Math.sin(a)*560,l:1.9,side,dmg});FL.push({x:bx,y:by,a,l:.07});c.kick=1;c.ang=a}
 function updCastle(dt){castleW=Math.max(0,castleW-dt);
 for(const c of CG){c.kick=Math.max(0,c.kick-dt*10);c.slow=Math.max(0,(c.slow||0)-dt);c.hurt=Math.max(0,c.hurt-dt);
-if(c.dead){c.dt+=dt;if(c.dt>.5&&c.dt<26&&Math.random()<dt*(3+14*Math.exp(-c.dt/5)))bleed(c);if(c.dt>40)resetCG(c);continue}if(c.ko>0){c.ko-=dt;continue}
+if(c.dead){c.dt+=dt*(c.mur&&c.dt>8?.35:1);if(c.dt>.5&&c.dt<26&&Math.random()<dt*(3+14*Math.exp(-c.dt/5)))bleed(c);if(c.dt>40)resetCG(c);continue}if(c.ko>0){c.ko-=dt;continue}
 const R0=c.sn?560:330,hx=c.x,hy=c.y-21;let tg=null,tk=null,best=1e9;
 if(castleW>0&&!(pl.dying>0)&&!inside&&!pl.plane){const d=Math.hypot(pl.x-hx,pl.y-18-hy);if(d<R0&&lineClear(hx,hy,pl.x,pl.y-18)){tg={x:pl.x,y:pl.y-(pl.duck?13:18)};tk='pl';best=d}}
 if(!tg)for(const o of COPS){if(o.dead||o.pg)continue;const d=Math.hypot(o.x-hx,o.y-21-hy);if(d<R0&&d<best&&lineClear(hx,hy,o.x,o.y-21)){best=d;tg={x:o.x,y:o.y-21};tk='cop'}}
@@ -2326,7 +2326,7 @@ function driveCar(dt,ix,out,up,down){carSelTick();if(pl.dying>0||inside){exitCar
 const v0=Math.abs(CAR.vx),want=ix>0?1:ix<0?-1:0,flip=CAR.turn!==CAR.dir;let brake=false;
 if(flip){CAR.vx=0;CAR.turn=clamp(CAR.turn+CAR.dir*dt*7,-1,1)}
 else if(want&&want!==CAR.dir){brake=true;CAR.vx-=Math.sign(CAR.vx)*Math.min(v0,430*dt);if(Math.abs(CAR.vx)<.5){CAR.vx=0;CAR.dir=want}}
-else{const top=CSET/KPH;if(want&&v0<=top)CAR.vx+=want*Math.min((172-.3*v0)*dt,top-v0);else if(want){CAR.vx-=Math.sign(CAR.vx)*Math.min(v0-top,170*dt);brake=v0-top>4}else CAR.vx*=Math.exp(-1.5*dt);CAR.vx+=sl*260*dt;if(Math.abs(CAR.vx)<2&&!want)CAR.vx=0}
+else{const top=CSET/KPH;if(want&&v0<=top)CAR.vx+=want*Math.min((69-.114*v0)*dt,top-v0);else if(want){CAR.vx-=Math.sign(CAR.vx)*Math.min(v0-top,170*dt);brake=v0-top>4}else CAR.vx*=Math.exp(-1.5*dt);CAR.vx+=sl*(want?80:260)*dt;if(Math.abs(CAR.vx)<2&&!want)CAR.vx=0}
 CAR.slow=brake||flip||!want&&v0>3&&Math.abs(CAR.vx)<v0?.12:Math.max(0,CAR.slow-dt);const mx2=150/KPH-Math.abs(sl)*120;CAR.vx=clamp(CAR.vx,-mx2,mx2);
 // W and S slide it across the road, quicker when it is rolling
 {const w=((down?1:0)-(up?1:0))*(22+34*clamp(Math.abs(CAR.vx)/110,0,1));CAR.vl+=(w-CAR.vl)*Math.min(1,dt*9);CAR.ly=clamp(CAR.ly+CAR.vl*dt,laneY(0)-1,laneY(3)+1)}
@@ -2335,8 +2335,8 @@ CAR.puff-=dt*(1+Math.abs(CAR.vx)/60);if(CAR.puff<=0){CAR.puff=.18;P.push({x:CAR.
 function seatDriver(){pl.x=CAR.x;pl.y=roadTop(CAR.x)-4;pl.vx=CAR.vx;pl.vy=0;pl.ground=true;pl.face=CAR.dir}
 function moveCar(c,dt){c.x+=c.vx*dt;const q=rdOf(c),lo=q.x0*T+(q.lw?c.me?12:-48:32),hi=q.x1*T-(q.le?c.me?12:-48:48);if(c.x<lo||c.x>hi){c.x=clamp(c.x,lo,hi);c.vx=0}c.spin+=c.vx*dt/6}
 // free road ahead of a car in the strip around ly, to the back of the next car, and that car's speed along our direction
-function roadAhead(c,ly,dir=c.dir){let gap=1e9,v=0;for(const o of allCars()){if(o===c||Math.abs(o.ly-ly)>=CARW*2+1)continue;const d=(o.x-c.x)*dir;if(d>0&&d-CARL*2<gap){gap=d-CARL*2;v=o.vx*dir}}return{gap,v}}
-const laneFree=(c,k)=>!allCars().some(o=>{if(o===c||o===c.self||Math.abs(o.ly-laneY(k))>=CARW*2+1)return false;const d=(o.x-c.x)*c.dir;return d>-CARL*2-20-Math.max(0,o.vx*c.dir-c.vx*c.dir)*.9&&d<CARL*2+46});
+function roadAhead(c,ly,dir=c.dir){let gap=1e9,v=0;for(const o of allCars()){if(o===c||Math.abs(o.ly-ly)>=CARW+carHW(o)+1)continue;const d=(o.x-c.x)*dir;if(d>0&&d-CARL-carHL(o)<gap){gap=d-CARL-carHL(o);v=o.vx*dir}}return{gap,v}}
+const laneFree=(c,k)=>!allCars().some(o=>{if(o===c||o===c.self||Math.abs(o.ly-laneY(k))>=CARW+carHW(o)+1)return false;const d=(o.x-c.x)*c.dir;return d>-CARL*2-20-Math.max(0,o.vx*c.dir-c.vx*c.dir)*.9&&d<CARL*2+46});
 function driveNpc(c,dt){const y=laneY(c.lane),off=y-c.ly,v=c.vx*c.dir;
 if(c.turn!==c.dir){c.vx=0;c.turn=clamp(c.turn+c.dir*dt*5,-1,1);c.slow=.12;return}
 if(c.dead||c.stop>0){c.stop-=dt;const v0=Math.abs(c.vx);c.vx-=Math.sign(c.vx)*Math.min(v0,300*dt);c.slow=.12;return}
@@ -2359,15 +2359,15 @@ function carKnock(a,b,hard,x,y,s){for(let i=0,n=Math.round(clamp(hard/5,4,46));i
 if(hard>70){puff(x,y-6,Math.round(hard/30),'#8a86a8',40);LGT.push({x,y:y-6,r:18+hard*.08,c:'#ff7a28',l:.12,m:.12,w:6})}
 const d=Math.round(Math.pow(Math.max(0,hard-35),2)/520);for(const c of [a,b]){c.bv=(c.bv||0)-Math.min(60,hard*.28);c.pv=(c.pv||0)+(c===a?1:-1)*s*Math.min(2.4,hard*.011);if(d>=1&&!c.dead){c.hp-=d;TX.push({x:c.x,y:roadTop(c.x)+c.ly-30,s:'-'+d,l:.8,c:c.me?'#ff8a70':'#ffb070'});if(c.hp<=0)wreckCar(c)}if(!c.me&&!c.pol&&hard>18)c.stop=Math.max(c.stop,14)}if((a.me||b.me)&&hard>18)playerCrash(a.me?b:a,hard)}
 function wreckCar(c){c.hp=0;c.dead=c.me?25:40;puff(c.x,roadTop(c.x)+c.ly-14,14,'#2c2c3a',60);if(c.me){if(pl.car)exitCar();msg='Your car is wrecked. A new one comes to your street soon';msgT=3}}
-function hitCars(dt){const L=allCars();for(let r=0;r<2;r++)for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dy=b.ly-a.ly,ox=CARL*2-Math.abs(dx),oy=CARW*2-Math.abs(dy);if(ox<=0||oy<=0)continue;
+function hitCars(dt){const L=allCars();for(let r=0;r<2;r++)for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dy=b.ly-a.ly,ox=carHL(a)+carHL(b)-Math.abs(dx),oy=carHW(a)+carHW(b)-Math.abs(dy);if(ox<=0||oy<=0)continue;
 const s=dx>=0?1:-1,close=(a.vx-b.vx)*s;
-if(oy<2.6&&ox>5){// side by side: push them apart across the road
+if(oy<2.6&&ox>5&&!(a.perp>.5||b.perp>.5)){// side by side: push them apart across the road
 const q=dy>=0?1:-1,rub=Math.abs(a.vx-b.vx),fa=a.ly-q*oy/2<laneY(0)-1||a.ly-q*oy/2>laneY(3)+1,fb=b.ly+q*oy/2<laneY(0)-1||b.ly+q*oy/2>laneY(3)+1;a.ly-=q*(fa?0:fb?oy:oy/2);b.ly+=q*(fb?0:fa?oy:oy/2);if(a.me)a.vl*=.3;if(b.me)b.vl*=.3;
 if(rub>40&&Math.random()<.5){const x=(a.x+b.x)/2+(Math.random()-.5)*ox,y=roadTop(x)+Math.min(a.ly,b.ly);for(let k=0;k<3;k++)spark(x,y-3-Math.random()*4,(a.vx+b.vx)*.3+(Math.random()-.5)*120,-20-Math.random()*90,.12+Math.random()*.3)}
 if(rub>60&&!(a.rub>t)){a.rub=b.rub=t+.5;carKnock(a,b,35+rub*.22,(a.x+b.x)/2,roadTop(a.x)+Math.max(a.ly,b.ly)-2,0)}}
 else{// nose or tail: neither can pass, the push is shared
 const q=rdOf(a),lo=q.x0*T+(q.lw?-48:32),hi=q.x1*T-(q.le?-48:48),fa=s>0?a.x-ox/2<lo:a.x+ox/2>hi,fb=s>0?b.x+ox/2>hi:b.x-ox/2<lo;a.x-=s*(fa?0:fb?ox:ox/2);b.x+=s*(fb?0:fa?ox:ox/2);
-if(close>0){const m=(a.vx+b.vx)/2,e=close*.12;if(close>14)carKnock(a,b,close,a.x+s*CARL,roadTop(a.x)+Math.max(a.ly,b.ly)-4,s);a.vx=m-s*e;b.vx=m+s*e}}}}
+if(close>0){const m=(a.vx+b.vx)/2,e=close*.12;if(close>14)carKnock(a,b,close,a.x+s*carHL(a),roadTop(a.x)+Math.max(a.ly,b.ly)-4,s);a.vx=m-s*e;b.vx=m+s*e}}}}
 let t0Car=0;
 // put a car back on the road at an end that is out of sight
 const offCam=x=>inside||curSec!==0&&curSec!==3||x<camX-90||x>camX+VWz+90;
@@ -2410,12 +2410,12 @@ Q(24,-10,4,2,car.dead?'#3a4050':hz?'#ff9a2a':'#f0fcff');Q(20,-10,4,1,car.dead?'#
 if(car.hp<car.max*.75){Q(17,-14,6,1,'#07070f');Q(20,-13,4,1,'#07070f');Q(-24,-12,4,1,'#07070f')}if(car.hp<car.max*.4){Q(8,-15,9,2,'#101018');Q(22,-12,4,3,'#101018');Q(-20,-11,6,2,'#101018')}
 for(const wx of [-15,15])for(let i=-6;i<=6;i++){const hh=Math.round(Math.sqrt(36-i*i));R(g,cx+wx+i,by-4-hh,1,hh+3,'#07070f')}g=G0}
 const carSeen=c=>c.x-camX>-60&&c.x-camX<VWz+60;
-function drawCar(c){c.brk+=((c.slow>0?1:0)-c.brk)*.3;if(!carSeen(c)){c.w=null;return}carPhys(c);const tn=c.turn,d=(tn<0?-1:1)*Math.max(.05,Math.abs(tn)),yl=c.w[0].y,yr=c.w[1].y;
+function drawCar(c){c.brk+=((c.slow>0?1:0)-c.brk)*.3;if(!carSeen(c)){c.w=null;return}carPhys(c);if(c.perp>.62){drawPerp(c);return}const tn=c.turn*Math.cos((c.perp||0)*Math.PI/2),d=(tn<0?-1:1)*Math.max(.05,Math.abs(tn)),yl=c.w[0].y,yr=c.w[1].y;
 g.globalAlpha=.4;R(g,Math.round(c.x-camX)-26,Math.round(roadTop(c.x)+c.ly-camY)-2,52,3,'#000');g.globalAlpha=1;
 carBody(c);g.save();g.translate(Math.round(c.x-camX),Math.round(c.b-6-camY));g.rotate(c.pa);g.scale(d,1);g.drawImage(CARC,-36,-36);g.restore();
 for(const k0 of [-1,1]){const wx=c.x+15*k0*tn,wy=(yl+yr)/2+(yr-yl)/2*k0*tn;g.save();g.translate(Math.round(wx-camX),Math.round(wy-5-camY));g.scale(Math.abs(d),1);const X=0,Y=0;disc(g,X,Y,5,'#141014');disc(g,X,Y,4,'#2a2a30');disc(g,X,Y,3,c.st?c.st.nc:'#c04aff');disc(g,X,Y,2,'#141014');for(let k=0;k<6;k++){const an=c.spin+k*Math.PI/3;R(g,Math.round(X+Math.cos(an)*2),Math.round(Y+Math.sin(an)*2),1,1,c.st?'#c8d0f0':'#38e8ff')}disc(g,X,Y,1,'#ffffff');g.restore()}}
 function drawCars(){if(curSec!==0&&curSec!==3||covA<.05){for(const c of allCars())c.w=null;return}g.globalAlpha=1;DRW=1;for(const c of [...allCars(),...WALKERS()].sort((a,b)=>(a.wk?a.wk.dl??a.wk.ly-3:a.ly)-(b.wk?b.wk.dl??b.wk.ly-3:b.ly)))c.wk?drawWalker(c):drawCar(c);DRW=0}
-function carLights(){if(inside||covA<.5||curSec!==0&&curSec!==3)return;for(const c of allCars())if(carSeen(c)&&c.w){const tn=c.turn,cx=c.x-camX+tn*27,gy=roadTop(c.x)+c.ly-camY,cy=gy-8+c.sy,nk=DAYK<.6||STM.k>.4;if(nk&&!c.dead){glow(cx,cy,9,'#d8f6ff',.85);glowE(cx+tn*34,cy+4,12+34*Math.abs(tn),7,'#9ae4ff',.42*(1-DAYK*.5))}glowE(c.x-camX,gy-1,34,6,c.st?c.st.nc:'#a03aff',c.dead?.15:c.st?.45:.75);
+function carLights(){if(inside||covA<.5||curSec!==0&&curSec!==3)return;for(const c of allCars())if(carSeen(c)&&c.w){if(c.perp>.62){const X=c.x-camX,Y=c.b-camY;for(const q of [-9,9])glow(X+q,Y+(c.dir>0?1:-2),c.dir>0?10:7,c.dir>0?'#d8f6ff':'#ff2f4a',c.dir>0?.7:.5);if(c.dir>0)glowE(X,Y+14,22,9,'#9ae4ff',.35);continue}const tn=c.turn,cx=c.x-camX+tn*27,gy=roadTop(c.x)+c.ly-camY,cy=gy-8+c.sy,nk=DAYK<.6||STM.k>.4;if(nk&&!c.dead){glow(cx,cy,9,'#d8f6ff',.85);glowE(cx+tn*34,cy+4,12+34*Math.abs(tn),7,'#9ae4ff',.42*(1-DAYK*.5))}glowE(c.x-camX,gy-1,34,6,c.st?c.st.nc:'#a03aff',c.dead?.15:c.st?.45:.75);
 const tx=c.x-camX-tn*28,b=c.stop>0&&Math.abs(c.vx)<3||c.dead?0:c.brk;if(!c.dead)glow(tx,cy-1,8,'#ff2f7a',.4);if(b>.03){glow(tx,cy-1,26,'#ff2018',.7*b);glow(tx,cy-1,9,'#ff7a60',.9*b);glowE(tx-tn*16,gy,32,5,'#ff2018',.65*b)}
 if((c.stop>0||c.dead)&&(t*2.6|0)%2){glow(tx,cy-1,15,'#ff9a2a',.8);glow(cx,cy,15,'#ff9a2a',.8)}}}
 function drawCarHUD(){if(!pl.car)return;panel(4,52,96,14);txt('CAR',8,55,'#ffd98a');R(g,50,57,46,4,'#3a1010');R(g,50,57,Math.round(46*Math.max(0,CAR.hp)/CAR.max),4,CAR.hp>CAR.max*.35?'#d0a040':'#ff5030');txt((Math.abs(CAR.vx)*.45|0)+' km/h',104,55,'#f3e6c6');
@@ -2462,12 +2462,12 @@ let PH=0,HZ={x:0,s:0},HREP=0,HCLR=-1e9,HSH=0,HSEEN=0,DSP=0,PREQ=null,PTR=16,LSEC
 const noCops=s=>s===1||s===2||s>2&&s<6,heatLv=()=>PH<=0?0:Math.min(5,1+Math.floor(PH/20)),zoneR=()=>250+70*heatLv(),inZone=()=>HZ.s===curSec&&Math.abs(pl.x-HZ.x)<zoneR(),heatHold=()=>7+4*heatLv();
 function syncHeat(){const w=PH>=20;if(w&&!wanted)pl.detained=null;wanted=w;arrestW=PH>0&&!w}
 // n: how bad it is, min: the least heat it leads to
-function crime(n,min=0,x=pl.x){if(noCops(curSec))return;const l0=heatLv();if(PH<=0){HREP=t-HCLR<600?Math.min(4,HREP+1):0;DSP=18.5+Math.random()*8;WAVES=0}
+function crime(n,min=0,x=pl.x){if(noCops(curSec))return;const l0=heatLv();if(PH<=0){HREP=t-HCLR<600?Math.min(4,HREP+1):0;DSP=21+Math.random()*5;WAVES=0}
 PH=clamp(Math.max(PH+n,min),0,100);HZ={x,s:curSec};unseen=0;LK.x=x;syncHeat();if(heatLv()>l0&&l0>0)TX.push({x:pl.x,y:pl.y-54,s:'HEAT '+heatLv(),l:1.3,c:'#ff7040'});
 // everyone on foot within earshot comes to look
 const R0=520+160*heatLv();for(const c of COPS)if(!c.dead&&!c.pg&&!c.sn&&!c.wk&&!c.tk&&!c.back&&secOf(c.x)===curSec&&Math.abs(c.x-x)<R0)c.hostile=true}
-function heatShot(){if(t-HSH<.22)return;HSH=t;if(PH<48)crime(PH<=0?9:4);else{HZ={x:pl.x,s:curSec};if(!noCops(curSec))LK.x=pl.x}}
-function heatSeen(any,dt){any=any||PH>0&&curSec===0&&!inside&&TRAF.some(c=>c.pol&&!c.dead&&c.crew>0&&c.m==='chase'&&Math.abs(c.x-pl.x)<300);if(any){unseen=0;LK.x=pl.x;HZ={x:pl.x,s:curSec};if(wanted)PH=Math.min(100,PH+dt*1.5)}
+function heatShot(){HLD=t;if(t-HSH<.22)return;HSH=t;if(PH<48)crime(PH<=0?9:2.5);else{HZ={x:pl.x,s:curSec};if(!noCops(curSec))LK.x=pl.x}}
+function heatSeen(any,dt){any=any||PH>0&&curSec===0&&!inside&&TRAF.some(c=>c.pol&&!c.dead&&c.crew>0&&c.m==='chase'&&Math.abs(c.x-pl.x)<300);if(any){unseen=0;LK.x=pl.x;HZ={x:pl.x,s:curSec};if(wanted)PH=Math.min(100,PH+dt*.7)}
 else{unseen+=dt;if(unseen>heatHold())PH=Math.max(0,PH-dt*(inside?.9:inZone()?.6:1.3))}
 if(PH<=0){wanted=arrestW=false;arrestCount=0;unseen=0;HCLR=t;for(const c of COPS){c.hostile=false;c.aim=0}msg='The heat is off';msgT=2}else syncHeat()}
 function clearPolice(){PH=0;HREP=0;HCLR=-1e9;DSP=0;PREQ=null;FOL=null;PTR=30;pl.wk=null;for(let i=COPS.length-1;i>=0;i--)if(COPS[i].rf)COPS.splice(i,1);for(let i=TRAF.length-1;i>=0;i--)if(TRAF[i].pol)TRAF.splice(i,1)}
@@ -2479,16 +2479,16 @@ const POLST={bd:'#26315c',hi:'#e8eeff',nc:'#4a9cff',shape:2,pol:1},LIMIT=178;
 // with police cars about, the view eases down so the whole road shows
 const polView=()=>!inside&&!inPal&&!pl.plane&&curSec===0&&!pl.dying&&Math.abs(pl.y-streetY(pl.x))<40&&TRAF.some(c=>c.pol&&siren(c)&&c.x>camX-60&&c.x<camX+VWz+60);
 const polCars=()=>TRAF.filter(c=>c.pol),streetY=x=>gAt(x);
-function newPol(x,dir,m,o={}){const L=dir>0?[2,3]:[0,1],c=mkCar({x,lane:L[0],ly:0,dir,turn:dir,vx:dir*(m==='patrol'?110:260),hp:500,max:500,st:POLST,sd:900+(t*7|0)%60,cruise:122,blk:0,pol:1,m,crew:2,mt:0,...o});
-if(m==='resp'&&dir>0)L.reverse();const k=L.find(q=>!allCars().some(b=>Math.abs(b.ly-laneY(q))<7&&Math.abs(b.x-x)<CARL*2+30))??L[0];c.lane=k;c.ly=laneY(k);if(allCars().some(b=>Math.abs(b.ly-c.ly)<7&&Math.abs(b.x-x)<CARL*2+6))return null;TRAF.push(c);return c}
+function newPol(x,dir,m,o={}){const L=dir>0?[2,3]:[0,1],c=mkCar({x,lane:L[0],ly:0,dir,turn:dir,vx:dir*(m==='patrol'?110:190),hp:500,max:500,st:POLST,sd:900+(t*7|0)%60,cruise:122,blk:0,pol:1,m,crew:2,mt:0,...o});
+if(m==='resp'&&dir>0)L.reverse();const k=L.find(q=>!allCars().some(b=>Math.abs(b.ly-laneY(q))<4+carHW(b)&&Math.abs(b.x-x)<CARL*2+30))??L[0];c.lane=k;c.ly=laneY(k);if(allCars().some(b=>Math.abs(b.ly-c.ly)<4+carHW(b)&&Math.abs(b.x-x)<CARL*2+6))return null;TRAF.push(c);return c}
 // a place just out of view to drive in from, on the side asked for
-function polEdge(side){const x=side<0?camX-110:camX+VWz+110;return x>16*T&&x<408*T?x:null}
+function polEdge(side,d=110){const x=side<0?camX-d:camX+VWz+d;return x>16*T&&x<408*T?x:null}
 const siren=c=>c.pol&&!c.dead&&(c.m==='pull'||c.m==='chase'||c.m==='resp'||c.m==='park'||c.m==='stopd');
 // drive fast to tx, weaving through any clear lane
 function polGo(c,tx,ty,spd,dt){const d=tx-c.x,dd=Math.sign(d)||c.dir,v=c.vx*c.dir;if(c.turn!==c.dir){c.vx=0;c.turn=clamp(c.turn+c.dir*dt*6,-1,1);c.slow=.12;return}
 if(dd!==c.dir&&Math.abs(d)>34){c.vx-=Math.sign(c.vx)*Math.min(Math.abs(c.vx),460*dt);c.slow=.15;if(Math.abs(c.vx)<2){c.vx=0;c.dir=dd}return}
 let want=dd===c.dir?Math.min(spd,Math.sqrt(2*230*Math.max(0,Math.abs(d)-3))+(c.lead||0)):Math.max(0,(c.lead||0)-40);const A=roadAhead(c,c.ly);
-const clr=k=>!allCars().some(o=>{if(o===c||Math.abs(o.ly-laneY(k))>=CARW*2+1)return false;const q=(o.x-c.x)*c.dir;return q>-CARL*2-8&&q<CARL*2+40+v*.35&&Math.abs(o.x-tx)>4});
+const clr=k=>!allCars().some(o=>{if(o===c||Math.abs(o.ly-laneY(k))>=CARW+carHW(o)+1)return false;const q=(o.x-c.x)*c.dir;return q>-CARL*2-8&&q<CARL*2+40+v*.35&&Math.abs(o.x-tx)>4});
 if(A.gap<30+v*.45&&A.v<want-10&&A.gap<Math.abs(d)-CARL){const k=[1,-1,2,-2,3,-3].map(q=>c.lane+q).find(q=>q>=0&&q<4&&Math.abs(q-c.lane)===1&&clr(q));if(k!==undefined&&t>(c.lcd||0)){c.lane=k;c.lcd=t+.7}want=Math.min(want,Math.max(0,A.v)+Math.max(0,A.gap-8)*2.6)}
 else if(ty!==undefined&&Math.abs(d)<170&&t>(c.lcd||0)&&c.lane!==ty){const k=c.lane+Math.sign(ty-c.lane);if(clr(k)){c.lane=k;c.lcd=t+.35}}
 if(v>want+1){c.vx-=c.dir*Math.min(v-want,430*dt);c.slow=.15}else{c.vx+=c.dir*Math.min(Math.max(0,want-v),300*dt);c.slow=Math.max(0,c.slow-dt)}
@@ -2499,7 +2499,7 @@ const brakeCar=(c,dt)=>{const v=Math.abs(c.vx);c.vx-=Math.sign(c.vx)*Math.min(v,
 const polLeave=c=>{c.m='leave';c.mt=0;c.lane=c.dir>0?Math.max(2,c.lane):Math.min(1,c.lane)};
 function startPull(c,why,fine){if(PH>0||!pl.car||c.dead||!(c.m==='patrol'||c.m==='leave'))return;Object.assign(c,{m:'pull',mt:0,hold:0,why,fine,sp:0});msg='POLICE  '+why+'  ·  Pull over and stop';msgT=3.2}
 function flee(c,why='Fleeing the police'){c.m='chase';c.mt=0;crime(26,30);msg=why;msgT=2;for(const o of COPS)if(o.tk&&o.pc===c){o.tk=null;o.hostile=true}}
-function drivePol(c,dt){c.stop=0;if(c.dead){brakeCar(c,dt);return}c.mt+=dt;const pv=Math.abs(CAR.vx),near=Math.abs(CAR.x-c.x);
+function drivePol(c,dt){c.stop=0;if(c.dead){brakeCar(c,dt);return}c.mt+=dt;if(c.m!=='park'&&unswing(c,dt))return;const pv=Math.abs(CAR.vx),near=Math.abs(CAR.x-c.x);
 if(c.m==='patrol'||c.m==='leave'){driveNpc(c,dt);if(c.m==='patrol'&&pl.car&&PH<=0&&near<400&&c.turn===c.dir){c.sp=pv>LIMIT?(c.sp||0)+dt:0;if(c.sp>.3)startPull(c,'Speeding: '+(pv*.45|0)+' in an 80 zone',60+Math.round((pv-LIMIT)*.6))}return}
 if(c.m==='pull'){if(PH>0){c.m='chase';c.mt=0;return}c.lead=pl.car?pv*(CAR.dir===c.dir?1:0):0;polGo(c,CAR.x-CAR.dir*(CARL*2+16),laneOf(CAR.ly),430,dt);
 if((!pl.car||pv<7)&&near<CARL*2+60&&Math.abs(c.vx)<14){c.hold+=dt;if(c.hold>.35){c.m='stopd';c.mt=0;c.off=addOfficer(c,0,{tk:{ph:'go',t:0}});c.crew--}}else c.hold=0;
@@ -2508,10 +2508,10 @@ if(c.m==='stopd'){brakeCar(c,dt);if(PH>0){c.m='park';c.mt=0;return}const o=c.off
 if(!o||!COPS.includes(o)){polLeave(c);c.mt=0}return}
 if(c.m==='chase'){if(PH<=0){polLeave(c);return}if(pl.car){c.lead=pv*(CAR.dir===c.dir?1:0);polGo(c,CAR.x-CAR.dir*(CARL*2+10),laneOf(CAR.ly),410,dt);if(pv<12&&near<150&&Math.abs(c.vx)<16){c.hold=(c.hold||0)+dt;if(c.hold>.4){c.m='park';c.mt=0}}else c.hold=0}
 else{c.lead=0;const tx=clamp(pl.x-Math.sign(pl.x-c.x)*46,14*T,408*T);polGo(c,tx,c.dir>0?3:0,300,dt);if(Math.abs(tx-c.x)<30&&Math.abs(c.vx)<14||c.mt>14){c.m='park';c.mt=0}}return}
-if(c.m==='resp'){if(PH<=0){polLeave(c);return}if(pl.car&&unseen<4&&near<420&&pv>60){c.m='chase';c.mt=0;return}c.lead=0;const kb=c.dir>0?3:0,A=roadAhead(c,c.ly);if(c.lane===kb&&A.v<20&&A.gap<130&&(c.tx-c.x)*c.dir>A.gap&&Math.abs(c.tx-c.x)<300)c.tx=c.x+c.dir*Math.max(4,A.gap-9);if(c.lane!==kb&&Math.abs(c.tx-c.x)<30&&(c.nx=(c.nx||0)+1)<4)c.tx=clamp(c.tx+c.dir*56,16*T,404*T);polGo(c,c.tx,kb,330,dt);if(Math.abs(c.tx-c.x)<16&&Math.abs(c.vx)<16||c.mt>16){c.m='park';c.mt=0}return}
+if(c.m==='resp'){if(PH<=0){polLeave(c);return}if(pl.car&&unseen<4&&near<420&&pv>60){c.m='chase';c.mt=0;return}c.lead=0;const kb=c.dir>0?3:0,A=roadAhead(c,c.ly);if(c.lane===kb&&A.v<20&&A.gap<130&&(c.tx-c.x)*c.dir>A.gap&&Math.abs(c.tx-c.x)<300)c.tx=c.x+c.dir*Math.max(4,A.gap-9);if(c.lane!==kb&&Math.abs(c.tx-c.x)<30&&(c.nx=(c.nx||0)+1)<4)c.tx=clamp(c.tx+c.dir*56,16*T,404*T);polGo(c,c.tx,kb,230,dt);if(Math.abs(c.tx-c.x)<16&&Math.abs(c.vx)<16||c.mt>16){c.m='park';c.mt=0}return}
 // parked: the crew gets out one after the other; when it is all over they walk back and drive off
-if(c.m==='park'){brakeCar(c,dt);if(Math.abs(c.vx)>3)return;if(PH>0){c.oc=(c.oc??.45)-dt;if(c.crew>0&&c.oc<=0){c.oc=.85;c.crew--;addOfficer(c,c.crew)}if(c.crew<=0&&pl.car&&pv>90&&near>260&&unseen<3&&!COPS.some(o=>o.pc===c&&!o.dead)){c.crew=1;c.m='chase';c.mt=0}
-if(c.mt>4&&pl.car&&pv>90&&unseen<5&&near>150)for(const o of COPS)if(o.pc===c&&!o.dead&&!o.wk&&!o.back&&Math.abs(o.x-c.x)<220)o.back=c;if(c.crew>=1&&c.mt>5&&pl.car&&pv>60){c.m='chase';c.mt=0}}
+if(c.m==='park'){brakeCar(c,dt);if(Math.abs(c.vx)>3||swingCar(c,dt))return;const past=!c.rb||!pl.car||(c.x-CAR.x)*CAR.dir<0;if(PH>0){c.oc=(c.oc??.45)-dt;if(c.crew>0&&c.oc<=0){c.oc=.85;c.crew--;addOfficer(c,c.crew)}if(past&&c.crew<=0&&pl.car&&pv>90&&near>260&&unseen<3&&!COPS.some(o=>o.pc===c&&!o.dead)){c.crew=1;c.m='chase';c.mt=0}
+if(past&&c.mt>4&&pl.car&&pv>90&&unseen<5&&near>150)for(const o of COPS)if(o.pc===c&&!o.dead&&!o.wk&&!o.back&&Math.abs(o.x-c.x)<220)o.back=c;if(past&&c.crew>=1&&c.mt>5&&pl.car&&pv>60){c.m='chase';c.mt=0}}
 else{const L=COPS.filter(o=>o.pc===c&&!o.dead);for(const o of L)if(!o.wk&&!o.back&&!o.tk){o.back=c;o.hostile=false}c.lv=(c.lv||0)+dt;if(!L.length&&c.lv>1.2||c.lv>26){polLeave(c);c.lv=0}}}}
 function addOfficer(c,i,o={}){const sw=heatLv()>=4&&!o.tk,y=streetY(c.x),k={rf:1,pc:c,sec:curSec===0?undefined:curSec,oy:y,ox:c.x,x:c.x-c.dir*(i?10:-3),y,face:c.dir,walk:0,ang:.35,kick:0,ground:true,climb:false,vx:0,vy:0,hp:sw?90:50,mh:sw?90:50,sw,hostile:!o.tk,cd:1.2+Math.random()*.6,dir:1,pause:0,dead:false,dt:0,hurt:0,lost:0,...o};k.wk=mkWalk(k,c,'out');COPS.push(k);return k}
 
@@ -2544,22 +2544,58 @@ else if(k.ph==='talk'){c.vx=0;c.face=(pl.car?CAR.x:pl.x)>=c.x?1:-1;if(Math.abs(t
 else if(k.t>.5){c.tk=null;c.back=car}return true}
 return false}
 
+// ---------- roadblocks: a police car swung sideways closes two lanes ----------
+// perp runs 0..1 as the car swings round; its footprint gets shorter along the road and wider across it
+const carHL=c=>CARL-(CARL-12)*(c.perp||0),carHW=c=>CARW+(7.4-CARW)*(c.perp||0);
+let RBT=9;
+const sideRoom=(c,ly)=>!allCars().some(o=>o!==c&&Math.abs(o.x-c.x)<carHL(o)+CARL+3&&Math.abs(o.ly-ly)<carHW(o)+8);
+function swingCar(c,dt){if(!c.side)return false;const ly=c.ly<25?15:35;if(!(c.perp>0)&&!sideRoom(c,ly)){c.side=0;return false}c.perp=Math.min(1,(c.perp||0)+dt*2.2);c.ly+=clamp(ly-c.ly,-dt*16,dt*16);return c.perp<1}
+// straighten up again before driving off
+function unswing(c,dt){if(!(c.perp>0))return false;c.vx=0;c.slow=.1;c.ut=(c.ut||0)+dt;if(c.ut<6&&allCars().some(o=>o!==c&&Math.abs(o.x-c.x)<carHL(o)+CARL+2&&Math.abs(o.ly-c.ly)<carHW(o)+carHW(c)))return true;c.perp=Math.max(0,c.perp-dt*2.2);if(!c.perp){c.ut=0;c.side=0;c.rb=0;c.lane=c.dir>0?(c.ly<35?2:3):(c.ly<15?0:1)}return true}
+// ahead of a wanted driver, out of sight: one car leaves half the road open, two close it
+function blockTick(dt){if(!pl.car||!wanted||heatLv()<2||unseen>9||Math.abs(CAR.vx)<90){RBT=Math.max(RBT,3);return}RBT-=dt;if(RBT>0)return;RBT=4;
+const l=heatLv(),x=CAR.x+CAR.dir*(VWz/2+330+Math.abs(CAR.vx)*.6);if(x<20*T||x>404*T||polCars().some(c=>c.rb)||x>camX-80&&x<camX+VWz+80)return;
+const L=l>3?[15,35]:[CAR.ly<25?15:35];for(const o of TRAF)if(!o.pol&&Math.abs(o.x-x)<CARL+18&&L.some(y=>Math.abs(o.ly-y)<12))resetCar(o);
+if(allCars().some(o=>Math.abs(o.x-x)<CARL+16&&L.some(y=>Math.abs(o.ly-y)<11)))return;
+L.forEach((ly,i)=>{const d=ly<25?-1:1;TRAF.push(mkCar({x:x+(i?5:-4),lane:ly<25?0:3,ly,dir:d,turn:d,vx:0,hp:500,max:500,st:POLST,sd:900,cruise:122,blk:0,pol:1,m:'park',crew:2,mt:0,perp:1,side:1,rb:1}))});
+RBT=30;msg=l>3?'The road ahead is blocked':'Roadblock ahead, one side is open';msgT=2.4}
+// the sideways car, built up from thin slices of its own side view, far end first
+function drawPerp(c){const S=c.st,P0=CSHP[S.shape].p,top=lx=>{for(let i=0;i+1<P0.length;i++)if(lx<=P0[i+1][0]){const k=(lx-P0[i][0])/(P0[i+1][0]-P0[i][0]);return -(P0[i][1]+(P0[i+1][1]-P0[i][1])*k)*.8}return 6},front=c.dir>0,X=Math.round(c.x-camX),Y=Math.round(c.b-camY),D=16,wh='#e6ebff';
+g.globalAlpha=.4;R(g,X-14,Y-9,28,18,'#000');g.globalAlpha=1;const N=55,at=i=>{const lx=front?-27+i:28-i,h=top(lx);return{lx,h,y:Y-D/2+D*i/N}};
+for(const y of [Y-D/2+2,Y+D/2-1])for(const s of [-1,1])R(g,X+(s<0?-13:9),Math.round(y)-5,4,6,'#0b0b12');
+for(let k=0;k<2;k++)for(let i=0;i<=N;i++){const {lx,h,y}=at(i),b=Math.min(h,14.6),yb=Math.round(y)-3,cab=h>15.2;if(!k){const y0=Math.round(y-b);R(g,X-13,y0-1,26,yb-y0+2,'#07070f');if(cab)R(g,X-10,Math.round(y-h)-1,20,Math.round(h-b)+2,'#07070f');continue}
+const y0=Math.round(y-b);R(g,X-12,y0,24,yb-y0,cab?shade(S.bd,-12):S.bd);if(cab){R(g,X-12,y0,2,1,shade(S.bd,34));R(g,X+10,y0,2,1,shade(S.bd,34))}if(!cab&&lx>13||!cab&&lx<-14){R(g,X-12,y0,2,1,shade(S.bd,30));R(g,X+10,y0,2,1,shade(S.bd,30));R(g,X-4,y0,8,1,wh)}
+if(cab){const yc=Math.round(y-h),gl=front?lx>7:lx<-9;R(g,X-9,yc,18,Math.round(h-b)+1,gl?'#1b3c5c':wh);if(gl){R(g,X-9,yc,1,2,wh);R(g,X+8,yc,1,2,wh);if((i&3)===0)R(g,X-6+((i>>2)&3)*2,yc,3,1,'#7ad8f8')}}
+if(lx===0){const a=siren(c)?(t*7|0)%2?1:2:0,yt=Math.round(y-h)-3;R(g,X-9,yt,18,4,'#0a0a14');R(g,X-8,yt,7,3,a===1?'#ff4050':'#7a1c2c');R(g,X+1,yt,7,3,a===2?'#5a90ff':'#1c3488')}}
+const yf=Math.round(Y+D/2)-3;if(front){R(g,X-12,yf-5,24,5,S.bd);R(g,X-11,yf-5,5,2,'#f0fcff');R(g,X+6,yf-5,5,2,'#f0fcff');R(g,X-5,yf-5,10,3,'#0b0b14');R(g,X-13,yf-1,26,2,'#5a628a')}
+else{R(g,X-12,yf-9,24,9,S.bd);R(g,X-11,yf-8,5,2,'#ff2f4a');R(g,X+6,yf-8,5,2,'#ff2f4a');R(g,X-4,yf-6,8,4,wh);R(g,X-3,yf-5,6,1,'#1c2c78');R(g,X-13,yf-1,26,2,'#5a628a')}}
+
+// ---------- bodies: an officer who comes across someone you killed raises the alarm there ----------
+let BDT=0,HLD=-9;
+const witness=c=>COPS.some(o=>o!==c&&!o.dead&&canSee(o))||CIV.some(v=>v!==c&&!v.dead&&!v.gone&&secOf(v.x)===curSec&&Math.abs(v.x-c.x)<150);
+const seesBody=(o,v)=>{const d=v.x-o.x,a=Math.abs(d);return a<230&&Math.abs(v.y-o.y)<46&&(a<80||o.hostile||Math.sign(d)===o.face)};
+function bodyTick(dt){BDT-=dt;if(BDT>0||noCops(curSec)||inside||inPal)return;BDT=.25;for(const v of [...CIV,...COPS]){if(!v.dead||!v.mur||v.found||v.gone||v.dt<.6||v.dt>26||secOf(v.x)!==curSec)continue;
+const o=COPS.find(o=>o!==v&&!o.dead&&!o.sn&&!o.pg&&!o.wk&&!(o.ko>0)&&secOf(o.x)===curSec&&seesBody(o,v)),k=o||curSec!==0?null:TRAF.find(c=>c.pol&&!c.dead&&c.crew>0&&(c.m==='patrol'||c.m==='leave')&&Math.abs(c.x-v.x)<190);if(!o&&!k)continue;
+v.found=1;for(const q of [...CIV,...COPS])if(q!==v&&q.dead&&q.mur&&Math.abs(q.x-v.x)<120)q.found=1;const hot=PH>0&&unseen<3;crime(PH>0?6:14,24,hot?pl.x:v.x);
+if(o){o.hostile=true;o.sot=0;o.face=Math.sign(v.x-o.x)||1;TX.push({x:o.x,y:o.y-46,s:'BODY!',l:1.4,c:'#ff8060'})}else{k.m='resp';k.mt=0;k.tx=clamp(v.x-k.dir*20,16*T,404*T);k.nx=0;TX.push({x:k.x,y:roadTop(k.x)-26,s:'BODY!',l:1.4,c:'#ff8060'})}
+if(!hot){msg='The police found a body';msgT=2.4}return}}
+
 // ---------- who turns up, when and how many ----------
 // a free spot along the kerb lane on that side of the scene, so parked cars never close both lanes
 function parkX(X,sd){const L=sd>0?0:3;let x=X+sd*34;for(let i=0;i<6;i++){const o=allCars().find(o=>Math.abs((o.tx!==undefined&&o.m==='resp'?o.tx:o.x)-x)<CARL*2+10&&(o.lane===L||Math.abs(o.ly-laneY(L))<8)&&(o.pol||o.me));if(!o)break;x+=sd*70}return clamp(x,16*T,404*T)}
-const NEED=[0,2,4,6,8,10];
-function sendWave(){const l=heatLv(),alive=COPS.filter(c=>c.rf&&!c.dead&&!c.back).length+polCars().reduce((a,c)=>a+(c.m==='resp'||c.m==='chase'?c.crew:0),0),need=Math.min(14,NEED[l]+HREP*2),miss=need-alive;if(miss<=0||inPal)return false;const X=HZ.s===curSec?HZ.x:pl.x;
-if(curSec===0){const n=Math.min(Math.ceil(miss/2),1+(l>1)+(l>3)+(HREP>1));let ok=0;for(let i=0;i<n;i++){const s=(i+(X<pl.x?0:1))%2?1:-1,e=polEdge(s)??polEdge(-s);if(e===null)continue;const sd=e<camX+VWz/2?-1:1,off=(i>>1)*-150*-sd,x=clamp(e+off,14*T,410*T);const c=newPol(x,-sd,'resp',{tx:parkX(X,sd)});if(c)ok++}if(ok){msg=ok>1?ok+' police cars pulling up':'A police car is pulling up';msgT=2}return ok>0}
-const S=SEC[curSec],lo=(S.x0+3)*T,hi=(S.x1-(curSec===7?20:3))*T,n=Math.min(miss,2+(l>2)+(l>3));let sd=Math.random()<.5?-1:1,x=pl.x+sd*(VWz/2+40);if(x<lo||x>hi){sd=-sd;x=pl.x+sd*(VWz/2+40)}for(let i=0;i<n;i++)footCop(clamp(x+sd*i*16,lo,hi),-sd);msg='Police on foot are closing in';msgT=2;return true}
+const NEED=[0,2,2,4,6,8],CARMAX=[0,1,1,2,3,4];
+function sendWave(){const l=heatLv(),alive=COPS.filter(c=>c.rf&&!c.dead&&!c.back).length+polCars().reduce((a,c)=>a+(c.m==='resp'||c.m==='chase'?c.crew:0),0),need=Math.min(11,NEED[l]+HREP),miss=need-alive;if(miss<=0||inPal)return false;const X=HZ.s===curSec?HZ.x:pl.x;
+if(curSec===0){const n=Math.min(Math.ceil(miss/2),1+(l>4),CARMAX[l]+(HREP>1)-polCars().filter(c=>!c.dead&&c.m!=='leave'&&c.m!=='patrol').length);let ok=0;for(let i=0;i<n;i++){const s=(i+(X<pl.x?0:1))%2?1:-1,e=polEdge(s,230)??polEdge(-s,230)??polEdge(s)??polEdge(-s);if(e===null)continue;const sd=e<camX+VWz/2?-1:1,off=(i>>1)*-150*-sd,x=clamp(e+off,14*T,410*T);const c=newPol(x,-sd,'resp',{tx:parkX(X,sd),side:l>2&&!i&&!TRAF.some(q=>q.perp>0)?1:0});if(c)ok++}if(ok){msg=ok>1?ok+' police cars pulling up':'A police car is pulling up';msgT=2}return ok>0}
+const S=SEC[curSec],lo=(S.x0+3)*T,hi=(S.x1-(curSec===7?20:3))*T,n=Math.min(miss,2+(l>3));let sd=Math.random()<.5?-1:1,x=pl.x+sd*(VWz/2+40);if(x<lo||x>hi){sd=-sd;x=pl.x+sd*(VWz/2+40)}for(let i=0;i<n;i++)footCop(clamp(x+sd*i*16,lo,hi),-sd);msg='Police on foot are closing in';msgT=2;return true}
 function footCop(x,face){const sw=heatLv()>=4;COPS.push({rf:1,sec:curSec===0?undefined:curSec,oy:GY*T,ox:x,x,y:GY*T,face,walk:0,ang:.35,kick:0,ground:true,climb:false,vx:0,vy:0,hp:sw?90:50,mh:sw?90:50,sw,hostile:true,cd:1.5,dir:1,pause:0,dead:false,dt:0,hurt:0,lost:0})}
 function polTick(dt){
 // leaving through an alley with them right behind you: some follow
 if(LSEC!==curSec){const hot=PH>=20&&unseen<3.5;LSEC=curSec;FOL=hot&&!noCops(curSec)&&ALE.some(e=>e.s===curSec&&Math.abs(e.x-pl.x)<30)?{t:4.5,x:pl.x,n:Math.min(3,heatLv())}:null}
 if(FOL&&(FOL.t-=dt)<=0){if(PH>0){for(let i=0;i<FOL.n;i++)footCop(FOL.x+(i-1)*9,pl.x>=FOL.x?1:-1);msg='They followed you through the alley';msgT=1.8}FOL=null}
-if(PH>0&&!noCops(curSec)&&!pl.plane){DSP-=dt;if(DSP<=0){if(sendWave())WAVES++;DSP=20+Math.random()*10-heatLv()}}
+bodyTick(dt);if(PH>0&&!noCops(curSec)&&!pl.plane){DSP-=dt;if(DSP<=0){if(sendWave())WAVES++;DSP=40+Math.random()*12-heatLv()*2}}
 // tidy up officers who are done
-for(let i=COPS.length-1;i>=0;i--){const c=COPS[i];if(!c.rf)continue;const far=Math.abs(c.x-pl.x)>VWz/2+70||inside,other=secOf(c.x)!==curSec;if(other){c.aw=(c.aw||0)+dt}else c.aw=0;if(c.gone||c.dead&&c.dt>28||c.dead&&far&&c.dt>8||c.aw>15||PH<=0&&far&&!c.tk&&!c.wk&&!(c.back&&Math.abs(c.x-c.back.x)<500))COPS.splice(i,1)}
-if(curSec!==0)return;
+for(let i=COPS.length-1;i>=0;i--){const c=COPS[i];if(!c.rf)continue;const far=Math.abs(c.x-pl.x)>VWz/2+70||inside,other=secOf(c.x)!==curSec;if(other){c.aw=(c.aw||0)+dt}else c.aw=0;if(c.gone||c.dead&&c.dt>28||c.dead&&far&&c.dt>(c.mur&&!c.found?20:8)||c.aw>15||PH<=0&&far&&!c.tk&&!c.wk&&!(c.back&&Math.abs(c.x-c.back.x)<500))COPS.splice(i,1)}
+if(curSec!==0)return;blockTick(dt);
 for(let i=TRAF.length-1;i>=0;i--){const c=TRAF[i];if(!c.pol)continue;const far=c.x<camX-150||c.x>camX+VWz+150,q=rdOf(c);if(c.dead){if(c.dead<=.05&&far)TRAF.splice(i,1)}else if((c.m==='patrol'||c.m==='leave')&&(c.x<q.x0*T+24||c.x>(q.x1-9)*T||far&&(c.x-pl.x)*c.dir>750||far&&c.mt>70))TRAF.splice(i,1)}
 if(PREQ){PREQ.t-=dt;if(!pl.car)PREQ=null;else if(PREQ.t<=0){const e=polEdge(-CAR.dir)??polEdge(CAR.dir);if(e!==null&&PH<=0&&!polCars().length){const c=newPol(e,e<CAR.x?1:-1,'patrol');if(c)startPull(c,PREQ.why,PREQ.fine)}PREQ=null}}
 // one drives past every now and then
@@ -2567,7 +2603,7 @@ if(PH<=0&&!inside&&!inPal){PTR-=dt;if(PTR<=0){PTR=35+Math.random()*30;if(!polCar
 // you hit another car
 function playerCrash(o,hard){if(!pl.car||Math.abs(CAR.vx)<22||curSec!==0)return;if(o.pol){if(PH>0){crime(5);return}if(o.m==='pull'&&o.mt<2)return;if(o.m==='pull'||o.m==='stopd'){flee(o,'You rammed a police car');return}startPull(o,'You hit a police car',250);return}
 if(PH>0)return;const c=polCars().filter(q=>q.m==='patrol'&&!q.dead&&Math.abs(q.x-CAR.x)<520)[0];if(c)startPull(c,'You hit another car',120);else if(!PREQ&&(COPS.some(q=>!q.sn&&!q.dead&&secOf(q.x)===0&&Math.abs(q.x-CAR.x)<320)||hard>90))PREQ={t:5+Math.random()*4,why:'You hit another car',fine:120}}
-function polLights(){if(inside||curSec!==0)return;const q=1/(1+.55*Math.max(0,TRAF.filter(c=>siren(c)&&carSeen(c)).length-1));for(const c of TRAF){if(!c.pol||!c.w||!carSeen(c)||c.dead)continue;const x=c.x-camX,y=c.b-31-camY;if(siren(c)){const a=(t*7|0)%2,r=a?'#ff2838':'#2868ff',b=a?'#2868ff':'#ff2838';glow(x-6,y,40,r,.5*q);glow(x+6,y,40,b,.5*q);glow(x-4,y,7,r,.9);glow(x+4,y,7,b,.9);glowE(x+(a?-50:50),roadTop(c.x)+c.ly-camY,80,12,r,.36*q);glowE(x+(a?50:-50),GY*T-20-camY,70,50,b,.15*q)}else{glow(x-4,y,5,'#ff5060',.4);glow(x+4,y,5,'#5080ff',.4)}}}
+function polLights(){if(inside||curSec!==0)return;const q=1/(1+.55*Math.max(0,TRAF.filter(c=>siren(c)&&carSeen(c)).length-1));for(const c of TRAF){if(!c.pol||!c.w||!carSeen(c)||c.dead)continue;const x=c.x-camX,y=c.b-(c.perp>.62?24:31)-camY;if(siren(c)){const a=(t*7|0)%2,r=a?'#ff2838':'#2868ff',b=a?'#2868ff':'#ff2838';glow(x-6,y,40,r,.5*q);glow(x+6,y,40,b,.5*q);glow(x-4,y,7,r,.9);glow(x+4,y,7,b,.9);glowE(x+(a?-50:50),roadTop(c.x)+c.ly-camY,80,12,r,.36*q);glowE(x+(a?50:-50),GY*T-20-camY,70,50,b,.15*q)}else{glow(x-4,y,5,'#ff5060',.4);glow(x+4,y,5,'#5080ff',.4)}}}
 // the zone itself: a red haze along the ground with its edges marked
 function zoneLights(){if(inside||PH<=0||HZ.s!==curSec||inPal)return;const r=zoneR(),k=.3+.12*Math.sin(t*3),y=GY*T-camY;for(let x=HZ.x-r+30;x<HZ.x+r;x+=60){const sx=x-camX;if(sx>-60&&sx<VWz+60)glowE(sx,y-1,44,8,'#ff2a20',k*.8)}
 for(const s of [-1,1]){const sx=HZ.x+s*r-camX;if(sx<-20||sx>VWz+20)continue;for(let i=0;i<9;i++)glow(sx,y-i*13,8,'#ff3a28',(k+.15)*(1-i/9))}}
@@ -2599,7 +2635,7 @@ if(DEPT.guns)DEPT.guns.items.unshift(['knife',1,25]);
 function stab(){const py=pl.y-18+(pl.duck?5:0);if(inside)return;
 let best=null;for(const c of [...COPS,...CG,...CIV]){if(c.dead||c.gone||c.wk)continue;const dx=c.x-pl.x;if(Math.abs(dx)>40||(Math.abs(dx)>4&&Math.sign(dx)!==pl.face))continue;const top=c.ko>0?c.y-14:c.y-33;if(py<top-4||py>c.y+2||!palVis(c))continue;if(!best||Math.abs(dx)<Math.abs(best.x-pl.x))best=c}
 if(!best)return;const c=best;if(!c.cg&&!c.bandit&&(COPS.some(o=>o!==c&&canSee(o))||CIV.some(v=>v!==c&&!v.dead&&!v.gone&&Math.abs(v.x-c.x)<150)))crime(14,24);const dm=40+Math.floor(Math.random()*41);c.hp-=dm;c.hurt=.15;c.kb=pl.face*50;TX.push({x:c.x+6,y:c.y-39,s:'-'+dm,l:.8,c:'#ffe0a0'});for(let k=0;k<7;k++)P.push({x:c.x-pl.face*3,y:py,vx:pl.face*(20+Math.random()*60),vy:-30-Math.random()*50,g:320,l:.5,m:.5,s0:2,s1:2,c:'#a01818',a:1});
-if(c.hp<=0){c.dead=true;c.dt=0;c.thud=0;c.ko=0;dropDebris(c,null,c.civ?0:(c.sn?WEAP.rifle.grid:WEAP.pistol.grid),29);c.hostile=false;c.ang=0}else if(c.civ){c.panic=6;c.flee=1}else{if(!c.cg&&!c.bandit)crime(10,24);c.hostile=true;c.face=pl.x>=c.x?1:-1}if(c.civ)for(const v of CIV)if(!v.vendor&&!v.gone&&Math.abs(v.x-c.x)<160){v.panic=5;v.flee=1}}
+if(c.hp<=0){if(!c.cg&&!c.bandit){c.mur=1;c.found=0}c.dead=true;c.dt=0;c.thud=0;c.ko=0;dropDebris(c,null,c.civ?0:(c.sn?WEAP.rifle.grid:WEAP.pistol.grid),29);c.hostile=false;c.ang=0}else if(c.civ){c.panic=6;c.flee=1}else{if(!c.cg&&!c.bandit)crime(10,24);c.hostile=true;c.face=pl.x>=c.x?1:-1}if(c.civ)for(const v of CIV)if(!v.vendor&&!v.gone&&Math.abs(v.x-c.x)<160){v.panic=5;v.flee=1}}
 
 // ---------- people: jointed pixel rig built from the reference drawings ----------
 // Every person is a head, a torso and four two-part limbs. A pose is a set of joint angles; each frame eases towards the
