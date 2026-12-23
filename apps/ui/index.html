@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User Interface · Geneva</title>
+<link rel="stylesheet" href="../lib/app.css">
+</head>
+<body>
+<div class="wrap">
+<header><h1>User Interface</h1><a href="../../">Back to all apps</a></header>
+<div class="stage"><iframe title="User Interface test area" allow="fullscreen; gamepad; keyboard-lock"></iframe><div class="load" role="status">Starting the game</div></div>
+<div class="list"></div>
+</div>
+<script type="module">
+import { player } from '../lib/app.js';
+player({ items: lab => lab.menus().map(name => ({ name })), pick: (lab, q) => lab.menu(q.name) });
+</script>
+</body>
+</html>

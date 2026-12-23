@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Characters · Geneva</title>
+<link rel="stylesheet" href="../lib/app.css">
+</head>
+<body>
+<div class="wrap">
+<header><h1>Characters</h1><a href="../../">Back to all apps</a></header>
+<p class="load" id="note" role="status">Starting the game</p>
+<div class="cast"></div>
+<iframe class="offstage" id="game" title="Character pictures" tabindex="-1" aria-hidden="true"></iframe>
+</div>
+<script type="module">
+import { start, $, el } from '../lib/app.js';
+const lab = await start($('#game'), $('#note')), names = lab.scenes().map(s => s.name), all = lab.cast();
+const group = (title, list) => { if (list.length) $('.cast').append(el('h2', { textContent: title }), el('div', { className: 'people' }, ...list.map(c => el('article', {}, el('img', { src: lab.portrait(c.id), alt: '' }), el('div', {}, el('h3', { textContent: c.name }), el('p', { textContent: c.role }), el('p', { className: 'in', textContent: c.secs.length === names.length ? 'In every scene' : c.secs.map(i => names[i]).join(', ') })))))) };
+group('Main cast', all.filter(c => !/^(keep|folk)-/.test(c.id)));
+group('Shopkeepers', all.filter(c => c.id.startsWith('keep-')));
+group('People on the street', all.filter(c => c.id.startsWith('folk-')));
+$('#note').hidden = true; $('#game').remove();
+</script>
+</body>
+</html>

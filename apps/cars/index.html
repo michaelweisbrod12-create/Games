@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cars · Geneva</title>
+<link rel="stylesheet" href="../lib/app.css">
+</head>
+<body>
+<div class="wrap">
+<header><h1>Cars</h1><a href="../../">Back to all apps</a></header>
+<div class="stage"><iframe title="Cars test area" allow="fullscreen; gamepad; keyboard-lock"></iframe><div class="load" role="status">Starting the game</div></div>
+<p>A and D drive, W and S change lanes, Space is the handbrake, the wheel sets the speed limiter. Fuel never runs out here.</p>
+<div class="list"></div>
+</div>
+<script type="module">
+import { player } from '../lib/app.js';
+player({ items: lab => lab.cars().map(q => ({ ...q, note: q.top + ' km/h', pic: lab.pic('car', q.id) })), pick: (lab, q) => lab.car(q.id) });
+</script>
+</body>
+</html>

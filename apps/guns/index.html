@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guns · Geneva</title>
+<link rel="stylesheet" href="../lib/app.css">
+</head>
+<body>
+<div class="wrap">
+<header><h1>Guns</h1><a href="../../">Back to all apps</a></header>
+<div class="stage"><iframe title="Guns test area" allow="fullscreen; gamepad; keyboard-lock"></iframe><div class="load" role="status">Starting the game</div></div>
+<div class="bar"><label><input type="checkbox" id="boxes" checked> Show the hit zones</label><p id="hits" role="status"></p></div>
+<p>Click fires, right click aims, R reloads. Ammo never runs out here. The dummy gets up again by itself.</p>
+<div class="list"></div>
+</div>
+<script type="module">
+import { player, $ } from '../lib/app.js';
+player({
+  items: lab => lab.guns().map(q => ({ ...q, note: q.mag ? `${q.dmg} damage, ${q.mag} rounds` : 'Close range', pic: lab.pic('gun', q.id) })),
+  pick: (lab, q) => { lab.range(q.id); lab.boxes($('#boxes').checked) },
+  ready: lab => { $('#boxes').onchange = e => lab.boxes(e.target.checked); setInterval(() => { $('#hits').textContent = 'Damage done: ' + Math.round(lab.hits) }, 200) },
+});
+</script>
+</body>
+</html>
