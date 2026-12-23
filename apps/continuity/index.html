@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Continuity · Geneva</title>
 <link rel="stylesheet" href="../lib/app.css">
+<style>.undrawn{display:grid;place-items:center;background:#07060f;color:var(--dim);font-size:14px;font-weight:500}.map .undrawn{width:132px;height:74px;border-radius:6px;outline:2px dashed var(--line)}.map button[aria-pressed=true] .undrawn{outline:3px solid var(--go)}</style>
 </head>
 <body>
 <div class="wrap">
@@ -18,14 +19,14 @@
 import { boot, $, el } from '../base/boot.js';
 try {
   await boot();
-  const NS = 'http://www.w3.org/2000/svg', W = 132, IMG = 74, all = ways(), pic = i => '../pool/' + POOL.landscape.scenes[i].picture, make = (tag, o, box) => { const n = document.createElementNS(NS, tag); for (const k in o) n.setAttribute(k, o[k]); box.append(n); return n };
+  const NS = 'http://www.w3.org/2000/svg', W = 132, IMG = 74, all = ways(), pic = i => POOL.landscape.scenes[i]?.picture, shot = (i, c) => pic(i) ? el('img', { className: c, src: '../pool/' + pic(i), alt: '' }) : el('span', { className: c + ' undrawn', textContent: 'Not drawn yet' }), make = (tag, o, box) => { const n = document.createElementNS(NS, tag); for (const k in o) n.setAttribute(k, o[k]); box.append(n); return n };
   let spare = 0; const pos = SEC.map((s, i) => { const [x, y] = MAP[i] || [spare++, 6]; return [14 + x * 150, 14 + y * 132] }), w = Math.max(...pos.map(p => p[0])) + W + 14, h = Math.max(...pos.map(p => p[1])) + 124;
   $('.map').style.cssText = `width:${w}px;height:${h}px`; const svg = make('svg', { width: w, height: h }, $('.map'));
   // a line runs from the spot on the bar under one picture to the spot on the bar under the other
   const spot = (s, x) => [pos[s][0] + Math.min(1, x / len(s)) * W, pos[s][1] + IMG + 4];
   const lines = all.filter(q => q.b !== null).map(q => { const [x1, y1] = spot(q.a, q.ax), [x2, y2] = spot(q.b, q.bx), n = make('g', { stroke: COLOR[q.how], fill: COLOR[q.how] }, svg); make('line', { x1, y1, x2, y2, 'stroke-width': 3 }, n); for (const [cx, cy] of [[x1, y1], [x2, y2]]) make('circle', { cx, cy, r: 5 }, n); make('title', {}, n).textContent = `${SEC[q.a].n} to ${SEC[q.b].n}: ${q.how}`; return { q, n } });
   for (const how of new Set(all.map(q => q.how))) { const i = el('i'); i.style.background = COLOR[how]; $('.key').append(el('span', {}, i, how)) }
-  const cards = SEC.map((s, i) => { const b = el('button', { type: 'button' }, el('img', { src: pic(i), alt: '' }), el('i'), s.n); b.style.left = pos[i][0] + 'px'; b.style.top = pos[i][1] + 'px'; b.onclick = () => open(i); $('.map').append(b); return b });
+  const cards = SEC.map((s, i) => { const b = el('button', { type: 'button' }, shot(i, ''), el('i'), s.n); b.style.left = pos[i][0] + 'px'; b.style.top = pos[i][1] + 'px'; b.onclick = () => open(i); $('.map').append(b); return b });
   function open(s) {
     cards.forEach((c, i) => c.setAttribute('aria-pressed', i === s)); for (const { q, n } of lines) n.style.opacity = q.a === s || q.b === s ? 1 : .35;
     const mine = all.flatMap(q => [...(q.a === s ? [{ x: q.ax, to: q.b, out: q.bx, how: q.how }] : []), ...(q.b === s ? [{ x: q.bx, to: q.a, out: q.ax, how: q.how }] : [])]).sort((a, b) => a.x - b.x), px = x => 20 + x / len(s) * (width - 40), marks = [...mine.map(q => ({ x: q.x, name: q.to === null ? 'Fenced off' : SEC[q.to].n, c: COLOR[q.how], way: 1 })), ...spots(s)].sort((a, b) => a.x - b.x), width = Math.max(1100, Math.min(4200, marks.length * 60));
@@ -34,7 +35,7 @@ try {
     const ends = [], strip = $('.strip'); strip.replaceChildren(); const bar = el('i', { className: 'bar0' }); strip.append(bar);
     for (const m of marks) { const x = px(m.x), wide = m.name.length * 8 + 16, left = Math.min(x, width - wide); let r = 0; while ((ends[r] ?? -9) > left) r++; ends[r] = left + wide; const n = el('span', { textContent: m.name, title: `${m.name}, at ${metres(m.x)} m` }), pin = el('i'); n.style.cssText = `left:${left}px;top:${34 + r * 24}px;color:${m.c || (m.place ? '#fff' : '#b9b5d6')}`; pin.style.cssText = `left:${x - 1}px;height:${28 + r * 24}px;background:${m.c || '#5a5490'};${m.way ? 'width:4px' : ''}`; strip.append(pin, n) }
     strip.style.cssText = `width:${width}px;height:${44 + ends.length * 24}px`; $('.scene .scroll').scrollLeft = 0;
-    $('.scene .list').replaceChildren(...mine.map(q => { const b = el('button', { type: 'button', disabled: q.to === null }, ...(q.to === null ? [] : [el('img', { className: 'shot', src: pic(q.to), alt: '' })]), q.to === null ? 'Fenced off' : SEC[q.to].n, el('small', { textContent: `${q.how}, at ${metres(q.x)} m` }), ...(q.to === null ? [] : [el('small', { textContent: `You come out at ${metres(q.out)} m` })])); if (q.to !== null) b.onclick = () => { open(q.to); cards[q.to].scrollIntoView({ block: 'nearest', inline: 'center' }) }; return b }));
+    $('.scene .list').replaceChildren(...mine.map(q => { const b = el('button', { type: 'button', disabled: q.to === null }, ...(q.to === null ? [] : [shot(q.to, 'shot')]), q.to === null ? 'Fenced off' : SEC[q.to].n, el('small', { textContent: `${q.how}, at ${metres(q.x)} m` }), ...(q.to === null ? [] : [el('small', { textContent: `You come out at ${metres(q.out)} m` })])); if (q.to !== null) b.onclick = () => { open(q.to); cards[q.to].scrollIntoView({ block: 'nearest', inline: 'center' }) }; return b }));
   }
   open(0); $('.map').parentElement.scrollLeft = pos[0][0] - 500; $('.load').hidden = true;
 } catch (e) { $('.load').textContent = 'The page could not start. ' + e.message; throw e }

@@ -21,6 +21,8 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 
 **Written out in code, not in a list**: old town to lake, lake to Chillon, the bridge, and the highway at Les Pâquis (`linkTick` in walk.js). `ways()` in world.js repeats these four.
 
+**Cyber Seattle** (Michael, 2026-12-23): the world runs from the lab in the far west to the fishing village in the east. Scene numbers, places and lengths of the old scenes stay as they were, because other apps count in them. New is scene 25, Mount Olympus with the lab, 260 tiles: its right end joins the left end of the redwood forest, on foot only, and its left end is closed. The front door of the lab belongs to the house (Landscape), not to this list. Before a push: the demo's world width `MW` must be at least 13912, and the ground, picture and house of scene 25 (Landscape) must go in together with this app.
+
 **Pictures and names of houses** come from Landscape (`apps/pool/landscape.json`).
 
 **Rules**
