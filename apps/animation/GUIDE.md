@@ -11,6 +11,8 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | Fighting back, fear, wrestling for the gun (not in the mini game) | `fights.js` | 2 |
 | Knocked out, blood, thrown out of the car | `falls.js` | 5 |
 | Shot down: 12 falls, one per area hit (head, chest, stomach, legs) and direction (front, behind, above) | `shot.js` | 6 |
+| Opening scene on the airship: guard grabs you, friend fits the glider, captain kicks you off, guards at attention; bonds, glider pack, detonators | `opening.js` | 9 |
+| The falcon of the title: drawing, glide, flap, dive, hit by a bullet | `falcon.js` | 6 |
 | Swimming | `swim.js` | 1 |
 | Getting into and out of cars, doors of buildings (not in the mini game) | `cardoors.js` | 7 |
 | The list of moves on the page, the stage, the dummy | `world.js` | 6 |
@@ -20,6 +22,10 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 **A strike** (melee.js, `ATK`): `d` seconds, `h` the moment it lands as a share of that, `r` reach. The poses of a strike are in `atkPose`.
 
 **A fall** (shot.js, `SHOT`): poses with the second they are reached. `shotOf` picks it from `o.hb = {h, vx, vy, t}`: height of the hit above the feet, flight of the shot, time. The code that lands a shot has to set it: `hitCop` (Guns) and the player's hits in `update` (Movement). Without it the fall goes by where the player stands and is always a chest hit for guns.
+
+**A part of the opening scene** (opening.js, `ACTS`): for each person a row of `[second, x, pose, extras]`, poses in `ACTP`. Start it with `S = actGo('grab', {you: pl, guard: someone}, x)`, call `actTick(S, dt, f)` every step (`f` gets the moments in `ev`: hit, dark, thud ...), end it with `actEnd(S)`. Draw everybody with `drawRig(o, look, {noArm: 1, rot: o.rotA, noShadow: !o.ground})`, you last, and then again whoever has `o.hk.F` with `armOnly: 1`, so the hand lies on you. A look with `glove: colour` gets gloves. The scenery, the looks and the black screen belong to other apps.
+
+**The falcon** (falcon.js): `drawFalcon(x, y, q, size)`, with q from `falGlide(s)`, `falFlap(s)`, `falDive(s, k)` or `falHit(s, q)`. It stays in place: the scene moves it.
 
 **Limping** (poses.js `poseFor`, rig.js `limpArm`): the free hand holds the near leg, the far hand if the near one has a gun or knife.
 
