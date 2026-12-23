@@ -59,6 +59,6 @@ const HUS=[];
 mk(CMX+440,{role:'trade',rng:0,face:1,dz:3});mk(CMX+742,{role:'game',rng:0,face:1,dz:3});mk(CMX+552,{rng:4,face:1,dz:2});mk(CMX+636,{rng:4,face:-1,dz:2});mk(CMX+150,{rng:50});mk(CMX+980,{rng:60});mk(CMX+1210,{rng:50});mk(CMX+1520,{rng:70});mk(CMX+300,{rng:40});
 }
 //@ LKCOP+1 1lw1gt6
-CIV.forEach((v,i)=>{v.L=v.king?LKKING:Object.assign(mkLook(i+3),v.lk||{});v.hat=null});
+CIV.forEach((v,i)=>{v.L=Object.assign(mkLook(i+3),v.lk||{});v.hat=null});for(let i=CIV.length;i--;)if(CIV[i].king)CIV.splice(i,1); // the king left with the palace; taken out here, after the looks, so everybody else keeps theirs
 //@ LKCOP+2 18zoykt
 KEEP.forEach((v,i)=>{v.L=Object.assign(mkLook(i+200),{coat:0,top:['vest','suit','neon'][i%3]});v.hat=null});
