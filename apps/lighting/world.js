@@ -45,7 +45,7 @@ const APT = room();
 let place = PLACES['Street lamps'], hour = 21, storm = false, flashT = .5, held = [];
 function usePlace(name) {
   place = PLACES[name]; curSec = place.sec || 3; inside = null; deep = place.deep || 0; for (const L of [LAMPS, NL, SGN, BLK, HOLO, WINL, BULB, BEAM, FIREB, OBS, CIV, TRAF, MUSH, WSH, CMPL, P, LGT, held]) L.length = 0; LSP.clear(); lspN = -1;
-  Object.assign(pl, { x: START - 20, vx: 0, face: 1, dz: 9 }); if (!place.wall) for (let i = 0; i < 18; i++) for (let k = 0; k < 2; k++) if ((i * 7 + k * 5) % 3) WINL.push({ x: START - 408 + i * 48 + 9, y: GY * T - 66 - k * 44, c: i % 4 ? '' : '#38e8ff' });
+  Object.assign(pl, { x: START - 20, y: GY * T, vx: 0, face: 1, dz: 9 }); if (zoom !== 1) zoom = zoomTo = 1; if (!place.wall) for (let i = 0; i < 18; i++) for (let k = 0; k < 2; k++) if ((i * 7 + k * 5) % 3) WINL.push({ x: START - 408 + i * 48 + 9, y: GY * T - 66 - k * 44, c: i % 4 ? '' : '#38e8ff' });
   CUT = null; OPSH.length = 0; place.build(); ahead = 0; if (!place.op) look(pl.x, pl.y, 0, 1);
 }
 cv.addEventListener('mousedown', () => { tapped.Fire = true });
@@ -58,10 +58,10 @@ function carTick(c, dt) {
 }
 function tick(dt) {
   LGT.push(...held.splice(0)); const ix = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0), iz = (K.KeyS || K.ArrowDown ? 1 : 0) - (K.KeyW || K.ArrowUp ? 1 : 0); pl.vx = ix * (K.ShiftLeft ? 128 : 78); if (ix) pl.face = ix;
-  pl.x = Math.max(START - (place.lim || 330), Math.min(START + (place.lim || 330), pl.x + pl.vx * dt)); pl.dz = Math.max(0, Math.min(18, pl.dz + iz * 24 * dt));
+  pl.x = Math.max(place.x0 ?? START - 330, Math.min(place.x1 ?? START + 330, pl.x + pl.vx * dt)); pl.dz = Math.max(0, Math.min(18, pl.dz + iz * 24 * dt));
   for (const v of CIV) { if (!v.vx) continue; v.x += v.vx * dt; if (v.x > Math.max(v.a, v.b)) v.vx = -Math.abs(v.vx); if (v.x < Math.min(v.a, v.b)) v.vx = Math.abs(v.vx); v.face = Math.sign(v.vx) || v.face }
   for (const c of TRAF) carTick(c, dt); if (place.cross) cross.p = (cross.p + dt * 1.6) % 22; if (place.each) place.each(dt);
-  STM.on = storm ? 1 : 0; STM.dur = STM.cd = 1e9; tickSky(dt); TOD = hour; place.op ? look(START, pl.y - 4, 0, dt) : look(pl.x, pl.y - 4, pl.face * 20, dt);
+  STM.on = storm ? 1 : 0; STM.dur = STM.cd = 1e9; tickSky(dt); TOD = hour; place.op ? openCam(dt) : look(pl.x, pl.y - 4, pl.face * 20, dt);
 }
 
 // --- drawing. The order is that of drawWorld and draw in the demo (Landscape owns them) ---
