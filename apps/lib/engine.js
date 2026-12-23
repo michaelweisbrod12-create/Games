@@ -7,7 +7,12 @@ const ROOT = new URL('../../', import.meta.url);
 const START = "let last=performance.now(),slowT=0;";
 
 const get = async path => { const r = await fetch(new URL(path, ROOT), { cache: 'no-cache' }); if (!r.ok) throw new Error(path + ' ' + r.status); return r.text() };
-export const changedIn = async id => { try { return pieces(await get(`apps/${id}/game.js`)).filter(p => p.changed) } catch (e) { if (/ 404$/.test(e.message)) return []; throw e } };
+// the pieces of an app that differ from the demo. A mini game (with an app.json) keeps them in several files, the others in game.js.
+export const changedIn = async id => {
+  const has = async f => { try { return await get(f) } catch (e) { if (/ 404$/.test(e.message)) return null; throw e } };
+  const app = await has(`apps/${id}/app.json`), a = app && JSON.parse(app), files = a ? [...a.files, ...(a.extra || [])].filter(f => !f.startsWith('../')) : ['game.js'];
+  return (await Promise.all(files.map(f => has(`apps/${id}/${f}`)))).flatMap(s => s ? pieces(s).filter(p => p.changed) : []);
+};
 
 let acornJs;
 const acorn = () => acornJs ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL('apps/vendor/acorn.js', ROOT); s.onload = () => ok(self.acorn); s.onerror = no; document.head.append(s) });

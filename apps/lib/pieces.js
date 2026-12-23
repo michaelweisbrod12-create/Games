@@ -12,8 +12,14 @@ export function pieces(src) {
   return out;
 }
 const nameOf = n => n.id ? n.id.name : n.declarations && n.declarations[0].id.type === 'Identifier' ? n.declarations[0].id.name : null;
-// [name, node] for every named statement of the game. A name used twice gets "#2" the second time, so each piece stays its own.
+// [name, node] for every statement of the game. A name used twice gets "#2" the second time. A statement without a name is called
+// after the last one that has one: "CARC+1" is the first statement after CARC.
 export function named(body) {
-  const seen = {};
-  return body.map(n => { let name = nameOf(n); if (name && (seen[name] = (seen[name] || 0) + 1) > 1) name += '#' + seen[name]; return [name, n] });
+  const seen = {}; let last = '', k = 0;
+  return body.map(n => {
+    let name = nameOf(n);
+    if (!name) return [`${last}+${++k}`, n];
+    if ((seen[name] = (seen[name] || 0) + 1) > 1) name += '#' + seen[name];
+    last = name; k = 0; return [name, n];
+  });
 }

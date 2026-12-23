@@ -3,6 +3,8 @@
 //   node apps/sync.mjs status          what each app has changed, and what the master changed meanwhile
 //   node apps/sync.mjs pull [app]      take the master's current code into apps/<app>/game.js (edited pieces are kept)
 //   node apps/sync.mjs push <app>      put the app's edited pieces into the master demo. Only when Michael says so.
+// An app with an app.json is a mini game of its own: its files say themselves which pieces they hold. The other apps still have one
+// game.js, filled by the list below.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const acorn = createRequire(import.meta.url)('./vendor/acorn.js');
@@ -16,7 +18,6 @@ const DOMAINS = {
   guns: ['ZM', 'zoneOf', 'hitCop', 'npcDmg', 'RIB..sparks', 'bulWater..drawTracer', 'ARM..WEAP', 'HAND', 'attOf..drawWS', 'ATT', 'ATTO', 'reserveOf..finishReload', 'DEB', 'gunCanvas', 'dropDebris', 'aimErr', 'RAYF..drawSights', 'JKS..jamHud', 'SC..scopeHud', 'GUNART..laserLights', 'coverHit', 'losBlocked'],
   lighting: ['glow', 'glowE', 'bgNeon', 'LIT..frontCut', 'TOD..skyLights', 'districtLights', 'fireLights', 'partyLights', 'neonLights', 'neonL', 'NEON', 'aptLights', 'airLights', 'hovLights', 'airshipLights', 'carLights', 'vanLights', 'garLights', 'alleyLights', 'cdsLights', 'lotLights', 'polLights', 'zoneLights', 'crossLights', 'xCarGlow', 'hwLights', 'wildLights', 'jetpackLights', 'pickLights', 'forAmb', 'drawHolos'],
   planes: ['PLP0..exitPlane', 'LAKEX', 'planeDebris..hovStep', 'hurtPlane', 'paintHover', 'HRAMP..drawAirc', 'planeHUD', 'drawAirHUD', 'planeStats', 'PLL..drawAirShop', 'CAW..airWarn', 'CONT..drawTrails', 'AESLOT', 'parkSpots', 'apPlane..airWalk'],
-  cars: ['CARM..CSP', 'mkCar', 'CAR', 'CSTY', 'nearCar..drawCarHUD', 'DRY', 'simCar', 'applyCar', 'saveCars', 'carStats', 'carRange', 'tankDown', 'bigCar', 'outCar..fixPrice', 'wrC..carHurt', 'C3..drawCar3', 'swingCar', 'unswing', 'playerCrash', 'carHL', 'WHLk', 'CSET', 'slotX..parkCar', 'FILL..pumpPrompt', 'TOWS..drawTow'],
   movement: ['update', 'moveX..onPlatform', 'fallLand', 'hurtPlayer', 'crouchTick', 'myCover..coverList', 'crouchBlock', 'swimStep', 'depthTick', 'dzMax', 'hrGnd..kerbHop', 'solidPl', 'boxUnder', 'onBox', 'drawJetpack..jetDir', 'gspr', 'GC', 'pl', 'MAXHP', 'stairY'],
   continuity: ['SEC', 'XC', 'CDS', 'HEX', 'ALE', 'nearAlley', 'alSwitch..alleyUse', 'useDoor', 'palGo', 'doorGo', 'linkTick', 'dnStart..sideLink', 'hwEnter..hwRampMe', 'DVL', 'dvGo', 'STAIRS', 'START', 'AT', 'atTick', 'lpEnter', 'BUSX'],
   ui: ['paused..drawPause', 'drawMenus', 'txt', 'panel', 'heart', 'drawLoad', 'drawHUD', 'placeName', 'MINI', 'drawClock', 'chestHit', 'itemDraw', 'slotDraw', 'CSX', 'clickSlot', 'drawIcon', 'PNTR..drawPointer', 'UIB..drawAptUI', 'dial..dialsAt', 'SHP', 'shopHit', 'shopClick', 'drawShop', 'DKR..deskPad', 'openDesk', 'deskPick', 'openGP', 'gpBtn', 'gpRows..statBar', 'gpDraw..gpPad', 'drawHospShop', 'drawInsShop', 'drawGasShop', 'drawProShop', 'drawTowShop', 'armCard..drawArmWard', 'drawFill', 'drawHeatHUD', 'hwHud', 'drawFight', 'pfw', 'ptxt', 'PF', 'DEPT', 'DESC'],
@@ -25,22 +26,41 @@ const DOMAINS = {
 const read = () => { const html = fs.readFileSync(MASTER, 'utf8'), i = html.lastIndexOf('<script>') + 8, j = html.indexOf('</script>', i), js = html.slice(i, j);
   return { html, i, j, js, list: named(acorn.parse(js, { ecmaVersion: 'latest' }).body[0].body).map(([name, n]) => ({ name, start: n.start, end: n.end, text: js.slice(n.start, n.end) })) } };
 function assign(list) { const owner = new Map(), names = list.map(p => p.name), at = (n, app) => { const i = names.indexOf(n); if (i < 0) console.warn(`${app}: the game has no piece called ${n}`); return i };
-  for (const app in DOMAINS) for (const q of DOMAINS[app]) { const [a, b = a] = q.split('..'), i = at(a, app), j = at(b, app); if (i < 0 || j < i) { if (i >= 0) console.warn(`${app}: ${q} runs backwards`); continue } for (let k = i; k <= j; k++) if (names[k] && !owner.has(names[k])) owner.set(names[k], app) }
+  for (const app in DOMAINS) for (const q of DOMAINS[app]) { const [a, b = a] = q.split('..'), i = at(a, app), j = at(b, app); if (i < 0 || j < i) { if (i >= 0) console.warn(`${app}: ${q} runs backwards`); continue } for (let k = i; k <= j; k++) if (names[k] && !names[k].includes('+') && !TAKEN.has(names[k]) && !owner.has(names[k])) owner.set(names[k], app) }
   return owner }
-const file = app => new URL(`apps/${app}/game.js`, ROOT), load = app => { try { return pieces(fs.readFileSync(file(app), 'utf8')) } catch (e) { return [] } };
+// the files of a mini game that hold pieces of the demo. base/kit.js holds copies of small helpers owned elsewhere: pull refreshes them, push never takes them.
+const KIT = new URL('apps/base/kit.js', ROOT);
+const mini = app => { try { const a = JSON.parse(fs.readFileSync(new URL(`apps/${app}/app.json`, ROOT), 'utf8')); return [...a.files, ...(a.extra || [])].filter(f => !f.startsWith('../')).map(f => new URL(`apps/${app}/${f}`, ROOT)) } catch (e) { if (e.code === 'ENOENT' || e.code === 'ENOTDIR') return null; throw e } };
+const MINI = fs.readdirSync(new URL('apps/', ROOT)).filter(mini), TAKEN = new Set(MINI.flatMap(a => mini(a).flatMap(f => pieces(fs.readFileSync(f, 'utf8')).map(p => p.name))));
+const stale = p => p.base !== 'new' && (!cur.has(p.name) || hash(cur.get(p.name).text) !== p.base);
+// rewrites every piece of a file: f(piece) gives { base, text }
+const rewrite = (url, f) => { const src = fs.readFileSync(url, 'utf8'), i = src.search(/^\/\/@ /m); if (i < 0) return; const out = src.slice(0, i) + pieces(src).map(p => { const q = f(p); return `//@ ${p.name} ${q.base}\n${q.text}\n` }).join(''); if (out !== src) fs.writeFileSync(url, out) };
+const file = app => new URL(`apps/${app}/game.js`, ROOT), load = app => { const m = mini(app); if (m) return m.flatMap(f => pieces(fs.readFileSync(f, 'utf8'))); try { return pieces(fs.readFileSync(file(app), 'utf8')) } catch (e) { return [] } };
 const [cmd, only] = process.argv.slice(2), M = read(), cur = new Map(M.list.map(p => [p.name, p]));
-if (only && !DOMAINS[only]) { console.error('No app called ' + only); process.exit(1) }
-if (cmd === 'pull') { const owner = assign(M.list);
+if (only && !DOMAINS[only] && !MINI.includes(only)) { console.error('No app called ' + only); process.exit(1) }
+if (cmd === 'pull') {
+  rewrite(KIT, p => { const m = cur.get(p.name); if (!m) { console.warn(`base/kit.js: the game no longer has ${p.name}`); return p } return { base: hash(m.text), text: m.text } });
+  for (const app of MINI) if (!only || app === only) { let n = 0; for (const f of mini(app)) rewrite(f, p => { if (p.changed) { if (stale(p)) console.warn(`${app}: ${p.name} is edited here and also changed in the demo, merge it by hand`); return p } if (!cur.has(p.name)) { console.warn(`${app}: the game no longer has ${p.name}`); return p } const text = cur.get(p.name).text; if (text !== p.text) n++; return { base: hash(text), text } }); console.log(`${app}: ${n} pieces refreshed`) }
+  if (MINI.includes(only)) process.exit(0);
+  const owner = assign(M.list);
   for (const app in DOMAINS) { if (only && app !== only) continue; const edited = new Map(load(app).filter(p => p.changed).map(p => [p.name, p])); let out = '', n = 0;
     for (const p of M.list) if (owner.get(p.name) === app) { const e = edited.get(p.name); out += `//@ ${p.name} ${e ? e.base : hash(p.text)}\n${e ? e.text : p.text}\n`; edited.delete(p.name); n++ }
     for (const e of edited.values()) { out += `//@ ${e.name} ${e.base}\n${e.text}\n`; console.warn(`${app}: ${e.name} is edited here but no longer in the game`) }
     fs.mkdirSync(new URL(`apps/${app}/`, ROOT), { recursive: true });
     fs.writeFileSync(file(app), `// The ${app} code of the game, taken out of geneva/index.html by apps/sync.mjs. Edit the pieces here; keep the "//@" lines as they are.\n` + out); console.log(`${app}: ${n} pieces, ${Math.round(out.length / 1024)} KB`) } }
-else if (cmd === 'push' && only) { const ch = load(only).filter(p => p.changed), bad = ch.filter(p => !cur.has(p.name) || hash(cur.get(p.name).text) !== p.base);
+else if (cmd === 'push' && only) {
+  const all = load(only), ch = all.filter(p => p.changed), bad = ch.filter(stale);
   if (bad.length) { console.error('The master changed these pieces too, merge them by hand first: ' + bad.map(p => p.name).join(', ')); process.exit(1) }
-  let js = M.js; for (const p of ch.map(p => ({ ...p, n: cur.get(p.name) })).sort((a, b) => b.n.start - a.n.start)) js = js.slice(0, p.n.start) + p.text + js.slice(p.n.end);
+  const clash = ch.filter(p => p.base === 'new' && cur.has(p.name)); if (clash.length) { console.error('The demo already has something called ' + clash.map(p => p.name).join(', ')); process.exit(1) }
+  // a new piece goes in right behind the piece above it in the app's file
+  const edits = [], after = new Map();
+  for (const [i, p] of all.entries()) { if (!p.changed) continue; if (p.base !== 'new') { const n = cur.get(p.name); edits.push({ start: n.start, end: n.end, text: p.text }); continue }
+    let k = i - 1; while (k >= 0 && all[k].base === 'new') k--; let at = (all[k] || all.find(q => q.base !== 'new')).name.split('+')[0], n = cur.get(at); for (let j = 1; cur.has(`${at}+${j}`); j++) n = cur.get(`${at}+${j}`);
+    after.set(n.end, (after.get(n.end) || '') + '\n' + p.text) }
+  for (const [at, text] of after) { const e = edits.find(e => e.end === at); if (e) e.text += text; else edits.push({ start: at, end: at, text }) }
+  let js = M.js; for (const e of edits.sort((a, b) => b.start - a.start)) js = js.slice(0, e.start) + e.text + js.slice(e.end);
   acorn.parse(js, { ecmaVersion: 'latest' }); fs.writeFileSync(MASTER, M.html.slice(0, M.i) + js + M.html.slice(M.j));
-  const names = new Set(ch.map(p => p.name)); fs.writeFileSync(file(only), fs.readFileSync(file(only), 'utf8').replace(/^\/\/@ (\S+) (\S+)$/gm, (l, n) => names.has(n) ? `//@ ${n} ${hash(ch.find(p => p.name === n).text)}` : l));
-  console.log(ch.length ? `${only}: ${ch.length} pieces are now in the master demo: ${[...names].join(', ')}` : `${only}: nothing changed`) }
-else if (cmd === 'status') for (const app in DOMAINS) { const L = load(app), ch = L.filter(p => p.changed), old = L.filter(p => !cur.has(p.name) || hash(cur.get(p.name).text) !== p.base); console.log(`${app}: ${ch.length ? 'changed ' + ch.map(p => p.name).join(', ') : 'no changes'}${old.length ? ` | the master is newer in ${old.length} pieces, run pull` : ''}`) }
+  for (const f of mini(only) || [file(only)]) rewrite(f, p => ({ base: p.changed ? hash(p.text) : p.base, text: p.text }));
+  console.log(ch.length ? `${only}: ${ch.length} pieces are now in the master demo: ${ch.map(p => p.name).join(', ')}` : `${only}: nothing changed`) }
+else if (cmd === 'status') for (const app of [...MINI, ...Object.keys(DOMAINS)]) { const L = load(app), ch = L.filter(p => p.changed), old = L.filter(stale); console.log(`${app}: ${ch.length ? 'changed ' + ch.map(p => p.name).join(', ') : 'no changes'}${old.length ? ` | the master is newer in ${old.length} pieces, run pull` : ''}`) }
 else console.log('node apps/sync.mjs status | pull [app] | push <app>');
