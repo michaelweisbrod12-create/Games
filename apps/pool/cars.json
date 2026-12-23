@@ -1,12 +1,12 @@
 {
   "cars": [
-    {"id":"grillon","name":"Grillon 4","price":900,"kg":780,"topKmh":95,"to80":5.9,"hp":400,"thrownOutKmh":90,"length":54,"picture":"cars/grillon.png"},
-    {"id":"saleve","name":"Salève Berline","price":3500,"kg":1250,"topKmh":125,"to80":4.1,"hp":460,"thrownOutKmh":90,"length":54,"picture":"cars/saleve.png"},
-    {"id":"mulet","name":"Mulet Cargo","price":7500,"kg":2100,"topKmh":112,"to80":5.4,"hp":640,"thrownOutKmh":90,"length":54,"picture":"cars/mulet.png"},
-    {"id":"taureau","name":"Taureau V8","price":9000,"kg":1650,"topKmh":158,"to80":2.4,"hp":520,"thrownOutKmh":90,"length":54,"picture":"cars/taureau.png"},
-    {"id":"colosse","name":"Colosse 6x4","price":14000,"kg":7400,"topKmh":92,"to80":13.2,"hp":1100,"thrownOutKmh":90,"length":54,"picture":"cars/colosse.png"},
-    {"id":"mistral","name":"Mistral S","price":21000,"kg":1100,"topKmh":185,"to80":1.9,"hp":420,"thrownOutKmh":90,"length":54,"picture":"cars/mistral.png"},
-    {"id":"comete","name":"Comète GT","price":48000,"kg":1480,"topKmh":212,"to80":1.5,"hp":480,"thrownOutKmh":90,"length":54,"picture":"cars/comete.png"},
-    {"id":"zero","name":"Zéro Absolu","price":120000,"kg":1390,"topKmh":235,"to80":1,"hp":520,"thrownOutKmh":90,"length":54,"picture":"cars/zero.png"}
+    {"id":"grillon","name":"Cricket 4","price":900,"kg":780,"topKmh":95,"to80":5.9,"hp":400,"thrownOutKmh":90,"length":54,"picture":"cars/grillon.png"},
+    {"id":"saleve","name":"Rainier Sedan","price":3500,"kg":1250,"topKmh":125,"to80":4.1,"hp":460,"thrownOutKmh":90,"length":54,"picture":"cars/saleve.png"},
+    {"id":"mulet","name":"Mule Cargo","price":7500,"kg":2100,"topKmh":112,"to80":5.4,"hp":640,"thrownOutKmh":90,"length":54,"picture":"cars/mulet.png"},
+    {"id":"taureau","name":"Sasquatch V8","price":9000,"kg":1650,"topKmh":158,"to80":2.4,"hp":520,"thrownOutKmh":90,"length":54,"picture":"cars/taureau.png"},
+    {"id":"colosse","name":"Colossus 6x4","price":14000,"kg":7400,"topKmh":92,"to80":13.2,"hp":1100,"thrownOutKmh":90,"length":54,"picture":"cars/colosse.png"},
+    {"id":"mistral","name":"Chinook S","price":21000,"kg":1100,"topKmh":185,"to80":1.9,"hp":420,"thrownOutKmh":90,"length":54,"picture":"cars/mistral.png"},
+    {"id":"comete","name":"Aurora GT","price":48000,"kg":1480,"topKmh":212,"to80":1.5,"hp":480,"thrownOutKmh":90,"length":54,"picture":"cars/comete.png"},
+    {"id":"zero","name":"Absolute Zero","price":120000,"kg":1390,"topKmh":235,"to80":1,"hp":520,"thrownOutKmh":90,"length":54,"picture":"cars/zero.png"}
   ]
 }

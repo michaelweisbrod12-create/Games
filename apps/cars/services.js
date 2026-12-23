@@ -38,7 +38,7 @@ function parkOK(){if(rdI(CAR.x)===14)return true;if(CAR.gar||CAR.bay)return true
 //@ towFee e4rl6w
 const towFee=c=>Math.round((80+CARM[c.id].price*.01)/10)*10,dropFee=c=>Math.round(towFee(c)*1.8/10)*10;
 //@ towNow fbqeak
-function towNow(){const c=MYC();TRK=null;CAR.twd=0;parkCar();c.imp=1;TWS=null;saveCars();msg='Your car was towed. Pay at Ghost Towing, Rue de Monthoux';msgT=5}
+function towNow(){const c=MYC();TRK=null;CAR.twd=0;parkCar();c.imp=1;TWS=null;saveCars();msg='Your car was towed. Pay at Ghost Towing, Rainier Avenue';msgT=5}
 //@ impGet gjt8c2
 function impGet(i){const c=CARS[i];c.imp=0;if(i!==CUR)takeCar(i);const h=clamp(MYC().hp,1,carHpMax(c)),r=RDS[3],x0=r.x0*T+20,k=Math.round((TOWQ.x0+30-x0-35)/70);applyCar(false);Object.assign(CAR,{gar:0,x:x0+35+k*70,lane:0,ly:8,dir:-1,turn:-1,hp:h,w:null,twd:0});TWS=-1;saveCars()}
 //@ dropPay 9solej
