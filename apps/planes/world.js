@@ -74,4 +74,5 @@ const STD = { t: 0, l: 0, g: 0, b: 0, w: 0, f: 0 };
 // the opening scene, for Lighting, Guns and Landscape. Points are pixels on the picture, which faces right
 const SHARE = () => ({ airship: { img: warPic().toDataURL(), w: WSP.w, h: WSP.h, deck: { x0: WSP.deck[0], x1: WSP.deck[1], y: WSP.deck[2] }, guns: WSP.guns.map(q => q.slice(0, 2)), lamps: WSP.lamps, jets: WSP.jets.map(q => q.slice(0, 2)), smoke: WSP.smoke, windows: [[520, 126, 656, 19], [630, 341, 326, 17]] },
   rebel: { img: rebPic(0, 0).toDataURL(), w: 96, h: 56, hp: REBT.hp, guns: REBT.guns.map(([x, y]) => [48 + x, 28 + y]), engine: [48 + REBT.engine[0], 28 + REBT.engine[1]] },
+  gunship: { img: gunPic(0).toDataURL(), w: GNS.w, h: GNS.h, lamp: GNS.lamp, gun: GNS.gun, pods: GNS.pods, lights: GNS.lights, note: 'points from the middle' },
   planes: Object.keys(PTYPES).map(id => { const S = planeSim(id, STD), q = PTYPES[id]; return { id, name: q.n, price: q.price, hp: q.hp, kg: Math.round(S.kg), topKmh: Math.round(S.top), ceilingM: Math.round(S.ceil), runwayM: Math.round(S.run), tankL: S.tank, picture: pictureOf(id) } }) });

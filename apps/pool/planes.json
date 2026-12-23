@@ -1,13 +1,14 @@
 {
   "airship": {"img":"planes/airship-strip.png","w":1600,"h":440,"deck":{"x0":622,"x1":980,"y":74},"guns":[[1300,184],[404,176],[700,412],[900,412],[1230,324],[384,316]],"lamps":[[1562,245],[1476,300],[752,20],[634,52],[476,78],[1238,107],[62,150],[46,350],[550,385],[1022,400]],"jets":[[36,252],[434,321],[1030,326]],"smoke":[[560,190],[880,300],[1240,206]],"windows":[[520,126,656,19],[630,341,326,17]]},
   "rebel": {"img":"planes/rebel-strip.png","w":96,"h":56,"hp":60,"guns":[[73,33],[73,26]],"engine":[14,28]},
+  "gunship": {"img":"planes/gunship-strip.png","w":176,"h":80,"lamp":[13,15],"gun":[-9,16],"pods":[[-46,8],[40,8]],"lights":[[-22,-17],[-14,-17],[-6,-17]],"note":"points from the middle"},
   "planes": [
-    {"id":"moi","name":"Moineau Trainer","price":12000,"hp":300,"kg":640,"topKmh":391,"ceilingM":4300,"runwayM":2715,"tankL":60,"picture":"planes/moi.png"},
-    {"id":"bat","name":"Chauve-Souris","price":480000,"hp":400,"kg":4200,"topKmh":713,"ceilingM":11080,"runwayM":368,"tankL":260,"picture":"planes/bat.png"},
-    {"id":"lib","name":"Libellule Racer","price":270000,"hp":260,"kg":1100,"topKmh":782,"ceilingM":8460,"runwayM":613,"tankL":120,"picture":"planes/lib.png"},
-    {"id":"hir","name":"Hirondelle Triplane","price":160000,"hp":420,"kg":1300,"topKmh":494,"ceilingM":7340,"runwayM":368,"tankL":110,"picture":"planes/hir.png"},
-    {"id":"hyd","name":"Héron Flying Boat","price":65000,"hp":520,"kg":1900,"topKmh":425,"ceilingM":5520,"runwayM":1355,"tankL":140,"picture":"planes/hyd.png"},
-    {"id":"bou","name":"Bourdon Heavy Bomber","price":105000,"hp":800,"kg":3800,"topKmh":448,"ceilingM":6380,"runwayM":1368,"tankL":220,"picture":"planes/bou.png"},
-    {"id":"hov","name":"Frelon Hoverjet","price":45000,"hp":480,"kg":900,"topKmh":430,"ceilingM":0,"runwayM":0,"tankL":70,"picture":"planes/hov.png"}
+    {"id":"moi","name":"Sparrow Trainer","price":12000,"hp":300,"kg":640,"topKmh":391,"ceilingM":4300,"runwayM":2715,"tankL":60,"picture":"planes/moi.png"},
+    {"id":"bat","name":"Nightbat","price":480000,"hp":400,"kg":4200,"topKmh":713,"ceilingM":11080,"runwayM":368,"tankL":260,"picture":"planes/bat.png"},
+    {"id":"lib","name":"Dragonfly Racer","price":270000,"hp":260,"kg":1100,"topKmh":782,"ceilingM":8460,"runwayM":613,"tankL":120,"picture":"planes/lib.png"},
+    {"id":"hir","name":"Swallow Tri-Wing","price":160000,"hp":420,"kg":1300,"topKmh":494,"ceilingM":7340,"runwayM":368,"tankL":110,"picture":"planes/hir.png"},
+    {"id":"hyd","name":"Heron Flying Boat","price":65000,"hp":520,"kg":1900,"topKmh":425,"ceilingM":5520,"runwayM":1355,"tankL":140,"picture":"planes/hyd.png"},
+    {"id":"bou","name":"Bumblebee Heavy Bomber","price":105000,"hp":800,"kg":3800,"topKmh":448,"ceilingM":6380,"runwayM":1368,"tankL":220,"picture":"planes/bou.png"},
+    {"id":"hov","name":"Hornet Hoverjet","price":45000,"hp":480,"kg":900,"topKmh":430,"ceilingM":0,"runwayM":0,"tankL":70,"picture":"planes/hov.png"}
   ]
 }
