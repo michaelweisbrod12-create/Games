@@ -18,7 +18,7 @@
 <script type="module">
 import { boot, list, $ } from '../base/boot.js';
 try {
-  await boot(); await document.fonts.load('8px "Press Start 2P"').catch(() => {});
+  await boot(); await document.fonts.load('8px "Press Start 2P"').catch(() => {}); await new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = ASH.big.src });
   // a picture of every menu, drawn once
   const picture = name => { show(name); tick(); paint(); const c = document.createElement('canvas'); c.width = 480; c.height = 270; c.getContext('2d').drawImage(cv, 0, 0, 480, 270); return c.toDataURL('image/jpeg', .9) };
   list($('.list'), Object.keys(MENUS).map(name => ({ name, pic: picture(name) })), q => { show(q.name); if (scrollY > 300) $('.stage').scrollIntoView() });
