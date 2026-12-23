@@ -62,3 +62,4 @@ input[type=range]{width:min(260px,50vw);accent-color:var(--go)}input[type=checkb
 .stage canvas{width:100%;height:100%;display:block}
 button.plain{min-height:44px;padding:0 16px;background:var(--card);border:2px solid var(--line);border-radius:6px;cursor:pointer}
 .facts{display:flex;flex-wrap:wrap;gap:10px 32px;margin:0}.facts dt{font-size:14px;color:var(--dim)}.facts dd{margin:0;font-size:20px;font-weight:600}
+input[type=number]{width:120px;min-height:44px;padding:0 12px;background:var(--card);border:2px solid var(--line);border-radius:6px}

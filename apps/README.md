@@ -4,7 +4,7 @@ Each app covers one part of the Geneva game. `geneva/index.html` is the master d
 
 There are two kinds of apps for now:
 
-- **Mini games** (those with an `app.json`, so far Cars) run on their own small files and never load the demo. Start with the app's `GUIDE.md`. The shared base is described in `base/GUIDE.md`.
+- **Mini games** (those with an `app.json`, so far Cars and User Interface) run on their own small files and never load the demo. Start with the app's `GUIDE.md`. The shared base is described in `base/GUIDE.md`.
 - **The others** still load the demo and add test tools to it. They become mini games one by one.
 
 | App | Folder | Covers |
@@ -24,6 +24,8 @@ There are two kinds of apps for now:
 ## Shared data
 
 `apps/pool/<app>.json` is what an app lets the others use. It is short on purpose, at most 6 KB, with pictures in files beside it. Only `node apps/check.mjs` writes the file of a mini game, from that app's own settings. `pool/characters.json` was taken out of the demo by hand, until Characters is a mini game. An app lists what it uses in its `app.json`, and the check reports anything that is no longer shared.
+
+An app that draws with code of another app keeps copies of it in a file listed under `borrowed` in its `app.json`. Nobody reads or edits that file: `pull` renews it and `push` leaves it out. If the app misses something after a change, `node apps/sync.mjs borrow <app> <piece>` copies that piece from the demo.
 
 ## Changing something
 
