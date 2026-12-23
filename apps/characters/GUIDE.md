@@ -7,7 +7,6 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | Faces, hair, hats and helmets, as small pixel pictures, and headPart, which puts a head together | `heads.js` | 5 |
 | Clothes and armor of the upper body, and torsoPart, which puts it together | `clothes.js` | 3 |
 | Who wears what: the player, passers-by, police, guards, the king, hunters | `looks.js` | 4 |
-| Armor sets: protection, prices, names, what is owned, the icons | `armor.js` | 3 |
 | Drawing people: police, passers-by, guests in clubs and restaurants | `draw.js` | 1 |
 | The animals of the forest | `animals.js` | 8 |
 | Where everybody stands: passers-by and guests per scene (crowd), shopkeepers, police, guards, the camp (not in the mini game) | `places.js` | 10 |
@@ -23,7 +22,7 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 
 **Who is where**: the list on the page is in world.js (`MAIN`, `SHOPS`, `CROWD`). The demo's own lists are in places.js. Change both, the page does not run places.js. A part of places.js (`mkCiv+2`) also sets out crates and benches of the streets.
 
-**Not here**: how a body moves and is drawn belongs to Animation. What people do (fear, crime, police) is still only in the demo.
+**Not here**: armor sets, their protection and prices belong to Armor (their pictures and colors are still here, in clothes.js and heads.js). how a body moves and is drawn belongs to Animation. What people do (fear, crime, police) is still only in the demo.
 
 **Rules**
 - Leave the `//@ name hash` lines alone. For a new function, add a line `//@ itsName new` above it.

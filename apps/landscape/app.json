@@ -1,0 +1,6 @@
+{
+  "files": ["world.js", "borrowed.js", "terrain.js", "canvases.js", "oldtown.js", "houses.js", "tiles.js", "shops.js", "rooms.js", "districts.js", "newtown.js", "airport.js", "alleys.js", "parks.js", "things.js", "alps.js", "hills.js", "streets.js", "castle.js", "harbour.js", "obstacles.js", "borrowed2.js", "gaps.js", "far.js", "water.js", "sky.js", "highway.js", "forest.js", "camp.js", "draw.js"],
+  "extra": ["unused.js"],
+  "borrowed": ["borrowed.js", "borrowed2.js"],
+  "uses": {}
+}

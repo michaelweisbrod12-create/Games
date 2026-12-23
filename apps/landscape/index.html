@@ -5,29 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Landscape · Geneva</title>
 <link rel="stylesheet" href="../lib/app.css">
+<style>#wfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none } .bar select { max-width: 100% }</style>
 </head>
 <body>
 <div class="wrap">
 <header><h1>Landscape</h1><a href="../../">Back to all apps</a></header>
-<div class="stage"><iframe title="Landscape test area" allow="fullscreen; gamepad; keyboard-lock"></iframe><div class="load" role="status">Starting the game</div></div>
-<div class="bar"><label>Layer <select id="layer"></select></label><label>Along the scene <input type="range" id="pan" min="0" max="1" step="0.002" value="0.5"></label><label>Time <input type="range" id="time" min="0" max="23.5" step="0.5" value="18.5"></label></div>
+<div class="stage"><canvas id="c" tabindex="0" aria-label="A scene of the map"></canvas><canvas id="wfx" width="1152" height="648" aria-hidden="true"></canvas><div class="load" role="status">Building the city</div></div>
+<div class="bar"><label>Layer <select id="layer"></select></label><label>Along the scene <input type="range" id="pan" min="0" max="1" step="0.0005" value="0.5"></label><label>Height <input type="range" id="rise" min="-0.5" max="1" step="0.01" value="0"></label><label>View <input type="range" id="wide" min="1" max="3" step="0.1" value="1"></label><label>Time <input type="range" id="time" min="0" max="23.5" step="0.5" value="18.5"></label><output id="clock" for="time">18:30</output></div>
+<p>Drag the picture to move along the scene.</p>
 <h2>All scenes</h2>
 <div class="list"></div>
-<iframe class="offstage" id="camera" title="Scene pictures" tabindex="-1" aria-hidden="true"></iframe>
 </div>
 <script type="module">
-import { player, start, $, el } from '../lib/app.js';
-let scene = 0;
-const lab = await player({
-  items: lab => lab.scenes().map(q => ({ ...q, note: q.tiles * 16 + ' px wide' })),
-  pick: (lab, q) => { scene = q.i; $('#pan').value = .5; look(lab); $('#layer').replaceChildren(el('option', { value: '', textContent: 'Everything' }), ...lab.layers(scene).map(n => el('option', { value: n, textContent: n }))); lab.layer(scene, null) },
-  ready: lab => { $('#pan').oninput = $('#time').oninput = () => look(lab); $('#layer').onchange = e => lab.layer(scene, e.target.value) },
-});
-function look(lab) { lab.look(scene, +$('#pan').value, +$('#time').value) }
-// a second game, out of sight, takes the pictures for the list
-const cam = await start($('#camera')).catch(() => null);
-if (cam) for (const [i, b] of [...$('.list').children].entries()) { cam.look(i, .5, 18.5); await new Promise(ok => setTimeout(ok, 120)); b.prepend(el('img', { className: 'shot', src: cam.snap(), alt: '' })) }
-$('#camera').remove();
+import { boot, list, el, $ } from '../base/boot.js';
+try {
+  await boot(); let layers = [];
+  const bars = () => { $('#pan').value = share; $('#rise').value = rise };
+  const pick = i => { useScene(i); bars(); layers = layersOf(i); $('#layer').replaceChildren(el('option', { value: '', textContent: 'Everything' }), ...layers.map(([n], k) => el('option', { value: k, textContent: n }))) };
+  $('#layer').onchange = e => { onlyLayer = e.target.value === '' ? null : layers[e.target.value][1] };
+  $('#pan').oninput = e => { share = +e.target.value }; $('#rise').oninput = e => { rise = +e.target.value }; $('#wide').oninput = e => { wide = +e.target.value };
+  $('#time').oninput = e => { setHour(+e.target.value); $('#clock').textContent = `${Math.floor(hour)}:${hour % 1 ? '30' : '00'}` };
+  $('#c').onpointermove = e => { if (!e.buttons) return; const k = VWz / e.target.clientWidth, S = SEC[curSec]; share = clamp(share - e.movementX * k / ((S.x1 - S.x0) * T - VWz), 0, 1); rise = clamp(rise + e.movementY * k / 420, -.5, 1); bars() };
+  setHour(18.5); list($('.list'), SEC.map((q, i) => ({ name: q.n, i, note: `${(q.x1 - q.x0) * T} px wide` })), q => pick(q.i), 3);
+  run(); $('.load').hidden = true;
+  // the pictures of the list, one after the other, so that the page stays quick
+  for (const [i, b] of [...$('.list').children].entries()) { await new Promise(ok => setTimeout(ok, 30)); b.prepend(el('img', { className: 'shot', src: snap(i, 192, 108, i === 2 ? .12 : .5), alt: '' })) }
+} catch (e) { $('.load').hidden = false; $('.load').textContent = 'The scenes could not start. ' + e.message; throw e }
 </script>
 </body>
 </html>

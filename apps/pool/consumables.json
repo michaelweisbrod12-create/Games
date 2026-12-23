@@ -1,0 +1,28 @@
+{
+  "items": [
+    {"id":"a9","name":"9mm Rounds","kind":"Ammo","heals":0,"slot":60,"picture":"consumables/a9.png"},
+    {"id":"a45","name":".45 Rounds","kind":"Ammo","heals":0,"slot":36,"picture":"consumables/a45.png"},
+    {"id":"shell","name":"12-Gauge Shells","kind":"Ammo","heals":0,"slot":24,"picture":"consumables/shell.png"},
+    {"id":"cell","name":"Arc Cells","kind":"Ammo","heals":0,"slot":120,"picture":"consumables/cell.png"},
+    {"id":"a300","name":".300 Hunting Rounds","kind":"Ammo","heals":0,"slot":24,"picture":"consumables/a300.png"},
+    {"id":"a75","name":"7.5mm Swiss Rifle Rounds","kind":"Ammo","heals":0,"slot":30,"picture":"consumables/a75.png"},
+    {"id":"apple","name":"Apple","kind":"Food","heals":20,"slot":9,"picture":"consumables/apple.png"},
+    {"id":"tonic","name":"Healing Tonic","kind":"Medicine","heals":50,"slot":9,"picture":"consumables/tonic.png"},
+    {"id":"bread","name":"Baguette","kind":"Food","heals":25,"slot":9,"picture":"consumables/bread.png"},
+    {"id":"gruyere","name":"Gruyère","kind":"Food","heals":35,"slot":9,"picture":"consumables/gruyere.png"},
+    {"id":"choc","name":"Swiss Chocolate","kind":"Food","heals":15,"slot":12,"picture":"consumables/choc.png"},
+    {"id":"hotchoc","name":"Hot Chocolate","kind":"Drinks","heals":30,"slot":6,"picture":"consumables/hotchoc.png"},
+    {"id":"fondue","name":"Fondue Pot","kind":"Food","heals":90,"slot":3,"picture":"consumables/fondue.png"},
+    {"id":"bandage","name":"Bandage Roll","kind":"Medicine","heals":30,"slot":6,"picture":"consumables/bandage.png"},
+    {"id":"gtonic","name":"Grand Tonic","kind":"Medicine","heals":999,"slot":3,"picture":"consumables/gtonic.png"},
+    {"id":"kit","name":"Plane Repair Kit","kind":"Fuel and repair","heals":0,"slot":3,"picture":"consumables/kit.png"},
+    {"id":"sand","name":"Sandwich","kind":"Food","heals":40,"slot":6,"picture":"consumables/sand.png"},
+    {"id":"chips","name":"Paprika Chips","kind":"Food","heals":15,"slot":9,"picture":"consumables/chips.png"},
+    {"id":"nrg","name":"Volt Drink","kind":"Drinks","heals":30,"slot":6,"picture":"consumables/nrg.png"},
+    {"id":"cafe","name":"Coffee","kind":"Drinks","heals":15,"slot":6,"picture":"consumables/cafe.png"},
+    {"id":"gcan","name":"Gas Can","kind":"Fuel and repair","heals":0,"slot":3,"picture":"consumables/gcan.png"},
+    {"id":"grill","name":"Grilled Fish","kind":"Food","heals":45,"slot":6,"picture":"consumables/grill.png"},
+    {"id":"soup","name":"Fish Soup","kind":"Food","heals":80,"slot":4,"picture":"consumables/soup.png"},
+    {"id":"tart","name":"Apple Tart","kind":"Food","heals":60,"slot":4,"picture":"consumables/tart.png"}
+  ]
+}

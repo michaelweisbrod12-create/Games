@@ -1,0 +1,10 @@
+{
+  "files": ["../base/engine.js", "../base/walker.js", "world.js", "borrowed.js", "items.js", "use.js", "cook.js"],
+  "borrowed": ["borrowed.js"],
+  "uses": { "cars": ["cars.picture"], "planes": ["planes.picture"] },
+  "parts": {
+    "WEAP:food": { "after": "\"......k.k.k\"],isAmmo:1,stack:<n>},\n", "before": "\nrod:{" },
+    "WEAP:kit": { "after": "],rod:1},\n", "before": "};" },
+    "update:use": { "after": "else if(Wp.tonic){", "before": "}\nelse if(pl.reloading>0||cur&&cur.jam)" }
+  }
+}
