@@ -1,4 +1,4 @@
-// Background of the city: Alps, far shore, four rows of city, lake forest. Keep the "//@" lines as they are.
+// Background of the city: mountains, far shore, four rows of city, lake forest. Keep the "//@" lines as they are.
 //@ layer fnyezb
 function layer(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c}
 //@ mtVol new
