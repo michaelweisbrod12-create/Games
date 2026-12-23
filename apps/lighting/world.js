@@ -46,7 +46,7 @@ let place = PLACES['Street lamps'], hour = 21, storm = false, flashT = .5, held 
 function usePlace(name) {
   place = PLACES[name]; curSec = place.sec || 3; inside = null; deep = place.deep || 0; for (const L of [LAMPS, NL, SGN, BLK, HOLO, WINL, BULB, BEAM, FIREB, OBS, CIV, TRAF, MUSH, WSH, CMPL, P, LGT, held]) L.length = 0; LSP.clear(); lspN = -1;
   Object.assign(pl, { x: START - 20, vx: 0, face: 1, dz: 9 }); if (!place.wall) for (let i = 0; i < 18; i++) for (let k = 0; k < 2; k++) if ((i * 7 + k * 5) % 3) WINL.push({ x: START - 408 + i * 48 + 9, y: GY * T - 66 - k * 44, c: i % 4 ? '' : '#38e8ff' });
-  place.build(); ahead = 0; look(pl.x, pl.y, 0, 1);
+  KO.on = 0; OPSH.length = 0; place.build(); ahead = 0; if (!place.op) look(pl.x, pl.y, 0, 1);
 }
 cv.addEventListener('mousedown', () => { tapped.Fire = true });
 
@@ -58,10 +58,10 @@ function carTick(c, dt) {
 }
 function tick(dt) {
   LGT.push(...held.splice(0)); const ix = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0), iz = (K.KeyS || K.ArrowDown ? 1 : 0) - (K.KeyW || K.ArrowUp ? 1 : 0); pl.vx = ix * (K.ShiftLeft ? 128 : 78); if (ix) pl.face = ix;
-  pl.x = Math.max(START - 330, Math.min(START + 330, pl.x + pl.vx * dt)); pl.dz = Math.max(0, Math.min(18, pl.dz + iz * 24 * dt));
-  for (const v of CIV) { v.x += v.vx * dt; if (v.x > Math.max(v.a, v.b)) v.vx = -Math.abs(v.vx); if (v.x < Math.min(v.a, v.b)) v.vx = Math.abs(v.vx); v.face = Math.sign(v.vx) }
+  pl.x = Math.max(START - (place.lim || 330), Math.min(START + (place.lim || 330), pl.x + pl.vx * dt)); pl.dz = Math.max(0, Math.min(18, pl.dz + iz * 24 * dt));
+  for (const v of CIV) { if (!v.vx) continue; v.x += v.vx * dt; if (v.x > Math.max(v.a, v.b)) v.vx = -Math.abs(v.vx); if (v.x < Math.min(v.a, v.b)) v.vx = Math.abs(v.vx); v.face = Math.sign(v.vx) || v.face }
   for (const c of TRAF) carTick(c, dt); if (place.cross) cross.p = (cross.p + dt * 1.6) % 22; if (place.each) place.each(dt);
-  STM.on = storm ? 1 : 0; STM.dur = STM.cd = 1e9; tickSky(dt); TOD = hour; look(pl.x, pl.y - 4, pl.face * 20, dt);
+  STM.on = storm ? 1 : 0; STM.dur = STM.cd = 1e9; tickSky(dt); TOD = hour; place.op ? look(START, pl.y - 4, 0, dt) : look(pl.x, pl.y - 4, pl.face * 20, dt);
 }
 
 // --- drawing. The order is that of drawWorld and draw in the demo (Landscape owns them) ---
@@ -82,6 +82,7 @@ function backdrop(W, H) {
   for (const q of MUSH) { const x = Math.round(q.x - camX), y = y0 + q.dz; for (let i = 0; i < q.n; i++) { R(g, x + i * 5 - 6, y - 4 - i % 2 * 2, 1, 5, '#a8a0b0'); R(g, x + i * 5 - 8, y - 6 - i % 2 * 2, 5, 2, q.c) } }
 }
 function scene(W, H) {
+  if (place.op) return openScene(W, H); // openstage.js
   RDI.length = 0; rdN = rdW = 0; backdrop(W, H); if (!inside) { drawHolos(); drawSignals() }
   if (inside) for (const f of inside.fx) { const x = f.x - camX, y = f.y - camY; if (f.t === 'fire') for (let i = 0; i < 6; i++) { const h = 3 + Math.random() * 9 | 0; R(g, x - 6 + (Math.random() * 11 | 0), y - h, 2, h, ['#f8a030', '#f8d060', '#e05020'][i % 3]) } else R(g, x - 3, y - 4, 6, 4, '#f4f0ff') }
   streetLayer(W, H, () => { for (const o of OBS) drawObsN(o); for (const q of FIREB) { R(g, q.x - camX - 6, q.y - camY, 12, 18, '#3a3444'); R(g, q.x - camX - 5, q.y - camY - 4, 10, 4, '#ff9a30') } for (const o of [...CIV, pl].sort((a, b) => a.dz - b.dz)) person(o) });
@@ -106,4 +107,4 @@ function paintWorld() {
   held.push(...LGT.splice(0)); // the flashes are part of the light canvas, the base must not draw them again
 }
 let noLight = false;
-function paintHud() {}
+function paintHud() { koDraw(cv) } // the blackout lies over everything

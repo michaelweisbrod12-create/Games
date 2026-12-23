@@ -18,9 +18,9 @@
 import { boot, list, $ } from '../base/boot.js';
 try {
   const image = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = '../pool/' + u });
-  await boot(); await Promise.all(POOL.cars.cars.map(async c => { CARP[c.id] = await image(c.picture) }));
+  await boot(); await Promise.all(POOL.cars.cars.map(async c => { CARP[c.id] = await image(c.picture) })); await Promise.all(POOL.planes.planes.map(async p => { PLPIC[p.id] = await image(p.picture) })); GUARD.c = await image(POOL.characters.cast.find(c => c.id === 'swat').picture);
   const setHour = h => { hour = TOD = h; $('#time').value = h; $('#clock').textContent = `${Math.floor(h)}:${h % 1 ? '30' : '00'}` };
-  $('#time').oninput = e => setHour(+e.target.value); $('#storm').onchange = e => { storm = e.target.checked; STM.k = storm ? 1 : 0 }; $('#light').onchange = e => { noLight = !e.target.checked }; $('#zoom').oninput = e => { zoom = zoomTo = 1 / e.target.value };
+  self.showHour = h => { $('#time').value = h; $('#clock').textContent = `${Math.floor(h)}:${h % 1 >= .5 ? '30' : '00'}` }; $('#time').oninput = e => setHour(+e.target.value); $('#storm').onchange = e => { storm = e.target.checked; STM.k = storm ? 1 : 0 }; $('#light').onchange = e => { noLight = !e.target.checked }; $('#zoom').oninput = e => { zoom = zoomTo = 1 / e.target.value };
   list($('.list'), Object.entries(PLACES).map(([name, q]) => ({ name, note: q.note })), q => { usePlace(q.name); setHour(PLACES[q.name].hour ?? 21) }, 1);
   run(); $('.load').hidden = true;
 } catch (e) { $('.load').textContent = 'The game could not start. ' + e.message; throw e }
