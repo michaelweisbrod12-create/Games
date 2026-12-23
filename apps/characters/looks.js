@@ -1,4 +1,4 @@
-// Who wears what: the player, passers-by, police, guards, the king, hunters. Keep the "//@" lines as they are.
+// Who wears what: the player, passers-by, police, guards, hunters. Keep the "//@" lines as they are.
 //@ HAC 21c2ye
 const HAC=['scrap','carbon','steel','bronze','scrap','titan'];
 //@ hunterLook awjwml
@@ -21,8 +21,9 @@ function buildLook(){const L=LOOK;MYL=lk({top:TOPS[L.top],tc:TOPC[L.tc],coat:L.c
 function mkLook(i){const h=k=>hsh(i,k,91),hat=[null,null,null,null,'cap','beanie','hood','visor','phones',null][h(1)%10],nc=NEONC[h(2)%6];return lk({top:TOPS[h(3)%5],tc:TOPC[1+h(4)%8],coat:h(5)%5===0?1:0,tr:TRSC[h(6)%6],ol:'#0c0a1c',shoe:SHOEC[h(7)%5],hat,hatc:TOPC[1+h(8)%7],vis:nc,neon:nc,sk:h(9)%5,hs:HAIRL[h(10)%HAIRL.length],hc:HAIRCL[h(11)%HAIRCL.length],face:h(12)%6===0?'beard':h(12)%6===1?'stache':null,bare:h(13)%6===0?1:0,in:['#c8ccd8','#1a1c26',nc][h(14)%3]})}
 //@ LKCOP z4mhs9
 const LKCOP=lk({top:'wedge',tc:'#1a2444',neon:'#38a0ff',tr:'#141a2c',ol:'#05060e',hat:'wedge',hatc:'police',vis:'#ff3050',arm:{chest:'police',legs:'police',boots:'police'}}),LKSN=lk({top:'vest',tc:'#2a3238',in:'#4a5a5a',neon:'#ff3040',tr:'#1c2226',ol:'#05060e',shoe:'#3a3f42',hat:'hood',hatc:'#323c42',coat:1}),
-LKPG=lk({top:'suit',tc:'#7a1424',in:'#e8c050',neon:'#ffd040',tr:'#1c1420',ol:'#0a0408',shoe:'#c8a030',hat:'full',hatc:'#8a1c2c',vis:'#ffd040',coat:1}),LKCG=lk({top:'neon',tc:'#1c3a2c',neon:'#50ff90',tr:'#18241e',ol:'#040a06',shoe:'#4a5a50',hat:'crest',hatc:'#24503a',vis:'#50ff90'}),
-LKKING=lk({top:'suit',tc:'#4a1a6a',in:'#e8c050',neon:'#ff40c0',tr:'#241030',ol:'#0c0414',shoe:'#e8c050',hat:'crown',hs:'long',hc:'silver',face:'beard',coat:1});
+// the Space Needle: security, and the lookouts with rifles
+LKPG=lk({top:'needle',tc:'#3a4452',neon:'#20d8ff',tr:'#222a35',ol:'#0a0e14',hat:'needle',hatc:'needle',vis:'#14607c',arm:{chest:'needle',legs:'needle',boots:'needle'}}),
+LKPN=lk({top:'needle',tc:'#3a4452',neon:'#20d8ff',tr:'#222a35',ol:'#0a0e14',hat:'needle',hatc:'needle',vis:'#c87818',coat:1,arm:{chest:'needle',boots:'needle'}});
 //@ LKSW 1foruuq
 const LKSW=lk({top:'wedge',tc:'#12141c',neon:'#ff3040',tr:'#0c0e14',ol:'#05060e',hat:'wedge',hatc:'swat',vis:'#ff3040',arm:{chest:'swat',legs:'swat',boots:'swat'}});
 //@/
@@ -40,5 +41,11 @@ const LKFRND=lk({top:'shirt',tc:'#4a4440',in:'#4a4440',neon:'#4a4440',tr:'#2c282
 // rebel pilots: worn leather, fur collar, goggles, orange. The same number is always the same pilot
 //@ rebelLook k9uy75
 function rebelLook(i){const h=k=>hsh(i,k,677);return lk({top:'flight',tc:['#7a4a2c','#5c5a34','#8a5a30','#4a5a5c','#6a3a2c'][i%5],in:['#e8d8b8','#d0c0a0','#c8b490'][h(1)%3],neon:'#ff8a2a',tr:['#4a4030','#3c4034','#4a3a34'][h(2)%3],ol:'#120c08',shoe:'#5a3c28',hat:'flyer',hatc:['#6a4028','#4c3a2c','#7a5030','#54442e'][i%4],vis:['#ff9a30','#ffc860','#ff7a30'][i%3],sk:[1,3,0,4,2][i%5],hs:['messy','buzz','bob'][h(4)%3],hc:['brown','silver','red','black'][i*3%4],face:[null,'beard',null,'stache'][i%4]})}
+//@ fisherLook new
+// the fishing village: handmade clothes, washed out by sun and salt, with old electronics on them. The same number is always the same person
+function fisherLook(i){const h=k=>hsh(i,k,733);return lk({top:['smock','poncho','smock','poncho','shirt'][i%5],tc:['#b8a284','#8a7a68','#6f8488','#a07a5a','#94907c'][h(1)%5],in:['#c89a3c','#4e6a70','#8a5a3c'][h(2)%3],neon:['#38d0b8','#ffb040'][i%2],tr:['#5a5044','#46505a','#6a5c48'][h(3)%3],ol:'#17130f',shoe:'#4a3a2c',hat:['rain','wrap','hood','rain',null,'beanie'][i%6],hatc:['#b89a60','#a08c70','#7c8a8a','#c0aa7c'][h(4)%4],vis:['#38d0b8','#ffb040'][i%2],sk:[1,3,0,2,4][i%5],hs:HAIRL[h(5)%HAIRL.length],hc:['brown','silver','black','red'][h(6)%4],face:['beard',null,'stache',null,null][h(7)%5],bare:i%5===4?1:0})}
+//@ watchLook new
+// the watch of the fishing village: the same people with a poncho, a covered face and plates made of scrap
+function watchLook(i){const h=k=>hsh(i,k,739);return lk({top:'poncho',tc:['#7a6a54','#5c6a68','#86604a'][i%3],in:['#c8b48c','#a89878'][h(2)%2],neon:'#38d0b8',tr:'#3e3830',ol:'#14100c',shoe:'#4a3a2c',hat:i%4===2?'hood':'wrap',hatc:['#a08c70','#8a7c68','#7c8a8a'][(i+h(4)%2)%3],vis:'#38d0b8',face:'mask',sk:h(5)%5,coat:h(6)%2,arm:{legs:'scrap',boots:'scrap'}})}
 //@ copLook 1vaxvrr
-const copLook=c=>c.hu?c.lk||(c.lk=hunterLook(c.id)):c.sw?LKSW:c.cg?LKCG:c.sn?(c.pg?LKPG:LKSN):c.pg?LKPG:LKCOP;
+const copLook=c=>c.hu?c.lk||(c.lk=hunterLook(c.id)):c.sw?LKSW:c.cg?c.lk||(c.lk=watchLook(c.ox|0)):c.sn?(c.pg?LKPN:LKSN):c.pg?LKPG:LKCOP;

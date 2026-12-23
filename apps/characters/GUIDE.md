@@ -6,7 +6,7 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | --- | --- | --- |
 | Faces, hair, hats and helmets, as small pixel pictures, and headPart, which puts a head together | `heads.js` | 5 |
 | Clothes and armor of the upper body, and torsoPart, which puts it together | `clothes.js` | 3 |
-| Who wears what: the player, passers-by, police, guards, the king, hunters | `looks.js` | 4 |
+| Who wears what: the player, passers-by, police, guards, hunters, fishers | `looks.js` | 4 |
 | Drawing people: police, passers-by, guests in clubs and restaurants | `draw.js` | 1 |
 | The animals of the forest | `animals.js` | 8 |
 | Where everybody stands: passers-by and guests per scene (crowd), shopkeepers, police, guards, the camp (not in the mini game) | `places.js` | 10 |
@@ -17,6 +17,8 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 **Police**: the helmet and vest are the pictures `wedge` in heads.js and clothes.js. Colors are `police` and `swat` (special unit) in `TIER` (clothes.js): A middle, M light, B bright edge, C dark, N lights. The visor color is `vis` in looks.js.
 
 **The opening scene** (looks.js): `LKCAPT` captain, `LKHIGH` high-level guard, `LKCREW` airship soldier, `LKDECK` deckhand, `rebelLook(number)` rebel pilots, `LKFRND` the friend, who stays masked until Michael decides who it is. The Empire is angular, near-black violet, with purple lights (`high`, `captain`, `crew` in `TIER`). Rebels are worn leather with orange. How they move, the restraints, the glider pack and the falcon belong to Animation.
+
+**Cyber Seattle** (looks.js): `LKPG` security of the Space Needle and `LKPN` its lookouts with rifles (colors `needle` in `TIER`), `watchLook(number)` the watch of the fishing village (takes the place of the castle guards), `fisherLook(number)` the people who live there. The nice areas are pale and smooth, the village is handmade cloth with old electronics.
 
 **Hats and vests on the full field** of 20 by 14 pixels are listed in `HATF` (with the row where the face starts to show) and `TORF`. They take their colors from `TIER`; all others keep to the small field.
 
