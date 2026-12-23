@@ -1,8 +1,8 @@
 // Light of the opening scene, up to the fall: sun above the clouds, white-out in a cloud, gunfire, ship lamps, cell, blackouts. Keep the "//@" lines as they are.
 //@ OPC new
 const OPC={emp:['#9a62ff','#d9c4ff'],reb:['#ff8a30','#ffe2a8'],amb:{calm:'#ffffff',battle:'#a098bc',gun:'#b0aad0',hall:'#8078a8',cell:'#5e5788',deck:'#8c84ae'}};
-//@ OPF new
-const OPF=[],OPB=[];
+//@ OPSH new
+const OPSH=[],OPB=[];
 //@ opSun new
 function opSun(x,y,k,VW){if(k<=0)return;glow(x,y,150,'#ffc07a',.3*k);glow(x,y,44,'#ffe3b4',.5*k);glow(x,y,17,'#ffffff',k);glowE(x,y,VW*.5,4,'#ffe4c0',.3*k);
 g.save();g.translate(x,y);g.scale(330,330);g.fillStyle=fallOff('#ffdca8','r');for(let i=0;i<9;i++){const a=.35+i*.3+Math.sin(t*.12+i*1.7)*.05,w=.035+.03*(i*5%3);g.globalAlpha=k*(.085+.04*Math.sin(t*.4+i*2.1));for(const e of [1,.55]){g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a-w*e),Math.sin(a-w*e));g.lineTo(Math.cos(a+w*e),Math.sin(a+w*e));g.fill()}}g.restore();g.globalAlpha=1}
@@ -12,13 +12,13 @@ const m=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.globalAlpha=Math
 //@ opWhite new
 function opWhite(k,VW,VH,v=1){if(k<=0)return;g.globalAlpha=Math.min(1,k*k*1.1);R(g,0,0,VW,VH,'#f4f2ff');g.globalAlpha=1;const n=Math.min(1,k*1.6);for(let i=0;i<14;i++){const r=70+hsh(i,1,61)%70,w=VW+r*4,x=w-r*2-((t*(420+hsh(i,2,61)%260)*v+hsh(i,3,61)%w)%w),y=hsh(i,4,61)%VH;glowE(x,y,r*1.7,r*.6,'#ffffff',.5*n)}}
 //@ opShot new
-function opShot(x,y,a,side='reb',big=0,v=620){OPF.push({k:'muz',x,y,a,c:OPC[side],b:big,l:.1+.06*big,m:.1+.06*big});OPF.push({k:'trc',x,y,a,c:OPC[side],b:big,v,l:1.1,m:1.1})}
+function opShot(x,y,a,side='reb',big=0,v=620){OPSH.push({k:'muz',x,y,a,c:OPC[side],b:big,l:.1+.06*big,m:.1+.06*big});OPSH.push({k:'trc',x,y,a,c:OPC[side],b:big,v,l:1.1,m:1.1})}
 //@ opFlak new
-function opFlak(x,y,r=60,side='reb'){OPF.push({k:'flak',x,y,r,c:OPC[side],l:.7,m:.7})}
+function opFlak(x,y,r=60,side='reb'){OPSH.push({k:'flak',x,y,r,c:OPC[side],l:.7,m:.7})}
 //@ opTick new
-function opTick(dt){for(let i=OPF.length;i--;){const q=OPF[i];q.l-=dt;if(q.k==='trc'){q.x+=Math.cos(q.a)*q.v*dt;q.y+=Math.sin(q.a)*q.v*dt}if(q.l<=0)OPF.splice(i,1)}}
+function opTick(dt){for(let i=OPSH.length;i--;){const q=OPSH[i];q.l-=dt;if(q.k==='trc'){q.x+=Math.cos(q.a)*q.v*dt;q.y+=Math.sin(q.a)*q.v*dt}if(q.l<=0)OPSH.splice(i,1)}}
 //@ opFire new
-function opFire(L=OPF){let n=0;for(const q of L){const u=q.l/q.m,x=q.x-camX,y=q.y-camY,c=Math.cos(q.a||0),s=Math.sin(q.a||0);
+function opFire(L=OPSH){let n=0;for(const q of L){const u=q.l/q.m,x=q.x-camX,y=q.y-camY,c=Math.cos(q.a||0),s=Math.sin(q.a||0);
 if(q.k==='trc'){const L=q.b?26:15,f=Math.min(1,u*2.2);g.lineCap='round';for(const [w,o,h] of [[q.b?7:4.5,.16,q.c[0]],[q.b?3:2,.5,q.c[0]],[q.b?1.6:1,1,q.c[1]]]){g.globalAlpha=o*f;g.strokeStyle=h;g.lineWidth=w;g.beginPath();g.moveTo(x-c*L,y-s*L);g.lineTo(x,y);g.stroke()}g.globalAlpha=1;glow(x,y,q.b?16:9,q.c[0],.45*f);continue}
 if(q.k==='muz'){const r=q.b?150:95;if(n++<4)rayGlow(q.x,q.y,r,q.c[0],.6*u);else glow(x,y,r,q.c[0],.5*u);for(let i=1;i<6;i++)glow(x+c*i*(q.b?8:5),y+s*i*(q.b?8:5),(q.b?17:11)-i*1.6,q.c[0],.55*u);glow(x+c*3,y+s*3,q.b?18:11,'#ffffff',u);continue}
 const e=1-u,k=u*u;glow(x,y,q.r*(1.1+e*1.3),q.c[0],.55*k);glow(x,y,q.r*(.35+e*.5),q.c[1],.85*k);if(e<.25)glow(x,y,q.r*.5,'#ffffff',1-e*4)}}

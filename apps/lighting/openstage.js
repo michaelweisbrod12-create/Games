@@ -51,7 +51,7 @@ const OPS = {
   above: { hour: 17.5, back: (W, H) => { skyBack(W, H, 0) }, things: (W, H) => falcon(W * .4 + Math.sin(t * .5) * 14, H * .4 + Math.sin(t * .9) * 7, Math.sin(t * .9 + 1.4) * .12), over: (W, H) => cloudRow(W, H * .95, 1.2, 150, 26, 1, 3), amb: () => OPC.amb.calm, light: (W, H) => { const [x, y] = sunAt(W, H); opSun(x, y, 1, W); cutOut(OLS, 0, 0, W, H, 1); opRim(.7, -.7, '#ffe0a8', .9, W, H) } },
   war: { hour: 19, start: () => { WARP.F.length = 0 }, tick: dt => { shipSky(VWz, VHz); warTick(dt, VWz, VHz) }, back: (W, H) => skyBack(W, H, 1), things: warThings, over: warFront, amb: () => OPC.amb.battle, light: warLight },
   dive: { hour: 17.5, start: () => { place.op.T = 0; WARP.F.length = 0 }, tick(dt) {
-      const u = this.T += dt, W = VWz, H = VHz; if (u > 16) { this.T = 0; OPF.length = 0; setHour2(17.5); return } if (u > 4.4 && hour < 19) setHour2(19);
+      const u = this.T += dt, W = VWz, H = VHz; if (u > 16) { this.T = 0; OPSH.length = 0; setHour2(17.5); return } if (u > 4.4 && hour < 19) setHour2(19);
       shipSky(W, H); this.in = clamp((u - 6.2) / 3.4, 0, 1); this.in = 1 - (1 - this.in) ** 3; WARP.sx = Math.round(WARP.sx - (1 - this.in) * W * 1.15); if (u > 6.4) warTick(dt, W, H, u > 8.2);
       if (u >= 5.5 && u - dt < 5.5) opShot(camX + W * .98, camY + H * .1, Math.atan2(H * .32, -W * .5), 'reb', 0, 560); if (u >= 5.86 && u - dt < 5.86) opFlak(camX + W * .48, camY + H * .42, 30) },
     white() { const u = this.T; return u < 2.6 ? 0 : u < 4 ? (u - 2.6) / 1.4 : u < 4.6 ? 1 : Math.max(0, 1 - (u - 4.6) / .7) },
@@ -61,10 +61,10 @@ const OPS = {
     veil(W, H) { const q = cloudImg(2), s = 2.3 * W / 384, w = q.S.w * s, h = q.S.h * s; g.drawImage(q.c, Math.round(W * .46 - w - Math.max(0, this.T - 7.2) ** 2 * W * .06), Math.round(H * .46 - h * .5), Math.round(w), Math.round(h)) }, // the cloud the ship comes out of
     amb() { return this.T > 4.4 ? OPC.amb.battle : OPC.amb.calm }, light(W, H) { const u = this.T; if (u < 4.4) OPS.above.light(W, H); else if (u > 6.2) { warLight(W, H); g.imageSmoothingEnabled = false; g.globalCompositeOperation = 'destination-out'; g.globalAlpha = .88; this.veil(W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true } else { const [x, y] = sunAt(W, H); opSun(x, y, .3, W); opRim(.6, -.7, '#ffb070', .6, W, H); opFire() } opWhite(this.white(), W, H) } },
   gun: { hour: 19, lim: 160, start: () => { WARP.F.length = 0; crate('crate', -84); crate('crates2', 128); guard(-140, 1); guard(34, 1, 4) }, tick(dt) {
-      const n = OPF.length; warTick(dt, VWz, VHz, 0, 1); for (const q of OPF.slice(n)) q.out = 1; this.cd = (this.cd ?? 1) - dt; if (this.cd < 0 || pressed('Fire')) { this.n = (this.n || 0) + 1; this.cd = this.n % 4 ? .14 : 1.5; opShot(pl.x + pl.face * 17, pl.y + pl.dz - 21, pl.face > 0 ? -.35 : Math.PI + .35, 'emp', 0, 500) } },
+      const n = OPSH.length; warTick(dt, VWz, VHz, 0, 1); for (const q of OPSH.slice(n)) q.out = 1; this.cd = (this.cd ?? 1) - dt; if (this.cd < 0 || pressed('Fire')) { this.n = (this.n || 0) + 1; this.cd = this.n % 4 ? .14 : 1.5; opShot(pl.x + pl.face * 17, pl.y + pl.dz - 21, pl.face > 0 ? -.35 : Math.PI + .35, 'emp', 0, 500) } },
     back(W, H) { skyBack(W, H, 1); fighters(.24); }, mid: (W, H) => hull(W, H, PORTS), things: folk, amb: () => OPC.amb.gun,
     light(W, H) { for (const q of PORTS) { glowE(q.x + q.w / 2 - camX, q.y + q.h / 2 - camY, 44, 30, '#ffb482', .22) } opLamps(PORTS.map(q => ({ k: 'bars', ...q, n: 1, sx: -26, sy: 46, r: 215, c: '#ffb482', a: .75 })), 1, ROOM); opLamps([...[-136, -48, 40, 128].map(x => ({ k: 'strip', x: START + x - 14, y: FLY - 104, w: 28, h: 1.5, a: .85 })), { k: 'strip', x: ROOMX, y: FLY + 24, w: ROOMW, h: 1, a: .5 }]);
-      for (const q of OPF) if (q.k === 'flak' && q.x > ROOMX) { const p = PORTS.reduce((a, b) => Math.abs(a.x + 30 - q.x) < Math.abs(b.x + 30 - q.x) ? a : b); rayGlow(p.x + p.w / 2, p.y + p.h / 2, 120, q.c[0], .5 * (q.l / q.m) ** 2) } opFire(OPF.filter(q => !q.out)) } },
+      for (const q of OPSH) if (q.k === 'flak' && q.x > ROOMX) { const p = PORTS.reduce((a, b) => Math.abs(a.x + 30 - q.x) < Math.abs(b.x + 30 - q.x) ? a : b); rayGlow(p.x + p.w / 2, p.y + p.h / 2, 120, q.c[0], .5 * (q.l / q.m) ** 2) } opFire(OPSH.filter(q => !q.out)) } },
   hall: { hour: 19, lim: 150, at: 40, start() { crate('crate', -10) }, mid: (W, H) => { hull(W, H); const x = DOOR.x - camX, y = DOOR.y - camY; R(g, x - 4, y - 5, 46, 57, HULL[0]); R(g, x - 4, y - 5, 46, 1, HULL[4]); R(g, x, y, 5, 52, '#e8dcff'); R(g, x + 5, y, 34, 52, HULL[2]); R(g, x + 9, y + 6, 26, 1, HULL[3]); R(g, x + 9, y + 26, 26, 1, HULL[3]); R(g, x + 9, y + 28, 2, 6, HULL[4]) }, back: none, amb: () => OPC.amb.hall, things: folk,
     light(W, H) { const s = Math.sin(t * .8), sh = 1 - .55 * Math.max(0, 1 - Math.abs(s) * 4); opLamps([{ k: 'door', ...DOOR, d: -1, b: 74, r: 330, c: '#c9a8ff', a: sh * 1.2 }], 1, ROOM); glowE(DOOR.x - 50 - camX, FLY + 6 - camY, 80, 10, '#c9a8ff', .5 * sh); opLamps([{ k: 'lamp', x: START - 120, y: FLY - 92, r: 60, a: .35, fl: 1 }, { k: 'strip', x: ROOMX, y: FLY + 24, w: ROOMW, h: 1, a: .35 }]) } },
   cell: { hour: 19, lim: 60, at: 6, start() { still(-22, 1, 8) }, back: none, amb: () => OPC.amb.cell, things: folk, mid: (W, H) => { hull(W, H); const x = WIN.x - camX, y = WIN.y - camY; R(g, x - 3, y - 3, WIN.w + 6, WIN.h + 6, HULL[0]); R(g, x, y, WIN.w, WIN.h, '#b9a2e8'); for (let i = 1; i < 4; i++) R(g, x + i * 13 - 1, y, 3, WIN.h, HULL[0]); for (let i = 0; i < 12; i++) { const X = START + 76 + i * 7 - camX; R(g, X, FLY - camY - 106, 2, 108, HULL[4]); R(g, X + 2, FLY - camY - 106, 1, 108, HULL[0]) } },
@@ -75,22 +75,22 @@ const OPS = {
 };
 // The whole way from the captain's door to the deck, with both blackouts. The place changes while it is black.
 const SEQ = { list: [['hall', 3.4], ['cell', 4.2], ['deck', 5]], i: 0, T: 0, go(i) { this.i = i; this.T = 0; this.now = 1; setOp(this.list[i][0]) }, tick(dt) { const was = KO.on && KO.t < 1.3 + KO.black - .2, ph = koTick(dt); if (KO.on && was && KO.t >= 1.3 + KO.black - .2) this.go((this.i + 1) % 3); if (!ph) { this.T += dt; if (this.T > this.list[this.i][1]) this.i < 2 ? koHit(3) : this.go(0) } } };
-function setOp(id) { const o = place.op = OPS[id]; CIV.length = OBS.length = OPF.length = 0; Object.assign(pl, { x: START + (o.at ?? -20), vx: 0, face: 1, dz: 9 }); place.lim = o.lim; if (id === 'hall') pl.dz = 7; if (o.start) o.start(); setHour2(o.hour); deckCam() }
+function setOp(id) { const o = place.op = OPS[id]; CIV.length = OBS.length = OPSH.length = 0; Object.assign(pl, { x: START + (o.at ?? -20), vx: 0, face: 1, dz: 9 }); place.lim = o.lim; if (id === 'hall') pl.dz = 7; if (o.start) o.start(); setHour2(o.hour); deckCam() }
 const deckCam = () => { ahead = 0; look(START, pl.y - 4, 0, 1); look(START, pl.y - 4, 0, 1) };
-const opPlace = (note, id, o = {}) => ({ note, sec: 3, hour: OPS[id].hour, wall: 'open', build() { setOp(id) }, each(dt) { opTick(dt); if (place.op.tick) place.op.tick(dt); if (!place.seq) koTick(dt) }, ...o });
+const lightPlace = (note, id, o = {}) => ({ note, sec: 3, hour: OPS[id].hour, wall: 'open', build() { setOp(id) }, each(dt) { opTick(dt); if (place.op.tick) place.op.tick(dt); if (!place.seq) koTick(dt) }, ...o });
 Object.assign(PLACES, {
-  'Opening 1: above the clouds': opPlace('Warm sun, calm', 'above'),
-  'Opening 2: through the cloud': opPlace('White-out, then the battle', 'dive'),
-  'Opening 3: airship under attack': opPlace('Purple fire against orange fire', 'war'),
-  'Opening 4: gun deck': opPlace('Flashes through the gun ports. Click to fire', 'gun'),
-  'Opening 5: the captain’s door': opPlace('A strip of light in a dark hall', 'hall'),
-  'Opening 6: the cell': opPlace('Barred light, weak lamp', 'cell'),
-  'Opening 7: top deck': opPlace('Searchlights on you and the guards', 'deck'),
-  'Opening 8: knocked out twice': opPlace('Door, cell and deck with both blackouts', 'hall', { seq: 1, build() { SEQ.go(0) }, each(dt) { opTick(dt); SEQ.tick(dt); if (place.op.tick) place.op.tick(dt) } }),
+  'Opening 1: above the clouds': lightPlace('Warm sun, calm', 'above'),
+  'Opening 2: through the cloud': lightPlace('White-out, then the battle', 'dive'),
+  'Opening 3: airship under attack': lightPlace('Purple fire against orange fire', 'war'),
+  'Opening 4: gun deck': lightPlace('Flashes through the gun ports. Click to fire', 'gun'),
+  'Opening 5: the captain’s door': lightPlace('A strip of light in a dark hall', 'hall'),
+  'Opening 6: the cell': lightPlace('Barred light, weak lamp', 'cell'),
+  'Opening 7: top deck': lightPlace('Searchlights on you and the guards', 'deck'),
+  'Opening 8: knocked out twice': lightPlace('Door, cell and deck with both blackouts', 'hall', { seq: 1, build() { SEQ.go(0) }, each(dt) { opTick(dt); SEQ.tick(dt); if (place.op.tick) place.op.tick(dt) } }),
 });
 function openScene(W, H) {
   const q = place.op; RDI.length = 0; rdN = rdW = 0; q.back(W, H); let G = g;
-  if (q === OPS.gun) { g = litOpen(litg, W, H); opFire(OPF.filter(q => q.out)); g = G; g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; g.drawImage(LIT, 0, 0, W, H); g.imageSmoothingEnabled = false; g.globalCompositeOperation = 'source-over' } // the battle outside is seen only through the ports
+  if (q === OPS.gun) { g = litOpen(litg, W, H); opFire(OPSH.filter(q => q.out)); g = G; g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; g.drawImage(LIT, 0, 0, W, H); g.imageSmoothingEnabled = false; g.globalCompositeOperation = 'source-over' } // the battle outside is seen only through the ports
   if (q.mid) q.mid(W, H); streetLayer(W, H, () => q.things(W, H)); if (q.over) q.over(W, H);
   g.globalCompositeOperation = 'multiply'; R(g, 0, 0, W, H, q.amb()); g.globalCompositeOperation = 'source-over';
   G = g; g = litOpen(litg, W, H); lightScene(); groundScene(); q.light(W, H); flashLights(); g.globalAlpha = 1; g = G;
