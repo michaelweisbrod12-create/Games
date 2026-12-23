@@ -12,7 +12,7 @@ const DKR={x:42,y:4,w:300,h:208},dkRow=i=>DKR.y+34+i*22;
 function deskHit(x,y){if(x>=DKR.x+DKR.w-76&&x<DKR.x+DKR.w-8&&y>=DKR.y+DKR.h-19&&y<DKR.y+DKR.h-3)return 'close';if(x>=DKR.x+8&&x<DKR.x+DKR.w-8)for(let i=0;i<shopOpen.ids.length;i++)if(y>=dkRow(i)&&y<dkRow(i)+21)return{row:i};return null}
 //@ drawDesk 1qtnn5t
 function drawDesk(){const S=shopOpen,D=DKR,h=deskHit(mx,my);if(S.mx!==mx||S.my!==my){S.mx=mx;S.my=my;if(h&&h.row>=0)S.sel=h.row}
-g.globalAlpha=.6;R(g,0,0,VW,VH,'#000');g.globalAlpha=1;panel(D.x,D.y,D.w,D.h);txt('Check-in',D.x+10,D.y+7,'#8ff0ff');ptxt(g,'GENEVA AIRPORT',D.x+D.w-10-pfw('GENEVA AIRPORT'),D.y+9,'#ff3fb4');
+g.globalAlpha=.6;R(g,0,0,VW,VH,'#000');g.globalAlpha=1;panel(D.x,D.y,D.w,D.h);txt('Check-in',D.x+10,D.y+7,'#8ff0ff');ptxt(g,'SEA-TAC AIRPORT',D.x+D.w-10-pfw('SEA-TAC AIRPORT'),D.y+9,'#ff3fb4');
 ptxt(g,(S.say||'Good day! Choose the plane you want to take out.'),D.x+10,D.y+22,S.say?'#ffd98a':'#c8d0f8');
 S.ids.forEach((k,i)=>{const y=dkRow(i),q=PTYPES[k],own=OWNED.has(k),on=S.sel===i,up=k===PTYPE&&inBay();R(g,D.x+8,y,D.w-16,21,on?'#262058':'#15152c');if(on){R(g,D.x+8,y,2,21,'#38e8ff');R(g,D.x+8,y+20,D.w-16,1,'#8045ff')}
 g.globalAlpha=own?1:.35;drawPlaneIcon(k,D.x+30,y+10);txt(q.n,D.x+52,y+3,'#e6ecff');ptxt(g,(own?Math.round(PFU[k])+'/'+planeTank(k)+' L · ':'')+(q.opt.hov?'HOVERS LOW':(q.opt.boat?'FLOATS · ':'')+Math.round(planeSim(k).top)+' KM/H · UP TO '+num(Math.round(planeSim(k).ceil/100)*100)+' M'),D.x+52,y+14,'#8f96c8');g.globalAlpha=1;

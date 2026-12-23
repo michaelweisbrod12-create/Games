@@ -28,6 +28,8 @@ All menus of the game on one page, with no game behind them. Read this page, the
 - Cuts: `cutTo(() => { change the scene }, { hit: true })` knocks the player out, stays black for 3 seconds (`hold`) and opens slowly. Without `hit` it is a plain fade. Call `cutTick(dt)` every step (true = the player cannot move) and `drawCut(W, H)` last.
 - The battle on this page is a stand-in in `world.js`.
 
+**Place names** (top left): `placeName` in `hud.js`. Scenes 0 to 2 are written out there by tile, parts of scenes 3 to 9, 12 and 13 are in `SUBN`, and every other scene shows its name from Continuity (`SEC`). Names must match Continuity's; names of shops must match the signs, which Landscape draws.
+
 **Rules**
 - Leave the `//@ name hash` lines alone. For a new function, add a line `//@ itsName new` above it.
 - `world.js` is only for this page. Nothing in it reaches the demo. Buttons that buy or repair show "This button works in the demo".
