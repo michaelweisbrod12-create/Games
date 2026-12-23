@@ -1,0 +1,29 @@
+{
+  "scenes": [
+    {"name":"Genève · La Ville","tiles":480},
+    {"name":"Lac Léman","tiles":450},
+    {"name":"Rive de Chillon","tiles":510},
+    {"name":"Les Pâquis","tiles":260},
+    {"name":"Rue de Berne","tiles":240},
+    {"name":"Ruelle du Fond","tiles":240},
+    {"name":"Place du Casino","tiles":180},
+    {"name":"Rue de Lausanne","tiles":340},
+    {"name":"Place Cornavin","tiles":184},
+    {"name":"Domaine de Cologny","tiles":276},
+    {"name":"Rue du Mont-Blanc","tiles":150},
+    {"name":"Rue de Monthoux","tiles":150},
+    {"name":"Parking du Lac","tiles":140},
+    {"name":"Genève Aéroport","tiles":284},
+    {"name":"Rue du Rhône","tiles":150},
+    {"name":"Rue de Carouge","tiles":150},
+    {"name":"Quai des Forces","tiles":150},
+    {"name":"Aigle","tiles":130},
+    {"name":"Saint-Maurice","tiles":130},
+    {"name":"Saillon","tiles":130},
+    {"name":"Sion","tiles":260},
+    {"name":"Sion · Old town","tiles":130},
+    {"name":"Highway A9","tiles":3000},
+    {"name":"Route du Corbeau","tiles":1420},
+    {"name":"Redwood forest","tiles":4000}
+  ]
+}

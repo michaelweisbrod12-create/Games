@@ -20,12 +20,13 @@ for (const id of apps.filter(a => !only || a === only)) {
   try {
     await page.waitForFunction(() => { const l = document.querySelector('.load'); return l.hidden || l.textContent.includes('could not start') }, null, { timeout: 15000 });
     const said = await page.locator('.load').textContent(); if (said.includes('could not start')) throw new Error(said);
-    const items = page.locator('.list button'), n = await items.count();
-    for (let i = 0; i < n; i++) { await items.nth(i).click(); await page.keyboard.down('d'); await page.waitForTimeout(700); await page.keyboard.up('d') }
+    const items = page.locator('.list button, .cast button'), n = await items.count();
+    for (let i = 0; i < n; i++) { await items.nth(i).click(); await page.keyboard.down('d'); await page.waitForTimeout(n > 40 ? 250 : 700); await page.keyboard.up('d') }
     const share = await page.evaluate(() => typeof SHARE === 'function' ? SHARE() : null);
     if (share && !bad.length) {
       // pictures go into files of their own, so the data stays short to read
       const dir = path.join(A, 'pool', id); for (const k in share) if (Array.isArray(share[k])) for (const o of share[k]) if (/^data:image\/png/.test(o.picture)) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, o.id + '.png'), Buffer.from(o.picture.split(',')[1], 'base64')); o.picture = `${id}/${o.id}.png` }
+      for (const k in share) if (/^data:image\/png/.test(share[k].img)) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, k + '-strip.png'), Buffer.from(share[k].img.split(',')[1], 'base64')); share[k].img = `${id}/${k}-strip.png` }
       const body = Object.entries(share).map(([k, v]) => `  ${JSON.stringify(k)}: ` + (Array.isArray(v) ? `[\n${v.map(o => '    ' + JSON.stringify(o)).join(',\n')}\n  ]` : JSON.stringify(v))).join(',\n');
       fs.writeFileSync(path.join(A, 'pool', id + '.json'), `{\n${body}\n}\n`);
     }

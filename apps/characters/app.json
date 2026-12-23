@@ -1,0 +1,6 @@
+{
+  "files": ["../base/engine.js", "world.js", "borrowed.js", "heads.js", "clothes.js", "looks.js", "armor.js", "draw.js", "animals.js"],
+  "extra": ["places.js"],
+  "borrowed": ["borrowed.js"],
+  "uses": { "continuity": ["scenes.name"] }
+}
