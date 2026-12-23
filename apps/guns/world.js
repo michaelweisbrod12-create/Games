@@ -27,7 +27,7 @@ const hitBox = (c, b) => { const y = b.y - c.y; return !c.dead && Math.abs(b.x -
 function shotsTick(dt) {
   for (const f of FL) if (!f.hit && !f.m) flashInit(f);
   const n = BUL.some(b => b.hv) ? 10 : 4;
-  for (let s = 0; s < n; s++) for (let i = BUL.length; i--;) { const b = BUL[i], d = dt / n; b.x += b.vx * d * BSP; b.y += b.vy * d * BSP; b.l -= d * BSP; if (hitBox(dummy, b)) { hitCop(dummy, b); sparks(b.x, b.y, b); BUL.splice(i, 1) } else if (b.l <= 0 || tAt(b.x, b.y) === 1) { if (b.l > 0) ricochet(b); BUL.splice(i, 1) } }
+  for (let s = 0; s < n; s++) for (let i = BUL.length; i--;) { const b = BUL[i], d = dt / n; b.x += b.vx * d * BSP; b.y += b.vy * d * BSP; b.l -= d * BSP; if (!mode && hitBox(dummy, b)) { hitCop(dummy, b); sparks(b.x, b.y, b); BUL.splice(i, 1) } else if (mode && hitAir(b)) BUL.splice(i, 1); else if (b.l <= 0 || tAt(b.x, b.y) === 1) { if (b.l > 0) ricochet(b); BUL.splice(i, 1) } }
   ribStep(dt);
   for (const c of [...SHL, ...DEB]) { c.l -= dt; if (c.rest) continue; c.vy += 520 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += c.vr * dt; if (c.y > gAt(c.x) - 1) { c.y = gAt(c.x) - 1; c.vy *= -.38; c.vx *= .55; c.vr *= .5; if (Math.abs(c.vy) < 25) { c.rest = 1; c.r = Math.round(c.r / (Math.PI / 2)) * Math.PI / 2 } } }
   for (const L of [SHL, DEB]) for (let i = L.length; i--;) if (L[i].l <= 0) L.splice(i, 1);
@@ -35,7 +35,7 @@ function shotsTick(dt) {
 
 let cox = 0, coy = 0;
 function tick(dt) {
-  if (dt <= 0) return; const cur = HB[sel], W = WEAP[cur.id], hp = dummy.hp;
+  if (dt <= 0) return; if (mode) return fightTick(dt); const cur = HB[sel], W = WEAP[cur.id], hp = dummy.hp;
   if (pressed('KeyR')) wantReload = true;
   pl.adsOn = rdown && !!W.mag && !(pl.reloading > 0); pl.ads = clamp(pl.ads + (pl.adsOn ? dt : -dt) * 6, 0, 1);
   walkTick(dt);
@@ -54,14 +54,18 @@ addEventListener('keydown', e => { if (JAM && !e.repeat && JKS.includes(e.code))
 cv.addEventListener('wheel', e => { if (SC.on) { e.preventDefault(); scopeWheel(e.deltaY) } }, { passive: false });
 
 function paintWorld() {
-  paintGround(false); drawCiv(dummy); const kn = holdsKnife(); drawRig(pl, MYL, { gun: kn ? null : gunSpec(pl.grid), knife: kn ? gunSpec(pl.grid) : null });
-  for (const c of DEB) { g.save(); g.globalAlpha = Math.min(1, c.l / 2); g.translate(Math.round(c.x - camX), Math.round(c.y - camY)); g.rotate(c.r); g.drawImage(c.img, -c.ox, -c.oy); g.restore() }
-  for (const c of SHL) { g.globalAlpha = Math.min(1, c.l); const x = Math.round(c.x - camX), y = Math.round(c.y - camY), dx = Math.round(Math.cos(c.r)), dy = Math.round(Math.sin(c.r)), n = c.t === 3 ? 3 : 2; for (let k = 0; k <= n; k++) R(g, x + dx * k, y + dy * k, 1, 1, k === n ? c.t === 2 ? '#e0b050' : '#ffe08a' : c.t === 2 ? '#c02a2a' : '#d8a84a'); g.globalAlpha = 1 }
-  slashLights(); laserLights(); for (const b of RIB) drawRib(b); for (const b of BUL) drawTracer(b);
-  for (const f of FL) if (!f.hit && f.m) drawFlash(f, f.x - camX, f.y - camY);
+  if (mode) return paintFight(); paintGround(false); drawCiv(dummy); const kn = holdsKnife(); drawRig(pl, MYL, { gun: kn ? null : gunSpec(pl.grid), knife: kn ? gunSpec(pl.grid) : null }); paintShots();
   if (boxes && !dummy.dead && !(dummy.ko > 0) && SC.k < .5) for (const [z, a, b, c] of [['head', -33, -23, '#ff5a6a'], ['body', -23, -13, '#ffd040'], ['legs', -13, 0, '#38e8ff']]) { const x = Math.round(dummy.x - camX), y = Math.round(dummy.y - camY); g.strokeStyle = c; g.lineWidth = .5; g.strokeRect(x - 6, y + a + .5, 12, b - a - 1); ptxt(g, z.toUpperCase() + ' X' + ZM[z], x + 11, y + b - 7, c) }
 }
+// pieces, empty shells, tracers and muzzle flashes
+function paintShots() {
+  for (const c of DEB) { g.save(); g.globalAlpha = Math.min(1, c.l / 2); g.translate(Math.round(c.x - camX), Math.round(c.y - camY)); g.rotate(c.r); g.drawImage(c.img, -c.ox, -c.oy); g.restore() }
+  for (const c of SHL) { g.globalAlpha = Math.min(1, c.l); const x = Math.round(c.x - camX), y = Math.round(c.y - camY), dx = Math.round(Math.cos(c.r)), dy = Math.round(Math.sin(c.r)), n = c.t === 3 ? 3 : 2; for (let k = 0; k <= n; k++) R(g, x + dx * k, y + dy * k, 1, 1, k === n ? c.t === 2 ? '#e0b050' : '#ffe08a' : c.t === 2 ? '#c02a2a' : '#d8a84a'); g.globalAlpha = 1 }
+  if (!mode) { slashLights(); laserLights() } for (const b of RIB) drawRib(b); for (const b of BUL) drawTracer(b);
+  for (const f of FL) if (!f.hit && f.m) drawFlash(f, f.x - camX, f.y - camY);
+}
 function paintHud(W, H) {
+  if (mode) return fightHud(W, H);
   if (!scopeHud(W, H)) drawSights(W, H); jamHud(W, H);
   const cur = HB[sel], w = WEAP[cur.id]; txt(w.name, 8, H - 24, '#8ff0ff'); if (w.mag) txt(pl.reloading > 0 ? 'Reloading' : `${magOf(cur)}/${magCap(cur)}`, 8, H - 13, '#ffffff');
   if (!(SC.k > .02)) { const x = mx / VW * W, y = my / VH * H, r = w.mag ? 3 + aimErr(w) * 60 : 2; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) R(g, x + a * r - (b ? .5 : a < 0 ? 4 : 0), y + b * r - (a ? .5 : b < 0 ? 4 : 0), a ? 4 : 1, b ? 4 : 1, '#8ff0ff') }

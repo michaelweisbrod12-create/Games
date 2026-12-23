@@ -14,6 +14,9 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | The rifle scope | `scope.js` | 6 |
 | Is there a workbench near? (not in the mini game) | `town.js` | 1 |
 | Gun jams | `jam.js` | 3 |
+| Guns of the Empire guards: numbers, art, purple tracers (`EMPT`) | `empire.js` | 3 |
+| The deck gun of the airship (numbers in `DGS`, art in `DGA`) and the stray shot of the opening | `deckgun.js` | 9 |
+| Test fight on the airship: waves, simple rebels, plain sky and deck. Never goes into the demo | `fight.js` | 14 |
 | Shooting range, dummy, what Guns shares | `world.js` | 10 |
 
 **In `WEAP` (weapons.js)**: `dmg` damage, `cd` seconds between shots, `mag` rounds, `reload` seconds, `speed` and `life` of the bullet (range), `pellets`, `acc` error while moving, `base` error always there, `bloom` error added by each shot, `maxB` its limit, `kickI` recoil, `scope`. Attachments are in `ATT` and `attMods`. Damage zones are in `ZM` (hits.js).
@@ -21,6 +24,8 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 **Pictures** (art.js): `GUNART` holds each gun as rows of letters, one letter is one pixel, colors in `ACOL` (weapons.js).
 
 **Firing itself** is fire.js, a stretch of the demo's long function `update`. Edit between `//@ update:fire` and `//@/`, push puts it back into its place. How bullets fly on (`shotsTick` in world.js) is a short copy, the real one is in Movement's update.js.
+
+**Opening scene**: the page opens straight in the fight with `#fight`, in the stray shot with `#stray`. The deck gun puts its shells in `BUL` like every gun, so the demo's `hitAir` decides what they hit. `strayShot(x, y)` sends the shot to a point, `strayStep(dt)` returns true in the step it hits. A gun with `trc` in its numbers has tracers and flames in those colors. The rebel's picture comes from Planes: one called `rebel` in `pool/planes.json` is used as soon as it is there.
 
 **Rules**
 - Leave the `//@ name hash` lines alone. For a new function, add a line `//@ itsName new` above it.
