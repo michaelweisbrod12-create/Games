@@ -5,12 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Story · Geneva</title>
 <link rel="stylesheet" href="../lib/app.css">
+<style>
+.wrap{max-width:none}
+.board{position:relative;height:max(360px,calc(100vh - 190px));overflow:hidden;border:2px solid var(--line);border-radius:10px;background:#0f0c22 radial-gradient(#3a3470 1.5px,transparent 1.5px);touch-action:none;cursor:grab;user-select:none}
+.board.held{cursor:grabbing}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+.world svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
+.world path{fill:none;stroke:#8d86c9;stroke-width:3}.world marker path{fill:#8d86c9;stroke:none}
+.world text{fill:var(--dim);font-size:14px;text-anchor:middle;paint-order:stroke;stroke:#0f0c22;stroke-width:6px}
+.card{position:absolute;width:240px;display:grid;gap:4px;padding:12px 14px;background:var(--card);border:2px solid var(--line);border-radius:8px}
+.card p{font-size:14px}
+.none{position:absolute;inset:0;display:grid;place-content:center;gap:8px;padding:20px;text-align:center;pointer-events:none}
+</style>
 </head>
 <body>
 <div class="wrap">
 <header><h1>Story</h1><a href="../../">Back to all apps</a></header>
-<main class="empty"><h2>Nothing written yet</h2><p>The scenes and quests appear here once the story is planned in its chat.</p></main>
+<div class="bar">
+<button class="plain" id="out" aria-label="Zoom out">−</button><button class="plain" id="in" aria-label="Zoom in">+</button><button class="plain" id="fit">Show all</button>
+<span id="size"></span><p>Drag to move. Scroll or pinch to zoom.</p>
 </div>
+<main class="board" id="board" tabindex="0" aria-label="Story flowchart">
+<div class="world" id="world"><svg id="lines"><defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs></svg></div>
+<div class="none" id="none"><h2>Nothing written yet</h2><p>The scenes and quests appear here once the story is planned in its chat.</p></div>
+</main>
+</div>
+<script src="story.js"></script>
+<script>
+const $ = id => document.getElementById(id), board = $('board'), world = $('world'), lines = $('lines');
+const MIN = .05, MAX = 3, GRID = 32;
+let x = 0, y = 0, z = 1, moved = false;
 
+function draw() {
+  world.style.transform = `translate(${x}px,${y}px) scale(${z})`;
+  const g = GRID * z * (z < .5 ? 4 : 1);
+  board.style.backgroundSize = `${g}px ${g}px`; board.style.backgroundPosition = `${x}px ${y}px`;
+  $('size').textContent = Math.round(z * 100) + '%';
+}
+// zoom by f, keeping the point (px,py) of the board where it is
+function zoom(f, px = board.clientWidth / 2, py = board.clientHeight / 2) {
+  const n = Math.min(MAX, Math.max(MIN, z * f));
+  x = px - (px - x) * n / z; y = py - (py - y) * n / z; z = n; moved = true; draw();
+}
+function fit() {
+  const all = [...world.querySelectorAll('.card')], W = board.clientWidth, H = board.clientHeight;
+  if (!all.length) { x = y = 0; z = 1 } else {
+    const l = Math.min(...all.map(c => c.offsetLeft)), t = Math.min(...all.map(c => c.offsetTop));
+    const w = Math.max(...all.map(c => c.offsetLeft + c.offsetWidth)) - l, h = Math.max(...all.map(c => c.offsetTop + c.offsetHeight)) - t;
+    z = Math.max(MIN, Math.min(1, (W - 40) / w, (H - 40) / h)); x = (W - w * z) / 2 - l * z; y = (H - h * z) / 2 - t * z;
+  }
+  moved = false; draw();
+}
+
+function build() {
+  const at = {};
+  for (const c of STORY.cards) {
+    const d = document.createElement('article'); d.className = 'card'; d.style.left = c.x + 'px'; d.style.top = c.y + 'px';
+    for (const [tag, say] of [['h3', c.title], ['p', c.text]]) if (say) d.appendChild(document.createElement(tag)).textContent = say;
+    world.appendChild(d); at[c.id] = d;
+  }
+  const make = (tag, set) => { const e = lines.appendChild(document.createElementNS('http://www.w3.org/2000/svg', tag)); for (const k in set) e.setAttribute(k, set[k]); return e };
+  for (const k of STORY.links) {
+    const a = at[k.from], b = at[k.to]; if (!a || !b) { console.error('Connector to a missing card', k); continue }
+    const down = b.offsetTop >= a.offsetTop + a.offsetHeight;
+    const right = b.offsetLeft > a.offsetLeft;
+    // below: leave from the bottom, arrive at the top; otherwise go side to side
+    const p = down ? [a.offsetLeft + a.offsetWidth / 2, a.offsetTop + a.offsetHeight] : [a.offsetLeft + (right ? a.offsetWidth : 0), a.offsetTop + a.offsetHeight / 2];
+    const q = down ? [b.offsetLeft + b.offsetWidth / 2, b.offsetTop] : [b.offsetLeft + (right ? 0 : b.offsetWidth), b.offsetTop + b.offsetHeight / 2];
+    const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+    make('path', { d: down ? `M${p}C${p[0]} ${my} ${q[0]} ${my} ${q}` : `M${p}C${mx} ${p[1]} ${mx} ${q[1]} ${q}`, 'marker-end': 'url(#tip)' });
+    if (k.label) make('text', { x: mx, y: my }).textContent = k.label;
+  }
+  $('none').hidden = STORY.cards.length > 0;
+}
+
+const held = new Map();
+const local = e => { const r = board.getBoundingClientRect(); return [e.clientX - r.left - board.clientLeft, e.clientY - r.top - board.clientTop] };
+board.addEventListener('pointerdown', e => { if (e.button > 1) return; e.preventDefault(); board.focus(); board.setPointerCapture(e.pointerId); held.set(e.pointerId, local(e)); board.classList.add('held') });
+board.addEventListener('pointermove', e => {
+  if (!held.has(e.pointerId)) return;
+  const was = [...held.values()]; held.set(e.pointerId, local(e)); const now = [...held.values()];
+  const mid = p => [(p[0][0] + p[p.length - 1][0]) / 2, (p[0][1] + p[p.length - 1][1]) / 2], gap = p => Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]);
+  const a = mid(was.slice(0, 2)), b = mid(now.slice(0, 2));
+  x += b[0] - a[0]; y += b[1] - a[1]; moved = true;
+  if (now.length > 1 && gap(was)) zoom(gap(now) / gap(was), ...b); else draw();
+});
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) board.addEventListener(t, e => { held.delete(e.pointerId); if (!held.size) board.classList.remove('held') });
+// a touchpad pinch arrives as ctrl + wheel with small steps
+board.addEventListener('wheel', e => { e.preventDefault(); const d = e.deltaY * (e.deltaMode ? 33 : 1); zoom(Math.exp(-d * (e.ctrlKey ? .01 : .0015)), ...local(e)) }, { passive: false });
+board.addEventListener('keydown', e => {
+  const step = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] }[e.key];
+  if (step) { x += step[0]; y += step[1]; moved = true; draw() } else if (e.key === '+' || e.key === '=') zoom(1.25); else if (e.key === '-') zoom(.8); else if (e.key === '0') fit(); else return;
+  e.preventDefault();
+});
+$('in').onclick = () => zoom(1.25); $('out').onclick = () => zoom(.8); $('fit').onclick = fit;
+addEventListener('resize', () => { if (!moved) fit() });
+build(); fit();
+document.fonts.ready.then(() => { if (!moved) fit() });
+</script>
 </body>
 </html>
