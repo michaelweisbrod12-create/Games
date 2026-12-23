@@ -35,6 +35,7 @@ const CROWD = [[0, 34, () => null], [3, 16, punk], [4, 12, punk], [5, 7, punk], 
 function castList() {
   buildLook();
   const L = MAIN.map(([id, name, role, scenes, make]) => ({ group: 'Main cast', id, name, role, scenes, make })); let i = 0;
+  for (const p of POLICE) L.push({ group: 'Police styles to choose from', id: 'police-' + p.id, name: p.name, role: p.note, scenes: [], make: () => [body(polLook(p)), body(polLook(p, 1), { sw: 1 })] });
   for (const [id, name] of BEASTS) L.push({ group: 'Animals', id, name, role: 'Lives in the forest', scenes: [24], beast: 1, make: () => body(null, { k: id, st: 'idle' }) });
   const by = new Map(); for (const [s, names] of SHOPS) for (const q of names.split('|')) { const [n, k = 1] = q.split('*'); for (let j = 0; j < +k; j++) { const v = by.get(n) || { group: 'Shopkeepers', id: 'keep-' + by.size, name: n, role: 'Shopkeeper', scenes: [], look: [] }; by.set(n, v); if (!v.scenes.includes(s)) v.scenes.push(s); v.look.push(i++) } }
   for (const v of by.values()) L.push({ ...v, make: () => v.look.map(i => body(keeperLook(i), { civ: 1 })) });
