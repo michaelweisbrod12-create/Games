@@ -316,3 +316,17 @@ const tri=(ax,ay,bx,by,cx2,cy2,c1,c2)=>{const y0=Math.ceil(Math.min(ay,by,cy2)),
 const tip=-10-24*sp,ty=-30-8*sp+fl;
 for(const far of [1,0]){const ox=far?4:0,oy=far?-2:0;tri(-4+ox,-24+oy,tip+ox,ty+oy,-9+ox,-13+oy,far?'#141722':'#20242f',far?'#0e1018':'#161924');ln(x+f*(-4+ox),y-24+oy,x+f*(tip+ox),y+ty+oy,far?'#4a28a0':'#8045ff');ln(x+f*(tip+ox),y+ty+oy,x+f*(-9+ox),y-13+oy,'#0a0b12')}
 const bx=f>0?x-11:x+4;R(g,bx,y-24,7,12,'#0c0d14');R(g,bx+1,y-23,5,10,'#3a3d48');R(g,bx+1,y-23,4,1,'#6c7080');R(g,bx+1,y-19,4,1,'#8045ff');R(g,bx+2,y-16,2,1,'#38e8ff');R(g,bx-1,y-13,3,3,'#1a1c26');R(g,bx+5,y-13,3,3,'#1a1c26')}
+//@ ARMT bgx9zc
+const ARMT=['scrap','bronze','steel','carbon','titan','wraith'],ARMS=['head','chest','legs','boots'],ARMN={scrap:'Scrap',bronze:'Bronze',steel:'Steel',carbon:'Carbon',titan:'Titan',wraith:'Blackout'},ARMP={head:'Helmet',chest:'Chestplate',legs:'Legplates',boots:'Boots'};
+//@ ARMD 1gob1zj
+const ARMD={scrap:.15,bronze:.26,steel:.38,carbon:.48,titan:.6,wraith:.78},ARMW={head:.25,chest:.4,legs:.2,boots:.15},ARMG={scrap:20,bronze:60,steel:140,carbon:380},ARMF={head:1,chest:1.6,legs:1.2,boots:.8},ARMCOL={scrap:'#ffb040',bronze:'#d88460',steel:'#d4d6dc',carbon:'#20e8ff',titan:'#ff4cf0',wraith:'#a66bff'};
+//@ armPrice ejbevk
+const armPrice=(a,s)=>Math.round(ARMG[a]*ARMF[s]/5)*5,armName=(a,s)=>ARMN[a]+' '+ARMP[s];
+//@ OWNA laekpa
+const OWNA=new Set();
+//@ OWNA+1 1ri1jnv
+try{const q=JSON.parse(localStorage.getItem('geneva_armor')||'null');if(q){for(const k of q.own||[]){const [a,s]=k.split(':');if(ARMT.includes(a)&&ARMS.includes(s))OWNA.add(k)}for(const s of ARMS)if(q.on&&OWNA.has(q.on[s]+':'+s))GEAR[s]=q.on[s]}}catch(e){}
+//@ saveArm z92dlo
+function saveArm(){try{localStorage.setItem('geneva_armor',JSON.stringify({own:[...OWNA],on:GEAR}))}catch(e){}}
+//@ armorDef jwsv6j
+function armorDef(){let d=0;for(const s of ARMS)if(GEAR[s])d+=ARMD[GEAR[s]]*ARMW[s];if(GEAR.head&&ARMS.every(s=>GEAR[s]===GEAR.head))d+=.04;return d}

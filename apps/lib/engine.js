@@ -1,6 +1,7 @@
 // For the dashboard: runs the live game (geneva/index.html) in its wide window, and finds out which apps have changes.
 // The game file is fetched as it is and never changed here.
 import { pieces } from './pieces.js';
+import { sent, withNumbers } from './numbers.js';
 
 const ROOT = new URL('../../', import.meta.url);
 const START = "let last=performance.now(),slowT=0;";
@@ -21,11 +22,11 @@ const WIDE = [
 ];
 const WIDEJS = `{const d=(VW-384)/2,a=drawAptUI,u=uiClick;drawAptUI=()=>{g.globalAlpha=.6;R(g,0,0,d,VH,'#000');g.globalAlpha=1;mx-=d;g.save();g.translate(d,0);a();g.restore();mx+=d};uiClick=(x,y)=>u(x-d,y)}\n`;
 
-// puts the game into an iframe, with a wide view
-export async function mount(frame) {
-  let html = await get('geneva/index.html');
-  if (!html.includes(WIDE[0][0]) || !html.includes(START)) { frame.src = new URL('geneva/', ROOT); return }
-  for (const [a, b] of WIDE) html = html.split(a).join(b);
-  html = html.replace(START, () => WIDEJS + START).replace('<head>', () => `<head><base href="${new URL('geneva/', ROOT)}">`);
+// puts the game into an iframe, with a wide view if wanted, and with the numbers sent from the Balance app
+export async function mount(frame, wide = true) {
+  let html = await get('geneva/index.html'); const mine = sent();
+  if (Object.keys(mine).length) html = await withNumbers(html, mine);
+  if (wide && html.includes(WIDE[0][0]) && html.includes(START)) { for (const [a, b] of WIDE) html = html.split(a).join(b); html = html.replace(START, () => WIDEJS + START) }
+  html = html.replace('<head>', () => `<head><base href="${new URL('geneva/', ROOT)}">`);
   await new Promise(ok => { frame.addEventListener('load', ok, { once: true }); frame.srcdoc = html });
 }

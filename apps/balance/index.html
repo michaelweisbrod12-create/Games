@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balance · Geneva</title>
+<link rel="stylesheet" href="../lib/app.css">
+</head>
+<body>
+<div class="wrap">
+<header><h1>Balance</h1><a href="../../">Back to all apps</a></header>
+<p class="load" role="status">Reading the numbers from the game</p>
+<div class="send" hidden>
+<p id="state" role="status"></p>
+<div class="bar"><button class="go" type="button" id="send">Send to the game</button><a class="plain" href="play.html" id="play">Play with these numbers</a><button class="plain" type="button" id="copy">Copy for the chat</button><button class="plain" type="button" id="reset">Undo all changes</button></div>
+<label id="copied" hidden>Paste this into the Balance chat. It puts the numbers into the game for good, for everyone who plays it.<textarea readonly rows="3"></textarea></label>
+</div>
+<div class="list sections"></div>
+<div class="bar"><label class="find">Find <input type="search" id="find" placeholder="pistol, fuel, health"></label></div>
+<div class="tables"></div>
+</div>
+<script type="module">
+import { $, el } from '../base/boot.js';
+import { pieces } from '../lib/pieces.js';
+import { read, valueOf, numbers, sent, KEY } from '../lib/numbers.js';
+import { catalog, FILES } from './catalog.js';
+import '../vendor/acorn.js';
+const DRAFT = KEY + '_draft', round = x => +x.toPrecision(10);
+try {
+  const files = await Promise.all(FILES.map(async f => { const r = await fetch('../' + f, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${f}: ${r.status}`); return pieces(await r.text()) }));
+  const code = read(files.flat(), acorn), cat = catalog(code.tree), all = numbers(cat);
+  for (const n of all) n.game = valueOf(code, n.spots); // what the game has
+  const ok = (n, x) => typeof x === 'number' && isFinite(x) && x >= n.min && x * n.scale <= (n.max ?? Infinity) && (!n.whole || Number.isInteger(x));
+  const load = o => Object.fromEntries(all.filter(n => ok(n, o[n.id]) && o[n.id] !== n.game).map(n => [n.id, o[n.id]]));
+  const store = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); return true } catch { return false } };
+  // `now` = numbers that differ from the game. A draft is kept until it is sent.
+  let inGame = load(sent()), now = inGame; try { const d = JSON.parse(localStorage.getItem(DRAFT)); if (d) now = load(d) } catch {} now = { ...now };
+  const same = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => a[k] === b[k]), many = n => n === 1 ? '1 number' : n + ' numbers', wrong = new Set();
+  let failed = false;
+  function state() {
+    const n = Object.keys(now).length, g = Object.keys(inGame).length, open = !same(now, inGame), ids = new Set([...Object.keys(now), ...Object.keys(inGame)]), diff = [...ids].filter(k => now[k] !== inGame[k]).length;
+    $('#state').textContent = failed ? 'This browser does not allow saving, so the numbers could not be sent.' : wrong.size ? `${many(wrong.size)} cannot be used. Look for the red boxes.` : open ? `${diff === 1 ? '1 change' : diff + ' changes'} not sent yet.` : g ? `${many(g)} sent. The game on this computer plays with them from the next start.` : 'Every box shows what the game has now. Change a number, then send it.';
+    $('#send').disabled = !open || wrong.size > 0; $('#play').hidden = !g || open; $('#copy').disabled = !n || wrong.size > 0; $('#reset').disabled = !n && !g && !wrong.size; $('#copied').hidden = true;
+    for (const [s, b] of tabs) { const c = numbers([s]).filter(n => n.id in now).length; b.lastChild.textContent = many(numbers([s]).length) + (c ? `, ${c} changed` : '') }
+  }
+  // a box for one number. The box shows it in the unit people read, the game keeps its own.
+  function box(n, name) {
+    const shown = x => round(x * n.scale), i = el('input', { type: 'number', step: n.whole ? 1 : 'any', min: shown(n.min), value: shown(now[n.id] ?? n.game) }), back = el('button', { type: 'button', className: 'was' }), c = el('div', { className: 'num' }, el('span', {}, i, n.unit ? ' ' + n.unit : ''), back); i.setAttribute('aria-label', name); if (n.max) i.max = n.max;
+    const mark = () => { const d = n.id in now || wrong.has(n.id); c.classList.toggle('new', d); back.hidden = !d; back.textContent = 'was ' + shown(n.game); i.setAttribute('aria-invalid', wrong.has(n.id)) };
+    i.oninput = () => { const x = i.value === '' ? NaN : round(+i.value / n.scale); wrong.delete(n.id); if (!ok(n, x)) wrong.add(n.id); else if (x === n.game) delete now[n.id]; else now[n.id] = x; store(DRAFT, now); mark(); state() };
+    back.onclick = () => { i.value = shown(n.game); i.oninput(); i.focus() }; i.onwheel = () => i.blur(); mark(); return c;
+  }
+  const table = (q, rows) => { const multi = q.cols.length > 1 || q.cols[0]; return el('section', { className: 'group' }, el('h3', { textContent: q.name }), q.note ? el('p', { textContent: q.note }) : '', el('div', { className: 'scroll' }, el('table', {}, multi ? el('thead', {}, el('tr', {}, el('td'), ...q.cols.map(c => { const h = el('th', { textContent: c }); h.scope = 'col'; return h }))) : '', el('tbody', {}, ...rows.map(r => { const h = el('th', { textContent: r.name }); h.scope = 'row'; return el('tr', {}, h, ...r.cells.map((n, i) => el('td', {}, n ? box(n, [r.name, q.cols[i]].filter(Boolean).join(', ')) : ''))) }))))) };
+  let cur = cat[0];
+  function draw() {
+    const find = $('#find').value.trim().toLowerCase(), hit = s => s.toLowerCase().includes(find), out = [];
+    for (const s of find ? cat : [cur]) { const L = s.groups.map(q => [q, !find || hit(q.name) || hit(s.name) ? q.rows : q.rows.filter(r => hit(r.name))]).filter(([, r]) => r.length); if (L.length) out.push(el('h2', { textContent: s.name }), ...L.map(([q, r]) => table(q, r))) }
+    if (!out.length) out.push(el('p', { textContent: 'No number has that name.' })); $('.tables').replaceChildren(...out); for (const [s, b] of tabs) b.setAttribute('aria-pressed', !find && s === cur);
+  }
+  const tabs = cat.map(s => { const b = el('button', { type: 'button' }, s.name, el('small')); b.onclick = () => { cur = s; $('#find').value = ''; draw() }; $('.sections').append(b); return [s, b] });
+  $('#find').oninput = draw;
+  $('#send').onclick = () => { failed = !store(KEY, now); if (!failed) { inGame = { ...now }; localStorage.removeItem(DRAFT) } state() };
+  $('#reset').onclick = () => { now = {}; wrong.clear(); store(DRAFT, now); draw(); state() };
+  $('#copy').onclick = async () => { const q = $('#copied'), a = q.querySelector('textarea'); a.value = 'Put these numbers into the game for good: ' + JSON.stringify(now); q.hidden = false; a.select(); try { await navigator.clipboard.writeText(a.value) } catch {} };
+  draw(); state(); $('.load').hidden = true; $('.send').hidden = false;
+} catch (e) { $('.load').textContent = 'The numbers could not start. ' + e.message; throw e }
+</script>
+</body>
+</html>
