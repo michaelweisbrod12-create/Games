@@ -20,10 +20,9 @@ if(cityA>0&&curSec!==13){lay(CITY4,.88,.96,0,C0,1,[14,'20,16,44',.3]);if(!inside
 if(forA>0)lay(FOR2,.55,.84,0,930*T,1,[16,'34,36,74',.28]);
 if(curSec===1){lay(LAKEW,.45,.7,0,S0,0,[10,'74,60,124',.3])}}
 
-if(!inside&&ship.x-camX>-130&&ship.x-camX<VW+130)drawAirship('mid',ship.x-camX,ship.y-camY+Math.sin(t*.6)*2,1,0);
 // world, with the lake behind the rocks, reeds and posts of the castle shore
 if(!inside&&curSec===2&&camX<962*T){const w=WATERS[0];if(wOpen({...w,x1:961*T}))drawWaterTop({...w,x0:930*T,x1:961*T})}
-{const nw=curSec>2,c=curSec>16?wc5:curSec>13?wc4:curSec>9?wc3:nw?wc2:wc,ox=curSec>16?camX-OX5*T:curSec>13?camX-OX4*T:curSec>9?camX-OX3*T:nw?camX-OW*T:camX;if(nw)R(g,0,(GY+9)*T-camY,VW,VH,'#12131d');if(curSec===13){const q=clamp(AED-camX,0,VW),w=clamp((AE0+262)*T-camX,0,VW);R(g,0,(GY+10)*T-camY,q,VH,'#141830');R(g,q,(GY+10)*T-camY,w-q,VH,'#1d3a34')}if(camY<0){const h=VH+camY;if(h>0)g.drawImage(c,ox,0,VW,h,0,-camY,VW,h)}else{const h=nw?Math.min(VH,c.height-camY):VH;if(h>0)g.drawImage(c,ox,camY,VW,h,0,0,VW,h)}}drawPalFacade(VW);if(!inside)drawWaterSurf(VW,VH);
+{const nw=curSec>2,c=curSec>16?wc5:curSec>13?wc4:curSec>9?wc3:nw?wc2:wc,ox=curSec>16?camX-OX5*T:curSec>13?camX-OX4*T:curSec>9?camX-OX3*T:nw?camX-OW*T:camX;if(nw)R(g,0,(GY+9)*T-camY,VW,VH,'#12131d');if(curSec===13){const q=clamp(AED-camX,0,VW),w=clamp((AE0+262)*T-camX,0,VW);R(g,0,(GY+10)*T-camY,q,VH,'#141830');R(g,q,(GY+10)*T-camY,w-q,VH,'#1d3a34')}if(camY<0){const h=VH+camY;if(h>0)g.drawImage(c,ox,0,VW,h,0,-camY,VW,h)}else{const h=nw?Math.min(VH,c.height-camY):VH;if(h>0)g.drawImage(c,ox,camY,VW,h,0,0,VW,h)}}if(!inside)drawWaterSurf(VW,VH);
 const tx0=camX>>4,ty0=camY>>4;
 const ug=!inside&&!pl.wk&&!pl.ej&&pl.y>(GY+1)*T+4&&!isGorge(Math.floor(pl.x/T));covA+=((ug?0:1)-covA)*Math.min(1,1/60*5);
 const drawCov=()=>{if(covA<.02||curSec>2)return;const sy0=Math.max(0,camY-(GY+1)*T),dy=(GY+1)*T+sy0-camY,h=Math.min(COV.height-sy0,VH-dy);if(h>0){g.globalAlpha=covA;g.drawImage(COV,camX,sy0,VW,h,0,dy,VW,h);g.globalAlpha=1}};
@@ -44,7 +43,7 @@ for(const s2 of STN){if(!vis(s2.x,s2.y))continue;const o=s2.o;g.globalAlpha=o===
 for(const c of DEB){if(!vis(c.x,c.y))continue;g.globalAlpha=Math.min(1,c.l/2);g.save();g.translate(Math.round(c.x-camX),Math.round(c.y+(c.dz||0)-camY));g.rotate(c.r);g.drawImage(c.img,-c.ox,-c.oy);g.restore();g.globalAlpha=1}
 drawGnd();for(const c of SHL){if(!vis(c.x,c.y))continue;const a=c.l<1?c.l:1;g.globalAlpha=a;const len=c.t===3?3:2,cx=Math.round(c.x-camX),cy=Math.round(c.y+(c.dz||0)-camY),dx=Math.round(Math.cos(c.r)),dy=Math.round(Math.sin(c.r));
 const body=c.t===2?'#c02a2a':'#d8a84a',head=c.t===2?'#e0b050':'#ffe08a';for(let k=0;k<=len;k++)R(g,cx+dx*k,cy+dy*k,1,1,k===len?head:body);if(c.t===3)R(g,cx+dx,cy+dy-(dy?0:1),1,1,'#b88a30');g.globalAlpha=1}
-if(!inside){drawShips();drawHideoutFX();drawPalaceFX();drawAA();drawAirport();drawParked();cloudSea(VW,VH);if(curSec===HWS2&&camY<GY*T-DKB)drawMts(DKB+70);skyClouds(0,VW,VH);drawTrails();drawPlaneW();skyClouds(1,VW,VH);seaVeil(VW,VH)}
+if(!inside){drawShips();drawHideoutFX();drawAA();drawAirport();drawParked();cloudSea(VW,VH);drawPalFacade(VW);if(curSec===HWS2&&camY<GY*T-DKB)drawMts(DKB+70);skyClouds(0,VW,VH);drawTrails();drawPlaneW();skyClouds(1,VW,VH);seaVeil(VW,VH)}
 streetLayer(VW,VH,()=>{drawPick();drawStreet();drawFishLine();if(!inside)drawSwans();
 if(!inside)for(const c of CG)if(!c.hu&&vis(c.x,c.y,40))drawCop(c);
 if(!inside)for(const a of AIRC)if(vis(a.x,a.y,160))drawAirc(a)});
@@ -56,7 +55,6 @@ const amb=inside?'#c4c0dc':!pl.wk&&!pl.ej&&pl.y>(GY+1)*T?'#8c88b8':forAmb(ambNow
 g.globalCompositeOperation='multiply';R(g,0,0,VW,VH,amb);g.globalCompositeOperation='source-over';const WG=g;g=litOpen(litg,VW,VH);lightScene();groundScene();
 if(!inside){skyLights(VW,VH);if(onRd()){signalHeads();polWash()}garLights();zoneLights();for(const s of SHIPS){const y0=shipY(s);if(s.x-camX>VWz+40||s.x+300-camX<-40)continue;for(const l of s.a.L)glow(s.x+l.x-camX,y0+l.y-camY,l.r+2,'#5ab8ff',.5)}for(const l of SHIPL)if(vis(l.x,l.y))glow(l.x-camX,l.y-camY,l.r,'#8f7bff',.5);for(const q of FFL){if(!vis(q.x,q.y))continue;const f=Math.max(0,Math.sin(t*2.2+q.ph*3));if(f<.2)continue;glow(q.x+Math.sin(t*.7+q.ph)*8-camX,q.y+Math.sin(t*.9+q.ph*2)*5-camY,5,'#d8ff70',.55*f)}
 for(const w of WINL)if(vis(w.x,w.y))glow(w.x-camX,w.y-camY,18,w.c||'#ff9a3a',.42*LF);if(!inPal)for(const w of PWL)if(vis(w.x,w.y))glow(w.x-camX,w.y-camY,18,w.c||'#ff9a3a',.42*LF);
-if(ship.x-camX>-130&&ship.x-camX<VW+130)airshipLights('mid',ship.x-camX,ship.y-camY+Math.sin(t*.6)*2,1,.4);
 for(const q of COIN)if(vis(q.x,q.y))glow(q.x-camX,q.y+(q.dz||0)-camY-2,6,'#ffd040',.35);
 
 neonLights();districtLights();for(const c of CH)if(c.big&&vis(c.x,c.y))glow(c.x-camX,c.y-camY,14,'#ff6a20',.35);

@@ -10,97 +10,69 @@ COV.height=(MH-GY-1)*T;
 for(let y=GY+1;y<MH;y++)for(let x=0;x<OW;x++){if(isGorge(x)||O(x,y)===QUAY)continue;const X=x*T,Y=(y-GY-1)*T,base=y===MH-1?'#14151c':y===GY+1?'#23253b':y>GY+11?'#1f2032':'#2c2e49';R(c,X,Y,T,T,base);
 for(let i=0;i<5;i++)R(c,X+hsh(x,y,i+30)%14,Y+hsh(x,y,i+35)%14,2,2,i%2?shade(base,14):shade(base,-14));if(hsh(x,y,40)%11===0)R(c,X+4,Y+6,5,3,shade(base,-24))}}
 //@ ROYAL+1 1ghlh3v
-{const PX=x=>x*T,PY=y=>y*T;
-const FLR=[[26,29,215,249,'#777eae','#6a72a1'],[21,24,215,249,'#362858','#261c3e'],[16,19,219,245,'#2a3a5a','#1e2a44'],[11,14,223,241,'#2d214a','#1f1732']];
-for(const [r0,r1,a,b,wc1,wc2] of FLR){const X0=PX(a),X1=PX(b+1),Y0=PY(r0),Y1=PY(r1+1);R(m,X0,Y0,X1-X0,Y1-Y0,wc1);
-for(let xx=X0;xx<X1;xx+=6)for(let yy=Y0+4;yy<Y1-14;yy+=6)R(m,xx+((yy/6|0)%2?3:0),yy,1,1,shade(wc1,r0===26?-10:22));
-R(m,X0,Y1-14,X1-X0,14,'#2b2046');R(m,X0,Y1-14,X1-X0,1,'#7a5cff');R(m,X0,Y1-9,X1-X0,1,'#1b132b');
-for(let x=a+1;x<b;x+=4){const cx=PX(x)+8;R(m,cx-3,Y0,7,Y1-Y0-14,wc2);R(m,cx-3,Y0,1,Y1-Y0-14,shade(wc2,24));R(m,cx-4,Y0,9,3,'#7a5cff');R(m,cx-4,Y1-17,9,3,'#7a5cff')}
-for(let x=a+3;x<b-1;x+=4){const wx=PX(x)-4;if(r0===26){win(m,wx+4,Y0+8,30,hsh(x,r0)%3>0,1)}else if((x+r0)%8<4){R(m,wx+2,Y0+10,16,20,'#7a5cff');R(m,wx+3,Y0+11,14,18,['#3a2a4a','#25283c','#29403b'][hsh(x,r0)%3]);disc(m,wx+10,Y0+18,4,'#86e4fc');R(m,wx+6,Y0+22,8,7,['#362858','#2a3a6a','#1c1a3c'][hsh(x,r0,1)%3])}else{R(m,wx+6,Y0+6,8,30,r0===11?'#7a5cff':'#42306b');R(m,wx+6,Y0+6,8,2,'#38e8ff');for(let i=0;i<4;i++)R(m,wx+6+i*2,Y0+36,1,2,'#38e8ff');disc(m,wx+10,Y0+18,2,'#38e8ff')}}
-for(let x=a+4;x<b-2;x+=8){const cx=PX(x)+8,cy=Y0+10;R(m,cx,Y0,1,8,'#21222e');R(m,cx-8,cy,17,2,'#7a5cff');R(m,cx-6,cy+2,13,2,'#3a4275');for(let i=-8;i<=8;i+=4){R(m,cx+i,cy-3,1,3,'#d6f6fe');R(m,cx+i,cy-4,1,1,'#a2ebfd')}LAMPS.push({x:cx,y:cy-3,fy:Y1})}}
-// carpet through the grand hall, gates
-R(m,PX(214),GY*T,PX(37),3,'#42306b');R(m,PX(214),GY*T,PX(37),1,'#7a5cff');R(m,PX(214),GY*T+3,PX(37),1,'#251b3c');
-// slabs and walls
-for(let y=8;y<GY;y++)for(let x=212;x<=252;x++){if(O(x,y)!==PAL)continue;const X=PX(x),Y=PY(y),slab=O(x-1,y)===PAL||O(x+1,y)===PAL;
-if(slab&&!(O(x,y-1)===PAL||O(x,y+1)===PAL)){R(m,X,Y,T,T,'#646a92');R(m,X,Y,T,4,'#7e87be');R(m,X,Y,T,1,'#dcdeff');R(m,X,Y+4,T,1,'#7a5cff');for(let i=0;i<T;i+=4)R(m,X+i,Y+12,2,3,'#565b79');R(m,X,Y+15,T,1,'#51536f')}
-else{R(m,X,Y,T,T,'#797fa5');R(m,X,Y+7,T,1,'#606582');R(m,X+(y%2?4:11),Y,1,7,'#606582');R(m,X+(y%2?10:2),Y+8,1,8,'#606582');R(m,X,Y,1,T,'#868ebd');R(m,X+T-1,Y,1,T,'#5c5f80')}}
-for(const gx of [214,250]){const X=PX(gx),Y=PY(28);R(m,X-3,Y-2,T+6,3,'#7a5cff');for(let i=0;i<T;i+=3)R(m,X+i,Y-8,1,6,'#2e2f3f');R(m,X,Y-8,T,1,'#21222e');disc(m,X+8,PY(26)+8,5,'#7a5cff');disc(m,X+8,PY(26)+8,3,'#42306b');R(m,X+7,PY(26)+5,2,6,'#38e8ff');
-for(const lx of [X-14,X+T+10]){R(m,lx,GY*T-30,2,30,'#21222e');R(m,lx-2,GY*T-36,6,6,'#141014');R(m,lx-1,GY*T-35,4,4,'#68e4f7');LAMPS.push({x:lx+1,y:GY*T-33})}}
-// balustrades on the terraces
-const balu=(x0,x1,fy)=>{const Y=PY(fy);R(m,PX(x0),Y-11,PX(x1-x0+1),2,'#7e87be');for(let xx=PX(x0)+2;xx<PX(x1+1);xx+=5){R(m,xx,Y-9,2,9,'#777eae');R(m,xx,Y-6,2,1,'#646a92')}};
-balu(214,217,20);balu(247,250,20);balu(218,221,15);balu(243,246,15);
-// stakeout towers: turret shaft, lookout and cone roof
-for(const tx of [214,250]){const X=PX(tx),cx=X+8;R(m,X-6,PY(12),T+12,PY(8),'#646a92');for(let yy=PY(12);yy<PY(20);yy+=8)R(m,X-6,yy,T+12,1,'#67698e');for(let i=0;i<3;i++){R(m,X-4,PY(14)+i*40,4,8,'#1b1b24');R(m,X+T,PY(14)+i*40,4,8,'#1b1b24')}
-R(m,X-24,PY(12),T+48,4,'#343861');R(m,X-24,PY(12),T+48,1,'#44497a');for(let xx=X-24;xx<X+T+24;xx+=6)R(m,xx,PY(12)-12,2,12,'#232646');R(m,X-24,PY(12)-13,T+48,2,'#343861');
-for(let r=0;r<22;r++){const hw=Math.round(26-r*1.1);R(m,cx-hw,PY(12)-40-r,hw*2,1,r%3?'#2a3a6a':'#1e2a50')}R(m,cx-27,PY(12)-40,54,2,'#7a5cff');for(const px of [cx-22,cx+20])R(m,px,PY(12)-40,2,26,'#303243');
-R(m,cx,PY(12)-76,1,14,'#21222e');R(m,cx+1,PY(12)-76,9,6,'#1dd7f3');R(m,cx+1,PY(12)-73,9,3,'#d4147a');LAMPS.push({x:cx,y:PY(12)-22,fy:PY(12)})}
-// palace ladders (above the street)
-for(let y=9;y<GY;y++)for(let x=212;x<=252;x++)if(O(x,y)===LADDER){const X=PX(x),Y=PY(y);R(m,X+3,Y,2,T,'#323760');R(m,X+11,Y,2,T,'#323760');for(let i=0;i<4;i++)R(m,X+3,Y+2+i*4,10,1,'#454b7e')}
-// throne
-{const cx=PX(232)+8,by=PY(15);R(m,cx-30,by-3,60,3,'#42306b');R(m,cx-30,by-3,60,1,'#38e8ff');R(m,cx-14,by-36,28,33,'#141014');R(m,cx-13,by-35,26,32,'#7a5cff');R(m,cx-9,by-30,18,18,'#42306b');R(m,cx-11,by-14,22,5,'#bb196f');R(m,cx-13,by-35,26,2,'#b8a4ff');for(const o of [-12,-5,2,9])R(m,cx+o,by-40,3,5,'#38e8ff');disc(m,cx,by-24,3,'#38e8ff');R(m,cx-15,by-12,4,9,'#3a4275');R(m,cx+11,by-12,4,9,'#3a4275')}
-// roof: parapet merlons, cupola and the blimp dock
-{const Y=PY(10);for(let xx=PX(222);xx<PX(243);xx+=10){R(m,xx,Y-6,6,6,'#797fa5');R(m,xx,Y-6,6,1,'#868ebd')}
-const cx=PX(232)+8;R(m,cx-28,Y-20,56,20,'#7e87be');for(let xx=cx-24;xx<cx+24;xx+=8)R(m,xx,Y-18,3,18,'#6a72a1');for(let r=0;r<22;r++){const hw=Math.round(30*Math.sqrt(1-(r/22)**2));R(m,cx-hw,Y-21-r,hw*2,1,r%4?'#7a5cff':'#3a4275')}R(m,cx-1,Y-52,2,10,'#38e8ff');disc(m,cx,Y-54,2,'#38e8ff');
-for(let x=243;x<=247;x++){const X=PX(x);R(m,X,Y,T,5,'#343861');R(m,X,Y,T,1,'#44497a');R(m,X+(x%2)*8,Y+1,1,4,'#232647')}for(let xx=PX(243);xx<PX(248);xx+=8)R(m,xx,Y-10,2,10,'#303243');R(m,PX(243),Y-11,PX(5),2,'#484a63');
-const mx2=PX(247)+12;R(m,mx2,Y-70,3,70,'#303243');R(m,mx2-3,Y-72,9,3,'#7a5cff');disc(m,mx2+1,Y-60,3,'#7a5cff');LAMPS.push({x:mx2+1,y:Y-74,fy:Y});
-for(const [cx2,k] of [[PX(244)+2,'#393f6c'],[PX(244)+18,'#272a4f']]){R(m,cx2,Y-12,14,12,'#141014');R(m,cx2+1,Y-11,12,11,k);R(m,cx2+1,Y-11,12,1,'#4a5285');R(m,cx2+5,Y-8,4,4,'#7a5cff')}}}
+// the plaza under the Space Needle: glass hall, pools, trees, the monorail stop
+{const G=GY*T,X0=214*T,X1=251*T,P={w:'#d5dbf2',a:'#a8b0d6',b:'#7880aa',c:'#4d5480',d:'#2c3154',k:'#0d0f1c'},cy='#38e8ff';
+R(m,X0-16,G-3,X1-X0+32,3,P.b);R(m,X0-16,G-3,X1-X0+32,1,P.w);for(let x=X0-16;x<X1+16;x+=22)R(m,x,G-2,1,2,P.c);
+// monorail: beam on slim Y posts, a stop with a train, going on into the next house
+{const y=G-92,x0=241*T;for(const x of [x0+4,x0+94]){R(m,x,y+12,8,G-y-15,P.b);R(m,x,y+12,2,G-y-15,P.w);R(m,x+6,y+12,2,G-y-15,P.c);for(let i=0;i<14;i++){R(m,x-i,y+22-i,4,1,P.a);R(m,x+4+i,y+22-i,4,1,P.b)}}
+R(m,x0-34,y,12*T+24,10,P.b);R(m,x0-34,y,12*T+24,2,P.w);R(m,x0-34,y+9,12*T+24,2,P.k);for(let x=x0-30;x<252*T;x+=26)R(m,x,y+3,1,5,P.c);R(m,x0-30,y+7,12*T+18,1,cy);neonL(x0+60,y+8,100,10,cy,.35);
+for(let i=0;i<150;i++){const e=i<26?Math.round(24*Math.pow(1-i/26,1.6)):0;R(m,x0-24+i,y-30+e,1,30-e,i<26?'#e8ecfb':i%50<2?P.c:P.w)}R(m,x0-6,y-24,132,10,P.k);for(let i=0;i<7;i++){R(m,x0-2+i*18,y-23,15,8,i%3===1?'#ffd890':'#8ae8ff');R(m,x0-2+i*18,y-23,15,2,'#ffffff');WINL.push({x:x0+6+i*18,y:y-19,c:i%3===1?'#ffb050':'#38e8ff'})}R(m,x0-20,y-9,146,2,cy);R(m,x0-24,y-3,150,3,P.c);neonL(x0+50,y-8,90,14,cy,.3);
+R(m,x0-10,y-52,11*T+2,4,P.a);R(m,x0-10,y-52,11*T+2,1,'#ffffff');R(m,x0-10,y-48,11*T+2,1,cy);for(const x of [x0+20,x0+118])R(m,x,y-48,2,18,P.a);ptxt(m,'Monorail',x0+50,y-45,'#ffffff');for(let i=0;i<9;i++)R(m,x0+128+i*4,G-3-(i+1)*10,4,(i+1)*10,i%2?P.c:P.b),R(m,x0+128+i*4,G-3-(i+1)*10,4,1,P.w)}
+// glass hall at the foot
+{const x0=224*T+6,w=16*T+4,h=50;for(let i=0;i<w;i++){const u=Math.abs(i-w/2)/(w/2),top=Math.round(h*(1-.5*u*u*u));R(m,x0+i,G-3-top,1,top,i%22<2?P.w:'#1d3352');if(i%22>=2){for(let y=8;y<top;y+=12)R(m,x0+i,G-3-top+y,1,1,'#4a7aa8');if((i+3)%22<9)R(m,x0+i,G-3-(top*.55|0),1,(top*.55|0),'#2a5a80')}R(m,x0+i,G-3-top,1,2,'#ffffff')}for(let i=0;i<9;i++){R(m,x0+14+i*28,G-22,3,12,'#ffd890');WINL.push({x:x0+15+i*28,y:G-16,c:'#ffb050'})}neonL(x0+w/2,G-24,w*.55,36,'#38a8ff',.4)}
+// pools with thin fountains of light
+for(const [x0,w] of [[215*T,58],[219*T+6,58]]){R(m,x0,G-7,w,5,P.a);R(m,x0,G-7,w,1,'#ffffff');R(m,x0+2,G-6,w-4,3,'#1a6a90');for(let i=0;i<5;i++){const x=x0+7+i*11,q=9+hsh(i,x0,921)%9;R(m,x,G-7-q,1,q,'#8ae8ff');R(m,x-1,G-7-q,3,1,'#ffffff')}neonL(x0+w/2,G-12,w*.6,16,cy,.45)}
+// trees in white rings, with pink leaves of light
+for(const x of [216*T+4,222*T+8,239*T+4]){R(m,x-9,G-8,20,6,P.a);R(m,x-9,G-8,20,1,'#ffffff');for(let i=0;i<30;i++)R(m,x+Math.round(Math.sin(i*.2)*1.6),G-9-i,2,1,i%5?'#4a3a58':'#6a5678');for(let i=0;i<46;i++){const a=hsh(i,x,922)%628/100,q=(hsh(i,x,923)%100)/100*15,X=Math.round(x+Math.cos(a)*q*1.25),Y=Math.round(G-46+Math.sin(a)*q*.8);R(m,X-1,Y,4,3,['#a83a80','#d2609e','#7a2c68'][i%3]);if(i%4===0)R(m,X,Y,2,1,'#ffb8dc')}neonL(x,G-46,24,18,'#ff5ab0',.25)}
+// light posts
+for(const x of [218*T+10,247*T]){for(let i=0;i<54;i++)R(m,x+(i>40?Math.round((i-40)*(i-40)*.05):0),G-4-i,2,1,i%9?P.a:P.b);R(m,x+8,G-58,11,2,P.w);R(m,x+9,G-56,9,1,'#e8fbff');LAMPS.push({x:x+13,y:G-55})}}
 //@ PAL0 1ytehuy
 const PAL0=214,PAL1=250,PWL=[];
 //@ FAC 8qtvww
 const FAC=document.createElement('canvas');
 //@ FAC+1 1qjv0na
-FAC.width=(PAL1-PAL0+1)*T;
+FAC.width=320;
 //@ FAC+2 49p17u
-FAC.height=20*T;
+FAC.height=632;
 //@ FAC+3 1wzv09z
-{const f=FAC.getContext('2d'),FX0=PAL0*T,FY0=10*T;
-const box=(tx0,tx1,r0,r1,floors)=>{const X=tx0*T-FX0,Y=r0*T-FY0,W=(tx1-tx0+1)*T,H=(r1-r0+1)*T;
-R(f,X,Y,W,H,'#6d77ad');
-for(let yy=Y;yy<Y+H;yy+=6){R(f,X,yy,W,1,'#5f689b');const off=((yy-Y)/6|0)%2?0:9;for(let xx=X+off;xx<X+W;xx+=18)R(f,xx,yy,1,6,'#5f689b')}
-R(f,X,Y,W,3,'#7e87be');R(f,X,Y+3,W,1,'#7a5cff');R(f,X,Y+H-2,W,2,'#575c80');
-R(f,X,Y,4,H,'#5f6798');R(f,X+W-4,Y,4,H,'#5f6798');
-for(const [fr0,fr1] of floors){const fy0=(fr0-r0)*T+Y,fh=(fr1-fr0+1)*T;
-if(fr0>r0){R(f,X,fy0-T+4,W,6,'#7e87be');R(f,X,fy0-T+4,W,1,'#dcdeff');R(f,X,fy0-T+9,W,1,'#7a5cff');for(let i=X+2;i<X+W;i+=5)R(f,i,fy0-T+10,2,3,'#5d6490')}
-for(let tx=tx0+1;tx<tx1;tx+=3){const px=(tx-tx0)*T+X;
-R(f,px-3,fy0+2,4,fh-4,'#7983bb');R(f,px-3,fy0+2,1,fh-4,'#caf3fe');R(f,px-4,fy0+2,6,2,'#7a5cff');R(f,px-4,fy0+fh-4,6,2,'#575c80')}
-for(let tx=tx0+2;tx<tx1-1;tx+=3){const wx=(tx-tx0)*T+X+2,ground=fr1===29;
-if(ground&&(tx>=228&&tx<=235))continue;if(ground&&(tx<=216||tx>=248))continue;
-const wy=fy0+(fh-44)/2+6|0,ww=22,wh=32;
-R(f,wx-2,wy-2,ww+4,wh+4,'#7a5cff');R(f,wx,wy,ww,wh,'#9c74fb');R(f,wx,wy,ww,4,'#a2ebfd');
-R(f,wx+(ww>>1)-1,wy,2,wh,'#323760');R(f,wx,wy+(wh>>1),ww,2,'#323760');
-R(f,wx+2,wy-4,ww-4,2,'#7a5cff');R(f,wx+5,wy-6,ww-10,2,'#7a5cff');
-R(f,wx-3,wy+wh+2,ww+6,3,'#7e87be');R(f,wx-3,wy+wh+4,ww+6,1,'#575c80');
-R(f,wx+2,wy+2,3,wh-6,'#c2f1fd');
-PWL.push({x:FX0+wx+ww/2,y:FY0+wy+wh/2})}}};
-box(PAL0,PAL1,21,29,[[21,24],[26,29]]);box(218,246,16,19,[[16,19]]);box(222,242,11,14,[[11,14]]);
-// stone string courses over the floor slabs, so no ladder holes or rooms show through the front
-for(const [a,b2,row] of [[218,246,20],[222,242,15]]){const X=a*T-FX0,Y=row*T-FY0,W=(b2-a+1)*T;R(f,X,Y,W,T,'#6d77ad');for(let xx=X+4;xx<X+W;xx+=18)R(f,xx,Y+5,1,6,'#5f689b');R(f,X,Y,W,2,'#7e87be');R(f,X,Y+2,W,1,'#7a5cff');R(f,X,Y+T-4,W,4,'#5f6798');R(f,X,Y+T-4,W,1,'#7e87be');for(let xx=X+2;xx<X+W;xx+=6)R(f,xx,Y+T-3,3,2,'#575c80');R(f,X,Y,3,T,'#5f6798');R(f,X+W-3,Y,3,T,'#5f6798')}
-// grand central door
-{const dx=230*T-FX0,dw=5*T,dy=26*T-FY0,dh=4*T;R(f,dx-4,dy-6,dw+8,dh+6,'#7a5cff');R(f,dx-2,dy-4,dw+4,dh+4,'#7e87be');
-R(f,dx,dy,dw,dh,'#2a1f44');R(f,dx+2,dy+2,dw/2-3,dh-2,'#3d2d64');R(f,dx+dw/2+1,dy+2,dw/2-3,dh-2,'#3d2d64');
-for(let i=0;i<4;i++){R(f,dx+6,dy+8+i*14,dw/2-12,8,'#483575');R(f,dx+dw/2+6,dy+8+i*14,dw/2-12,8,'#483575')}
-R(f,dx+dw/2-1,dy,2,dh,'#191229');disc(f,dx+dw/2-6,dy+dh/2+4,2,'#68e4f7');disc(f,dx+dw/2+5,dy+dh/2+4,2,'#68e4f7');
-R(f,dx+10,dy-14,dw-20,8,'#7a5cff');R(f,dx+14,dy-12,dw-28,4,'#68e4f7');
-R(f,dx-12,dy-30,dw+24,10,'#7e87be');R(f,dx-12,dy-30,dw+24,2,'#dcdeff');R(f,dx-12,dy-21,dw+24,1,'#7a5cff');
-for(let i=0;i<5;i++)R(f,dx-12+i*((dw+20)/4),dy-34,4,4,'#7e87be');
-R(f,dx-10,dh+dy-3,dw+20,3,'#42306b')}
-// side gates (iron grilles)
-for(const gx of [PAL0,PAL1-1]){const X=gx*T-FX0,Y=28*T-FY0,W=2*T,H=2*T;R(f,X,Y-4,W,H+4,'#1b1b24');R(f,X+2,Y-2,W-4,H+2,'#24273c');
-for(let i=X+3;i<X+W-2;i+=4)R(f,i,Y-2,1,H+2,'#7a5cff');R(f,X+2,Y+8,W-4,1,'#7a5cff');R(f,X+2,Y+18,W-4,1,'#7a5cff')}
-// balcony over the door
-{const bx=227*T-FX0,by=25*T-FY0;R(f,bx,by,11*T,4,'#7e87be');R(f,bx,by+4,11*T,2,'#575c80');for(let i=bx+2;i<bx+11*T;i+=5){R(f,i,by-10,2,10,'#7e87be')}R(f,bx,by-12,11*T,2,'#7a5cff')}
-// banners on the facade
-for(const X0 of [218*T,245*T]){const X=X0-FX0,Y=21*T-FY0+4;R(f,X-1,Y-1,12,2,'#323760');R(f,X,Y,10,40,'#42306b');R(f,X+8,Y,2,40,'#322451');R(f,X,Y,10,2,'#7a5cff');R(f,X+3,Y+12,4,10,'#7a5cff');R(f,X+4,Y+14,2,6,'#68e4f7');R(f,X,Y+40,4,4,'#42306b');R(f,X+6,Y+40,4,4,'#42306b');R(f,X+1,Y+43,2,1,'#7a5cff');R(f,X+7,Y+43,2,1,'#7a5cff')}
-}
+// the Space Needle. x = 160 is the middle, the street is at the lower edge, h(y) counts up from there. Its deck lies at 432
+{const f=FAC.getContext('2d'),C=160,P={w:'#eef1ff',a:'#c3cae8',b:'#8f97c2',c:'#5f6794',d:'#363c64',k:'#0e101e'},cy='#38e8ff',at=(h,x0,x1,col,t0=1)=>R(f,Math.round(C+x0),FAC.height-h-t0,Math.round(x1-x0),t0,col),hw=h=>h<270?12+44*Math.pow((270-h)/270,1.75):12+34*Math.pow((h-270)/145,2);
+// shaft with the lift rail and the ladder
+for(let h=0;h<416;h++){at(h,-10,10,h%18<1?P.k:'#232849');at(h,-10,-8,P.c);at(h,8,10,P.k);at(h,-6,-4,'#3d6a94');if(h%6<1)at(h,-4,6,'#7c88b8');at(h,-5,-4,'#8ac8e8');at(h,5,6,'#5a78a0')}
+// the middle leg behind, then the two outer pairs, each of two beams tied together
+for(let h=0;h<414;h++){const w=hw(h);for(const k of [-1,1]){const x=k*w,i=k*Math.max(9,w*.52);at(h,x-3,x+4,k<0?P.a:P.b);at(h,x-3,x-1,k<0?P.w:P.a);at(h,x+2,x+4,P.c);if(w>20){at(h,i-2,i+2,P.c);at(h,i-2,i-1,P.b)}
+if(h%27<3){const l=Math.min(x,k*10),q=Math.max(x,k*10);at(h,l,q,h%27===2?P.w:P.b)}else if(w>17&&h<250){const u=(h%27)/27,l=k*(10+(w-10)*((h/27|0)%2?u:1-u));at(h,l-1,l+1,P.d)}}}
+for(let h=40;h<400;h+=54)for(const k of [-1,1])at(h,k*hw(h)-1,k*hw(h)+1,cy,8);
+// low ring with rooms
+for(let h=66;h<92;h++){const u=(h-66)/26,w=h<74?30+34*(h-66)/8:h<86?64:64-(h-86)*5;at(h,-w,w,h<74?(h%2?P.c:P.b):h<86?P.k:P.a);if(h<74)at(h,-w,-w*.4,P.b)}for(let i=-60;i<58;i+=9)at(75,i,i+7,(i+60)%4?'#ffd890':'#8ae8ff',10);at(86,-66,66,P.w,2);at(73,-66,66,cy);
+// foot plates
+for(const k of [-1,1]){at(0,k*56-12,k*56+12,P.c,8);at(8,k*56-12,k*56+12,P.w)}
+// dish: ribs under the deck, the bright rim, the walkway
+for(let h=392;h<418;h++){const w=22+84*Math.pow((h-392)/26,.8);at(h,-w,w,P.d);for(let i=-9;i<=9;i++){const x=i/9*w;at(h,x-1,x+1,i<-2?P.a:i<4?P.b:P.c)}}
+for(let h=416;h<432;h++){const w=h<421?108+(h-416)*2.4:h<428?120:119;at(h,-w,w,h<420?P.c:h<427?P.b:P.a);at(h,-w,-w*.35,h<420?P.b:h<427?P.a:P.w)}at(422,-119,119,P.k,3);at(423,-117,117,'#c8fbff');at(431,-120,120,'#ffffff');for(let i=-114;i<114;i+=12)at(427,i,i+5,P.c,2);
+at(416,-4,8,'#232849',16);for(let h=416;h<432;h+=4)at(h,-6,8,'#7c88b8');
+// room on the deck with a ring of windows, open walk around it
+at(432,-66,66,P.k,42);for(let i=-64;i<62;i+=16){at(438,i,i+14,'#1f4468',30);at(438,i,i+14,'#ffcf8a',9);at(447,i,i+14,'#8a6a68',2);at(464,i+1,i+5,'#5a9ac8',3);at(436,i-1,i+15,P.b)}at(432,-8,8,P.d,34);at(432,-6,6,'#8ae8ff',30);at(432,-1,1,P.k,30);
+for(let i=-116;i<=116;i+=8){at(432,i,i+1,P.b,17)}at(448,-118,119,P.w,2);at(440,-118,119,P.b);
+for(const k of [-1,1])for(let h=432;h<476;h++){const x=k*(104-(h-432)*.35);at(h,x-1,x+2,h%9?P.b:P.w)}
+// roof: flat rim, light ring, stepped crown
+for(let h=474;h<486;h++){const w=h<478?96+(h-474)*2:104-(h-478)*2.5;at(h,-w,w,h<476?P.c:P.a);at(h,-w,-w*.3,h<476?P.b:P.w)}at(476,-102,102,cy);
+for(let h=486;h<506;h++){const w=82*Math.pow(1-(h-486)/20,1.4)+14;at(h,-w,w,(h-486)%5===4?P.c:P.b);at(h,-w,-w*.25,(h-486)%5===4?P.b:P.a)}
+at(506,-14,14,P.a,9);at(508,-12,12,'#8ae8ff',3);at(515,-16,16,P.w,2);
+// mast with rings
+for(let h=517;h<628;h++){const w=h<545?5-(h-517)*.09:h<590?2:1;at(h,-w,w,P.b);at(h,-w,-w+1,P.w)}for(const [h,w] of [[528,9],[545,7],[560,6],[575,5],[590,4]]){at(h,-w,w,P.w,2);at(h-1,-w,w,cy)}at(628,-1,1,'#ff5a6a',3);
+const wy=h=>GY*T-h,X=232*T+8;for(let i=-100;i<=100;i+=40){neonL(X+i,wy(423),32,14,cy,.5);neonL(X+i,wy(476),30,11,cy,.4)}neonL(X,wy(450),80,24,'#ffb050',.4);neonL(X,wy(80),76,16,'#ffb050',.35);for(let h=60;h<400;h+=54)for(const k of [-1,1])neonL(X+k*hw(h),wy(h-14),11,16,cy,.4);for(const h of [528,560,590])neonL(X,wy(h),14,8,cy,.5);BLK.push({x:X,y:wy(630)})}
 //@ palIn 1s6gtwa
-function palIn(x,y){const tx=x/T,ty=y/T;return (tx>=PAL0&&tx<PAL1+1&&ty>=20&&ty<30)||(tx>=218&&tx<247&&ty>=15&&ty<20)||(tx>=222&&tx<243&&ty>=10&&ty<15)}
+// nobody can go inside any more: the Needle is climbed from outside
+function palIn(x,y){return false}
 //@ palIn+1 1ohwt0u
-for(let i=0;i<PWL.length;i++)PWL[i].c=['#38a8ff','#8f5cff','#ff4fb4'][i%3];
+for(let i=0;i<PWL.length;i++)PWL[i].c='#38a8ff';
 //@ palIn+2 1xw3uv2
-for(const [tx,ty,rx,c] of [[232,20.5,300,'#8f5cff'],[232,15.4,230,'#ff3fb4'],[232,10.2,170,'#38e8ff']])NL.push({x:tx*T+8,y:ty*T,rx,ry:16,c,a:.45,pal:1});
+
 //@ drawPalFacade pv3j7s
-function drawPalFacade(VW){if(inPal||inside)return;const X=PAL0*T-camX,Y=10*T-camY;if(X>VW+20||X+FAC.width<-20)return;g.drawImage(FAC,Math.round(X),Math.round(Y))}
+function drawPalFacade(VW){if(inside)return;const X=232*T+8-160-camX,Y=GY*T-FAC.height-camY;if(X>VW+20||X+FAC.width<-20)return;g.drawImage(FAC,Math.round(X),Math.round(Y));drawPalaceFX()}
 //@ drawPalFacade+1 107693d
 for(const l of LAMPS)if(palIn(l.x,(l.fy||l.y)-4))l.pal=1;
 //@ drawPalaceFX 180hn1w
-function drawPalaceFX(){if(!vis2(RSHX+250,RSHY+66,270))return;ln(RSHX+255-camX,RSHY+128-camY,247*T+13-camX,10*T-72-camY,'#5a5b7e');ln(RSHX+185-camX,RSHY+128-camY,221*T-camX,15*T-camY,'#3c3d56');drawAirship('big',RSHX+250-camX,RSHY+74-camY,-1,0)}
+// the lift of the Needle on its way up and down
+function drawPalaceFX(){const X=Math.round(232*T+8-camX),u=(t*.035)%2,k=smooth01(clamp((u<1?u:2-u)*1.25-.12,0,1)),Y=Math.round(GY*T-46-k*338-camY);R(g,X-9,Y,18,24,'#0e101e');R(g,X-8,Y+1,16,22,'#ffd890');R(g,X-8,Y+1,16,3,'#ffffff');R(g,X-1,Y+4,1,19,'#0e101e');R(g,X-8,Y+17,16,6,'#c08a50');R(g,X-10,Y+23,20,2,'#eef1ff')}
