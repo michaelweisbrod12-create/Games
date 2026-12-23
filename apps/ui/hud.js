@@ -13,7 +13,7 @@ for(const p of TX){g.globalAlpha=Math.min(1,p.l*2);txt(p.s,Math.round((p.x-camX)
 if(pl.hurt>0){g.globalAlpha=pl.hurt*.45;R(g,0,0,VW,VH,'#8a0616');g.globalAlpha=1}
 if(msgT>0){g.globalAlpha=Math.min(1,msgT);g.font='8px "Press Start 2P", monospace';const w3=g.measureText(msg).width+16|0;panel((VW-w3)/2|0,90,w3,18);txt(msg,VW/2|0,95,'#8ff0ff','center');g.globalAlpha=1}
 if(prompt){const w2=g.measureText(prompt).width+16|0;const rd=pl.car||pl.plane,pc=rd?Math.min(VW/2,VW-236-w2/2)|0:VW/2|0,py=VH-(rd?58:50);panel(pc-(w2>>1),py,w2,16);txt(prompt,pc,py+4,'#e6ecff','center')}
-drawDev(VW,VH);if(toast>0&&!paused){g.globalAlpha=Math.min(1,toast);panel(VW/2-110,48,220,30);txt('GENEVA',VW/2,53,'#8ff0ff','center');txt('Esc: menu and controls',VW/2,65,'#e6ecff','center');g.globalAlpha=1}
+drawDev(VW,VH);if(toast>0&&!paused){g.globalAlpha=Math.min(1,toast);panel(VW/2-110,48,220,30);txt('SEATTLE',VW/2,53,'#8ff0ff','center');txt('Esc: menu and controls',VW/2,65,'#e6ecff','center');g.globalAlpha=1}
 if(pl.detained){const w=120,x0=VW/2-60,y0=40;R(g,x0-2,y0-2,w+4,10,'#141014');R(g,x0,y0,Math.round(w*clamp(pl.arrest,0,1)),6,'#0cc7e4');R(g,x0,y0,Math.round(w*clamp(pl.arrest,0,1)),1,'#83e4fc');txt('MASH  A / D',VW/2,y0+12,(t*6|0)%2?'#ffffff':'#8ff0ff','center')}
 drawHeatHUD(VW);
 for(let i=0;i<HB.length;i++){const hx2=6+i*24,hy2=VH-26;panel(hx2,hy2,22,22);if(i===sel){R(g,hx2,hy2,22,2,'#38e8ff');R(g,hx2,hy2+20,22,2,'#38e8ff');R(g,hx2,hy2,2,22,'#38e8ff');R(g,hx2+20,hy2,2,22,'#38e8ff')}

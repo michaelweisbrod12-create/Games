@@ -36,7 +36,7 @@ const MENUS = {
   'Car dealer': desk('deal'), Workshop: desk('tune'), 'Construction office': desk('build'), 'Gas station': desk('gas'), 'Body shop': desk('pro'), 'Towing company': desk('tow'),
   Hospital: desk('hosp'), Insurance: desk('ins'), 'Aero shop': desk('air'), 'Airport check-in': () => openDesk({}),
   'Fish on the line': () => { FS = { st: 'fight', f: CREEL[0], zp: 30, zh: 34, fp: 44, pr: .55, inZ: true } },
-  'Opening: GENEVA title': () => { cine = 'title'; cineT = 0 },
+  'Opening: SEATTLE title': () => { cine = 'title'; cineT = 0 },
   'Opening: knocked out': () => { cine = 'cut'; cineT = 0; CUT = null },
 };
 // The fight behind the title is only a stand-in made of the airship and planes of the demo. The real one belongs to Landscape, Planes and Characters.
