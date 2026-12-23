@@ -10,6 +10,7 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | What a punch, kick or stab does to the other | `hits.js` | 7 |
 | Fighting back, fear, wrestling for the gun (not in the mini game) | `fights.js` | 2 |
 | Knocked out, blood, thrown out of the car | `falls.js` | 5 |
+| Shot down: 12 falls, one per area hit (head, chest, stomach, legs) and direction (front, behind, above) | `shot.js` | 6 |
 | Swimming | `swim.js` | 1 |
 | Getting into and out of cars, doors of buildings (not in the mini game) | `cardoors.js` | 7 |
 | The list of moves on the page, the stage, the dummy | `world.js` | 6 |
@@ -17,6 +18,10 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 **A pose** (poses.js, `POSE`) is a row of 11 numbers: how far the hip drops, lean of the body, tilt of the head, front leg (thigh, knee), back leg (thigh, knee), front arm (shoulder, elbow), back arm (shoulder, elbow). Angles are in radians, forwards is positive. `poseFor` picks the pose and how fast the body moves into it (the second number, higher is faster).
 
 **A strike** (melee.js, `ATK`): `d` seconds, `h` the moment it lands as a share of that, `r` reach. The poses of a strike are in `atkPose`.
+
+**A fall** (shot.js, `SHOT`): poses with the second they are reached. `shotOf` picks it from `o.hb = {h, vx, vy, t}`: height of the hit above the feet, flight of the shot, time. The code that lands a shot has to set it: `hitCop` (Guns) and the player's hits in `update` (Movement). Without it the fall goes by where the player stands and is always a chest hit for guns.
+
+**Limping** (poses.js `poseFor`, rig.js `limpArm`): the free hand holds the near leg, the far hand if the near one has a gun or knife.
 
 **A new move on the page**: add a line to `MOVES` in world.js. "One step" on the page shows a move picture by picture.
 
