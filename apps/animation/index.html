@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation · Geneva</title>
+<link rel="stylesheet" href="../lib/app.css">
+</head>
+<body>
+<div class="wrap">
+<header><h1>Animation</h1><a href="../../">Back to all apps</a></header>
+<div class="stage"><iframe title="Animation test area" allow="fullscreen; gamepad; keyboard-lock"></iframe><div class="load" role="status">Starting the game</div></div>
+<div class="bar"><label>Speed <input type="range" id="speed" min="0" max="1.5" step="0.05" value="1"></label><output id="rate" for="speed">100%</output><label>Zoom <input type="range" id="zoom" min="0.7" max="0.98" step="0.01" value="0.72"></label></div>
+<div class="list"></div>
+</div>
+<script type="module">
+import { player, $ } from '../lib/app.js';
+player({
+  items: lab => lab.acts().map(name => ({ name })),
+  pick: (lab, q) => { lab.act(q.name); lab.speed(+$('#speed').value); lab.zoom(1.02 - $('#zoom').value) },
+  ready: lab => { $('#speed').oninput = e => { lab.speed(+e.target.value); $('#rate').textContent = Math.round(e.target.value * 100) + '%' }; $('#zoom').oninput = e => lab.zoom(1.02 - e.target.value) },
+});
+</script>
+</body>
+</html>

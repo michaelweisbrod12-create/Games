@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planes · Geneva</title>
+<link rel="stylesheet" href="../lib/app.css">
+</head>
+<body>
+<div class="wrap">
+<header><h1>Planes</h1><a href="../../">Back to all apps</a></header>
+<div class="stage"><iframe title="Planes test area" allow="fullscreen; gamepad; keyboard-lock"></iframe><div class="load" role="status">Starting the game</div></div>
+<p>A and D are the gas on the ground, W lifts off. In the air WASD turns the nose, Shift boosts, click fires. Fuel never runs out here.</p>
+<div class="list"></div>
+</div>
+<script type="module">
+import { player } from '../lib/app.js';
+player({ items: lab => lab.planes().map(q => ({ ...q, pic: lab.pic('plane', q.id) })), pick: (lab, q) => lab.plane(q.id) });
+</script>
+</body>
+</html>
