@@ -7,7 +7,7 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | The weapons: damage, rounds, speed, prices, attachments | `weapons.js` | 6 |
 | How the guns look, and lasers | `art.js` | 7 |
 | Aim, spread, muzzle flash, tracers, reloading | `shoot.js` | 3 |
-| Pulling the trigger: firing, spread, kick, flash, shell, reloading, tonics and repair kits | `fire.js` | 4 |
+| Pulling the trigger: firing, spread, kick, flash, shell, reloading. Using food, tonics and kits is `use.js` in Consumables | `fire.js` | 4 |
 | Damage zones, ricochets, sparks, what stops a bullet | `hits.js` | 6 |
 | Dropped guns and pieces | `debris.js` | 1 |
 | Aiming light: what you see over the barrel | `sights.js` | 8 |

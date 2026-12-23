@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consumables · Geneva</title>
+<link rel="stylesheet" href="../lib/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+</head>
+<body>
+<div class="wrap">
+<header><h1>Consumables</h1><a href="../../">Back to all apps</a></header>
+<div class="stage"><canvas id="c" tabindex="0" aria-label="Consumables mini game"></canvas><div class="load" role="status">Starting the game</div></div>
+<div class="bar"><button class="plain" type="button" id="hit">Lose 50 health</button><button class="plain" type="button" id="limp">Hurt a leg</button><button class="plain" type="button" id="empty">Empty the tanks, damage both</button><label>Stand at the <select id="near"><option value="car">car</option><option value="air">plane</option></select></label><label>Car <select id="car"></select></label><label>Plane <select id="plane"></select></label></div>
+<p>Pick something below, then click in the picture to use it. A and D walk, R reloads. A used up item fills up again by itself here. The numbers are changed in the <a href="../balance/">Balance app</a>, under Consumables.</p>
+<dl class="facts" id="facts"></dl>
+<div class="cast"></div>
+</div>
+<script type="module">
+import { boot, $, el } from '../base/boot.js';
+try {
+  await boot(); await document.fonts.load('8px "Press Start 2P"').catch(() => {});
+  const back = () => $('#c').focus({ preventScroll: true }), gold = q => q ? `${q[2]} gold${q[1] > 1 ? ` for ${q[1]}` : ''}` : '';
+  const heals = w => w.isAmmo ? 'For the ' + WEAP[gunFor(Object.keys(WEAP).find(k => WEAP[k] === w))].name : w.gcan ? 'Fuel for a car or plane' : w.repair ? 'Repairs a car or plane' : (w.heal >= MAXHP ? 'Full health' : `+${w.heal} health`) + (w.cure ? ', cures a limp' : '');
+  const recipe = id => RCP.find(r => r.o === id), needs = r => r.need.map(([id, n]) => `${n} ${id === 'F' ? 'fish' : WEAP[id].name}`).join(' and ');
+  const facts = id => { const w = WEAP[id], b = best(id), r = recipe(id), L = [['Effect', heals(w)], ['In one slot', MAXS(id)], ['Cheapest', b ? `${gold(b)}, ${b[0]}` : 'Not sold']]; if (b && w.heal && !w.gcan) L.push(['Health per gold', (Math.min(w.heal, MAXHP) * b[1] / b[2]).toFixed(1)]); if (r) L.push(['Cooked from', needs(r)]);
+    $('#facts').replaceChildren(...L.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v })))) };
+  const cards = [], press = b => { for (const c of cards) c.setAttribute('aria-pressed', c === b) };
+  const card = (id, small, go) => { const b = el('button', { type: 'button' }, el('img', { src: icon(id), alt: '' }), el('span', {}, el('strong', { textContent: WEAP[id].name }), ...small.map((s, i) => el('small', { className: i ? '' : 'in', textContent: s })))); b.setAttribute('aria-pressed', false); b.onclick = () => { press(b); go(); facts(id); back(); if ($('.load').hidden) $('.stage').scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }; cards.push(b); return b };
+  const part = (name, note, L) => $('.cast').append(el('h2', { textContent: name }), note ? el('p', { textContent: note }) : '', el('div', { className: 'people goods' }, ...L));
+  const NOTE = { 'Fuel and repair': 'Fuel at the pump, tank sizes and fuel use belong to the Cars and Planes apps.', Ammo: 'How hard each round hits belongs to the Guns app.' };
+  for (const k of KINDS) part(k, NOTE[k], goods().filter(id => kindOf(id) === k).map(id => card(id, [heals(WEAP[id]), [...new Set(shops(id).map(q => q[0]))].join(', ') || (recipe(id) ? 'Only from your kitchen' : 'Not sold')], () => hold(id))));
+  part('Cooking', 'At the stove in your flat. A click takes the ingredients and cooks one.', RCP.map(r => card(r.o, [heals(WEAP[r.o]), needs(r)], () => makeDish(r))));
+  for (const [s, app, set] of [['#car', 'cars', setCar], ['#plane', 'planes', setPlane]]) { const q = $(s); q.append(...POOL[app][app].map(o => new Option(o.name, o.id))); q.onchange = () => { set(q.value); back() }; set(q.value) }
+  $('#near').onchange = e => { standAt(e.target.value); back() }; $('#hit').onclick = () => { hurt(50); back() }; $('#limp').onclick = () => { pl.limp = 30; back() }; $('#empty').onclick = () => { emptyOut(); back() };
+  cards[0].click(); run(); $('.load').hidden = true;
+} catch (e) { $('.load').textContent = 'The game could not start. ' + e.message; throw e }
+</script>
+</body>
+</html>

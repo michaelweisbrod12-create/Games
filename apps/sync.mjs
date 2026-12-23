@@ -23,15 +23,25 @@ const rewrite = (url, f) => { const src = fs.readFileSync(url, 'utf8'), i = src.
 const load = app => mini(app).flatMap(f => pieces(fs.readFileSync(f, 'utf8')));
 const [cmd, only, ...more] = process.argv.slice(2), M = read(), cur = new Map(M.list.map(p => [p.name, p]));
 // A long piece can be cut up. "parts" in an app.json names a stretch of it, "piece:part", by the text right before and right after it.
+// <n> in that text stands for any number, so a changed number does not hide the place.
 // The app holds that stretch in a file of its own, and the piece itself holds only a mark in its place.
+const seek = (s, find, from) => { const re = new RegExp(find.split('<n>').map(q => q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('-?[\\d.]+'), 'g'); re.lastIndex = from; const m = re.exec(s); return m ? [m.index, m.index + m[0].length] : [-1, -1] };
 for (const app of MINI) for (const [name, { after, before }] of Object.entries(JSON.parse(fs.readFileSync(new URL(`apps/${app}/app.json`, ROOT), 'utf8')).parts || {})) {
-  const host = cur.get(name.split(':')[0]), raw = host.raw ??= host.text, a = raw.indexOf(after), b = raw.indexOf(before, a + after.length);
+  const host = cur.get(name.split(':')[0]), raw = host.raw ??= host.text, [a, from] = seek(raw, after, 0), b = a < 0 ? -1 : seek(raw, before, from)[0];
   if (a < 0 || b < 0) { console.error(`${app}: cannot find where ${name} begins or ends in the demo, see "parts" in its app.json`); process.exit(1) }
-  const text = raw.slice(a + after.length, b).trim(); (host.parts ??= []).push(name); cur.set(name, { name, host, text }); host.text = host.text.replace(text, () => `/*@ ${name} */`);
+  const text = raw.slice(from, b).trim(), start = raw.indexOf(text, from); (host.cuts ??= []).push({ name, start, end: start + text.length });
 }
+// a stretch can hold another one, of another app: then it too has a mark in its place
+for (const host of [...cur.values()].filter(p => p.cuts)) {
+  const L = host.cuts.sort((a, b) => a.start - b.start || b.end - a.end), cut = (from, to, inner) => { let out = '', i = from; for (const q of inner) if (q.start >= i) { out += host.raw.slice(i, q.start) + `/*@ ${q.name} */`; i = q.end } return out + host.raw.slice(i, to) };
+  for (const [i, q] of L.entries()) if (L.slice(0, i).some(o => q.start < o.end && q.end > o.end)) { console.error(`${q.name} overlaps another stretch, see "parts" in the app.json files`); process.exit(1) }
+  host.parts = L.map(q => q.name); host.text = cut(0, host.raw.length, L);
+  for (const q of L) cur.set(q.name, { name: q.name, host, text: cut(q.start, q.end, L.filter(o => o !== q && o.start >= q.start && o.end <= q.end)) });
+}
+const whole = m => m.raw ?? m.text; // copies in a borrowed file have no marks
 if (only && !MINI.includes(only)) { console.error('No app called ' + only); process.exit(1) }
 if (cmd === 'pull') {
-  for (const f of [KIT, ...MINI.filter(a => !only || a === only).flatMap(borrowed)]) rewrite(f, p => { const m = cur.get(p.name); if (!m) { console.warn(`${f.pathname.split('/apps/')[1]}: the game no longer has ${p.name}`); return p } return { base: hash(m.text), text: m.text } });
+  for (const f of [KIT, ...MINI.filter(a => !only || a === only).flatMap(borrowed)]) rewrite(f, p => { const m = cur.get(p.name); if (!m) { console.warn(`${f.pathname.split('/apps/')[1]}: the game no longer has ${p.name}`); return p } return { base: hash(whole(m)), text: whole(m) } });
   for (const app of MINI) if (!only || app === only) { let n = 0; for (const f of mini(app)) rewrite(f, p => { if (p.changed) { if (stale(p)) console.warn(`${app}: ${p.name} is edited here and also changed in the demo, merge it by hand`); return p } if (!cur.has(p.name)) { console.warn(`${app}: the game no longer has ${p.name}`); return p } const text = cur.get(p.name).text; if (text !== p.text) n++; return { base: hash(text), text } }); console.log(`${app}: ${n} pieces refreshed`) }
 }
 else if (cmd === 'push' && only) {
@@ -54,6 +64,6 @@ else if (cmd === 'borrow' && only && more.length) {
   const src = fs.readFileSync(f, 'utf8'), have = new Set([...borrowed(only).flatMap(f => pieces(fs.readFileSync(f, 'utf8'))), ...load(only)].map(p => p.name)), order = M.list.map(p => p.name);
   for (const n of more) if (!cur.has(n)) { console.error('The game has no piece called ' + n); process.exit(1) }
   const all = [...pieces(src).map(p => p.name), ...more.filter(n => !have.has(n))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
-  fs.writeFileSync(f, src.slice(0, src.search(/^\/\/@ /m)) + all.map(n => `//@ ${n} ${hash(cur.get(n).text)}\n${cur.get(n).text}\n`).join('')); console.log(`${only}: borrowed ${more.filter(n => !have.has(n)).join(', ') || 'nothing new'}`) }
+  fs.writeFileSync(f, src.slice(0, src.search(/^\/\/@ /m)) + all.map(n => `//@ ${n} ${hash(whole(cur.get(n)))}\n${whole(cur.get(n))}\n`).join('')); console.log(`${only}: borrowed ${more.filter(n => !have.has(n)).join(', ') || 'nothing new'}`) }
 else if (cmd === 'status') for (const app of MINI) { const L = load(app), ch = L.filter(p => p.changed), old = L.filter(stale); console.log(`${app}: ${ch.length ? 'changed ' + ch.map(p => p.name).join(', ') : 'no changes'}${old.length ? ` | the master is newer in ${old.length} pieces, run pull` : ''}`) }
 else console.log('node apps/sync.mjs status | pull [app] | push <app> | borrow <app> <piece...>');

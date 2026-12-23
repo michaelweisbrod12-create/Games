@@ -15,16 +15,19 @@ const pathOf = n => n.type === 'Identifier' ? n.name : n.type === 'MemberExpress
 export function read(list, acorn) {
   const tree = {}, at = new Map(), text = new Map(list.map(p => [p.name, p.text]));
   const put = (path, v) => { const k = path.split('.'), last = k.pop(); let o = tree; for (const q of k) { if (typeof o[q] !== 'object') o[q] = {}; o = o[q] } if (typeof v === 'object' ? typeof o[last] !== 'object' : true) o[last] = v };
+  let off = 0; // how far the code of a piece was moved to read it
   const walk = (n, path, piece) => {
     if (!n) return;
     const minus = n.type === 'UnaryExpression' && n.operator === '-', v = minus ? n.argument : n;
-    if (v.type === 'Literal' && typeof v.value === 'number') { at.set(path, { piece, start: n.start, end: n.end, value: minus ? -v.value : v.value }); put(path, minus ? -v.value : v.value) }
+    if (v.type === 'Literal' && typeof v.value === 'number') { at.set(path, { piece, start: n.start - off, end: n.end - off, value: minus ? -v.value : v.value }); put(path, minus ? -v.value : v.value) }
     else if (n.type === 'Literal') put(path, n.value);
     else if (n.type === 'ObjectExpression') { put(path, {}); for (const p of n.properties) if (p.type === 'Property' && !p.computed) walk(p.value, path + '.' + (p.key.name ?? p.key.value), piece) }
     else if (n.type === 'ArrayExpression') { put(path, {}); n.elements.forEach((e, i) => walk(e, path + '.' + i, piece)) }
   };
   for (const { name, text: s } of list) {
-    let body; try { body = acorn.parse(s, { ecmaVersion: 'latest' }).body } catch { continue } // a stretch of a function is not code by itself
+    const js = s => { try { return acorn.parse(s, { ecmaVersion: 'latest' }).body } catch {} };
+    // a stretch of a table, such as "WEAP:food", is read as part of that table. A stretch of a function is not code by itself.
+    const head = name.includes(':') ? `Object.assign(${name.split(':')[0]},{` : '', part = head && js(head + s + '})'), body = part || js(s); if (!body) continue; off = part ? head.length : 0;
     for (const n of body) {
       if (n.type === 'VariableDeclaration') for (const d of n.declarations) { if (d.id.type === 'Identifier') walk(d.init, d.id.name, name) }
       else if (n.type === 'ExpressionStatement') {
