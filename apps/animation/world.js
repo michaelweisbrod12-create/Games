@@ -13,8 +13,15 @@ const near = () => { dummy.x = dummy.ox = pl.x + pl.face * 17 };
 
 // --- the moves. every = seconds between two starts, start() begins one, hold = keys held down, each(dt) runs every step ---
 const hit = k => ({ every: 1.1, partner: 1, start: () => startAtk(pl, k) }), stabs = k => ({ ...hit(k), every: 1.2, gun: 'knife' });
+// shot down: h = height of the hit above the feet, the tracer shows where the shot comes from
+const SHOTS = {}, AREA = { head: ['head', 28], chest: ['chest', 20], belly: ['stomach', 15], legs: ['leg', 7] }, FROM = { F: ['front', -1, 0], B: ['behind', 1, 0], U: ['above', -.35, 1] };
+for (const a in AREA) for (const d in FROM) SHOTS[`Shot: ${AREA[a][0]}, from ${d === 'F' ? 'the ' : ''}${FROM[d][0]}`] = {
+  every: 3.4, start: () => { const [, vx, vy] = FROM[d], h = AREA[a][1], y = pl.y - h, n = Math.hypot(vx, vy); pl.dying = 2.2; pl.thud = 0; pl.sf = null; pl.hb = { h, vx: vx * 900, vy: vy * 900, t };
+    for (let i = 0; i < 26; i++) P.push({ x: pl.x - vx / n * (6 + i * 3), y: y - vy / n * (6 + i * 3), vx: 0, vy: 0, g: 0, l: .16, m: .16, s0: 1, s1: 1, c: '#ffe0a0', a: 1 - i / 28, add: 1 });
+    for (let i = 0; i < 8; i++) P.push({ x: pl.x, y, vx: vx * 50 + (Math.random() - .5) * 50, vy: -20 - Math.random() * 50, g: 320, l: .5, m: .5, s0: 2, s1: 2, c: '#a01818', a: 1 }) },
+  each: dt => { if (pl.dying > 0) pl.dying = Math.max(.02, pl.dying - dt); if (now - wait0 > 2.9) pl.dying = 0 } };
 const MOVES = {
-  Stand: {}, Walk: { hold: ['KeyD'] }, Run: { hold: ['KeyD', 'ShiftLeft'] }, 'Run with a gun': { hold: ['KeyD', 'ShiftLeft'], gun: 'pistol' }, Limp: { hold: ['KeyD'], each: () => { pl.limp = 5 } },
+  Stand: {}, Walk: { hold: ['KeyD'] }, Run: { hold: ['KeyD', 'ShiftLeft'] }, 'Run with a gun': { hold: ['KeyD', 'ShiftLeft'], gun: 'pistol' }, Limp: { hold: ['KeyD'], each: () => { pl.limp = 5 } }, 'Limp with a gun': { hold: ['KeyD'], gun: 'pistol', each: () => { pl.limp = 5 } },
   Jump: { every: 1.4, start: () => { tapped.Space = true } }, Crouch: { hold: ['KeyC'] }, 'Crouch walk': { hold: ['KeyC', 'KeyD'] },
   Slide: { hold: ['KeyD', 'ShiftLeft'], each: () => { K.ControlLeft = now % 2.2 > 1.4 && now % 2.2 < 1.9 ? 1 : 0 } },
   Jab: hit('jab'), Cross: hit('cross'), 'Body hit': hit('body'), Uppercut: hit('upper'), Kick: hit('kick'), Stomp: hit('stomp'),
@@ -23,7 +30,7 @@ const MOVES = {
   Shoot: { every: 1, gun: 'pistol', start: () => { pl.kick = 1; if (pl.mzp) FL.push({ x: pl.mzp.x, y: pl.mzp.y, a: pl.ang, sp: 620, pw: 1, l: .07 }) } },
   Reload: { every: 2.4, gun: 'rifle', start: () => { HB[0].mag = 0; startReload() } },
   'Knocked out': { every: 3.4, start: () => { pl.ko = 2; pl.thud = 0 } },
-  'Shot down': { every: 3.6, start: () => { pl.dying = 2.2; pl.thud = 0 }, each: dt => { if (pl.dying > 0) pl.dying = Math.max(.02, pl.dying - dt); if (now - wait0 > 3.2) pl.dying = 0 } },
+  ...SHOTS,
   'Thrown out of the car': { every: 8.5, road: 1, start: () => { pl.x = START; pl.ej = { ph: 'fly', t: 0, ly: 20, z: 15, vz: 165, vx: 170, rot: 0, cy: 0, hit: 200, f: 1, lim: .1 }; pl.hp = MAXHP }, each: dt => { if (pl.ej) ejTick(dt, 1, 0) } },
   Jetpack: { each: () => { pl.glide = true; pl.fuel = FUEL; pl.ground = false; pl.vx = pl.vy = 0; pl.y = gAt(pl.x) - 40 + Math.sin(t * 2) * 6; jetSparks(pl.x - pl.face * 8, pl.y - 11, Math.PI / 2, 0, 0, Math.random() < .6 ? 1 : 0) } },
   Swim: { water: 1, each: dt => { pl.swim = 1; pl.ground = false; pl.sph = Math.min(1.5, (pl.sph ?? 1) + dt / .62); if (now % .62 < dt) pl.sph = 0; pl.sa = 0; pl.sface = 1; pl.sidle = false; pl.vy = 0; pl.x += 90 * dt } },
