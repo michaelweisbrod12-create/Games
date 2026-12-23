@@ -21,15 +21,15 @@ import { boot, list, el, $ } from '../base/boot.js';
 try {
   await boot(); let layers = [];
   const bars = () => { $('#pan').value = share; $('#rise').value = rise };
-  const pick = i => { useScene(i); bars(); layers = layersOf(i); $('#layer').replaceChildren(el('option', { value: '', textContent: 'Everything' }), ...layers.map(([n], k) => el('option', { value: k, textContent: n }))) };
+  const pick = i => { const o = typeof i !== 'number'; o ? useOpening(i) : useScene(i); $('#time').disabled = o; $('#wide').max = o ? 2 : 3; if (o && wide > 2) $('#wide').value = wide = 2; bars(); layers = o ? opLayers(i).map(([n], k) => [n, k]) : layersOf(i); $('#layer').replaceChildren(el('option', { value: '', textContent: 'Everything' }), ...layers.map(([n], k) => el('option', { value: k, textContent: n }))) };
   $('#layer').onchange = e => { onlyLayer = e.target.value === '' ? null : layers[e.target.value][1] };
   $('#pan').oninput = e => { share = +e.target.value }; $('#rise').oninput = e => { rise = +e.target.value }; $('#wide').oninput = e => { wide = +e.target.value };
   $('#time').oninput = e => { setHour(+e.target.value); $('#clock').textContent = `${Math.floor(hour)}:${hour % 1 ? '30' : '00'}` };
-  $('#c').onpointermove = e => { if (!e.buttons) return; const k = VWz / e.target.clientWidth, S = SEC[curSec]; share = clamp(share - e.movementX * k / ((S.x1 - S.x0) * T - VWz), 0, 1); rise = clamp(rise + e.movementY * k / 420, -.5, 1); bars() };
-  setHour(18.5); list($('.list'), SEC.map((q, i) => ({ name: q.n, i, note: `${(q.x1 - q.x0) * T} px wide` })), q => pick(q.i), 3);
+  $('#c').onpointermove = e => { if (!e.buttons) return; const k = VWz / e.target.clientWidth, S = SEC[curSec]; share = clamp(share - e.movementX * k / ((here ? here.w : (S.x1 - S.x0) * T) - VWz), 0, 1); rise = clamp(rise + e.movementY * k / 420, -.5, 1); bars() };
+  setHour(18.5); const all = [...SEC.map((q, i) => ({ name: q.n, i, note: `${(q.x1 - q.x0) * T} px wide` })), ...OPN.map(o => ({ name: o.n, i: o, note: `${o.w} px wide` }))]; list($('.list'), all, q => pick(q.i), 3);
   run(); $('.load').hidden = true;
   // the pictures of the list, one after the other, so that the page stays quick
-  for (const [i, b] of [...$('.list').children].entries()) { await new Promise(ok => setTimeout(ok, 30)); b.prepend(el('img', { className: 'shot', src: snap(i, 192, 108, i === 2 ? .12 : .5), alt: '' })) }
+  for (const [i, b] of [...$('.list').children].entries()) { await new Promise(ok => setTimeout(ok, 30)); b.prepend(el('img', { className: 'shot', src: snap(all[i].i, 192, 108, all[i].i.at ?? (i === 2 ? .12 : .5)), alt: '' })) }
 } catch (e) { $('.load').hidden = false; $('.load').textContent = 'The scenes could not start. ' + e.message; throw e }
 </script>
 </body>
