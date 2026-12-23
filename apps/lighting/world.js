@@ -46,7 +46,7 @@ let place = PLACES['Street lamps'], hour = 21, storm = false, flashT = .5, held 
 function usePlace(name) {
   place = PLACES[name]; curSec = place.sec || 3; inside = null; deep = place.deep || 0; for (const L of [LAMPS, NL, SGN, BLK, HOLO, WINL, BULB, BEAM, FIREB, OBS, CIV, TRAF, MUSH, WSH, CMPL, P, LGT, held]) L.length = 0; LSP.clear(); lspN = -1;
   Object.assign(pl, { x: START - 20, vx: 0, face: 1, dz: 9 }); if (!place.wall) for (let i = 0; i < 18; i++) for (let k = 0; k < 2; k++) if ((i * 7 + k * 5) % 3) WINL.push({ x: START - 408 + i * 48 + 9, y: GY * T - 66 - k * 44, c: i % 4 ? '' : '#38e8ff' });
-  KO.on = 0; OPSH.length = 0; place.build(); ahead = 0; if (!place.op) look(pl.x, pl.y, 0, 1);
+  CUT = null; OPSH.length = 0; place.build(); ahead = 0; if (!place.op) look(pl.x, pl.y, 0, 1);
 }
 cv.addEventListener('mousedown', () => { tapped.Fire = true });
 
@@ -107,4 +107,4 @@ function paintWorld() {
   held.push(...LGT.splice(0)); // the flashes are part of the light canvas, the base must not draw them again
 }
 let noLight = false;
-function paintHud() { koDraw(cv) } // the blackout lies over everything
+function paintHud() { const G = g; g = cv.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); drawCut(cv.width, cv.height); g.restore(); g = G } // the blackout of User Interface lies over everything

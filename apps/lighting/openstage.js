@@ -74,10 +74,10 @@ const OPS = {
     things: (W, H) => { OPS.deck.floor(W, H); folk() }, amb: () => OPC.amb.deck, light(W, H) { const [x, y] = sunAt(W, H); opSun(x, y - 14, .5, W); cutOut(OLS, 0, 0, W, H, 1); opRim(.8, -.5, '#ffb888', .75, W, H); opLamps([{ k: 'spot', x: START + 2, y: FLY - 96, to: { x: pl.x, y: FLY + 9 }, fy: FLY + 9, o: .17, r: 230, a: .95, c: '#b48cff' }, { k: 'spot', x: START - 174, y: FLY - 96, to: { x: START - 98, y: FLY + 6 }, fy: FLY + 6, o: .3, r: 190, a: .6 }, { k: 'strip', x: START - 260, y: FLY + 24, w: 400, h: 1.2, a: .9 }, ...[0, 1, 2, 3, 4].map(i => ({ k: 'blink', x: START + 134 - i * 60, y: FLY + 1, r: 13 }))]) } },
 };
 // The whole way from the captain's door to the deck, with both blackouts. The place changes while it is black.
-const SEQ = { list: [['hall', 3.4], ['cell', 4.2], ['deck', 5]], i: 0, T: 0, go(i) { this.i = i; this.T = 0; this.now = 1; setOp(this.list[i][0]) }, tick(dt) { const was = KO.on && KO.t < 1.3 + KO.black - .2, ph = koTick(dt); if (KO.on && was && KO.t >= 1.3 + KO.black - .2) this.go((this.i + 1) % 3); if (!ph) { this.T += dt; if (this.T > this.list[this.i][1]) this.i < 2 ? koHit(3) : this.go(0) } } };
+const SEQ = { list: [['hall', 3.4], ['cell', 4.2], ['deck', 5]], i: 0, T: 0, go(i) { this.i = i; this.T = 0; this.now = 1; setOp(this.list[i][0]) }, tick(dt) { cutTick(dt); if (!CUT && (this.T += dt) > this.list[this.i][1]) { if (this.i < 2) cutTo(() => this.go(this.i + 1), { hit: true }); else this.go(0) } } };
 function setOp(id) { const o = place.op = OPS[id]; CIV.length = OBS.length = OPSH.length = 0; Object.assign(pl, { x: START + (o.at ?? -20), vx: 0, face: 1, dz: 9 }); place.lim = o.lim; if (id === 'hall') pl.dz = 7; if (o.start) o.start(); setHour2(o.hour); deckCam() }
 const deckCam = () => { ahead = 0; look(START, pl.y - 4, 0, 1); look(START, pl.y - 4, 0, 1) };
-const lightPlace = (note, id, o = {}) => ({ note, sec: 3, hour: OPS[id].hour, wall: 'open', build() { setOp(id) }, each(dt) { opTick(dt); if (place.op.tick) place.op.tick(dt); if (!place.seq) koTick(dt) }, ...o });
+const lightPlace = (note, id, o = {}) => ({ note, sec: 3, hour: OPS[id].hour, wall: 'open', build() { setOp(id) }, each(dt) { opTick(dt); if (place.op.tick) place.op.tick(dt); if (!place.seq) cutTick(dt) }, ...o });
 Object.assign(PLACES, {
   'Opening 1: above the clouds': lightPlace('Warm sun, calm', 'above'),
   'Opening 2: through the cloud': lightPlace('White-out, then the battle', 'dive'),

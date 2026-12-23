@@ -1,14 +1,14 @@
 // The empire's big airship of the opening scene, seen from outside. It is Michael's airship (airship.js) redrawn three times finer, with purple lights. Keep the "//@" lines as they are.
 // All points are pixels on the picture, which faces right. WSP lists them: deck, tower, guns, lamps, jets, smoke.
-//@ WSC new
+//@ WSC 1kkyt9z
 const WSC=['#0a0a13','#12121d','#171724','#1e1f2e','#262737','#343549','#444560','#535472','#757698'],WSL=['#5a2fb0','#9a62ff','#d9c4ff'];
-//@ WSP new
+//@ WSP 1hgkygk
 const WSP={w:1600,h:440,cx:800,cy:235,hp:6000,deck:[622,980,74],guns:[[1300,184,-1],[404,176,-1],[700,412,1],[900,412,1],[1230,324,1],[384,316,1]],
 lamps:[[1562,245],[1476,300],[752,20],[634,52],[476,78],[1238,107],[62,150],[46,350],[550,385],[1022,400]],
 jets:[[36,252,13],[434,321,13],[1030,326,13]],smoke:[[560,190],[880,300],[1240,206]]};
-//@ WST new
+//@ WST 8c95ld
 const WST=[[268,198],[400,172],[510,152],[1200,156],[1330,180],[1460,212],[1500,226]],WSB=[[268,204],[320,302],[440,318],[560,328],[970,330],[1140,324],[1310,308],[1420,288],[1500,262]],WSU=[[268,200],[400,184],[560,172],[960,168],[1160,178],[1330,200],[1500,234]],WSD=[[268,202],[440,262],[560,270],[1240,268],[1400,256],[1500,250]];
-//@ paintWarship new
+//@ paintWarship vkmnrh
 function paintWarship(){const W=WSP.w,H=WSP.h,c=document.createElement('canvas');c.width=W;c.height=H;const k=c.getContext('2d'),im=k.createImageData(W,H),px=new Uint32Array(im.data.buffer),hx=h=>{const n=parseInt(h.slice(1),16);return(255<<24|(n&255)<<16|(n&65280)|n>>16)>>>0},C=WSC.map(hx),A=WSL.map(hx),BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 const S=(x,y,q)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<W&&y<H)px[y*W+x]=q},B=(x,y,w,h,q)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)S(x+i,y+j,q)},L=(x0,y0,x1,y1,q)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let i=0;i<=n;i++)S(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,q)},path=(p,q,dy=0)=>{for(let i=0;i+1<p.length;i++)L(p[i][0],p[i][1]+dy,p[i+1][0],p[i+1][1]+dy,q)};
 const lv=(v,x,y)=>C[clamp(Math.floor(v+BY[(y&3)*4+(x&3)]/16),0,8)];
@@ -46,27 +46,27 @@ const eng=(x,y,h)=>{B(x+48,y-24,6,28,C[4]);B(x+48,y-24,1,28,C[7]);face([[x,y],[x
 // gun posts: the turning barrels are drawn live, see drawWarship
 for(const [x,y,d] of WSP.guns)for(let j=0;j<9;j++)B(x-15+j,y+(d<0?-j+6:j-6),30-j*2,1,j===8?C[0]:lv(d<0?5+j*.3:2.4-j*.1,x,j));
 k.putImageData(im,0,0);return c}
-//@ WSI new
+//@ WSI 16lfre0
 let WSI=null;
-//@ warPic new
+//@ warPic 1h2aurm
 const warPic=()=>WSI=WSI||paintWarship();
-//@ newWarship new
+//@ newWarship 18vlo9a
 const newWarship=(x,y,f=1)=>({x,y,vx:0,vy:0,f,hp:WSP.hp,t:0,pw:.6,burn:[],guns:WSP.guns.map(q=>({a:q[2]*Math.PI/2,cd:1+Math.random()*2,n:0,k:0}))});
-//@ warAt new
+//@ warAt xf6eg0
 const warAt=(s,q)=>({x:s.x+(q[0]-WSP.cx)*s.f,y:s.y+q[1]-WSP.cy});
-//@ warDeck new
+//@ warDeck 19hnuwv
 function warDeck(s,x){const l=(x-s.x)*s.f+WSP.cx,[a,b,y]=WSP.deck;return l>=a&&l<=b?s.y+y-WSP.cy:null}
-//@ inWarship new
+//@ inWarship c59qfg
 function inWarship(s,x,y){const l=(x-s.x)*s.f+WSP.cx,m=y-s.y+WSP.cy;return l>268&&l<1560&&m>=itp(WST,l)&&m<=itp(WSB,l)||l>505&&l<1200&&m>76+Math.max(0,l-980)*.13&&m<160||l>560&&l<1010&&m>325&&m<412}
-//@ updWarship new
+//@ updWarship 4e5u0q
 function updWarship(s,dt,foes,shoot){s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;const V=780;
 s.guns.forEach((q,i)=>{const w=WSP.guns[i],o=warAt(s,w);q.cd-=dt;q.k=Math.max(0,q.k-dt*6);let b=null,bd=620;for(const a of foes){const d=Math.hypot(a.x-o.x,a.y-o.y);if(a.dead||d>bd||(a.y-o.y)*w[2]<-20)continue;bd=d;b=a}
 let to=w[2]*Math.PI/2+(s.f>0?-.9:.9)*w[2];if(b){const e=bd/V;to=Math.atan2(b.y+(b.vy-s.vy)*e-o.y,b.x+(b.vx-s.vx)*e-o.x);to=w[2]<0?(to>Math.PI/2?-Math.PI:clamp(to,-Math.PI,0)):(to<-Math.PI/2?Math.PI:clamp(to,0,Math.PI))}
 q.a+=clamp(to-q.a,-2.2*dt,2.2*dt);if(b&&q.cd<=0&&Math.abs(to-q.a)<.15){q.n++;q.cd=q.n%5?.13:1.5+Math.random();q.k=1;const a=q.a+(Math.random()-.5)*.07;shoot({x:o.x+Math.cos(a)*26,y:o.y+Math.sin(a)*26,vx:Math.cos(a)*V+s.vx,vy:Math.sin(a)*V+s.vy,l:1,dmg:12,c:'#9a62ff',c2:'#d9c4ff',z:b.z,ship:1})}});
 for(const b of s.burn){b.l-=dt;const o=warAt(s,b.q);if(Math.random()<dt*16)P.push({x:o.x+(Math.random()-.5)*12,y:o.y,vx:s.vx*.55+(Math.random()-.5)*14,vy:-16-Math.random()*16,g:-4,l:2.2,m:2.2,s0:3,s1:15,c:Math.random()<.5?'#2a2632':'#3a3444',a:.6});if(Math.random()<dt*22)P.push({x:o.x+(Math.random()-.5)*12,y:o.y,vx:s.vx+(Math.random()-.5)*20,vy:-20-Math.random()*30,g:0,l:.4,m:.4,s0:2,s1:1,c:Math.random()<.5?'#ff8a30':'#ffd070',a:1,add:1})}s.burn=s.burn.filter(b=>b.l>0)}
-//@ hitWarship new
+//@ hitWarship 5znoho
 function hitWarship(s,x,y,d){s.hp=Math.max(0,s.hp-d);const l=(x-s.x)*s.f+WSP.cx,m=y-s.y+WSP.cy;if(Math.random()<.05&&s.burn.length<4)s.burn.push({q:[l,m],l:5+Math.random()*5})}
-//@ drawWarship new
+//@ drawWarship 1cajc1t
 function drawWarship(s){const X=Math.round(s.x-camX),Y=Math.round(s.y-camY),f=s.f;if(X<-900||X>VWz+900||Y<-300||Y>VHz+300)return;
 for(const j of WSP.jets){const o=warAt(s,j);if(vis2(o.x,o.y,100))drawJet(o.x-camX-6*f,o.y-camY,f>0?Math.PI:0,j[2]*5,j[2],s.pw)}
 g.save();g.translate(X,Y);g.scale(f,1);g.drawImage(warPic(),-WSP.cx,-WSP.cy);g.restore();

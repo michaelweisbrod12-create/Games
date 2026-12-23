@@ -14,6 +14,7 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | The jetpack: sparks, flame, wings, direction | `jetpack.js` | 3 |
 | The camera in rooms | `room.js` | 1 |
 | For story scenes: the swaying deck of an airship (`SWAY`), a list of camera shots (`PAN`), taking the controls away when held, tied up or thrown off (`TIED`) | `scripted.js` | 5 |
+| **The opening scene in the demo**, from the start screen to the kick: joins the parts of all apps (not in the mini game) | `joined.js` | 27 |
 | The opening scene up to the fall: timing, camera, and simple stand-ins for people, ship and sky (only for testing) | `opening.js` | 27 |
 | The rest of the big step function: reading keys, doors, menus, shooting, bullets, hints (not in the mini game) | `update.js` | 21 |
 | The camera at crossings, alleys and the turning circle. Health and jetpack fuel at the start (not in the mini game) | `places.js` | 1 |
@@ -21,7 +22,9 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 
 **A new scenario**: add an entry to `SCENES` in world.js. Either `hill(x)` gives the height of the ground in pixels, or `build()` sets tiles, platforms and boxes. A tile is 16 pixels, 8 pixels are 1 metre, a storey is 5 tiles.
 
-**The opening scene** is a list of steps per part in opening.js (`titleScene`, `deckScene`, `grabScene`, `friendScene`, `kickScene`): `yield 2` waits two seconds, `panTo([...])` starts camera shots, `tieTo('grab')` takes the controls, `swayHit(side, force)` is a hit on the ship. Real people, ship, sky and letters come from Characters, Landscape and User Interface. Hands behind the back needs a pose from Animation, for `TIED.k` = `bound` and `kick`.
+**The opening scene in the demo** is joined.js. `OSC` is its state, `osTitle`, `osDeck`, `osCabin`, `osCell`, `osTop` are the parts, each a list of steps. `OSL` holds the spoken lines, `OSW` the rebels per wave, `OSD` what a hit costs the airship. While `OSC.on` is set, `osStep` and `osDraw` run in place of the city's step and picture. `osEnd` leads to the flat: the fall belongs there once it is built. In dev mode the list of places starts with "Opening scene".
+
+**The opening scene on the page** is a list of steps per part in opening.js (`titleScene`, `deckScene`, `grabScene`, `friendScene`, `kickScene`): `yield 2` waits two seconds, `panTo([...])` starts camera shots, `tieTo('grab')` takes the controls, `swayHit(side, force)` is a hit on the ship. Real people, ship, sky and letters come from Characters, Landscape and User Interface. Hands behind the back needs a pose from Animation, for `TIED.k` = `bound` and `kick`.
 
 **Speeds and jump** are in foot.js. In the line with `sp=`: 34 crouched, 78 walking, 128 running, in pixels per second. The jump is `-238`, gravity `640`, the slide `70+190`. The page shows how high and how far the last jump went.
 

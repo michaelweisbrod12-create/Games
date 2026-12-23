@@ -1,6 +1,6 @@
 // The big step function of the demo, without the stretches that have files of their own. Not run in the mini game.
-//@ update 1pu5ryk
-function update(dt){devTick();if(paused){prevUse=true;prevJump=true;return}
+//@ update fpdpj2
+function update(dt){devTick();if(paused){prevUse=true;prevJump=true;return}if(OSC.on){osStep(dt);prevUse=prevJump=prevFire=true;return}
 jamTick(dt);dt=cinDt(dt);if(AT){atTick(dt);return}
 if(LOAD){LOAD.t+=dt;prevUse=true;if(LOAD.t>=.5&&!LOAD.sw){LOAD.sw=1;curSec=LOAD.to;const S=SEC[curSec];if(LOAD.px!=null){pl.x=LOAD.px;if(pl.car){CAR.x=pl.x;CAR.w=null}else pl.y=GY*T}if(LOAD.fn)LOAD.fn();if(pl.plane){plane.x=clamp(plane.x,S.x0*T+48,S.x1*T-48);plane.grace=.8}const px=pl.plane?plane.x:pl.x;camX=Math.round(clamp(px-VWz/2,S.x0*T,S.x1*T-VWz))}if(LOAD.t>1.7)LOAD=null;else return}
 {const px=pl.plane?plane.x:pl.x,ns=secOf(px);if(airLink()){}else if(ns!==curSec&&!(pl.dying>0)){LOAD={t:0,to:ns,from:curSec};if(!pl.plane){pl.x+=(ns>curSec?1:-1)*10}}}
