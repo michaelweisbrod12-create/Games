@@ -10,7 +10,7 @@ function hovHit(x,y,hard,back){const p=plane,d=Math.pow(Math.max(0,hard-60),2)/5
 for(let i=0;i<n;i++){const a=(back?Math.PI*(back>0?1.25:-.25):-Math.PI/2)+(Math.random()-.5)*(back?1.7:2.8),v=(60+Math.random()*150)*(.5+hard/260);P.push({x:x+(Math.random()-.5)*8,y:y+(Math.random()-.5)*4,vx:Math.cos(a)*v+p.vx*.25,vy:Math.sin(a)*v,g:420,l:.35+Math.random()*.75,m:.9,s0:1,s1:Math.random()<.2?2:1,c:'#ff8a30',a:1,add:1,sk:1})}
 LGT.push({x,y,r:16+hard*.09,c:'#ffb060',l:.16,m:.16});if(hard>140)puff(x,y,Math.round(hard/45),'#8a86a8',60);
 if(d>=1){hurtPlane(d);p.hit=Math.min(p.hit,.045)}return !!p.dead}
-//@ hovStep jwatx5
+//@ hovStep 15rw7rh
 function hovStep(p,dt,ix,up,down,boost,fire){const dry=planeDry(),man=pl.plane,PQ=pLive();p.grace=Math.max(0,(p.grace||0)-dt);p.stun=Math.max(0,(p.stun||0)-dt);p.loop=0;p.roll=0;p.sy=1;p.stall=false;
 if(p.hh==null)p.hh=44;
 // it faces the way you fly

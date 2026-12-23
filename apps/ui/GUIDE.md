@@ -23,7 +23,7 @@ All menus of the game on one page, with no game behind them. Read this page, the
 
 **Drawing**: menus are drawn on 384 by 216 points. `R(g, x, y, w, h, color)` fills a box, `txt(text, x, y, color, 'center')` writes large text, `ptxt(g, text, x, y, color)` small capitals (`pfw(text)` is their width), `panel(x, y, w, h)` draws a frame. `mx` and `my` are the mouse. A menu usually has a `...Hit` function (what is under the mouse), a `draw...` function and a `...Click` function: change the places in all of them.
 
-**Opening scene**: nothing in the game calls `cinema.js` yet. Times, colors and the spot in the N are in `TIT`, the letters in `TITL`.
+**Opening scene**: `joined.js` in Movement calls `cinema.js` in the demo. Its black cut (`cutTo`) is the only one in the game. Times, colors and the spot in the N are in `TIT`, the letters in `TITL`.
 - Title: count seconds `q` from 0. Draw the battle, then `drawTitle(W, H, q)` on top. `titleCam(q, W, H)` gives the point `x, y` the camera flies to and the size `z` of the ship behind (1 = resting): put the opening of the ship on that point and scale around it, then the flight goes through the N straight into it. All black by `TIT.end`: then `cutTo(() => { inside of the ship }, { shut: 0, hold: 0 })` opens on the ship.
 - Cuts: `cutTo(() => { change the scene }, { hit: true })` knocks the player out, stays black for 3 seconds (`hold`) and opens slowly. Without `hit` it is a plain fade. Call `cutTick(dt)` every step (true = the player cannot move) and `drawCut(W, H)` last.
 - The battle on this page is a stand-in in `world.js`.

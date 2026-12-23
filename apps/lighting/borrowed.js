@@ -78,6 +78,27 @@ const ASD={big:[250,74],mid:[112,42]};
 //@ drawAirship 2kwyfv
 function drawAirship(k,x,y,f,hit){const A=ASH[k],[ox,oy]=ASD[k];if(f>0){g.save();g.translate(Math.round(x),0);g.scale(-1,1);g.drawImage(A.c,-ox,Math.round(y)-oy);g.restore()}else g.drawImage(A.c,Math.round(x)-ox,Math.round(y)-oy);
 if(hit>0){g.globalAlpha=.4;g.globalCompositeOperation='lighter';drawAirship(k,x,y,f,0);g.globalCompositeOperation='source-over';g.globalAlpha=1}}
+//@ CINB 1klndgj
+let CINB=null;
+//@ cinBuf 10c3ynd
+function cinBuf(W,H){if(!CINB)CINB=document.createElement('canvas');if(CINB.width!==W||CINB.height!==H){CINB.width=W;CINB.height=H}const c=CINB.getContext('2d');c.globalAlpha=1;c.clearRect(0,0,W,H);return c}
+//@ cinPut rxzn7v
+function cinPut(W,H){g.save();g.imageSmoothingEnabled=false;g.drawImage(CINB,0,0,W,H);g.restore()}
+//@ CUT 1a9cjvr
+let CUT=null;
+//@ cutTo teusc
+function cutTo(mid,o={}){CUT={t:0,shut:Math.max(.001,o.shut??(o.hit?.45:.6)),hold:o.hold??3,open:o.hit?1.7:.8,hit:!!o.hit,mid}}
+//@ cutTick v1sho7
+function cutTick(dt){if(!CUT)return false;const c=CUT;c.t+=dt;if(c.mid&&c.t>=c.shut){const f=c.mid;c.mid=null;f()}if(c.t>=c.shut+c.hold+c.open){if(CUT===c)CUT=null}return!!CUT}
+//@ cutDark u4fhzx
+function cutDark(c){const a=c.t/c.shut,b=(c.t-c.shut-c.hold)/c.open;if(a<1)return a*a;if(b<=0)return 1;if(!c.hit)return 1-b;return b<.3?1-.3*Math.sin(b/.3*Math.PI):b<.42?1:Math.pow(1-(b-.42)/.58,1.6)}
+//@ drawCut 19yl0dv
+function drawCut(W0,H0){if(!CUT)return;const k=clamp(cutDark(CUT),0,1),S=H0/216,H=216,W=Math.ceil(W0/S);if(k<=0)return;const c=cinBuf(W,H);
+if(!CUT.hit||k===1){c.globalAlpha=k;R(c,0,0,W,H,'#040308')}
+// eyelids: two curved edges in steps, soft towards the middle
+else{if(CUT.t<.09){c.globalAlpha=.7;R(c,0,0,W,H,'#ffffff')}c.globalAlpha=.55*k;R(c,0,0,W,H,'#040308');
+for(const[off,a]of[[16,.3],[8,.5],[0,1]]){c.globalAlpha=a;for(let x=0;x<W;x+=4){const v=(x+2)/W*2-1,h=Math.round(k*108+(v*v*34+off)*Math.min(1,k*3));R(c,x,0,4,h,'#040308');R(c,x,H-h,4,h,'#040308')}}}
+cinPut(W*S,H0)}
 //@ CSP2 oswvzm
 const CSP2=[];
 //@ cloudShape 1744n3i

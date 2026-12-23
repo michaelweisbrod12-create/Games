@@ -68,6 +68,8 @@ function tick(dt) {
   // a menu that closes itself opens again
   if (current !== 'HUD' && !PH && !menuOn() && !LOAD && !FS && !cine) show(current);
 }
+// the opening scene of the demo, which the pause menu can skip; never on here
+const OSC = { on: 0 };
 function paintWorld() { if (cine) return paintFight(VW, VH); R(g, 0, 0, VW + 1, VH + 1, '#191640') }
 function paintHud(W, H) { if (cine) { if (cine === 'title') drawTitle(W, H, cineT); drawCut(W, H) } else if (LOAD) drawLoad(W, H); else drawHUD(W, H) }
 cv.addEventListener('mousedown', e => {
