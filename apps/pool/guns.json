@@ -1,0 +1,12 @@
+{
+  "guns": [
+    {"id":"pistol","name":"Pulse Pistol","damage":10,"pellets":1,"rounds":12,"secondsPerShot":0.35,"reload":1.2,"picture":"guns/pistol.png"},
+    {"id":"revolver","name":"Magnum Revolver","damage":30,"pellets":1,"rounds":6,"secondsPerShot":0.5,"reload":2,"picture":"guns/revolver.png"},
+    {"id":"shotgun","name":"Scattergun","damage":10,"pellets":6,"rounds":5,"secondsPerShot":0.85,"reload":2.4,"picture":"guns/shotgun.png"},
+    {"id":"tesla","name":"Arc Rifle","damage":10,"pellets":1,"rounds":40,"secondsPerShot":0.07,"reload":2.2,"picture":"guns/tesla.png"},
+    {"id":"rifle","name":"Léman Rifle","damage":55,"pellets":1,"rounds":5,"secondsPerShot":1.8,"reload":2.8,"picture":"guns/rifle.png"},
+    {"id":"hunt","name":"Hunting Rifle","damage":140,"pellets":1,"rounds":3,"secondsPerShot":1.9,"reload":3.4,"picture":"guns/hunt.png"},
+    {"id":"knife","name":"Edge Knife","pellets":1,"rounds":0,"secondsPerShot":0.75,"reload":0,"picture":"guns/knife.png"}
+  ],
+  "zones": {"head":2,"body":1,"legs":0.3}
+}

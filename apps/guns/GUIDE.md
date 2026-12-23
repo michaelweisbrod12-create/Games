@@ -1,0 +1,30 @@
+# Guns
+
+Read this page, then open only the file you need. Never open `geneva/index.html` or `borrowed.js` for a change here.
+
+| What | Open | KB |
+| --- | --- | --- |
+| The weapons: damage, rounds, speed, prices, attachments | `weapons.js` | 6 |
+| How the guns look, and lasers | `art.js` | 7 |
+| Aim, spread, muzzle flash, tracers, reloading | `shoot.js` | 3 |
+| Damage zones, ricochets, sparks, what stops a bullet | `hits.js` | 6 |
+| Dropped guns and pieces | `debris.js` | 1 |
+| Aiming light: what you see over the barrel | `sights.js` | 8 |
+| The rifle scope | `scope.js` | 6 |
+| Is there a workbench near? (not in the mini game) | `town.js` | 1 |
+| Gun jams | `jam.js` | 3 |
+| Shooting range, dummy, one shot step by step, what Guns shares | `world.js` | 10 |
+
+**In `WEAP` (weapons.js)**: `dmg` damage, `cd` seconds between shots, `mag` rounds, `reload` seconds, `speed` and `life` of the bullet (range), `pellets`, `acc` error while moving, `base` error always there, `bloom` error added by each shot, `maxB` its limit, `kickI` recoil, `scope`. Attachments are in `ATT` and `attMods`. Damage zones are in `ZM` (hits.js).
+
+**Pictures** (art.js): `GUNART` holds each gun as rows of letters, one letter is one pixel, colors in `ACOL` (weapons.js).
+
+**Not here**: the firing step (`trigger` in world.js) is a copy. In the demo it is part of `update`, which belongs to Movement. A change to it has to be made there too.
+
+**Rules**
+- Leave the `//@ name hash` lines alone. For a new function, add a line `//@ itsName new` above it.
+- `world.js` is only for testing. Nothing in it reaches the demo.
+- `borrowed.js` holds copies of code of other apps. One more needed? `node apps/sync.mjs borrow guns <name>`. To change such code, ask the app that owns it.
+- After a change: `node apps/check.mjs guns`. It tries every item on the page and reports errors.
+- Into the demo only when Michael says so: `node apps/sync.mjs push guns`. Then test it in the demo itself.
+- Need something from another part of the game? Look in `apps/pool/`. If it is missing, ask that app's chat to share it.
