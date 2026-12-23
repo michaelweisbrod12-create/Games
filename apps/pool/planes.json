@@ -1,4 +1,6 @@
 {
+  "airship": {"img":"planes/airship-strip.png","w":1600,"h":440,"deck":{"x0":622,"x1":980,"y":74},"guns":[[1300,184],[404,176],[700,412],[900,412],[1230,324],[384,316]],"lamps":[[1562,245],[1476,300],[752,20],[634,52],[476,78],[1238,107],[62,150],[46,350],[550,385],[1022,400]],"jets":[[36,252],[434,321],[1030,326]],"smoke":[[560,190],[880,300],[1240,206]],"windows":[[520,126,656,19],[630,341,326,17]]},
+  "rebel": {"img":"planes/rebel-strip.png","w":96,"h":56,"hp":60,"guns":[[73,33],[73,26]],"engine":[14,28]},
   "planes": [
     {"id":"moi","name":"Moineau Trainer","price":12000,"hp":300,"kg":640,"topKmh":391,"ceilingM":4300,"runwayM":2715,"tankL":60,"picture":"planes/moi.png"},
     {"id":"bat","name":"Chauve-Souris","price":480000,"hp":400,"kg":4200,"topKmh":713,"ceilingM":11080,"runwayM":368,"tankL":260,"picture":"planes/bat.png"},

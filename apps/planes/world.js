@@ -25,10 +25,11 @@ function reset() {
   ground = GROUNDS[place]; for (const L of [SHL, BUL, DEB, BUBS, RIP, P, LGT, TX, CONT]) L.length = 0;
   resetPlane(); plane.x = START; plane.y = GY * T - PW; plane.gx = START + 10; pl.plane = false; pl.dying = 0; pl.hp = 150; boardPlane(); msgT = 0; zoom = zoomTo = 1; camX = START - VW / 2; camY = GY * T - 170; cox = coy = 0;
 }
-function usePlane(id, up = {}) { PTYPE = id; OWNED.add(id); Object.assign(PUP[id], { t: 0, l: 0, g: 0, b: 0, w: 0, f: 0 }, up); PFU[id] = planeTank(id); reset() }
+function usePlane(id, up = {}) { scene = null; PTYPE = id; OWNED.add(id); Object.assign(PUP[id], { t: 0, l: 0, g: 0, b: 0, w: 0, f: 0 }, up); PFU[id] = planeTank(id); reset() }
 
 let cox = 0, coy = 0;
 function tick(dt) {
+  if (scene) return tickOpening(dt);
   if (dt <= 0) return;
   const D = K.KeyD || K.ArrowRight, A = K.KeyA || K.ArrowLeft, W = !!(K.KeyW || K.ArrowUp), S = !!(K.KeyS || K.ArrowDown), man = pl.plane, ix = (D ? 1 : 0) - (A ? 1 : 0);
   if (pressed('KeyE')) { if (man) { if (!plane.dead) exitPlane() } else if (!plane.dead && Math.abs(pl.x - plane.x) < 40 && Math.abs(pl.y - plane.y) < 60) boardPlane() }
@@ -48,6 +49,7 @@ function tick(dt) {
   if (SHK > 0) { SHK -= dt; camX += Math.round((Math.random() - .5) * 14 * SHK); camY += Math.round((Math.random() - .5) * 14 * SHK) }
 }
 function paintWorld() {
+  if (scene) return paintOpening();
   paintGround(false);
   for (let k = 1; k < 26; k++) { const y = Math.round(GY * T - k * 250 - camY); if (y > -10 && y < VH) { R(g, 0, y, VW + 1, 1, '#4a44a0'); ptxt(g, num(k * 500) + ' M', 6, y - 8, '#a49cff') } }
   skyClouds(false, VW, VH);
@@ -64,9 +66,12 @@ function paintWorld() {
   for (const b of BUL) { const a = Math.atan2(b.vy, b.vx); for (let i = 0; i < 9; i++) R(g, Math.round(b.x - camX - Math.cos(a) * i), Math.round(b.y - camY - Math.sin(a) * i), 1, 1, i < 3 ? '#ffffff' : b.c) }
   skyClouds(true, VW, VH); g.globalAlpha = 1;
 }
-function paintHud(W, H) { drawAirHUD(W, H); if (!pl.plane && !plane.dead && Math.abs(pl.x - plane.x) < 40 && Math.abs(pl.y - plane.y) < 60) txt('E  climb in', W / 2, H - 30, '#ffffff', 'center') }
+function paintHud(W, H) { if (scene) return hudOpening(W, H); drawAirHUD(W, H); if (!pl.plane && !plane.dead && Math.abs(pl.x - plane.x) < 40 && Math.abs(pl.y - plane.y) < 60) txt('E  climb in', W / 2, H - 30, '#ffffff', 'center') }
 
 // --- what Planes shares with the other apps (apps/pool/planes.json), always the standard plane without extra parts ---
 const pictureOf = id => { const c = document.createElement('canvas'), q = PTYPES[id]; c.width = 96; c.height = 56; paintPlane(c.getContext('2d'), q.pal === 'PLP' ? PLP : q.pal, { ...q.opt, prop: 0, pv: 0, flap: 0, pilot: null, hit: 0 }); return c.toDataURL() };
 const STD = { t: 0, l: 0, g: 0, b: 0, w: 0, f: 0 };
-const SHARE = () => ({ planes: Object.keys(PTYPES).map(id => { const S = planeSim(id, STD), q = PTYPES[id]; return { id, name: q.n, price: q.price, hp: q.hp, kg: Math.round(S.kg), topKmh: Math.round(S.top), ceilingM: Math.round(S.ceil), runwayM: Math.round(S.run), tankL: S.tank, picture: pictureOf(id) } }) });
+// the opening scene, for Lighting, Guns and Landscape. Points are pixels on the picture, which faces right
+const SHARE = () => ({ airship: { img: warPic().toDataURL(), w: WSP.w, h: WSP.h, deck: { x0: WSP.deck[0], x1: WSP.deck[1], y: WSP.deck[2] }, guns: WSP.guns.map(q => q.slice(0, 2)), lamps: WSP.lamps, jets: WSP.jets.map(q => q.slice(0, 2)), smoke: WSP.smoke, windows: [[520, 126, 656, 19], [630, 341, 326, 17]] },
+  rebel: { img: rebPic(0, 0).toDataURL(), w: 96, h: 56, hp: REBT.hp, guns: REBT.guns.map(([x, y]) => [48 + x, 28 + y]), engine: [48 + REBT.engine[0], 28 + REBT.engine[1]] },
+  planes: Object.keys(PTYPES).map(id => { const S = planeSim(id, STD), q = PTYPES[id]; return { id, name: q.n, price: q.price, hp: q.hp, kg: Math.round(S.kg), topKmh: Math.round(S.top), ceilingM: Math.round(S.ceil), runwayM: Math.round(S.run), tankL: S.tank, picture: pictureOf(id) } }) });
