@@ -24,7 +24,6 @@ if(PT().opt.hov)hovLights(p);p.jpw=(p.jpw||0)+((PT().opt.hov?(pl.plane&&p.thx*p.
 for(const a of AIRC){if(!vis2(a.x,a.y,160))continue;const bl=(t*3|0)%2;if(a.k==='plane'){glow(a.x-camX,a.y-camY-15,6,bl?'#ff3030':'#3070ff',.9);if(a.dead)glow(a.x-camX,a.y-camY,28,'#ff7020',.6);else{const nx=a.x+Math.cos(a.ang)*24,ny=a.y+Math.sin(a.ang)*24;glow(nx-camX,ny-camY,8,'#d8f6ff',.6);litPlane(()=>drawAirc(a));drawJet(a.x-Math.cos(a.ang)*37-camX,a.y-Math.sin(a.ang)*37-camY,a.ang+Math.PI,30,5,.55)}continue}
 const x=a.x-camX,y=a.y-camY,f=a.f;if(!a.dead)airshipLights('mid',x,y,f,.45);glow(x-36,y-15,16,bl?'#ff3030':'#3070ff',.8);glow(x+32,y-15,16,bl?'#3070ff':'#ff3030',.8);
 if(!a.dead){const sx=x+f*25,sy=y+27;glow(sx,sy,10,'#fffbe0',.95);for(let s=14;s<320;s+=12)glow(sx+Math.cos(a.la)*s,sy+Math.sin(a.la)*s,5+s*.17,'#fff2c0',.12*(1-s/340))}else glow(x,y,100,'#ff6a20',.55)}
-if(vis2(RSHX+250,RSHY+66,290))airshipLights('big',RSHX+250-camX,RSHY+74-camY,-1,.22);
 if(vis2(FIRE.x,FIRE.y,140)){const f=.85+.15*Math.sin(t*13)+.06*Math.sin(t*31);glow(FIRE.x-camX,FIRE.y-camY-8,84,'#ff7a28',.62*f);glow(FIRE.x-camX,FIRE.y-camY-6,18,'#ffe0a0',.8*f);glowE(FIRE.x-camX,FIRE.y-camY,64,8,'#ff8030',.4*f)}
 const ph=(t*10)%(RWL.length+6);for(let i=0;i<RWL.length;i++){const l=RWL[i];if(!vis2(l.x,l.y))continue;const on=Math.abs(i-ph)<1.2;glow(l.x-camX,l.y-camY,on?14:6,on?'#ffe070':'#ff5030',on?.95:.5)}}
 //@ vanLights 16wrwal
