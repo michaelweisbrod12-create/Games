@@ -5,16 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>User Interface · Geneva</title>
 <link rel="stylesheet" href="../lib/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 </head>
 <body>
 <div class="wrap">
 <header><h1>User Interface</h1><a href="../../">Back to all apps</a></header>
-<div class="stage"><iframe title="User Interface test area" allow="fullscreen; gamepad; keyboard-lock"></iframe><div class="load" role="status">Starting the game</div></div>
+<div class="stage"><canvas id="c" tabindex="0" aria-label="The chosen menu"></canvas><div class="load" role="status">Drawing the menus</div></div>
+<div class="bar"><label>Gold <input type="number" id="gold" min="0" step="100" value="4200"></label><label>Time <input type="range" id="time" min="0" max="23.5" step="0.5" value="21"></label></div>
+<p>Tabs, choices and settings work. Buttons that buy or repair something only do so in the demo.</p>
 <div class="list"></div>
 </div>
 <script type="module">
-import { player } from '../lib/app.js';
-player({ items: lab => lab.menus().map(name => ({ name })), pick: (lab, q) => lab.menu(q.name) });
+import { boot, list, $ } from '../base/boot.js';
+try {
+  await boot(); await document.fonts.load('8px "Press Start 2P"').catch(() => {});
+  // a picture of every menu, drawn once
+  const picture = name => { show(name); tick(); paint(); const c = document.createElement('canvas'); c.width = 480; c.height = 270; c.getContext('2d').drawImage(cv, 0, 0, 480, 270); return c.toDataURL('image/jpeg', .9) };
+  list($('.list'), Object.keys(MENUS).map(name => ({ name, pic: picture(name) })), q => { show(q.name); if (scrollY > 300) $('.stage').scrollIntoView() });
+  for (const i of document.querySelectorAll('.list img')) i.className = 'shot';
+  $('#gold').oninput = e => { gold = +e.target.value || 0 }; $('#time').oninput = e => { TOD = +e.target.value };
+  run(); $('.load').hidden = true;
+} catch (e) { $('.load').textContent = 'The menus could not start. ' + e.message; throw e }
 </script>
 </body>
 </html>

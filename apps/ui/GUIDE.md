@@ -1,0 +1,31 @@
+# User Interface
+
+All menus of the game on one page, with no game behind them. Read this page, then open only the file you need. Never open `geneva/index.html` or `borrowed.js` for a menu change.
+
+| To change | Open | KB |
+| --- | --- | --- |
+| Text, panels, colors of the frames, bars, mouse pointer | `text.js` | 3 |
+| Health, gold, clock, place name, item bar, police display | `hud.js` | 8 |
+| Pause menu, settings, list of controls | `pause.js` | 5 |
+| Loading screen | `loading.js` | 1 |
+| Chest, bag slots, item pictures in them | `bag.js` | 3 |
+| Workbench (gun attachments) | `workbench.js` | 3 |
+| Wardrobe, mirror, kitchen | `home.js` | 4 |
+| Armor cards and armor wardrobe | `armor.js` | 2 |
+| Food store, gunsmith, armor store, fish market, hunting camp | `store.js` | 11 |
+| Car dealer, workshop, construction office, and the frame all desks share | `desks.js` | 9 |
+| Gas station | `gas.js` | 3 |
+| Hospital, insurance, body shop, towing company | `care.js` | 6 |
+| Airport check-in, aero shop | `airport.js` | 6 |
+| Bar while a fish is on the line | `fishing.js` | 1 |
+| Sample values, list of menus on the page | `world.js` | 6 |
+
+**Drawing**: menus are drawn on 384 by 216 points. `R(g, x, y, w, h, color)` fills a box, `txt(text, x, y, color, 'center')` writes large text, `ptxt(g, text, x, y, color)` small capitals (`pfw(text)` is their width), `panel(x, y, w, h)` draws a frame. `mx` and `my` are the mouse. A menu usually has a `...Hit` function (what is under the mouse), a `draw...` function and a `...Click` function: change the places in all of them.
+
+**Rules**
+- Leave the `//@ name hash` lines alone. For a new function, add a line `//@ itsName new` above it.
+- `world.js` is only for this page. Nothing in it reaches the demo. Buttons that buy or repair show "This button works in the demo".
+- A new menu gets a line in `MENUS` in `world.js`, so it shows up on the page.
+- `borrowed.js` holds copies of code of other apps (cars, planes, guns, characters) that the menus draw. A menu needs one more? `node apps/sync.mjs borrow ui <name>`. To change such code, ask the app that owns it.
+- After a change: `node apps/check.mjs ui`. It opens every menu and reports errors.
+- Into the demo only when Michael says so: `node apps/sync.mjs push ui`. Then open the menu in the demo itself.

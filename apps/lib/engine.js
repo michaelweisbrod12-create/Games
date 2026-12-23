@@ -10,7 +10,7 @@ const get = async path => { const r = await fetch(new URL(path, ROOT), { cache: 
 // the pieces of an app that differ from the demo. A mini game (with an app.json) keeps them in several files, the others in game.js.
 export const changedIn = async id => {
   const has = async f => { try { return await get(f) } catch (e) { if (/ 404$/.test(e.message)) return null; throw e } };
-  const app = await has(`apps/${id}/app.json`), a = app && JSON.parse(app), files = a ? [...a.files, ...(a.extra || [])].filter(f => !f.startsWith('../')) : ['game.js'];
+  const app = await has(`apps/${id}/app.json`), a = app && JSON.parse(app), files = a ? [...a.files, ...(a.extra || [])].filter(f => !f.startsWith('../') && !(a.borrowed || []).includes(f)) : ['game.js'];
   return (await Promise.all(files.map(f => has(`apps/${id}/${f}`)))).flatMap(s => s ? pieces(s).filter(p => p.changed) : []);
 };
 
