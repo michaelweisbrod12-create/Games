@@ -1,6 +1,6 @@
 {
   "player": {"img":"characters/player-strip.png","w":40,"h":40,"footX":20,"footY":36,"stand":0,"walk":[1,2,3,4,5,6,7,8]},
-  "heads": {"img":"characters/heads-strip.png","w":20,"h":14,"list":["player","passer-by 1","passer-by 2","passer-by 3","passer-by 4","passer-by 5","passer-by 6","passer-by 7","passer-by 8","police officer"]},
+  "heads": {"img":"characters/heads-strip.png","w":20,"h":14,"list":["player","passer-by 1","passer-by 2","passer-by 3","passer-by 4","passer-by 5","passer-by 6","passer-by 7","passer-by 8","police officer","airship soldier","rebel pilot 1","rebel pilot 2","rebel pilot 3"]},
   "cast": [
     {"id":"player","name":"The player","role":"You","scenes":"all","picture":"characters/player.png"},
     {"id":"police","name":"Police officer","role":"Walks the wealthy streets","scenes":[0,6,7,8,9,10,14,15,16],"picture":"characters/police.png"},
@@ -12,6 +12,12 @@
     {"id":"trader","name":"Camp trader","role":"Sells the Hunting Rifle","scenes":[23],"picture":"characters/trader.png"},
     {"id":"buyer","name":"Game buyer","role":"Buys what you hunt","scenes":[23],"picture":"characters/buyer.png"},
     {"id":"hunter","name":"Hunters","role":"Live at the camp","scenes":[23],"picture":"characters/hunter.png"},
+    {"id":"captain","name":"The captain","role":"Commands the airship","scenes":[],"picture":"characters/captain.png"},
+    {"id":"high","name":"High-level guards","role":"Stand at attention around the captain","scenes":[],"picture":"characters/high.png"},
+    {"id":"crew","name":"Airship soldiers","role":"The ordinary guards on board","scenes":[],"picture":"characters/crew.png"},
+    {"id":"deck","name":"Deckhand","role":"Works on the airship","scenes":[],"picture":"characters/deck.png"},
+    {"id":"rebel","name":"Rebel pilots","role":"Attack the airship","scenes":[],"picture":"characters/rebel.png"},
+    {"id":"friend","name":"The friend","role":"Who it is is not decided yet","scenes":[],"picture":"characters/friend.png"},
     {"id":"hare","name":"Hare","role":"Lives in the forest","scenes":[24],"picture":"characters/hare.png"},
     {"id":"fox","name":"Fox","role":"Lives in the forest","scenes":[24],"picture":"characters/fox.png"},
     {"id":"wolf","name":"Wolf","role":"Lives in the forest","scenes":[24],"picture":"characters/wolf.png"},
