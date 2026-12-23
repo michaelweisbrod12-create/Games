@@ -23,7 +23,8 @@ if(pl.ej){ejTick(dt,ix,(down?1:0)-(up?1:0));prevUse=use;prevJump=jump;fire=false
 if(pl.dying>0){pl.dying-=dt;if(pl.dying<1.7&&Math.random()<dt*16)bleed(pl);fire=false;if(pl.dying<.7)fade=Math.max(fade,1-pl.dying/.7);if(pl.dying<=0)wakeHosp()}
 if(pl.ko>0||pl.dying>0){if(pl.ko>0)pl.ko-=dt;ix=0;jump=false;up=false;down=false;use=false;duck=false;pl.climb=false}
 pl.grace=Math.max(0,(pl.grace||0)-dt);if(pl.dr){if(pl.ko>0||pl.dying>0||pl.detained||pl.ej||pl.plane||pl.car){pl.dr=null;fade=Math.min(fade,.3)}else{drTick(dt);ix=0;jump=false;up=false;down=false;duck=false;fire=false;prevUse=true}}
-if(pl.detained){const c=pl.detained;if(c.dead||c.ko>0||wanted||inside||pl.dying>0)pl.detained=null;else{const a=!!(K.KeyA||K.ArrowLeft),d=!!(K.KeyD||K.ArrowRight);let tap=false;
+if(TIED.k)({ix,up,down,jump,run,duck,fire,use}=tieCtl(dt,{ix,up,down,jump,run,duck,fire,use}));
+if(pl.detained&&!TIED.k){const c=pl.detained;if(c.dead||c.ko>0||wanted||inside||pl.dying>0)pl.detained=null;else{const a=!!(K.KeyA||K.ArrowLeft),d=!!(K.KeyD||K.ArrowRight);let tap=false;
 if(a&&!pl.pa&&pl.last!=='a'){tap=true;pl.last='a'}if(d&&!pl.pd&&pl.last!=='d'){tap=true;pl.last='d'}pl.pa=a;pl.pd=d;
 if(gp){const ax=gp.axes[0]||0,sg=ax>.5?1:ax<-.5?-1:0;if(sg&&sg!==pl.lsg){tap=true;pl.lsg=sg}}
 if(tap){pl.arrest-=.075;pl.tug=pl.last==='d'?1:-1}pl.arrest+=dt*.2*(1+.5*arrestCount);c.face=pl.x>=c.x?1:-1;c.x=pl.x-c.face*(13.5+Math.sin(t*6.3)*2.2);c.dz=pl.dz;
