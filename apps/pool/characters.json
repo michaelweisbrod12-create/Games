@@ -1,0 +1,37 @@
+{
+  "player": {
+    "img": "characters/player.png",
+    "w": 40,
+    "h": 40,
+    "footX": 20,
+    "footY": 36,
+    "stand": 0,
+    "walk": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  "heads": {
+    "img": "characters/heads.png",
+    "w": 20,
+    "h": 14,
+    "list": [
+      "player",
+      "passer-by 1",
+      "passer-by 2",
+      "passer-by 3",
+      "passer-by 4",
+      "passer-by 5",
+      "passer-by 6",
+      "passer-by 7",
+      "passer-by 8",
+      "police officer"
+    ]
+  }
+}

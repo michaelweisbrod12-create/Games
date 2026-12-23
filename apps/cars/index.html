@@ -5,17 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cars · Geneva</title>
 <link rel="stylesheet" href="../lib/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 </head>
 <body>
 <div class="wrap">
 <header><h1>Cars</h1><a href="../../">Back to all apps</a></header>
-<div class="stage"><iframe title="Cars test area" allow="fullscreen; gamepad; keyboard-lock"></iframe><div class="load" role="status">Starting the game</div></div>
-<p>A and D drive, W and S change lanes, Space is the handbrake, the wheel sets the speed limiter. Fuel never runs out here.</p>
+<div class="stage"><canvas id="c" tabindex="0" aria-label="Cars mini game"></canvas><div class="load" role="status">Starting the game</div></div>
+<div class="bar">
+<label>Road <select id="road"></select></label><label>Other cars <select id="traffic"></select></label>
+<button class="plain" type="button" id="again">Start again</button>
+</div>
+<p>A and D drive, W and S change lanes, Space is the handbrake, Shift and back reverses, E gets out, the wheel sets the speed limiter.</p>
 <div class="list"></div>
+<h2>Parts</h2>
+<div class="bar" id="parts"></div>
+<dl class="facts" id="facts"></dl>
 </div>
 <script type="module">
-import { player } from '../lib/app.js';
-player({ items: lab => lab.cars().map(q => ({ ...q, note: q.top + ' km/h', pic: lab.pic('car', q.id) })), pick: (lab, q) => lab.car(q.id) });
+import { boot, list, $, el } from '../base/boot.js';
+try {
+  await boot(); await document.fonts.load('8px "Press Start 2P"').catch(() => {});
+  const up = {}; let id = 'grillon';
+  const show = () => {
+    const c = MYC(), S = simCar(c);
+    $('#facts').replaceChildren(...[['Top speed', Math.round(S.top) + ' km/h'], ['0 to 80 km/h', S.t80.toFixed(1) + ' s'], ['80 to 0 km/h', Math.round(S.d80) + ' m'], ['Weight', Math.round(S.kg) + ' kg'], ['Health', carHpMax(c)], ['Thrown out from', ejKmh(c) + ' km/h']].map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
+  };
+  const use = () => { useCar(id, up); show() };
+  for (const [box, all, set] of [['#road', ROADS, v => road = v], ['#traffic', TRAFFIC, v => traffic = v]]) {
+    $(box).append(...Object.keys(all).map(n => el('option', { textContent: n }))); $(box).onchange = e => { set(e.target.value); reset(); $('#c').focus({ preventScroll: true }) };
+  }
+  for (const k of UPK) {
+    const s = el('select'); s.append(...UPG[k].tn.map((n, i) => el('option', { value: i, textContent: n }))); s.onchange = () => { up[k] = +s.value; use() };
+    $('#parts').append(el('label', {}, UPG[k].n, s));
+  }
+  $('#again').onclick = () => { reset(); $('#c').focus({ preventScroll: true }) };
+  list($('.list'), SHARE().cars.map(q => ({ id: q.id, name: q.name, note: q.topKmh + ' km/h', pic: q.picture })), q => { id = q.id; use() });
+  run(); $('.load').hidden = true;
+} catch (e) { $('.load').textContent = 'The game could not start. ' + e.message; throw e }
 </script>
 </body>
 </html>
