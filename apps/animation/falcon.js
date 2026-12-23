@@ -1,0 +1,40 @@
+// The falcon of the title: gliding, flapping, diving, hit by a stray bullet. Keep the "//@" lines as they are.
+//@ FLCOL new
+const FLCOL={K:'#14121e',back:'#4a5468',mid:'#7c889e',tip:'#252b3a',belly:'#e8dcc4',bar:'#6a5a4c',head:'#252b3a',cheek:'#e8e0d0',beak:'#f0b030',beakT:'#3a3440',foot:'#f0b030',eye:'#0a0a12'};
+//@ falPoly new
+// a filled shape without soft edges; p = [x, y] corners
+function falPoly(c,p,col){c.fillStyle=col;let a=1e9,b=-1e9;for(const q of p){a=Math.min(a,q[1]);b=Math.max(b,q[1])}for(let y=Math.floor(a);y<=b;y++){const X=[];for(let i=0;i<p.length;i++){const [x0,y0]=p[i],[x1,y1]=p[(i+1)%p.length],m=y+.5;if(y0<=m!==y1<=m)X.push(x0+(x1-x0)*(m-y0)/(y1-y0))}X.sort((m,n)=>m-n);for(let i=0;i+1<X.length;i+=2){const l=Math.round(X[i]),r=Math.round(X[i+1]);if(r>l)c.fillRect(l,y,r-l,1)}}}
+//@ falWing new
+// a wing: up = how far the arm is raised, bend = how far the hand part follows (both in radians, up is positive), fold 0 open to 1 closed
+function falWing(c,x,y,up,bend,fold,far){const C=FLCOL,L1=15*(1-.35*fold),L2=25*(1-.25*fold),bk=.32+fold*.95,ex=x-Math.sin(bk)*L1*.45+2*(1-fold),ey=y-Math.sin(up)*L1*(1-.75*fold),tx=ex-Math.sin(bk)*L2*.75-3,ty=ey-Math.sin(up+bend)*L2*(1-.8*fold),w=9*(1-.3*fold);
+const back=far?C.tip:C.back,feather=far?C.K:C.tip,out=[[x+4,y],[ex+4,ey],[tx,ty],[ex-w*.75,ey+1.5],[x-w,y+1]];
+falPoly(c,out.map(([a,b])=>[a,b-1]),C.K);falPoly(c,out.map(([a,b])=>[a,b+1]),C.K);falPoly(c,out.map(([a,b])=>[a-1,b]),C.K);falPoly(c,out,back);
+falPoly(c,[[ex+1,ey],[tx,ty],[ex-w*.75,ey+1.5]],feather);if(!far){falPoly(c,[[x+2,y],[ex+2,ey],[ex-1,ey+.6],[x-3,y+.8]],C.mid);for(let i=1;i<4;i++){const k=i/4,a=x-w+(ex-w*.75-x+w)*k,b=y+1+(ey+.5-y)*k;c.fillStyle=C.bar;c.fillRect(Math.round(a+1),Math.round(b-1),2,1)}}}
+//@ drawFalcon new
+// q = {up, bend, fold, rot (turn of the whole body), tail (spread 0 to 1), head (turn), legs 0 or 1}, size = screen pixels per picture pixel
+function drawFalcon(x,y,q,size=1,to=g){const c=drawFalcon.c||(drawFalcon.c=document.createElement('canvas'));if(!c.width||c.width!==112){c.width=c.height=112}const k=c.getContext('2d'),C=FLCOL,O=56;k.clearRect(0,0,112,112);
+const up=q.up||0,be=q.bend||0,fo=q.fold||0,ta=q.tail??.4;
+falWing(k,O+9,O-4,up*.8+.12,be,fo,1);
+const tw=1.5+ta*4;falPoly(k,[[O-10,O-3],[O-25,O-tw-1],[O-26,O+tw],[O-10,O+3]],C.K);falPoly(k,[[O-10,O-2],[O-24,O-tw],[O-25,O+tw-1],[O-10,O+2]],C.back);k.fillStyle=C.tip;k.fillRect(O-24,O-Math.round(tw)+1,2,Math.max(1,Math.round(tw*2)-2));k.fillRect(O-19,O-1,1,3);
+if(q.legs){for(const i of [0,4]){k.fillStyle=C.K;k.fillRect(O-5+i,O+4,2,5);k.fillStyle=C.foot;k.fillRect(O-5+i,O+5,1,4);k.fillRect(O-6+i,O+9,3,1)}}
+falPoly(k,[[O-13,O-2],[O-6,O-6],[O+6,O-7],[O+13,O-4],[O+13,O+2],[O+5,O+6],[O-5,O+5],[O-13,O+2]],C.K);falPoly(k,[[O-12,O-1],[O-6,O-5],[O+6,O-6],[O+12,O-3],[O+12,O+1],[O+5,O+1],[O-5,O+1],[O-12,O+1]],C.back);falPoly(k,[[O-10,O+1],[O+12,O],[O+11,O+2],[O+5,O+5],[O-5,O+4]],C.belly);
+k.fillStyle=C.bar;for(let i=0;i<5;i++)k.fillRect(O-6+i*3,O+2+i%2,2,1);
+const hx=O+15,hy=O-4+Math.round((q.head||0)*4);falPoly(k,[[hx-5,hy-3],[hx-2,hy-5],[hx+3,hy-5],[hx+6,hy-2],[hx+5,hy+3],[hx-1,hy+5],[hx-5,hy+4]],C.K);falPoly(k,[[hx-4,hy-2],[hx-2,hy-4],[hx+3,hy-4],[hx+5,hy-1],[hx+4,hy+2],[hx-1,hy+4],[hx-4,hy+3]],C.head);
+k.fillStyle=C.cheek;k.fillRect(hx-2,hy+1,2,3);k.fillRect(hx+2,hy+1,2,2);k.fillStyle=C.beak;k.fillRect(hx+4,hy-1,2,2);k.fillStyle=C.beakT;k.fillRect(hx+6,hy,1,3);k.fillStyle=C.beak;k.fillRect(hx+1,hy-2,2,2);k.fillStyle=C.eye;k.fillRect(hx+2,hy-2,1,1);if(q.shut){k.fillStyle=C.head;k.fillRect(hx+1,hy-2,2,2);k.fillStyle=C.eye;k.fillRect(hx+1,hy-1,2,1)}
+falWing(k,O+1,O-3,up,be,fo,0);
+to.save();to.imageSmoothingEnabled=false;to.translate(Math.round(x),Math.round(y));to.rotate(Math.round((q.rot||0)/(Math.PI/40))*Math.PI/40);to.drawImage(c,-O*size,-O*size,112*size,112*size);to.restore()}
+//@ falGlide new
+// the wing positions of each move at second s
+const falGlide=s=>({up:.85+.06*Math.sin(s*1.7),bend:-.4+.09*Math.sin(s*1.7-.8),fold:0,tail:.35+.1*Math.sin(s*1.1),rot:-.03+.04*Math.sin(s*.9),head:.1*Math.sin(s*.7)});
+//@ falFlap new
+const falFlap=s=>{const w=s*9;return{up:.3+.85*Math.sin(w),bend:-.55*Math.cos(w),fold:.12*Math.max(0,Math.cos(w)),tail:.5,rot:-.12,head:0}};
+//@ falMix new
+const falMix=(a,b,k)=>{const q={};for(const i of ['up','bend','fold','tail','rot','head'])q[i]=(a[i]||0)+((b[i]||0)-(a[i]||0))*k;return q};
+//@ falDive new
+// tips over and folds the wings, k 0 to 1
+const falDive=(s,k)=>falMix(falGlide(s),{up:.16+.03*Math.sin(s*31),bend:-.05,fold:.95,tail:0,rot:.95,head:.1},k*k*(3-2*k));
+//@ falHit new
+// from the moment the bullet hits: thrown back with the wings up, feathers, then limp and turning over
+const falHit=(s,q0)=>{const j={up:1.35,bend:.5,fold:0,tail:1,rot:(q0.rot||0)-.75,head:-1};if(s<.1)return falMix(q0,j,s/.1);const k=Math.min(1,(s-.1)/.5),w=s*7,q=falMix(j,{up:1+.35*Math.sin(w),bend:.55+.45*Math.sin(w-1.1),fold:.2,tail:.7,rot:0,head:.6},k);q.rot=(q0.rot||0)-.75+Math.max(0,s-.1)*2.6;q.shut=s>.25;q.legs=1;return q};
+//@ falFeathers new
+function falFeathers(x,y,n,size=1){for(let i=0;i<n;i++)P.push({x:x+(Math.random()-.5)*8*size,y:y+(Math.random()-.5)*6*size,vx:(-30+Math.random()*90)*size,vy:(-50+Math.random()*50)*size,g:26*size,l:1+Math.random()*1.1,m:2,s0:2*size,s1:size,c:[FLCOL.back,FLCOL.mid,FLCOL.belly][i%3],a:1})}
