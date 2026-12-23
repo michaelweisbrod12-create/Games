@@ -45,6 +45,7 @@ const jnoz=(x,y,h)=>{Q(x-5,y-h-1,8,h*2+3,OL);for(let q=-h;q<=h;q++){Q(x-1,y+q,3,
 const slits=(x,y,n)=>{for(let i=0;i<n;i++){Q(x+i*3,y,2,3,OL);Q(x+i*3,y+1,1,1,P.nc2)}},eye=(x,y)=>{Q(x-1,y-1,5,3,OL);Q(x,y,3,1,P.nc2);Q(x+2,y,1,1,'#ffffff')},edge=(pts,c)=>{for(let i=0;i+1<pts.length;i++)L(...pts[i],...pts[i+1],c)};
 const chev=(x,y,n)=>{for(let i=0;i<n;i++)for(let q=0;q<4;q++)Q(x+i*4+(q<2?q:3-q),y+q,2,1,i%2?OL:P.nc2)};
 if(o.hov)return paintHover(c,P,o,{Q,L,hull,blade,noz,cockpit,can,jnoz});
+if(o.reb)return paintRebel(c,P,o,{Q,L,hull,blade,can,intake,jnoz,eye});
 const f=o.flap||0;
 if(o.bat){// stealth fighter: a flat arrowhead, two canted fins, rockets in the belly
 blade([[4,-2],[-16,-11],[-26,-12],[-20,-7],[-24,-2]],4,P.nc,1,2);blade([[-18,-4],[-27,-14],[-32,-14],[-31,-3]],4,P.nc,1,2);gear(15,-11,4,5);

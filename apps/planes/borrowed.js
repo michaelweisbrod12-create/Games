@@ -15,6 +15,8 @@ function carKg(c){const M=CARM[c.id];let w=M.kg+(tankL(c)-M.tank)*2;for(const k 
 const PIX=(w,h,a,b)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');R(x,0,0,w,h,a);R(x,0,0,w,1,b);return c};
 //@ splash ywc35v
 function splash(x,y,s){for(let i=0;i<Math.round(10*s+4);i++){const a=-Math.PI/2+(Math.random()-.5)*1.6,v=(60+Math.random()*120)*s;P.push({x:x+(Math.random()-.5)*8,y:y-1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:520,l:.5+Math.random()*.4,m:.9,s0:1,s1:1,c:Math.random()<.5?'#e8f8ff':'#9ad8f0',a:1})}RIP.push({x,y,l:1.2,m:1.2,s:s});for(let i=0;i<6*s;i++)BUBS.push({x:x+(Math.random()-.5)*10,y:y+6+Math.random()*12,r:.8+Math.random()*1.8,vy:-20-Math.random()*20,ph:Math.random()*6,l:3})}
+//@ angD m72niu
+const angD=(a,b)=>((a-b)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
 //@ boom 1cweu0
 function boom(x,y,s=1){for(let i=0;i<60*s;i++){const a=Math.random()*6.283,v=40+Math.random()*200*s;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,g:160,l:.4+Math.random()*.8,m:1.2,s0:1,s1:1,c:['#ffd070','#ff8a30','#ff5020','#ffffff'][i%4],a:1,add:1,gr:i%6===0?3:0})}
 for(let i=0;i<20*s;i++){const a=Math.random()*6.283,v=30+Math.random()*120*s;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:300,l:.8+Math.random()*.8,m:1.6,s0:1,s1:1,c:['#ffd070','#ff8a30','#fff0c0'][i%3],a:1,add:1,gr:5})}
