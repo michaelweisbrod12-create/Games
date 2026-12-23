@@ -5,22 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guns · Geneva</title>
 <link rel="stylesheet" href="../lib/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 </head>
 <body>
 <div class="wrap">
 <header><h1>Guns</h1><a href="../../">Back to all apps</a></header>
-<div class="stage"><iframe title="Guns test area" allow="fullscreen; gamepad; keyboard-lock"></iframe><div class="load" role="status">Starting the game</div></div>
-<div class="bar"><label><input type="checkbox" id="boxes" checked> Show the hit zones</label><p id="hits" role="status"></p></div>
-<p>Click fires, right click aims, R reloads. Ammo never runs out here. The dummy gets up again by itself.</p>
+<div class="stage"><canvas id="c" tabindex="0" aria-label="Guns mini game"></canvas><div class="load" role="status">Starting the game</div></div>
+<div class="bar"><label>Dummy at <select id="away"><option value="25">3 m</option><option value="125" selected>16 m</option><option value="260">33 m</option><option value="600">75 m</option></select></label><label><input type="checkbox" id="boxes" checked> Show the hit zones</label><label><input type="checkbox" id="jams"> Gun jams</label><p id="hits" role="status"></p></div>
+<p>Click fires, right click aims, R reloads, A and D walk, Shift runs, Space jumps, C crouches. Ammo never runs out here. The dummy gets up again by itself.</p>
 <div class="list"></div>
+<h2>Attachments</h2>
+<div class="bar" id="parts"></div>
+<dl class="facts" id="facts"></dl>
 </div>
 <script type="module">
-import { player, $ } from '../lib/app.js';
-player({
-  items: lab => lab.guns().map(q => ({ ...q, note: q.mag ? `${q.dmg} damage, ${q.mag} rounds` : 'Close range', pic: lab.pic('gun', q.id) })),
-  pick: (lab, q) => { lab.range(q.id); lab.boxes($('#boxes').checked) },
-  ready: lab => { $('#boxes').onchange = e => lab.boxes(e.target.checked); setInterval(() => { $('#hits').textContent = 'Damage done: ' + Math.round(lab.hits) }, 200) },
-});
+import { boot, list, $, el } from '../base/boot.js';
+try {
+  await boot(); await document.fonts.load('8px "Press Start 2P"').catch(() => {});
+  const att = {}; let id = 'pistol';
+  const facts = () => {
+    const w = WEAP[id], all = w.knife ? [['Reach', 'Close range']] : [['Damage', w.dmg + (w.pellets > 1 ? ' x ' + w.pellets : '')], ['Rounds', magCap(HB[0])], ['Shots a second', (1 / w.cd).toFixed(1)], ['Reload', w.reload + ' s'], ['Aim error', (aimErr(w) * attMods(HB[0]).spr * 180 / Math.PI).toFixed(1) + '°']];
+    $('#facts').replaceChildren(...all.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
+    for (const s of document.querySelectorAll('#parts select')) s.disabled = !w.mag;
+  };
+  const use = () => { useGun(id, WEAP[id].mag ? att : {}); facts() }, back = () => $('#c').focus({ preventScroll: true });
+  const slots = { Optic: 'optic', Muzzle: 'muzzle', Magazine: 'mag' };
+  for (const n in slots) {
+    const s = el('select'); s.append(el('option', { value: '', textContent: 'none' }), ...Object.keys(ATT).filter(k => ATT[k].slot === slots[n]).map(k => el('option', { value: k, textContent: ATT[k].name })));
+    s.onchange = () => { if (s.value) att[slots[n]] = s.value; else delete att[slots[n]]; use(); back() }; $('#parts').append(el('label', {}, n, s));
+  }
+  const lz = el('select'); lz.append(el('option', { value: '', textContent: 'none' }), ...LASK.filter(k => k !== 'off').map(k => el('option', { value: k, textContent: k[0].toUpperCase() + k.slice(1) }))); lz.onchange = () => { if (lz.value) att.laser = lz.value; else delete att.laser; use(); back() }; $('#parts').append(el('label', {}, 'Laser', lz));
+  $('#away').onchange = e => { away = +e.target.value; use(); back() }; $('#boxes').onchange = e => { boxes = e.target.checked }; $('#jams').onchange = e => { jams = e.target.checked; use(); back() };
+  list($('.list'), SHARE().guns.map(q => ({ id: q.id, name: q.name, note: q.rounds ? `${q.damage} damage, ${q.rounds} rounds` : 'Close range', pic: q.picture })), q => { id = q.id; use() });
+  setInterval(() => { $('#hits').textContent = 'Damage done: ' + Math.round(done) }, 200);
+  run(); $('.load').hidden = true;
+} catch (e) { $('.load').textContent = 'The game could not start. ' + e.message; throw e }
 </script>
 </body>
 </html>

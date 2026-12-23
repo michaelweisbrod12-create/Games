@@ -5,21 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Animation · Geneva</title>
 <link rel="stylesheet" href="../lib/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 </head>
 <body>
 <div class="wrap">
 <header><h1>Animation</h1><a href="../../">Back to all apps</a></header>
-<div class="stage"><iframe title="Animation test area" allow="fullscreen; gamepad; keyboard-lock"></iframe><div class="load" role="status">Starting the game</div></div>
-<div class="bar"><label>Speed <input type="range" id="speed" min="0" max="1.5" step="0.05" value="1"></label><output id="rate" for="speed">100%</output><label>Zoom <input type="range" id="zoom" min="0.7" max="0.98" step="0.01" value="0.72"></label></div>
+<div class="stage"><canvas id="c" tabindex="0" aria-label="Animation mini game"></canvas><div class="load" role="status">Starting the game</div></div>
+<div class="bar"><label>Speed <input type="range" id="speed" min="0" max="1.5" step="0.05" value="1"></label><output id="rate" for="speed">100%</output><button class="plain" type="button" id="next">One step</button><label>Zoom <input type="range" id="zoom" min="1" max="6" step="0.1" value="3"></label><label><input type="checkbox" id="partner" checked> Someone to hit</label></div>
 <div class="list"></div>
 </div>
 <script type="module">
-import { player, $ } from '../lib/app.js';
-player({
-  items: lab => lab.acts().map(name => ({ name })),
-  pick: (lab, q) => { lab.act(q.name); lab.speed(+$('#speed').value); lab.zoom(1.02 - $('#zoom').value) },
-  ready: lab => { $('#speed').oninput = e => { lab.speed(+e.target.value); $('#rate').textContent = Math.round(e.target.value * 100) + '%' }; $('#zoom').oninput = e => lab.zoom(1.02 - e.target.value) },
-});
+import { boot, list, $, el } from '../base/boot.js';
+try {
+  await boot(); await document.fonts.load('8px "Press Start 2P"').catch(() => {});
+  zoomTo = 1 / $('#zoom').value; useMove('Stand');
+  const rate = v => { speed = +v; $('#speed').value = v; $('#rate').textContent = Math.round(v * 100) + '%' };
+  $('#speed').oninput = e => rate(e.target.value); $('#zoom').oninput = e => { zoomTo = 1 / e.target.value }; $('#partner').onchange = e => { partner = e.target.checked };
+  $('#next').onclick = () => { rate(0); step(1 / 30) };
+  list($('.list'), Object.keys(MOVES).map(name => ({ name })), q => useMove(q.name));
+  run(); $('.load').hidden = true;
+} catch (e) { $('.load').textContent = 'The game could not start. ' + e.message; throw e }
 </script>
 </body>
 </html>

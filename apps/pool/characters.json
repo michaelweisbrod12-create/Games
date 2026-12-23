@@ -1,37 +1,21 @@
 {
-  "player": {
-    "img": "characters/player.png",
-    "w": 40,
-    "h": 40,
-    "footX": 20,
-    "footY": 36,
-    "stand": 0,
-    "walk": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8
-    ]
-  },
-  "heads": {
-    "img": "characters/heads.png",
-    "w": 20,
-    "h": 14,
-    "list": [
-      "player",
-      "passer-by 1",
-      "passer-by 2",
-      "passer-by 3",
-      "passer-by 4",
-      "passer-by 5",
-      "passer-by 6",
-      "passer-by 7",
-      "passer-by 8",
-      "police officer"
-    ]
-  }
+  "player": {"img":"characters/player-strip.png","w":40,"h":40,"footX":20,"footY":36,"stand":0,"walk":[1,2,3,4,5,6,7,8]},
+  "heads": {"img":"characters/heads-strip.png","w":20,"h":14,"list":["player","passer-by 1","passer-by 2","passer-by 3","passer-by 4","passer-by 5","passer-by 6","passer-by 7","passer-by 8","police officer"]},
+  "cast": [
+    {"id":"player","name":"The player","role":"You","scenes":"all","picture":"characters/player.png"},
+    {"id":"police","name":"Police officer","role":"Walks the wealthy streets","scenes":[0,6,7,8,9,10,14,15,16],"picture":"characters/police.png"},
+    {"id":"swat","name":"Police, special unit","role":"Comes when you are badly wanted","scenes":[],"picture":"characters/swat.png"},
+    {"id":"sniper","name":"Palace sniper","role":"On the towers in the old town","scenes":[0],"picture":"characters/sniper.png"},
+    {"id":"palace","name":"Palace guard","role":"Guards the palace","scenes":[0],"picture":"characters/palace.png"},
+    {"id":"king","name":"The king","role":"In the palace","scenes":[0],"picture":"characters/king.png"},
+    {"id":"castle","name":"Castle guard","role":"Guards Chillon","scenes":[2],"picture":"characters/castle.png"},
+    {"id":"trader","name":"Camp trader","role":"Sells the Hunting Rifle","scenes":[23],"picture":"characters/trader.png"},
+    {"id":"buyer","name":"Game buyer","role":"Buys what you hunt","scenes":[23],"picture":"characters/buyer.png"},
+    {"id":"hunter","name":"Hunters","role":"Live at the camp","scenes":[23],"picture":"characters/hunter.png"},
+    {"id":"hare","name":"Hare","role":"Lives in the forest","scenes":[24],"picture":"characters/hare.png"},
+    {"id":"fox","name":"Fox","role":"Lives in the forest","scenes":[24],"picture":"characters/fox.png"},
+    {"id":"wolf","name":"Wolf","role":"Lives in the forest","scenes":[24],"picture":"characters/wolf.png"},
+    {"id":"bear","name":"Bear","role":"Lives in the forest","scenes":[24],"picture":"characters/bear.png"},
+    {"id":"hollow","name":"The Hollow","role":"Lives in the forest","scenes":[24],"picture":"characters/hollow.png"}
+  ]
 }

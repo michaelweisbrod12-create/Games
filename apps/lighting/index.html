@@ -9,20 +9,21 @@
 <body>
 <div class="wrap">
 <header><h1>Lighting</h1><a href="../../">Back to all apps</a></header>
-<div class="stage"><iframe title="Lighting test area" allow="fullscreen; gamepad; keyboard-lock"></iframe><div class="load" role="status">Starting the game</div></div>
-<div class="bar"><label>Time <input type="range" id="time" min="0" max="23.5" step="0.5" value="21"></label><output id="clock" for="time">21:00</output><label><input type="checkbox" id="storm"> Storm</label></div>
+<div class="stage"><canvas id="c" tabindex="0" aria-label="Lighting mini game"></canvas><div class="load" role="status">Starting the game</div></div>
+<div class="bar"><label>Time <input type="range" id="time" min="0" max="23.5" step="0.5" value="21"></label><output id="clock" for="time">21:00</output><label><input type="checkbox" id="storm"> Storm</label><label><input type="checkbox" id="light" checked> Lights on</label><label>Zoom <input type="range" id="zoom" min="0.7" max="3" step="0.1" value="1"></label></div>
+<p>A and D walk, W and S step towards the wall or the road.</p>
 <div class="list"></div>
 </div>
 <script type="module">
-import { player, $ } from '../lib/app.js';
-const PLACES = [['Neon street', 'Pâquis, garage'], ['Fire barrels', 'Rue de Berne'], ['Street lamps', 'Rue de Lausanne'], ['Casino front', 'Casino'], ['Indoor lamps', 'Your flat'], ['Traffic at night', 'Highway, Geneva end'], ['Camp lights', 'Hunting camp'], ['Light through the trees', 'Redwood forest'], ['Glowing mushrooms', 'Forest, the dark part'], ['Airport hall', 'Airport']];
-let place = PLACES[0];
-const hour = () => +$('#time').value, show = () => { $('#clock').textContent = `${Math.floor(hour())}:${hour() % 1 ? '30' : '00'}` };
-player({
-  items: () => PLACES.map(([name, spot]) => ({ name, spot, note: spot === name ? '' : spot })),
-  pick: (lab, q) => { place = q; lab.spot(q.spot, hour()); lab.storm($('#storm').checked) },
-  ready: lab => { $('#time').oninput = () => { show(); lab.time(hour()) }; $('#storm').onchange = e => lab.storm(e.target.checked) },
-});
+import { boot, list, $ } from '../base/boot.js';
+try {
+  const image = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = '../pool/' + u });
+  await boot(); await Promise.all(POOL.cars.cars.map(async c => { CARP[c.id] = await image(c.picture) }));
+  const setHour = h => { hour = TOD = h; $('#time').value = h; $('#clock').textContent = `${Math.floor(h)}:${h % 1 ? '30' : '00'}` };
+  $('#time').oninput = e => setHour(+e.target.value); $('#storm').onchange = e => { storm = e.target.checked; STM.k = storm ? 1 : 0 }; $('#light').onchange = e => { noLight = !e.target.checked }; $('#zoom').oninput = e => { zoom = zoomTo = 1 / e.target.value };
+  list($('.list'), Object.entries(PLACES).map(([name, q]) => ({ name, note: q.note })), q => { usePlace(q.name); setHour(PLACES[q.name].hour ?? 21) }, 1);
+  run(); $('.load').hidden = true;
+} catch (e) { $('.load').textContent = 'The game could not start. ' + e.message; throw e }
 </script>
 </body>
 </html>

@@ -5,28 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Movement · Geneva</title>
 <link rel="stylesheet" href="../lib/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 </head>
 <body>
 <div class="wrap">
 <header><h1>Movement</h1><a href="../../">Back to all apps</a></header>
-<div class="stage"><iframe title="Movement test area" allow="fullscreen; gamepad; keyboard-lock"></iframe><div class="load" role="status">Starting the game</div></div>
-<p>A and D move, Shift runs, Space jumps and starts the jetpack, Ctrl or C crouches and slides.</p>
+<div class="stage"><canvas id="c" tabindex="0" aria-label="Movement mini game"></canvas><div class="load" role="status">Starting the game</div></div>
+<div class="bar"><label>Speed <input type="range" id="speed" min="0.1" max="1.5" step="0.05" value="1"></label><output id="rate" for="speed">100%</output><label>Zoom <input type="range" id="zoom" min="0.6" max="3" step="0.1" value="1"></label><button class="plain" type="button" id="again">Back to the start</button></div>
+<p>A D walk, Shift run, Space jump and again in the air for the jetpack, C crouch, Shift and C slide, W S climb or step towards the wall and the road.</p>
 <div class="list"></div>
 </div>
 <script type="module">
-import { player } from '../lib/app.js';
-// New scenarios go here: a name, a note, and either a ground shape (height in pixels, x from the middle) or a place in the game.
-const SCENES = [
-  { name: 'Flat ground', note: 'Walk, run, jump, slide', run: lab => lab.stage() },
-  { name: 'Hills', note: 'Up and down slopes', run: lab => lab.stage(x => 45 - 45 * Math.cos(x / 170)) },
-  { name: 'Steep climb', note: 'A long slope to the right', run: lab => lab.stage(x => Math.min(400, Math.max(0, x - 80) * .7)) },
-  { name: 'High drop', note: 'Four floors down, to the right', run: lab => lab.stage(x => x < 120 ? 320 : 0) },
-  { name: 'Limping', note: 'Hurt leg for as long as you like', run: lab => { lab.stage(); lab.each(() => lab.set({ limp: 5 })) } },
-  { name: 'Street with cover', note: 'Les Pâquis, crates and alleys', run: lab => lab.spot('Pâquis, garage') },
-  { name: 'Forest creeks', note: 'Rough ground, water slows you', run: lab => lab.spot('Forest, river valley', 12) },
-  { name: 'Indoors', note: 'Your flat', run: lab => lab.spot('Your flat') },
-];
-player({ items: () => SCENES, pick: (lab, q) => q.run(lab) });
+import { boot, list, $ } from '../base/boot.js';
+try {
+  await boot(); await document.fonts.load('8px "Press Start 2P"').catch(() => {}); buildLook(); let name = 'Flat ground';
+  $('#speed').oninput = e => { speed = +e.target.value; $('#rate').textContent = Math.round(speed * 100) + '%' }; $('#zoom').oninput = e => { zoomBy = 1 / e.target.value }; $('#again').onclick = () => { useScene(name); cv.focus({ preventScroll: true }) };
+  list($('.list'), Object.entries(SCENES).map(([name, q]) => ({ name, note: q.note })), q => useScene(name = q.name));
+  run(); $('.load').hidden = true;
+} catch (e) { $('.load').textContent = 'The game could not start. ' + e.message; throw e }
 </script>
 </body>
 </html>

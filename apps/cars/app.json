@@ -1,5 +1,5 @@
 {
-  "files": ["../base/kit.js", "../base/engine.js", "settings.js", "parts.js", "engine.js", "body.js", "turn.js", "crash.js", "traffic.js", "drive.js", "draw.js", "dials.js", "world.js"],
+  "files": ["../base/kit.js", "../base/engine.js", "../base/people.js", "settings.js", "parts.js", "engine.js", "body.js", "turn.js", "crash.js", "traffic.js", "drive.js", "draw.js", "dials.js", "world.js"],
   "extra": ["shop.js", "services.js"],
   "uses": { "characters": ["player", "heads"] }
 }

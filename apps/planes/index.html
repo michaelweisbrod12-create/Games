@@ -5,17 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planes · Geneva</title>
 <link rel="stylesheet" href="../lib/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 </head>
 <body>
 <div class="wrap">
 <header><h1>Planes</h1><a href="../../">Back to all apps</a></header>
-<div class="stage"><iframe title="Planes test area" allow="fullscreen; gamepad; keyboard-lock"></iframe><div class="load" role="status">Starting the game</div></div>
-<p>A and D are the gas on the ground, W lifts off. In the air WASD turns the nose, Shift boosts, click fires. Fuel never runs out here.</p>
+<div class="stage"><canvas id="c" tabindex="0" aria-label="Planes mini game"></canvas><div class="load" role="status">Starting the game</div></div>
+<div class="bar">
+<label>Ground <select id="place"></select></label><button class="plain" type="button" id="again">Start again</button>
+</div>
+<p>A and D are the gas on the ground, W lifts off. In the air WASD turns the nose, Shift boosts, right click stalls, click fires, G moves the landing gear, E gets out. Fuel never runs out here.</p>
 <div class="list"></div>
+<h2>Parts</h2>
+<div class="bar" id="parts"></div>
+<dl class="facts" id="facts"></dl>
 </div>
 <script type="module">
-import { player } from '../lib/app.js';
-player({ items: lab => lab.planes().map(q => ({ ...q, pic: lab.pic('plane', q.id) })), pick: (lab, q) => lab.plane(q.id) });
+import { boot, list, $, el } from '../base/boot.js';
+try {
+  await boot(); await document.fonts.load('8px "Press Start 2P"').catch(() => {});
+  const up = {}; let id = 'moi';
+  const facts = () => {
+    const S = planeSim(id), all = [['Top speed', Math.round(S.top) + ' km/h'], ['Weight', num(Math.round(S.kg)) + ' kg'], ['Tank', S.tank + ' l']];
+    if (!S.hov) all.push(['Highest flight', num(Math.round(S.ceil)) + ' m'], ['Runway needed', num(Math.round(S.run)) + ' m'], ['Lifts off at', Math.round(S.to) + ' km/h']);
+    $('#facts').replaceChildren(...all.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
+  };
+  const use = () => { usePlane(id, up); facts() };
+  $('#place').append(...Object.keys(GROUNDS).map(n => el('option', { textContent: n }))); $('#place').onchange = e => { place = e.target.value; reset(); $('#c').focus({ preventScroll: true }) };
+  for (const k of UPAK) {
+    const s = el('select'); s.append(...UPA[k].tn.map((n, i) => el('option', { value: i, textContent: n }))); s.onchange = () => { up[k] = +s.value; use() };
+    $('#parts').append(el('label', {}, UPA[k].n, s));
+  }
+  $('#again').onclick = () => { reset(); $('#c').focus({ preventScroll: true }) };
+  list($('.list'), SHARE().planes.map(q => ({ id: q.id, name: q.name, note: q.topKmh + ' km/h', pic: q.picture })), q => { id = q.id; use() });
+  run(); $('.load').hidden = true;
+} catch (e) { $('.load').textContent = 'The game could not start. ' + e.message; throw e }
 </script>
 </body>
 </html>

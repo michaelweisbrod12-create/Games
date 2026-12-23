@@ -1,0 +1,37 @@
+# Lighting
+
+Read this page, then open only the file you need. Never open `geneva/index.html` or `borrowed.js` for a change here.
+
+| What | Open | KB |
+| --- | --- | --- |
+| The light canvas: opening it, cutting people, cars and houses out of it | `canvas.js` | 3 |
+| Light on the ground: rays that stop at cars, people and crates | `ground.js` | 3 |
+| Light in the air: rays that stop at people and crates | `air.js` | 3 |
+| Street lamps, fire barrels, club lights, bulbs and beams, the flat, muzzle flashes | `lamps.js` | 3 |
+| Neon signs, holograms | `neon.js` | 2 |
+| Headlights, brake lights, police lights and traffic lights | `cars.js` | 6 |
+| Time of day, sky colors, sun and moon, storm, rain, lightning | `sky.js` | 4 |
+| Forest, hunting camp and highway tunnel | `wild.js` | 4 |
+| Lights of single places: airfield, airships, hoverjet, parking lot, garage, van, alleys, police zone, armor to pick up, jetpack, neon of the far city (not in the mini game) | `places.js` | 7 |
+| Old car lights that the demo no longer uses | `unused.js` | 3 |
+| The 15 places on the page, their walls, cars and people | `world.js` | 16 |
+
+**How the light works**: the picture is drawn first, then darkened with the color of the hour (`ambNow`). All light goes onto a canvas of its own (`LIT`) and is added on top. Whatever stands in front is cut out of the light first (`cutOut`). The order is in `scene` in world.js, a copy of the order in the demo's `drawWorld` (Landscape).
+
+**The two kinds of light**: `rayGlow` (air.js) is a round light that people and crates block. `gPool` and `beam` (ground.js, cars.js) lie on the ground and stop at cars and feet. `glow` and `glowE` (canvas.js) are plain soft spots without shadows, and cheap.
+
+**Strengths**: the last number in `glow(x, y, size, color, strength)`. Street lamps: `lampParts`. Headlights: `carGround` for the beam, `carBulbs` for the lamps themselves.
+
+**Rule from Michael**: no light may follow the player around.
+
+**A new place on the page**: add an entry to `PLACES` in world.js. "Lights on" switches the light canvas off, to see what it adds.
+
+**Where lamps and signs hang in the city** belongs to Landscape. Lights of single places (parking lot, garage, airfield) are in places.js and only run in the demo.
+
+**Rules**
+- Leave the `//@ name hash` lines alone. For a new function, add a line `//@ itsName new` above it.
+- `world.js` is only for testing. Nothing in it reaches the demo.
+- `borrowed.js` holds copies of code of other apps. One more needed? `node apps/sync.mjs borrow lighting <name>`. To change such code, ask the app that owns it.
+- After a change: `node apps/check.mjs lighting`. It tries every item on the page and reports errors.
+- Into the demo only when Michael says so: `node apps/sync.mjs push lighting`. Then test it in the demo itself.
+- Need something from another part of the game? Look in `apps/pool/`. If it is missing, ask that app's chat to share it.

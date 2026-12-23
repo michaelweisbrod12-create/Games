@@ -1,0 +1,6 @@
+{
+  "files": ["../base/engine.js", "world.js", "borrowed.js", "canvas.js", "sky.js", "ground.js", "air.js", "lamps.js", "neon.js", "cars.js", "wild.js"],
+  "extra": ["places.js", "unused.js"],
+  "borrowed": ["borrowed.js"],
+  "uses": { "characters": ["player"], "cars": ["cars.picture"] }
+}
