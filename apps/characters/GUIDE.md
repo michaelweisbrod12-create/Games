@@ -16,6 +16,10 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 
 **Police**: the helmet and vest are the pictures `wedge` in heads.js and clothes.js. Colors are `police` and `swat` (special unit) in `TIER` (clothes.js): A middle, M light, B bright edge, C dark, N lights. The visor color is `vis` in looks.js.
 
+**The opening scene** (looks.js): `LKCAPT` captain, `LKHIGH` high-level guard, `LKCREW` airship soldier, `LKDECK` deckhand, `rebelLook(number)` rebel pilots, `LKFRND` the friend, who stays masked until Michael decides who it is. The Empire is angular, near-black violet, with purple lights (`high`, `captain`, `crew` in `TIER`). Rebels are worn leather with orange. How they move, the restraints, the glider pack and the falcon belong to Animation.
+
+**Hats and vests on the full field** of 20 by 14 pixels are listed in `HATF` (with the row where the face starts to show) and `TORF`. They take their colors from `TIER`; all others keep to the small field.
+
 **Passers-by and shopkeepers** get `mkLook(number)`: the same number always gives the same person. Changing `mkLook`, `TOPS`, `HAIRL` or the color lists changes everybody at once.
 
 **Pictures of pixels** (heads.js, clothes.js) are rows of letters, one letter per pixel. The letters are colors, given in `headPart` and `torsoPart`.

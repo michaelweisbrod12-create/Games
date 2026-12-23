@@ -25,5 +25,17 @@ LKPG=lk({top:'suit',tc:'#7a1424',in:'#e8c050',neon:'#ffd040',tr:'#1c1420',ol:'#0
 LKKING=lk({top:'suit',tc:'#4a1a6a',in:'#e8c050',neon:'#ff40c0',tr:'#241030',ol:'#0c0414',shoe:'#e8c050',hat:'crown',hs:'long',hc:'silver',face:'beard',coat:1});
 //@ LKSW t2k9a8
 const LKSW=lk({top:'wedge',tc:'#12141c',neon:'#ff3040',tr:'#0c0e14',ol:'#05060e',hat:'wedge',hatc:'swat',vis:'#ff3040',arm:{chest:'swat',legs:'swat',boots:'swat'}});
+//@ LKCAPT new
+// The opening scene. The Empire's airship: the captain, his high-level guards, soldiers and deckhands
+const LKCAPT=lk({top:'captain',tc:'#1f1a2a',in:'#c8ccd8',neon:'#a050ff',tr:'#14111c',ol:'#040308',shoe:'#2c253a',hat:'captain',hatc:'captain',vis:'#a050ff',hs:'swept',hc:'silver',face:'beard',eye:'#7a30e0',coat:1,arm:{chest:'captain',boots:'captain'}}),
+LKHIGH=lk({top:'high',tc:'#241e34',neon:'#a050ff',tr:'#100c18',ol:'#040308',hat:'high',hatc:'high',vis:'#a050ff',coat:1,arm:{chest:'high',legs:'high',boots:'high'}}),
+LKCREW=lk({top:'crew',tc:'#2c2838',neon:'#a050ff',tr:'#1c1826',ol:'#06050a',hat:'crew',hatc:'crew',vis:'#a050ff',arm:{chest:'crew',boots:'crew'}}),
+LKDECK=lk({top:'jacket',tc:'#3a3446',in:'#8a52d8',neon:'#a050ff',tr:'#262230',ol:'#06050a',shoe:'#4a4456',hat:'side',hatc:'#3a3446',vis:'#a050ff',hs:'buzz',hc:'black',sk:1});
+//@ LKFRND new
+// the friend in the opening: who it is is not decided, so the look gives nothing away
+const LKFRND=lk({top:'shirt',tc:'#4a4440',in:'#4a4440',neon:'#4a4440',tr:'#2c2826',ol:'#0a0808',shoe:'#3a3430',hat:'hood',hatc:'#46403c',vis:'#46403c',face:'mask',coat:1});
+//@ rebelLook new
+// rebel pilots: worn leather, fur collar, goggles, orange. The same number is always the same pilot
+function rebelLook(i){const h=k=>hsh(i,k,677);return lk({top:'flight',tc:['#7a4a2c','#5c5a34','#8a5a30','#4a5a5c','#6a3a2c'][i%5],in:['#e8d8b8','#d0c0a0','#c8b490'][h(1)%3],neon:'#ff8a2a',tr:['#4a4030','#3c4034','#4a3a34'][h(2)%3],ol:'#120c08',shoe:'#5a3c28',hat:'flyer',hatc:['#6a4028','#4c3a2c','#7a5030','#54442e'][i%4],vis:['#ff9a30','#ffc860','#ff7a30'][i%3],sk:[1,3,0,4,2][i%5],hs:['messy','buzz','bob'][h(4)%3],hc:['brown','silver','red','black'][i*3%4],face:[null,'beard',null,'stache'][i%4]})}
 //@ copLook 1vaxvrr
 const copLook=c=>c.hu?c.lk||(c.lk=hunterLook(c.id)):c.sw?LKSW:c.cg?LKCG:c.sn?(c.pg?LKPG:LKSN):c.pg?LKPG:LKCOP;

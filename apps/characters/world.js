@@ -20,6 +20,15 @@ const MAIN = [
   ['buyer', 'Game buyer', 'Buys what you hunt', [23], () => body(hunterLook(1))],
   ['hunter', 'Hunters', 'Live at the camp', [23], () => [2, 3, 4, 5, 6, 7, 8].map(i => body(hunterLook(i)))],
 ];
+// the opening scene, from the Story chat. It has no place in the game yet, so no scene number
+const OPENING = [
+  ['captain', 'The captain', 'Commands the airship', () => body(LKCAPT)],
+  ['high', 'High-level guards', 'Stand at attention around the captain', () => [0, 1].map(() => body(LKHIGH))],
+  ['crew', 'Airship soldiers', 'The ordinary guards on board', () => [0, 1].map(() => body(LKCREW))],
+  ['deck', 'Deckhand', 'Works on the airship', () => body(LKDECK, { civ: 1 })],
+  ['rebel', 'Rebel pilots', 'Attack the airship', () => [0, 1, 2, 3, 4, 5].map(i => body(rebelLook(i), { civ: 1 }))],
+  ['friend', 'The friend', 'Who it is is not decided yet', () => body(LKFRND, { civ: 1 })],
+];
 const BEASTS = [['hare', 'Hare'], ['fox', 'Fox'], ['wolf', 'Wolf'], ['bear', 'Bear'], ['hollow', 'The Hollow']];
 // shopkeepers in the order of the demo: scene, then the shops. The look follows from the place in this list (see LKCOP+2 in places.js).
 const SHOPS = [[0, 'Necker Department Store*4|Bonnet Pharmacy|Rochat Chocolates|Leman Fuel|Bonnet Tobacco & Data|Favre Engineering|Mercier Gunsmith|Lake Tavern|Port Fish Market'], [2, 'Castle Workshop'], [3, 'The Rat Bar|The Last Glass|Zinc 404|Leman Fuel|Pawn Shop|Bridge Bar'], [4, "The Hole|Big Louie's|The Drunkard|Last Chance|Dockside Bar"], [5, 'The Cellar|No Way Out'], [10, 'Geneva City Hospital|Second Life Insurance|Leman Pro Body Shop|Leman Motors|Rochat Construction'], [11, 'Dead Neon|Volta Tuning|Leman Fuel|The Rusty Nail|Ghost Towing'], [12, 'Leman Fuel'], [14, 'Rhone Fashion House|Rhone Pharmacy|Sweet Alps|Rhone Bakery'], [15, 'Carouge Food Hall|The Old Tram|Carouge Gunsmith|Corner Kiosk|Toolbox Engineering'], [16, 'Night Shift|Second Hand Depot|Leman Fuel|Dock Pharmacy|The Turbine'], [17, 'Aigle Wine Cellar|Leman Fuel|The Vineyard Inn'], [18, 'The Pilgrim|Leman Fuel|Abbey Pharmacy'], [19, 'Saillon Outdoor|Leman Fuel|The Hot Spring'], [20, 'Sion Food Market|Valais Pharmacy|Leman Fuel|Alpine Gunsmith|The Marmot|Matter Chocolate|Summit Armor'], [21, 'The Old Press|Old Town Toolshop']];
@@ -35,6 +44,7 @@ const CROWD = [[0, 34, () => null], [3, 16, punk], [4, 12, punk], [5, 7, punk], 
 function castList() {
   buildLook();
   const L = MAIN.map(([id, name, role, scenes, make]) => ({ group: 'Main cast', id, name, role, scenes, make })); let i = 0;
+  for (const [id, name, role, make] of OPENING) L.push({ group: 'Opening scene', id, name, role, scenes: [], make });
   for (const [id, name] of BEASTS) L.push({ group: 'Animals', id, name, role: 'Lives in the forest', scenes: [24], beast: 1, make: () => body(null, { k: id, st: 'idle' }) });
   const by = new Map(); for (const [s, names] of SHOPS) for (const q of names.split('|')) { const [n, k = 1] = q.split('*'); for (let j = 0; j < +k; j++) { const v = by.get(n) || { group: 'Shopkeepers', id: 'keep-' + by.size, name: n, role: 'Shopkeeper', scenes: [], look: [] }; by.set(n, v); if (!v.scenes.includes(s)) v.scenes.push(s); v.look.push(i++) } }
   for (const v of by.values()) L.push({ ...v, make: () => v.look.map(i => body(keeperLook(i), { civ: 1 })) });
@@ -66,7 +76,7 @@ function portrait(q, w = 40, h = 44, fy = 41) {
 function SHARE() {
   const keep = armor; armor = ''; show(CASTL[0]); const W = 40, sheet = document.createElement('canvas'), G0 = g; sheet.width = W * 9; sheet.height = W; const k = sheet.getContext('2d'); let id = 0;
   for (let i = 0; i < 9; i++) { const c = document.createElement('canvas'); c.width = c.height = W; g = c.getContext('2d'); const X0 = camX, Y0 = camY; camX = START - 20; camY = GY * T - 36; Object.assign(pl, { x: START, face: 1, ang: .05, vx: i ? 78 : 0, walk: i ? (i - 1) / 8 * Math.PI * 2 : 0, rp: null }); drawPlayer(); k.drawImage(c, i * W, 0); g = G0; camX = X0; camY = Y0 }
-  pl.vx = pl.walk = 0; pl.rp = null; const heads = document.createElement('canvas'), L = [MYL, ...Array.from({ length: 8 }, (_, i) => mkLook(i)), LKCOP]; heads.width = 20 * L.length; heads.height = 14; L.forEach((l, i) => heads.getContext('2d').drawImage(headPart(l), i * 20, 0));
-  const cast = CASTL.filter(q => q.group === 'Main cast' || q.beast).map(q => ({ id: q.id, name: q.name, role: q.role, scenes: q.scenes.length === SCENE.length ? 'all' : q.scenes, picture: portrait(q) })); armor = keep; show(CASTL[0]);
-  return { player: { img: sheet.toDataURL(), w: W, h: W, footX: 20, footY: 36, stand: 0, walk: [1, 2, 3, 4, 5, 6, 7, 8] }, heads: { img: heads.toDataURL(), w: 20, h: 14, list: ['player', ...Array.from({ length: 8 }, (_, i) => 'passer-by ' + (i + 1)), 'police officer'] }, cast };
+  pl.vx = pl.walk = 0; pl.rp = null; const heads = document.createElement('canvas'), L = [MYL, ...Array.from({ length: 8 }, (_, i) => mkLook(i)), LKCOP, LKCREW, rebelLook(0), rebelLook(1), rebelLook(2)]; heads.width = 20 * L.length; heads.height = 14; L.forEach((l, i) => heads.getContext('2d').drawImage(headPart(l), i * 20, 0));
+  const cast = CASTL.filter(q => q.group === 'Main cast' || q.group === 'Opening scene' || q.beast).map(q => ({ id: q.id, name: q.name, role: q.role, scenes: q.scenes.length === SCENE.length ? 'all' : q.scenes, picture: portrait(q) })); armor = keep; show(CASTL[0]);
+  return { player: { img: sheet.toDataURL(), w: W, h: W, footX: 20, footY: 36, stand: 0, walk: [1, 2, 3, 4, 5, 6, 7, 8] }, heads: { img: heads.toDataURL(), w: 20, h: 14, list: ['player', ...Array.from({ length: 8 }, (_, i) => 'passer-by ' + (i + 1)), 'police officer', 'airship soldier', 'rebel pilot 1', 'rebel pilot 2', 'rebel pilot 3'] }, cast };
 }
