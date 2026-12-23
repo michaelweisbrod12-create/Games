@@ -9,7 +9,7 @@ const ROOT = path.resolve(import.meta.dirname, '..'), A = path.join(ROOT, 'apps'
 const apps = fs.readdirSync(A).filter(d => fs.existsSync(path.join(A, d, 'app.json'))), only = process.argv[2], bad = [];
 if (only && !apps.includes(only)) { console.error('No mini game called ' + only); process.exit(1) }
 let chromium; try { ({ chromium } = createRequire(import.meta.url)('playwright')) } catch { ({ chromium } = createRequire(import.meta.url)(execSync('npm root -g').toString().trim() + '/playwright')) }
-const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const server = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'text/plain' }); fs.createReadStream(f).pipe(r) });
 await new Promise(ok => server.listen(0, '127.0.0.1', ok));
 const browser = await chromium.launch();
@@ -25,7 +25,7 @@ for (const id of apps.filter(a => !only || a === only)) {
     const share = await page.evaluate(() => typeof SHARE === 'function' ? SHARE() : null);
     if (share && !bad.length) {
       // pictures go into files of their own, so the data stays short to read
-      const dir = path.join(A, 'pool', id); for (const k in share) if (Array.isArray(share[k])) for (const o of share[k]) if (/^data:image\/png/.test(o.picture)) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, o.id + '.png'), Buffer.from(o.picture.split(',')[1], 'base64')); o.picture = `${id}/${o.id}.png` }
+      const dir = path.join(A, 'pool', id); for (const k in share) if (Array.isArray(share[k])) for (const o of share[k]) { const type = /^data:image\/(png|jpeg)/.exec(o.picture)?.[1].replace('jpeg', 'jpg'); if (!type) continue; fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, `${o.id}.${type}`), Buffer.from(o.picture.split(',')[1], 'base64')); o.picture = `${id}/${o.id}.${type}` }
       for (const k in share) if (/^data:image\/png/.test(share[k].img)) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, k + '-strip.png'), Buffer.from(share[k].img.split(',')[1], 'base64')); share[k].img = `${id}/${k}-strip.png` }
       const body = Object.entries(share).map(([k, v]) => `  ${JSON.stringify(k)}: ` + (Array.isArray(v) ? `[\n${v.map(o => '    ' + JSON.stringify(o)).join(',\n')}\n  ]` : JSON.stringify(v))).join(',\n');
       fs.writeFileSync(path.join(A, 'pool', id + '.json'), `{\n${body}\n}\n`);

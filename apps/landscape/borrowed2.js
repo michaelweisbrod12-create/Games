@@ -1,0 +1,39 @@
+// Copies of code that other apps own, loaded after the city is built. Do not read or edit: `node apps/sync.mjs pull` renews them.
+//@ mkCiv+2 9ce4n2
+{const S=i=>SEC[i].x0*T,mk=(s,x,a,z,lk,sd)=>{const v=mkCiv(S(s)+x*T,0);Object.assign(v,{sec:s,minX:S(s)+a*T,maxX:S(s)+z*T,lk,sd2:sd});return v},NTOP=['neon','vest','shirt'];
+const crowd=(s,n,a,z,lk)=>{for(let i=0;i<n;i++)mk(s,a+(i+.5)*(z-a)/n+(hsh(i,s,98)%5)-2,a,z,lk&&lk(i),s*50+i)};
+const punk=i=>({coat:i%3===0?1:0,top:NTOP[i%3],tc:['#1c1c26','#3a1c2c','#26203a','#2c2c2c'][i%4],neon:PAQC[i%6],vis:PAQC[(i+2)%6]}),rich=i=>({coat:1,top:'suit',tc:['#1a1c2c','#4a1a34','#20304a','#e8e4f0'][i%4],in:'#ffffff',neon:'#ffcf5a',hat:null}),calm=i=>({coat:0,top:'shirt',tc:['#e8e4f4','#c8d8f0','#f0d8e0'][i%3],tr:['#5a5f80','#d8d4e4'][i%2],neon:'#ffffff',hat:null});
+crowd(3,16,8,205,punk);crowd(4,12,6,205,punk);crowd(5,7,6,205,punk);crowd(6,13,4,175,rich);crowd(7,13,5,322,i=>i%2?rich(i):null);crowd(8,12,5,178,i=>i%3?null:rich(i));crowd(9,7,8,250,calm);crowd(10,10,5,145,i=>i%2?rich(i):null);crowd(11,11,5,145,punk);crowd(14,12,5,145,i=>i%3?rich(i):null);crowd(15,11,5,145,i=>i%3?null:punk(i));crowd(16,8,5,145,i=>i%2?punk(i):null);crowd(17,6,6,124,i=>i%2?calm(i):null);crowd(18,6,6,124,i=>i%2?null:calm(i));crowd(19,5,6,124,i=>i%2?calm(i):null);crowd(20,14,6,250,i=>i%3?calm(i):rich(i));crowd(21,7,10,124,i=>i%2?calm(i):null);crowd(12,7,5,134,calm);crowd(13,11,5,61,i=>i%3?calm(i):rich(i));for(let i=0;i<3;i++){const v=mk(13,76+i*17,70+i*17,86+i*17,{top:'vest',neon:'#ffa83a',tc:'#2c3a5c',hat:'phones'},660+i);v.spd=18}
+// police walk the wealthy streets, out of sight of the alleys; there are none at all in Les Pâquis, Rue de Berne or the Ruelle du Fond
+for(const [s,x,r] of [[6,82,12],[7,82,8],[7,284,9],[8,140,11],[9,215,12],[10,88,14],[14,70,14],[15,70,12],[16,40,10]])COPS.push({sec:s,rng:r*T,oy:GY*T,ox:S(s)+x*T,x:S(s)+x*T,y:GY*T,face:1,walk:0,ang:.35,kick:0,ground:true,climb:false,vx:0,vy:0,hp:50,hostile:false,cd:1,dir:1,pause:0,dead:false,dt:0,hurt:0,lost:0});
+// bouncers stand at the club doors; dancers, players and guests are inside
+for(const b of B)if(b.x>=OW){const by=(b.top+b.sr[0])*T,seat=(lx,sd,o)=>({civ:1,x:b.x*T+lx,y:by,oy:by,face:sd%2?1:-1,walk:0,ang:0,kick:0,ground:true,climb:false,vx:0,vy:0,hp:30,dead:false,dt:0,hurt:0,ko:0,angry:0,sd:b.x+sd,...o});
+if(b.club){const v=mk(b.x*T>=S(11)?11:b.x*T<S(4)?3:b.x*T<S(5)?4:5,0,0,1,{top:'suit',coat:1,tc:'#101018',in:'#2a2a34',neon:b.club.c,hat:null},b.x);v.x=v.ox=(b.x+b.d)*T-20;v.minX=v.x-1;v.maxX=v.x+1;v.spd=0;v.pause=1e9;b.folk=[];const W=b.w*T;const nd=clamp((W-128)/14|0,3,7);for(let i=0;i<nd;i++)b.folk.push(seat(66+i*(W-138)/(nd-1),i,{dance:1,lk:punk(b.x+i)}));b.folk.push(seat(W-42,7,{dance:1,face:-1,lk:{top:'neon',neon:b.club.c2,hat:'phones'}}))}
+else if(b.gold){b.folk=[];for(let i=0;i<11;i++)b.folk.push(seat(40+i*42,i,{lk:rich(i)}))}
+else if(b.n==='Gare Cornavin'){b.folk=[];for(let i=0;i<7;i++)b.folk.push(seat(60+i*52,i,{lk:i%2?rich(i):null}))}
+else if(b.rs||b.hs&&b.hs.r===GOLD){b.folk=[];for(let i=0;i<3;i++)b.folk.push(seat(34+i*(b.w*T-70)/2.4,i,{lk:rich(i+b.x)}))}}
+// things to hide behind
+const door=x=>B.some(b=>b.x>=OW&&Math.abs((b.x+b.d)*T+8-x)<34),al=(s,x)=>[...(ALX[s]||[]),...(DNX[s]||[])].some(q=>Math.abs(q*T+8-x)<62),KS={13:['planter','kiosk','trunks'],3:['crates2','barrels','coalcart','sandbag','trunks','crate','barricade'],4:['barrels','crate','trunks','crates2','pipes'],5:['crates2','coalcart','barrels','boiler','crate'],6:['planter','bench','column','planter'],7:['mailbox','planter','bench','kiosk'],8:['planter','kiosk','bench','column'],9:['planter','planter','mailbox'],12:['planter','bench','mailbox','bench','kiosk'],10:['mailbox','planter','bench','kiosk'],11:['crates2','barrels','sandbag','crate','trunks'],14:['planter','bench','mailbox','kiosk','planter'],15:['mailbox','crate','bench','planter','trunks'],16:['crates2','coalcart','barrels','trunks','crate'],17:['planter','bench','trunks'],18:['planter','trunks','bench'],19:['planter','bench','barrels'],20:['planter','bench','kiosk','mailbox','planter'],21:['planter','bench','barrels']};
+for(let s=3;s<22;s++){const K0=KS[s],z=s===13?SEC[s].x0+60:SEC[s].x1-(s<6?34:s===7?18:4);for(let x=SEC[s].x0+9,i=0;x<z;i++){const k=K0[hsh(i,s,99)%K0.length],[w,h,hp]=OK[k],px=Math.round(x*T+hsh(i,s,100)%30);if(!(door(px+w/2)||al(s,px+w/2)||s===8&&x>SEC[s].x0+46&&x<SEC[s].x0+152||s===6&&Math.abs(px-(SEC[6].x0+82)*T)<150||FIREB.some(f=>Math.abs(f.x-px-w/2)<w/2+16)))OBS.push({k,x0:px,x1:px+w,h,hp,max:hp,dz:11,sd:OBS.length*7+3});x+=s>5?17:12+hsh(i,s,101)%7}}
+for(let i=OBS.length-1;i>=0;i--)if(OBS[i].x1>SEC[13].x0*T+60&&OBS[i].x0<SEC[13].x0*T+345)OBS.splice(i,1);for(let i=OBS.length-1;i>=0;i--)if(OBS[i].x1>294*T&&OBS[i].x0<305*T||OBS[i].x1>385*T&&OBS[i].x0<393*T||XC.some(q=>OBS[i].x1>q.cx-66&&OBS[i].x0<q.cx+66)||OBS[i].x1>HMX*T-20&&OBS[i].x0<(HMX+10)*T+12)OBS.splice(i,1);
+// trash cans on the pavement of every city street, in the gaps between the other things
+for(const s of [0,3,4,5,6,7,8,9,10,11,12,14,15,16,17,18,19,20,21]){const a=SEC[s].x0*T+150,z=(s===0?418*T:SEC[s].x1*T)-130;for(let x=a,i=0;x<z;i++){let ok=0;for(let q=0;q<300&&!ok;q+=6){const p=Math.round(x+q);if(p>z)break;if(s===0?!canPlace(p-3,p+17):door(p+7)||al(s,p+7)||OBS.some(o=>o.x1>p-20&&o.x0<p+34)||s===12&&Math.abs(p-AEP*T)<90||XC.some(q=>p+14>q.cx-70&&p<q.cx+70)||s===8&&p>(SEC[s].x0+46)*T&&p<(SEC[s].x0+152)*T||p+14>HMX*T-24&&p<(HMX+10)*T+16||FIREB.some(f=>Math.abs(f.x-p-7)<26)||GST.some(q=>p+14>q.x0-20&&p<q.x1+20)||TOWQ&&p+14>TOWQ.x0-20&&p<TOWQ.x1+20)continue;OBS.push({k:'can',x0:p,x1:p+14,h:23,hp:400,max:400,dz:11,sd:OBS.length*7+3});ok=1}x+=470+hsh(i,s,911)%160}}
+}
+//@ TOPY+1 r0rzhg
+for(let x=0;x<MW;x++){let y=0;while(y<MH-1){const o=O(x,y);if(o===AIR||(o===LADDER&&y<GY)||(o===PAL&&x>=213&&x<=251))y++;else break}TOPY[x]=y*T}
+//@ mkAptAgain+1 9hqmgu
+LAMPS.push({x:AX+14,y:GY*T-30});
+//@ STAIRS 1vnh3fj
+const STAIRS=(()=>{const a=[],H=[[305,305,0]].concat(HILL,[[388,388,0]]);for(let i=0;i+1<H.length;i++){const h1=H[i][2],h2=H[i+1][2],bx=H[i+1][0];if(h2>h1)a.push({x0:bx*T-STW,x1:bx*T,y0:(GY-h1)*T,y1:(GY-h2)*T,up:1});else if(h2<h1)a.push({x0:bx*T,x1:bx*T+STW,y0:(GY-h1)*T,y1:(GY-h2)*T,up:0})}return a})();
+//@ START 1sdfu1
+const START=(()=>{const W=STW+16,H=16+STD+18,mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},cv=mk(),c=cv.getContext('2d'),B=8,n=4,top=i=>16-4*(i+1),sh=d=>Math.round(STX*d);
+for(let d=0;d<STD;d++){const s=sh(d);for(let i=0;i<n;i++){const x=i*B+s,y=top(i)+d,joint=d===5||d===10;R(c,x,y,B,1,d<1?'#4c5074':d<3?'#5c6088':joint?'#5d618a':'#6a6f9a');
+// worn middle, and the shade under the next step
+if(d>4&&d<11&&!joint)R(c,x+3,y,3,1,'#7378a4');if(i<n-1)R(c,x+B-2,y,2,1,'#3f4262');R(c,x,y,1,1,'#9298c4');
+R(c,x,y+1,1,3,'#20223a')}}
+// again from the front so that nearer rows cover what lies behind them
+{const s=sh(STD);for(let i=0;i<n;i++){const x=i*B+s,y=top(i)+STD,h=16+STD+2-y;R(c,x,y,B,1,'#a9b0de');R(c,x,y+1,B,h,'#343755');R(c,x,y+1,B,1,'#24263c');for(let q=y+5,r=0;q<y+h;q+=5,r++){R(c,x,q,B,1,'#262842');R(c,x+(r%2?2:6),q-4,1,4,'#262842')}R(c,x,y+1,1,h,'#1c1e32')}R(c,s-1,top(0)+STD,1,5,'#1c1e32')}
+const mr=mk(),m2=mr.getContext('2d');m2.translate(W,0);m2.scale(-1,1);m2.drawImage(cv,0,0);return{W,H,up:cv,dn:mr}})();
+//@ ALE+1 776vaj
+{const S=i=>SEC[i].x0,j=(s1,x1,s2,x2)=>{const a={s:s1,x:(S(s1)+x1)*T+8,d:'dn'},b={s:s2,x:(S(s2)+x2)*T+8,d:'up'};a.to=b;b.to=a;ALE.push(a,b)};
+j(6,34,8,43);j(6,129,7,43);j(8,81,3,53);j(9,129,7,213);j(7,236,0,300);j(3,100,4,100);j(3,167,4,167);j(4,186,5,186);ALE.push({s:5,x:(S(5)+100)*T+8,d:'dn',closed:1},{s:0,x:CDS.cx,d:'dn',xd:1,to:{s:12,x:S(12)*T+40,d:'lr'}});{const a={s:12,x:AEP,d:'up',to:{s:13,x:AE0*T+44,d:'lr'}};ALE.push(a)}for(const q of XC){ALE.push({s:q.s,x:q.cx,d:'up',xc:q,to:{s:q.to,x:S(q.to)*T+40,d:'lr'}});ALE.push({s:q.s,x:q.cx,d:'dn',xd:1,to:{s:16,x:q.s?S(16)*T+40:SEC[16].x1*T-40,d:'lr'}})}}

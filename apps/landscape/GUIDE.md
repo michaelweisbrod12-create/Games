@@ -1,0 +1,55 @@
+# Landscape
+
+Read this page, then open only the file you need. Never open `geneva/index.html` or `borrowed.js` for a change here.
+
+| What | Open | KB |
+| --- | --- | --- |
+| The map as a grid of tiles: air, street, earth, water, ladders, the steps of the old town, the lake bed, the gorge | `terrain.js` | 4 |
+| Which house stands where in the old town, and its shops. How a house is put together (mkB) | `oldtown.js` | 6 |
+| The five long canvases the city is painted on, and how to switch between them (wTo, mTo) | `canvases.js` | 1 |
+| The ground of the old town: rock, bricks, street, trees, what is under it | `tiles.js` | 8 |
+| House fronts, shop windows, signs, graffiti | `houses.js` | 15 |
+| Fronts and rooms of car dealer, workshop, office, gas station, tow yard, body shop, hospital, insurance, garage | `shops.js` | 25 |
+| Rooms you can enter: club, casino, restaurant, station, villa | `rooms.js` | 7 |
+| Which house stands where in all newer streets and in the mountain towns, scene by scene | `newtown.js` | 10 |
+| The castle: rooms, front, lights | `castle.js` | 10 |
+| The harbour with its ship and cranes, the hangar hideout, the wooden towers, the inside of the old town houses | `harbour.js` | 19 |
+| Where crates, carts, benches and trash cans stand | `obstacles.js` | 3 |
+| Loaded late: dark gaps between houses, and taking away what stands in front of a drive | `gaps.js` | 1 |
+| Special houses: slum, club, casino, restaurant, hotel, station, villa, chalet, church, lamps, benches | `districts.js` | 20 |
+| The airport | `airport.js` | 28 |
+| Alleys between the streets | `alleys.js` | 16 |
+| Empty lots, tents, the art park, gardens, pools, fountains | `parks.js` | 6 |
+| Building the streets, the road, the pavement, stairs, crossings | `streets.js` | 26 |
+| Background of the city: Alps, far shore, four rows of city, lake forest | `far.js` | 26 |
+| The lake: surface, light, weeds, fish, ships | `water.js` | 18 |
+| Clouds, the high sky, the country seen from above | `sky.js` | 11 |
+| Crates, stalls, benches, trash cans, the turning circle, the parking lot | `things.js` | 18 |
+| The Alps behind the mountain towns | `alps.js` | 6 |
+| The highway and its signs | `highway.js` | 16 |
+| The mountain road: heights, waterfalls, walls, signs | `hills.js` | 9 |
+| The redwood forest: trees, bushes, ferns, creeks, light shafts | `forest.js` | 25 |
+| The hunting camp | `camp.js` | 7 |
+| An older pine tree. The demo has two functions with this name and uses the newer one (in tiles.js) | `unused.js` | 1 |
+| The order in which everything is drawn | `draw.js` | 10 |
+| The camera, the layer picker, the picture list, what Landscape shares; empty stand-ins for people, cars and planes | `world.js` | 8 |
+
+**How a scene is made**: the houses, streets and ground are painted once, at the start, onto five long canvases (`wc` old town, lake and castle; `wc2` scenes 3 to 9; `wc3` 10 to 13; `wc4` 14 to 16; `wc5` 17 to 21). The rest is drawn fresh every frame: sky, background layers, water, highway, mountain road, forest. The order is in `drawWorld` (draw.js).
+
+**Where things are**: x is counted in tiles of 16 pixels from the left end of the map. `SEC` holds where each scene begins and ends (Continuity). `GY` = 30 is the row of the street.
+
+**Background layers**: far.js builds each layer once (`CITY`, `CITY2` and so on). How fast a layer moves and how high it stands are the first numbers in the `lay(...)` lines of `drawWorld`: speed, height, distance from the ground. A new layer: build it in far.js, draw it in `drawWorld`, add its name to `layersOf` in world.js.
+
+**A house**: oldtown.js (old town) and newtown.js (everything else, scene by scene) say where each house stands and what it is; `mkB` puts it together. How it looks: `facade` in houses.js for ordinary ones, districts.js and shops.js for special ones.
+
+**Not on the page**: people, cars, planes, animals, rain. They belong to other apps.
+
+**Order of the files matters here**: the city is painted while the files load, so app.json lists them in the order in which they need each other. `borrowed2.js` is a copy like `borrowed.js`, loaded later.
+
+**Rules**
+- Leave the `//@ name hash` lines alone. For a new function, add a line `//@ itsName new` above it.
+- `world.js` is only for testing. Nothing in it reaches the demo.
+- `borrowed.js` holds copies of code of other apps. One more needed? `node apps/sync.mjs borrow landscape <name>`. To change such code, ask the app that owns it.
+- After a change: `node apps/check.mjs landscape`. It tries every item on the page and reports errors.
+- Into the demo only when Michael says so: `node apps/sync.mjs push landscape`. Then test it in the demo itself.
+- Need something from another part of the game? Look in `apps/pool/`. If it is missing, ask that app's chat to share it.

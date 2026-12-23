@@ -29,13 +29,13 @@
 import { mount, changedIn } from './apps/lib/engine.js';
 // browsers keep pages for ten minutes: open every app in its newest version, and renew the files the apps share
 for (const a of document.querySelectorAll('.app')) a.href += '?' + Date.now();
-for (const f of ['lib/app.css', 'lib/engine.js', 'lib/stage.js', 'lib/pieces.js', 'base/boot.js']) fetch('apps/' + f, { cache: 'no-cache' }).catch(() => {});
+for (const f of ['lib/app.css', 'lib/engine.js', 'lib/pieces.js', 'base/boot.js']) fetch('apps/' + f, { cache: 'no-cache' }).catch(() => {});
 const demo = document.querySelector('.demo'), play = document.querySelector('.play');
 play.onclick = async () => {
   play.disabled = true; play.lastChild.textContent = 'Starting';
   const frame = Object.assign(document.createElement('iframe'), { title: 'Geneva', allow: 'fullscreen; gamepad; keyboard-lock' });
   demo.append(frame);
-  try { await mount(frame, { wide: true }) } catch (e) { frame.src = 'geneva/' }
+  try { await mount(frame) } catch (e) { frame.src = 'geneva/' }
   play.remove(); frame.contentWindow.focus();
 };
 // a red dot on every app whose code has been changed and is not in the demo yet
