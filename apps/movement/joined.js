@@ -48,7 +48,7 @@ const osHullAt=()=>{const x=330+Math.random()*1100;return[x,itp(WST,x)+Math.rand
 //@ OSPF 1ul7bte
 const OSPF=[],osPuff=i=>OSPF[i]||=(()=>{const q=cloudImg(i),S=q.S,c=mkCv(S.w,S.h),k=c.getContext('2d'),im=k.createImageData(S.w,S.h),C=OPCOL[i%2?'war':'fire'].map(h=>parseInt(h.slice(1),16));for(let j=0;j<q.N.length;j++){const v=q.N[j];if(v<0)continue;im.data[j*4]=C[v]>>16;im.data[j*4+1]=C[v]>>8&255;im.data[j*4+2]=C[v]&255;im.data[j*4+3]=255}k.putImageData(im,0,0);return c})();
 //@/
-// 1. the falcon above the clouds, the dive, the stray bullet, the airship, GENEVA, through the N
+// 1. the falcon above the clouds, the dive, the stray bullet, the airship, SEATTLE, through the A
 //@ osTitle 11thx08
 function*osTitle(){const q=OSC;osPlace('calm');q.mode='calm';const f=q.f={x:560,y:182,vx:62,vy:0,st:'glide',s:0,q:falGlide(0)};cutTo(null,{shut:0,hold:0});osLook(1);
 yield 6;f.st='dive';f.s=0;yield osFor(1.5,k=>{f.vx=62+70*k;f.vy=118*k;q.white=clamp((k-.45)/.5,0,1)});yield .25;
