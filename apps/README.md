@@ -2,7 +2,7 @@
 
 Each app covers one part of the Geneva game. `geneva/index.html` is the master demo.
 
-Every app is a small game of its own and never loads the demo. Start with the app's `GUIDE.md`: it says which small file holds what. The shared base is described in `base/GUIDE.md`. Story has nothing written yet.
+Every app is a small game of its own and never loads the demo. Start with the app's `GUIDE.md`: it says which small file holds what. The shared base is described in `base/GUIDE.md`. Story has nothing written yet, and Upgrades is empty.
 
 | App | Folder | Covers |
 | --- | --- | --- |
@@ -19,6 +19,7 @@ Every app is a small game of its own and never loads the demo. Start with the ap
 | Characters | `characters/` | who is in the game and where |
 | User Interface | `ui/` | HUD, menus, shops |
 | Balance | `balance/` | all numbers of the game in one list, sent to the game from there |
+| Upgrades | `upgrades/` | skill upgrades, empty for now |
 
 ## Shared data
 
