@@ -11,10 +11,11 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | Drawing people: police, passers-by, guests in clubs and restaurants | `draw.js` | 1 |
 | The animals of the forest | `animals.js` | 8 |
 | Where everybody stands: passers-by and guests per scene (crowd), shopkeepers, police, guards, the camp (not in the mini game) | `places.js` | 10 |
-| Police styles Michael can choose from, not in the demo. Once one is picked, move it into heads.js, clothes.js and looks.js and delete the rest | `drafts.js` | 9 |
 | The cast list with roles and scenes, the stage, the shared pictures | `world.js` | 9 |
 
 **A look** (looks.js, `lk`) names everything a person wears: `hs` hair, `hc` hair color, `sk` skin 0 to 4, `top` and `tc` upper body and its color, `in` shirt under it, `neon` light strips, `tr` trousers, `shoe`, `hat` and `hatc`, `vis` visor, `coat`, `bare` arms, `face` beard, `arm` armor per body part. Leave one out and the player's plain clothes are used.
+
+**Police**: the helmet and vest are the pictures `wedge` in heads.js and clothes.js. Colors are `police` and `swat` (special unit) in `TIER` (clothes.js): A middle, M light, B bright edge, C dark, N lights. The visor color is `vis` in looks.js.
 
 **Passers-by and shopkeepers** get `mkLook(number)`: the same number always gives the same person. Changing `mkLook`, `TOPS`, `HAIRL` or the color lists changes everybody at once.
 
