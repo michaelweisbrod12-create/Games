@@ -19,14 +19,18 @@ function drawStreet() {
 
 // --- the camera: scene s, share u of its length, height v (0 = usual, 1 = up to the sky, -1 = down) ---
 let hour = 18.5, share = .5, rise = 0, wide = 1, murk = 1;
+// the places of the opening scene (opening.js) are no scenes of the map: here = the one that is shown
+let here = null;
 function aim() {
+  if (here) { zoom = wide; VWz = Math.ceil(VW * zoom); VHz = Math.ceil(VH * zoom); camX = Math.round(share * (here.w - VWz)); camY = Math.round(here.paint ? clamp(OPF + 46 - VHz - rise * 130, 0, Math.max(0, OPH - VHz)) : clamp(300 - VHz * .82 - rise * 110, -110, 170)); return }
   const S = SEC[curSec]; zoom = wide; VWz = Math.ceil(VW * zoom); VHz = Math.ceil(VH * zoom);
   camX = Math.round(S.x0 * T + share * ((S.x1 - S.x0) * T - VWz)); const x = camX + VWz / 2;
   camY = curSec > 21 || hasRoad(curSec) ? Math.round(roadTop(x) + RH + 30 - VHz) : Math.round(clamp(gAt(x) - 20 - VHz * .55 + (curSec === 1 ? -20 : 16), -SKYUP, MH * T - VHz));
   camY = Math.round(clamp(camY - rise * 420, -SKYUP, MH * T - VHz));
 }
 function setHour(h) { hour = TOD = h; DAYK = dayKOf(TOD); DUSK = duskOf(TOD); LF = 1 - DAYK * .5; const A = parseInt(ambNow().slice(1), 16), l = (.3 * (A >> 16) + .59 * (A >> 8 & 255) + .11 * (A & 255)) / 255; murk = clamp((l - .2) / .5, .3, 1); WFX.style.filter = `brightness(${murk})`; WFX.style.opacity = .55 + .45 * murk }
-function useScene(i) { curSec = i; share = .5; rise = 0; onlyLayer = null; covA = 1; aim() }
+function useOpening(o) { here = opPlace(o); share = o.at; rise = 0; onlyLayer = null; aim() }
+function useScene(i) { here = null; curSec = i; share = .5; rise = 0; onlyLayer = null; covA = 1; aim() }
 
 // --- the layers of the background, back to front. Each gives the pictures it is made of ---
 function layersOf(s) {
@@ -55,20 +59,22 @@ function paint() {
   const lw = Math.min(1152, cv.width); if (LIT.width !== lw) { LIT.width = lw; LIT.height = Math.round(lw * VH / VW) }
   const G = g; WN = zoom > 1.01 ? 2 : 1; if (buf.width !== VWz * WN || buf.height !== VHz * WN) { buf.width = VWz * WN; buf.height = VHz * WN }
   g = bufg; g.setTransform(WN, 0, 0, WN, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; R(g, 0, 0, VWz, VHz, '#0b0918');
-  try { onlyLayer ? alone(onlyLayer, () => drawWorld(VWz, VHz)) : drawWorld(VWz, VHz) } finally { g = G }
+  try { here ? opDraw(here, VWz, VHz, onlyLayer ?? -1) : onlyLayer ? alone(onlyLayer, () => drawWorld(VWz, VHz)) : drawWorld(VWz, VHz) } finally { g = G }
   g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = cv.width / buf.width < 1.7; g.drawImage(buf, 0, 0, cv.width, cv.height);
-  if (!onlyLayer) { g.imageSmoothingEnabled = true; g.globalCompositeOperation = 'lighter'; g.drawImage(LIT, 0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over' }
-  onlyLayer ? wq.clearRect(0, 0, WFX.width, WFX.height) : drawWaterFX();
+  if (onlyLayer === null) { g.imageSmoothingEnabled = true; g.globalCompositeOperation = 'lighter'; g.drawImage(LIT, 0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over' }
+  onlyLayer !== null || here ? wq.clearRect(0, 0, WFX.width, WFX.height) : drawWaterFX();
 }
 function run() { let last = 0; requestAnimationFrame(function f(now) { t += Math.min(.05, (now - last) / 1000); last = now; aim(); paint(); frames++; requestAnimationFrame(f) }) }
 // a small picture of a scene, for the list and for the other apps
 function snap(i, w, h, u = .5) {
-  const keep = [curSec, share, rise, wide, onlyLayer]; curSec = i; share = u; rise = 0; wide = 1; onlyLayer = null; aim(); paint(); const c = document.createElement('canvas'); c.width = w; c.height = h; const k = c.getContext('2d'); k.drawImage(cv, 0, 0, w, h); k.filter = WFX.style.filter; k.globalAlpha = +WFX.style.opacity; k.drawImage(WFX, 0, 0, w, h);
-  [curSec, share, rise, wide, onlyLayer] = keep; aim(); return c.toDataURL('image/jpeg', .85);
+  const keep = [curSec, share, rise, wide, onlyLayer, here]; if (typeof i === 'number') { here = null; curSec = i } else here = opPlace(i); share = u; rise = 0; wide = 1; onlyLayer = null; aim(); paint(); const c = document.createElement('canvas'); c.width = w; c.height = h; const k = c.getContext('2d'); k.drawImage(cv, 0, 0, w, h); if (!here) { k.filter = WFX.style.filter; k.globalAlpha = +WFX.style.opacity; k.drawImage(WFX, 0, 0, w, h) }
+  [curSec, share, rise, wide, onlyLayer, here] = keep; aim(); return c.toDataURL('image/jpeg', .85);
 }
 // what the other apps may use: a picture of every scene and where its named houses stand (tiles from the start of the scene)
 function SHARE() {
   const h = hour, t0 = t, dice = Math.random; t = 0; setHour(20); Math.random = () => .5; // always the same picture
   const scenes = SEC.map((q, i) => ({ id: 'scene-' + i, houses: B.filter(b => b.n && b.k !== 'house' && secOf(b.x * T + 8) === i).map(b => b.x - q.x0 + ' ' + b.n).join('|'), picture: snap(i, 384, 216, i === 2 ? .12 : .5) }));
-  t = t0; setHour(h); Math.random = dice; return { scenes };
+  // the places of the opening scene: width, height of the floor, and what stands where (gun = foot of the mounted gun, cell, edge)
+  const opening = OPN.map(o => { const p = snap(o, 384, 216, o.at), { gun, cell, edge, map } = o.X || {}; return { id: 'opening-' + o.id, name: o.n.slice(10), w: o.w, floor: o.paint ? OPF : 0, gun, cell, edge, map, doors: o.X && o.X.doors.map(d => d[0]), picture: p } });
+  t = t0; setHour(h); Math.random = dice; return { scenes, opening };
 }

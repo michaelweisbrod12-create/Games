@@ -25,5 +25,13 @@
     {"id":"scene-22","houses":"","picture":"landscape/scene-22.jpg"},
     {"id":"scene-23","houses":"","picture":"landscape/scene-23.jpg"},
     {"id":"scene-24","houses":"","picture":"landscape/scene-24.jpg"}
+  ],
+  "opening": [
+    {"id":"opening-calm","name":"Above the clouds","w":1500,"floor":0,"picture":"landscape/opening-calm.jpg"},
+    {"id":"opening-battle","name":"Battle sky","w":1400,"floor":0,"picture":"landscape/opening-battle.jpg"},
+    {"id":"opening-guns","name":"Gun deck","w":1100,"floor":300,"gun":[536,300],"doors":[74],"picture":"landscape/opening-guns.jpg"},
+    {"id":"opening-cabin","name":"Captain's room","w":1000,"floor":300,"map":[627,276],"doors":[40,276,523],"picture":"landscape/opening-cabin.jpg"},
+    {"id":"opening-hold","name":"Cargo hold and cell","w":1000,"floor":300,"cell":[840,300],"doors":[64],"picture":"landscape/opening-hold.jpg"},
+    {"id":"opening-top","name":"Top deck","w":1200,"floor":300,"edge":[1194,300],"doors":[120],"picture":"landscape/opening-top.jpg"}
   ]
 }
