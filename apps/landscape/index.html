@@ -19,7 +19,7 @@
 <script type="module">
 import { boot, list, el, $ } from '../base/boot.js';
 try {
-  await boot(); let layers = [];
+  await boot(); seattleNames(); let layers = [];
   const bars = () => { $('#pan').value = share; $('#rise').value = rise };
   const pick = i => { const o = typeof i !== 'number'; o ? useOpening(i) : useScene(i); $('#time').disabled = o; $('#wide').max = o ? 2 : 3; if (o && wide > 2) $('#wide').value = wide = 2; bars(); layers = o ? opLayers(i).map(([n], k) => [n, k]) : layersOf(i); $('#layer').replaceChildren(el('option', { value: '', textContent: 'Everything' }), ...layers.map(([n], k) => el('option', { value: k, textContent: n }))) };
   $('#layer').onchange = e => { onlyLayer = e.target.value === '' ? null : layers[e.target.value][1] };
