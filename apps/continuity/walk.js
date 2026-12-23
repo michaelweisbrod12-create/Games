@@ -1,6 +1,6 @@
 // Going through on foot: doors, alleys, walking off the end of a street. Keep the "//@" lines as they are.
 //@ useDoor 1w82e56
-function useDoor(){if(inside===HOSPB&&pl.bill>0){openGP('hosp');shopOpen.say='Please settle your bill before you leave.';return true}{const d=palDoor();if(d!==null)return startDoor({x1:d*T+8,s1:PDS,s2:PDS,go:()=>palGo(d)})}const cand=inside?[inside]:B;for(const b of cand)for(const d of b.doors){const dx=(b.x+d.lx)*T+8;if(Math.abs(pl.x-dx)<9&&Math.abs(pl.y-d.row*T)<3){const o=d.cel?[12,27]:[14,29],n=d.cel?[14,27]:[14,30];return startDoor({x1:dx,s1:inside?n:o,s2:inside?o:n,go:()=>doorGo(b,dx)})}}return false}
+function useDoor(){if(inside===HOSPB&&pl.bill>0){openGP('hosp');shopOpen.say='Please settle your bill before you leave.';return true}const cand=inside?[inside]:B;for(const b of cand)for(const d of b.doors){const dx=(b.x+d.lx)*T+8;if(Math.abs(pl.x-dx)<9&&Math.abs(pl.y-d.row*T)<3){const o=d.cel?[12,27]:[14,29],n=d.cel?[14,27]:[14,30];return startDoor({x1:dx,s1:inside?n:o,s2:inside?o:n,go:()=>doorGo(b,dx)})}}return false}
 //@ palGo 5yvy50
 function palGo(d){{{inPal=!inPal;SHL.length=0;DEB.length=0;pl.x=d*T+8;pl.vx=0;pl.climb=false;fade=.6;puff(pl.x,pl.y-12,6,'#e8e0d0',40);return true}}}
 //@ doorGo pa8lo9
