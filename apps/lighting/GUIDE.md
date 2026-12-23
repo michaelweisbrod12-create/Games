@@ -13,8 +13,10 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | Time of day, sky colors, sun and moon, storm, rain, lightning | `sky.js` | 4 |
 | Forest, hunting camp and highway tunnel | `wild.js` | 4 |
 | Lights of single places: airfield, airships, hoverjet, parking lot, garage, van, alleys, police zone, armor to pick up, jetpack, neon of the far city (not in the mini game) | `places.js` | 7 |
+| Opening scene: sun above the clouds, white-out, gunfire, ship lamps, door and cell light | `opening.js` | 7 |
+| The 8 opening places on the page. Sky and rooms are loaded from `../landscape/opening.js`, the airship and rebels are pictures from Planes | `openstage.js` | 12 |
 | Old car lights that the demo no longer uses | `unused.js` | 3 |
-| The 15 places on the page, their walls, cars and people | `world.js` | 16 |
+| The 15 places on the page, their walls, cars and people | `world.js` | 17 |
 
 **How the light works**: the picture is drawn first, then darkened with the color of the hour (`ambNow`). All light goes onto a canvas of its own (`LIT`) and is added on top. Whatever stands in front is cut out of the light first (`cutOut`). The order is in `scene` in world.js, a copy of the order in the demo's `drawWorld` (Landscape).
 
@@ -27,6 +29,15 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 **A new place on the page**: add an entry to `PLACES` in world.js. "Lights on" switches the light canvas off, to see what it adds.
 
 **Where lamps and signs hang in the city** belongs to Landscape. Lights of single places (parking lot, garage, airfield) are in places.js and only run in the demo.
+
+**The opening scene** (in the demo since 2026-12-23, joined in Movement's `joined.js`; coordinates are those of the world unless noted)
+- `opLamps(list, strength, box)` lights a room from a list of its fixtures: `{k:'lamp',x,y,r}`, `strip` (x,y,w,h), `blink`, `door` (gap x,y,w,h; d = side the light falls to; b = distance of the light behind it), `bars` (window x,y,w,h, n gaps), `spot` (x,y, `to:{x,y}`). `fl:1` flickers, `c` and `e` are color and core. `box` keeps the light inside the room.
+- Light of `door` and `bars` ends at the floor: `fy`, or the foot of the door, or the floor of Landscape's rooms.
+- The strengths of the lamps in the demo are set in `osPlace` and `osRoom` (`../movement/joined.js`). `openstage.js` holds the same numbers for the page: change both.
+- `opShot(x,y,angle,'emp'|'reb',big)` and `opFlak(x,y,size,side)` start gunfire, `opTick(dt)` moves it, `opFire()` draws it. Empire purple, rebels orange.
+- `opSun(x,y,strength,W)` and `opWhite(0..1,W,H)` work on the screen. `opRim(ux,uy,color,strength,W,H)` lights the edge of everything drawn in `streetLayer`, on the side the arrow points to.
+- Knock-outs and blackouts belong to User Interface (`cutTo`, `cinema.js`). The page uses a borrowed copy.
+- `OPC.amb` holds how dark each place is.
 
 **Rules**
 - Leave the `//@ name hash` lines alone. For a new function, add a line `//@ itsName new` above it.

@@ -33,7 +33,7 @@ A very long function of the demo can be shared out between apps. `parts` in an `
 ## Changing something
 
 1. `node apps/sync.mjs pull <app>` brings the app's files up to date with the master demo. Pieces you changed are kept.
-2. Edit the pieces in the app's files. Leave the `//@ name hash` line above each piece alone: it records what the master demo had, which is how a change is found.
+2. Edit the pieces in the app's files. Leave the `//@ name hash` line above each piece alone: it records what the master demo had, which is how a change is found. A comment above a new piece goes in front of its `//@` line, after a line `//@/`: inside the piece the demo would seem to have a different text.
 3. Test it: `node apps/check.mjs <app>`, or open the app.
 4. Commit only the app's folder. The dashboard then shows a red dot on that app.
 5. `node apps/sync.mjs push <app>` writes the changed pieces into the master demo. **Do this only when Michael says so.** It stops if the master demo changed the same piece in the meantime.

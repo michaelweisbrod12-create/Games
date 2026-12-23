@@ -36,21 +36,42 @@ const MENUS = {
   'Car dealer': desk('deal'), Workshop: desk('tune'), 'Construction office': desk('build'), 'Gas station': desk('gas'), 'Body shop': desk('pro'), 'Towing company': desk('tow'),
   Hospital: desk('hosp'), Insurance: desk('ins'), 'Aero shop': desk('air'), 'Airport check-in': () => openDesk({}),
   'Fish on the line': () => { FS = { st: 'fight', f: CREEL[0], zp: 30, zh: 34, fp: 44, pr: .55, inZ: true } },
+  'Opening: GENEVA title': () => { cine = 'title'; cineT = 0 },
+  'Opening: knocked out': () => { cine = 'cut'; cineT = 0; CUT = null },
 };
+// The fight behind the title is only a stand-in made of the airship and planes of the demo. The real one belongs to Landscape, Planes and Characters.
+let cine = null, cineT = 0;
+const cinePlane = (() => { const c = document.createElement('canvas'), q = PTYPES.bou; c.width = 96; c.height = 56; paintPlane(c.getContext('2d'), q.pal === 'PLP' ? PLP : q.pal, { ...q.opt, prop: 0, pv: 0, flap: 0, pilot: null, hit: 0 }); return c })();
+function paintFight(W, H) {
+  const C = titleCam(cine === 'title' ? cineT : 2, W, H), z = C.z, X = x => C.x + (x - 250) * z, Y = y => C.y + (y - 100) * z;
+  for (let i = 0; i < 18; i++) R(g, 0, i * 12, W, 13, rgbS(24 + i * 5, 18 + i * 3, 58 + i * 4));
+  const cloud = (x, y, s, c) => { for (let i = 0; i < 7; i++) { const w = (30 + hsh(i, s) % 40) * z, h = (6 + hsh(i, s, 2) % 9) * z; R(g, Math.round(X(x + i * 18 - 60) - w / 2), Math.round(Y(y - hsh(i, s, 3) % 8) - h / 2), Math.round(w), Math.round(h), c) } };
+  for (let i = 0; i < 7; i++) cloud(i * 110 - 90 + cineT * 3, 20 + hsh(i, 4) % 190, i, '#4a3a78');
+  g.save(); g.translate(C.x, C.y); g.scale(z * .8, z * .8); drawAirship('big', 0, -26, -1, 0); g.restore();
+  for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1, u = (cineT * (.09 + i * .012) + i / 6) % 1, x = 250 + s * (u * 620 - 310), y = 40 + i * 24 + Math.sin(u * 9 + i) * 12; g.save(); g.translate(X(x), Y(y)); g.scale(s * z * .45, z * .45); g.drawImage(cinePlane, -48, -28); g.restore(); if ((cineT * 9 + i | 0) % 4 < 2) R(g, Math.round(X(x + s * (26 + cineT * 300 % 90))), Math.round(Y(y)), Math.ceil(9 * z), Math.ceil(z), '#ffd890') }
+  for (let i = 0; i < 4; i++) cloud(i * 170 - 60 - cineT * 6, 165 + i % 2 * 26, i + 20, '#6a5698');
+}
 let current = 'HUD';
 function show(name) {
-  paused = chestOpen = wsOpen = false; shopOpen = aptUI = LOAD = FS = held = wsShop = null; PH = 0; pl.hp = 118; msgT = 0; CREEL.splice(0, CREEL.length, ...CATCH);
+  paused = chestOpen = wsOpen = false; shopOpen = aptUI = LOAD = FS = cine = CUT = held = wsShop = null; PH = 0; pl.hp = 118; msgT = 0; CREEL.splice(0, CREEL.length, ...CATCH);
   current = name; MENUS[name]();
 }
 buildLook();
 
-function tick() {
+function tick(dt) {
+  if (cine) {
+    if (dt === undefined) { cineT = 4; if (cine === 'cut') { cutTo(null, { hit: true }); CUT.t = .33 } } // for the picture in the list
+    else if (cine === 'title') cineT = cineT + dt > TIT.end + .6 ? 0 : cineT + dt;
+    else { cineT += dt; if (!cutTick(dt) && cineT > 1) { cineT = 0; cutTo(null, { hit: true }) } }
+  }
   HUDC.width = Math.round(VW * hudS); HUDC.height = Math.round(VH * hudS);
   // a menu that closes itself opens again
-  if (current !== 'HUD' && !PH && !menuOn() && !LOAD && !FS) show(current);
+  if (current !== 'HUD' && !PH && !menuOn() && !LOAD && !FS && !cine) show(current);
 }
-function paintWorld() { R(g, 0, 0, VW + 1, VH + 1, '#191640') }
-function paintHud(W, H) { if (LOAD) drawLoad(W, H); else drawHUD(W, H) }
+// the opening scene of the demo, which the pause menu can skip; never on here
+const OSC = { on: 0 };
+function paintWorld() { if (cine) return paintFight(VW, VH); R(g, 0, 0, VW + 1, VH + 1, '#191640') }
+function paintHud(W, H) { if (cine) { if (cine === 'title') drawTitle(W, H, cineT); drawCut(W, H) } else if (LOAD) drawLoad(W, H); else drawHUD(W, H) }
 cv.addEventListener('mousedown', e => {
   if (e.button) return;
   if (paused) menuClick(e); else if (aptUI) uiClick(mx, my); else if (wsOpen) wsClick(wsHit(mx, my)); else if (shopOpen) shopClick(shopHit(mx, my));
