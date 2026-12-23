@@ -10,6 +10,7 @@ Every app is a small game of its own and never loads the demo. Start with the ap
 | Planes | `planes/` | flight, parts, drawing of the planes |
 | Cars | `cars/` | driving, traffic, parts, drawing of the cars |
 | Guns | `guns/` | weapons, aiming, shots, damage zones |
+| Armor | `armor/` | armor sets, gallery of sets not in the game yet |
 | Lighting | `lighting/` | lamps, headlights, light canvas, storm |
 | Landscape | `landscape/` | houses, streets, nature, background layers |
 | Continuity | `continuity/` | how the scenes connect |
@@ -17,6 +18,7 @@ Every app is a small game of its own and never loads the demo. Start with the ap
 | Story | `story/` | nothing written yet |
 | Characters | `characters/` | who is in the game and where |
 | User Interface | `ui/` | HUD, menus, shops |
+| Balance | `balance/` | all numbers of the game in one list, sent to the game from there |
 
 ## Shared data
 

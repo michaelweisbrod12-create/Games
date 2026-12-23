@@ -1,0 +1,5 @@
+{
+  "files": ["../base/engine.js", "world.js", "borrowed.js", "armor.js", "designs.js"],
+  "borrowed": ["borrowed.js"],
+  "uses": {}
+}

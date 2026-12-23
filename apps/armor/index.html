@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Armor · Geneva</title>
+<link rel="stylesheet" href="../lib/app.css">
+</head>
+<body>
+<div class="wrap">
+<header><h1>Armor</h1><a href="../../">Back to all apps</a></header>
+<div class="stage"><canvas id="c" tabindex="0" aria-label="The player in the chosen armor"></canvas><div class="load" role="status">Starting the game</div></div>
+<div class="bar" id="mix"><label><input type="checkbox" id="walk"> Walking</label><button class="plain" type="button" id="turn">Turn around</button></div>
+<div class="cast"></div>
+</div>
+<script type="module">
+import { boot, $, el } from '../base/boot.js';
+try {
+  await boot(); useDesigns(); zoom = zoomTo = .28; const old = [...ARMT], fresh = Object.keys(DESIGNS), url = c => c.toDataURL(), sel = {};
+  const mark = () => { for (const b of document.querySelectorAll('.cast button')) b.setAttribute('aria-pressed', ARMS.every(s => GEAR[s] === b.value)) };
+  for (const s of ARMS) { const q = sel[s] = el('select'), many = (label, L) => el('optgroup', { label }, ...L.map(k => new Option(ARMN[k], k))); q.append(new Option('None', ''), many('Not in the game yet', fresh), many('In the game', old)); q.onchange = () => { wear({ ...GEAR, [s]: q.value }); mark() }; $('#mix').append(el('label', {}, ARMP[s], q)) }
+  const put = k => { wear(k); for (const s of ARMS) sel[s].value = k; mark() };
+  const card = k => { const d = DESIGNS[k], b = el('button', { type: 'button', value: k }, el('img', { src: portrait(k), alt: '' }), el('span', {}, el('strong', { textContent: ARMN[k] }), el('small', { className: 'in', textContent: points(k) + ' armor points' }), d ? el('small', { textContent: d.about }) : '', d ? el('small', { textContent: 'Idea where to get it: ' + d.from }) : '', el('span', { className: 'pieces' }, ...ARMS.map(s => el('img', { src: url(pieceIcon(k, s)), alt: ARMP[s] })))));
+    b.onclick = () => { put(k); $('.stage').scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }; return b };
+  const part = (name, note, L) => $('.cast').append(el('h2', { textContent: name }), note ? el('p', { textContent: note }) : '', el('div', { className: 'people sets' }, ...L.map(card)));
+  part('Not in the game yet', 'Suggested sets. Tell the Armor chat which ones to add, change or drop.', fresh); part('In the game', '', old);
+  $('#walk').onchange = e => { walking = e.target.checked }; $('#turn').onclick = () => { facing *= -1 };
+  put(fresh[0]); run(); $('.load').hidden = true;
+} catch (e) { $('.load').textContent = 'The game could not start. ' + e.message; throw e }
+</script>
+</body>
+</html>

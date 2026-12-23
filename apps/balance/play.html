@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geneva with your numbers</title>
+<style>html,body{margin:0;height:100%;background:#07060f;color:#b9b5d6;font:500 16px/1.45 'Trebuchet MS',sans-serif}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}p{padding:24px}</style>
+</head>
+<body>
+<p role="status">Putting your numbers into the game</p>
+<script type="module">
+import { mount } from '../lib/engine.js';
+const frame = Object.assign(document.createElement('iframe'), { title: 'Geneva', allow: 'fullscreen; gamepad; keyboard-lock' }); document.body.append(frame);
+try { await mount(frame, false); document.querySelector('p').remove(); frame.contentWindow.focus() } catch (e) { frame.remove(); document.querySelector('p').textContent = 'The game could not start with your numbers. ' + e.message }
+</script>
+</body>
+</html>

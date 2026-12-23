@@ -1,0 +1,5 @@
+{
+  "files": [],
+  "extra": ["police.js", "guards.js", "hunting.js", "life.js", "money.js", "food.js"],
+  "uses": {}
+}
