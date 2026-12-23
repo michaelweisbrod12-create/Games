@@ -1,0 +1,11 @@
+{
+  "planes": [
+    {"id":"moi","name":"Moineau Trainer","price":12000,"hp":300,"kg":640,"topKmh":391,"ceilingM":4300,"runwayM":2715,"tankL":60,"picture":"planes/moi.png"},
+    {"id":"bat","name":"Chauve-Souris","price":480000,"hp":400,"kg":4200,"topKmh":713,"ceilingM":11080,"runwayM":368,"tankL":260,"picture":"planes/bat.png"},
+    {"id":"lib","name":"Libellule Racer","price":270000,"hp":260,"kg":1100,"topKmh":782,"ceilingM":8460,"runwayM":613,"tankL":120,"picture":"planes/lib.png"},
+    {"id":"hir","name":"Hirondelle Triplane","price":160000,"hp":420,"kg":1300,"topKmh":494,"ceilingM":7340,"runwayM":368,"tankL":110,"picture":"planes/hir.png"},
+    {"id":"hyd","name":"Héron Flying Boat","price":65000,"hp":520,"kg":1900,"topKmh":425,"ceilingM":5520,"runwayM":1355,"tankL":140,"picture":"planes/hyd.png"},
+    {"id":"bou","name":"Bourdon Heavy Bomber","price":105000,"hp":800,"kg":3800,"topKmh":448,"ceilingM":6380,"runwayM":1368,"tankL":220,"picture":"planes/bou.png"},
+    {"id":"hov","name":"Frelon Hoverjet","price":45000,"hp":480,"kg":900,"topKmh":430,"ceilingM":0,"runwayM":0,"tankL":70,"picture":"planes/hov.png"}
+  ]
+}

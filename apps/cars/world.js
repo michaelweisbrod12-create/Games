@@ -2,7 +2,7 @@
 // Only used here. Nothing in this file goes into the demo.
 const SET = { dev: true }, XC = [], RSC = [], RDS = [{ x0: 0, x1: 6000, sec: 1 }], RTR = [[]], CDS = {}, HX0 = 0, HX1 = 0, HWS2 = 22, OW = 0, DZM = 18, RDM = 56;
 const XIN = .27, SIMC = {}, num = n => ('' + n).replace(/\B(?=(\d{3})+$)/g, "'");
-const inside = null, inPal = false, curSec = 1, covA = 1, PH = 0, MAXHP = 150, MYL = 0, LKCOP = 9;
+const inside = null, inPal = false, curSec = 1, covA = 1, PH = 0, MAXHP = 150;
 let DRW = 0;
 const rdI = () => 0, rdOf = () => RDS[0], roadSec = () => 0, hasRoad = () => true, allCars = () => [CAR, ...RTR[0].filter(c => !c.away)];
 const none = () => {}, no = () => false, sideRoom = no;
@@ -13,14 +13,7 @@ const setTop = () => Math.ceil(CSP.top / 5) * 5, ejV = () => ejKmh(MYC()) / KPH,
 const npcTick = (c, dt) => { if (c.ut) utTick(c, dt); else { driveNpc(c, dt); moveCar(c, dt) } };
 function ejectPl(v) { CAR.vx *= .35; CAR.glass = 1; msg = `Thrown out at ${Math.round(Math.abs(v) * KPH)} km/h`; msgT = 3 }
 
-// people come from the shared data: the player on foot and the heads behind the windows
 const pl = { x: 0, y: 0, vx: 0, vy: 0, dz: DZM, car: true, ground: true, face: 1 };
-const mkLook = i => 1 + (i || 0) % 8, HEAD = {};
-const headPart = i => HEAD[i] ||= (() => { const s = POOL.characters.heads, c = document.createElement('canvas'); c.width = s.w; c.height = s.h; c.getContext('2d').drawImage(s.image, -i * s.w, 0); return c })();
-function drawPl() {
-  const s = POOL.characters.player, i = Math.abs(pl.vx) > 5 ? s.walk[Math.floor(t * 10) % s.walk.length] : s.stand;
-  g.save(); g.translate(Math.round(pl.x - camX), Math.round(pl.y + pl.dz - camY)); g.scale(pl.face, 1); g.drawImage(s.image, i * s.w, 0, s.w, s.h, -s.footX, -s.footY, s.w, s.h); g.restore();
-}
 
 // --- what the page can set up ---
 const START = 3000 * T; x0m = START;
