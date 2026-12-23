@@ -18,6 +18,8 @@ function drawStreet() {
 }
 
 // --- the camera: scene s, share u of its length, height v (0 = usual, 1 = up to the sky, -1 = down) ---
+// the Seattle names of the scenes, until those of the Continuity app are in the full game and come back in borrowed.js
+['Seattle · Downtown', 'Elliott Bay', 'Alki · Fishing village', 'Georgetown', 'Airport Way', 'Corson Alley', 'Casino Square', 'Jackson Street', 'King Street Station', 'Queen Anne Villas', 'Fifth Avenue', 'Rainier Avenue', 'Waterfront Parking', 'Sea-Tac Airport', 'Pike Street', 'Yesler Way', 'Alaskan Way', 'Shelton', 'Hoodsport', 'Sequim', 'Port Angeles', 'Port Angeles · Old town', 'Highway 101', 'Hurricane Ridge Road', 'Redwood forest', 'Mount Olympus · Lab'].forEach((n, i) => { if (SEC[i]) SEC[i].n = n });
 let hour = 18.5, share = .5, rise = 0, wide = 1, murk = 1;
 // the places of the opening scene (opening.js) are no scenes of the map: here = the one that is shown
 let here = null;

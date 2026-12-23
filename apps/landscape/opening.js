@@ -160,7 +160,7 @@ opFlag(c,660,C+10,92,24);opFlag(c,892,C+10,92,24);
 // weapons and books
 opSunk(c,566,196,62,52,8,E.a,E.c);for(let s=0;s<3;s++){const y=212+s*15;R(c,569,y,56,2,E.g);R(c,569,y+2,56,1,E.k);for(let x=571;x<621;){const q=hsh(x,s,832),bw=2+q%3,h=7+(q>>4)%5;R(c,x,y-h,bw,h,['#3a2a66','#2c3050','#4a4460','#5a3aa8','#23233a'][(q>>8)%5]);R(c,x,y-h+2,bw,1,E.h);x+=bw+((q>>11)%5?0:4)}}
 opSunk(c,930,196,54,52,8,E.a,E.c);for(const k of [-1,1]){const x=957;opLine(c,x-k*18,238,x+k*18,204,E.i);opLine(c,x-k*18,239,x+k*18,205,E.g);opPoly(c,[[x-k*18-3,234],[x-k*18+3,240],[x-k*18,244],[x-k*18-5,240]],E.p1)}opSign(c,957,221,6);
-// table with the course of the ship in light: Geneva, the lake, the way east. The captain's chair
+// table with the course of the ship in light: Seattle, the bay, the way east. The captain's chair
 opPoly(c,[[586,F-24],[668,F-24],[660,F-17],[594,F-17]],E.h,E.e,E.i,E.k);opPoly(c,[[604,F-17],[650,F-17],[642,F-6],[652,F],[602,F],[612,F-6]],E.f,E.b,E.k);opStrip(c,L,592,F-20,662,F-20,.6,16);X.map=[627,F-24];
 opPoly(c,[[754,F-22],[848,F-22],[840,F-15],[762,F-15]],E.h,E.e,E.i,E.k);for(const k of [0,1]){const x=766+k*48;opPoly(c,[[x,F-15],[x+22,F-15],[x+18,F],[x+4,F]],E.e,E.b,E.g,E.k);R(c,x+8,F-10,6,1,E.p2)}R(c,800,F-25,16,3,'#d8d4ea');R(c,803,F-26,12,1,'#ffffff');opPoly(c,[[776,F-34],[786,F-34],[784,F-22],[778,F-22]],E.f,E.c,E.h);R(c,779,F-32,4,5,E.p3);L.push([781,F-30,18,14,.6]);X.fix.push(['lamp',781,F-30,4,5]);
 opPoly(c,[[866,F-50],[874,F-60],[882,F-50],[884,F-16],[864,F-16]],'#3a2a66','#1c1336',E.h,E.k);opPoly(c,[[858,F-20],[886,F-20],[884,F-13],[860,F-13]],E.g,E.d,E.i,E.k);opPoly(c,[[868,F-13],[878,F-13],[884,F],[862,F]],E.e,E.b,E.g);R(c,857,F-30,9,2,E.g);opSign(c,874,F-46,4);
