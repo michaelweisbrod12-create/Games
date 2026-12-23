@@ -31,8 +31,8 @@ pl.dz=DZM+e.ly;pl.y=(e.ly>0?roadTop(pl.x)+e.ly:gAt(pl.x)+pl.dz)-1-e.z}
 function drawEj(){const e=pl.ej;pl.face=e.f;const x=Math.round(pl.x-camX),y=Math.round(pl.y-camY);g.globalAlpha=.4;R(g,x-9,Math.round(roadTop(pl.x)+e.ly-camY)-1,18,2,'#000');g.globalAlpha=1;
 if(e.ph!=='fly'){drawPlayer();return}g.save();g.translate(x,y-7);g.rotate(Math.round(e.rot/(Math.PI/12))*Math.PI/12);g.translate(-x,-(y-7));drawPlayer();g.restore()}
 //@ bloodPool 1o1mcuv
-function bloodPool(o,tt,a){if(tt<=.6)return;const sx=Math.round(o.x-camX),sy=Math.round(o.y-camY),r=Math.min(20,4+(tt-.6)*2.4)|0;g.globalAlpha=.8*a;for(let dy=-1;dy<=1;dy++){const hw=Math.round(r*Math.sqrt(1-(dy/1.7)**2));R(g,sx-o.face*6-hw,sy-1+dy,hw*2+1,1,dy<0?'#7a1010':'#5a0808')}g.globalAlpha=1}
+function bloodPool(o,tt,a){const S=shotOf(o),t0=S.q.thud+.15;if(tt<=t0)return;const sx=Math.round(o.x+shotX(o)-camX),sy=Math.round(o.y-camY),r=Math.min(20,4+(tt-t0)*2.4)|0;g.globalAlpha=.8*a;for(let dy=-1;dy<=1;dy++){const hw=Math.round(r*Math.sqrt(1-(dy/1.7)**2));R(g,sx+o.face*S.q.lie*S.q.pool-hw,sy-1+dy,hw*2+1,1,dy<0?'#7a1010':'#5a0808')}g.globalAlpha=1}
 //@ thudCheck w16jn2
-function thudCheck(o,tt,at){if(tt>=at&&!o.thud){o.thud=1;puff(o.x-o.face*8,o.y-2,9,'#8a88a0',55)}}
+function thudCheck(o,tt,at){const S=o.dead||o.dying>0?shotOf(o):null;if(tt>=(S?S.q.thud:at)&&!o.thud){o.thud=1;puff(o.x+(S?shotX(o)+o.face*S.q.lie*8:-o.face*8),o.y-2,9,'#8a88a0',55)}}
 //@ stars 1url9sk
 function stars(o){for(let i=0;i<3;i++){const a=t*4+i*2.1;R(g,Math.round(o.x-camX-o.face*9+Math.cos(a)*7),Math.round(o.y-camY-22+Math.sin(a)*2),2,2,i?'#38e8ff':'#ff4cc0')}}
