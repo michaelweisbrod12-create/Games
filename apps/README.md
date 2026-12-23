@@ -2,7 +2,7 @@
 
 Each app covers one part of the Geneva game. `geneva/index.html` is the master demo.
 
-Every app is a small game of its own and never loads the demo. Start with the app's `GUIDE.md`: it says which small file holds what. The shared base is described in `base/GUIDE.md`. Story has nothing written yet.
+Every app is a small game of its own and never loads the demo. Start with the app's `GUIDE.md`: it says which small file holds what. The shared base is described in `base/GUIDE.md`. Story has nothing written yet, and Upgrades is empty.
 
 | App | Folder | Covers |
 | --- | --- | --- |
@@ -11,6 +11,7 @@ Every app is a small game of its own and never loads the demo. Start with the ap
 | Cars | `cars/` | driving, traffic, parts, drawing of the cars |
 | Guns | `guns/` | weapons, aiming, shots, damage zones |
 | Armor | `armor/` | armor sets, gallery of sets not in the game yet |
+| Consumables | `consumables/` | food, drinks, medicine, gas can, repair kit, ammo, cooking |
 | Lighting | `lighting/` | lamps, headlights, light canvas, storm |
 | Landscape | `landscape/` | houses, streets, nature, background layers |
 | Continuity | `continuity/` | how the scenes connect |
@@ -19,6 +20,7 @@ Every app is a small game of its own and never loads the demo. Start with the ap
 | Characters | `characters/` | who is in the game and where |
 | User Interface | `ui/` | HUD, menus, shops |
 | Balance | `balance/` | all numbers of the game in one list, sent to the game from there |
+| Upgrades | `upgrades/` | skill upgrades, empty for now |
 
 ## Shared data
 
@@ -26,7 +28,7 @@ Every app is a small game of its own and never loads the demo. Start with the ap
 
 An app that draws with code of another app keeps copies of it in a file listed under `borrowed` in its `app.json`. Nobody reads or edits that file: `pull` renews it and `push` leaves it out. If the app misses something after a change, `node apps/sync.mjs borrow <app> <piece>` copies that piece from the demo.
 
-A very long function of the demo can be shared out between apps. `parts` in an `app.json` names a stretch of it by the text right before and after it. The app holds that stretch between `//@ update:fire <hash>` and `//@/`, and Movement's `update.js` has the mark `/*@ update:fire */` in its place. Leave the marks alone, `push` puts everything back together.
+A very long function of the demo can be shared out between apps. `parts` in an `app.json` names a stretch of it by the text right before and after it. The app holds that stretch between `//@ update:fire <hash>` and `//@/`, and Movement's `update.js` has the mark `/*@ update:fire */` in its place. A stretch can also be part of a long table (`WEAP:food`), and can hold a stretch of another app (`update:use` inside `update:fire`). Leave the marks alone, `push` puts everything back together.
 
 ## Changing something
 

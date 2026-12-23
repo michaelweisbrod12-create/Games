@@ -16,6 +16,7 @@
 <a class="app" id="cars" href="apps/cars/"><span class="art"><img class="full" src="apps/img/cars.png" alt=""></span><span class="name">Cars</span></a>
 <a class="app" id="guns" href="apps/guns/"><span class="art" style="background:#c9c4ee"><img class="mid" src="apps/img/guns.png" alt="" style="width:62%"></span><span class="name">Guns</span></a>
 <a class="app" id="armor" href="apps/armor/"><span class="art" style="background:#1c6f7d"><img class="mid" src="apps/img/armor.png" alt="" style="width:100%"></span><span class="name">Armor</span></a>
+<a class="app" id="consumables" href="apps/consumables/"><span class="art" style="background:#2f8f6a"><img class="mid" src="apps/img/consumables.png" alt="" style="width:80%"></span><span class="name">Consumables</span></a>
 <a class="app" id="lighting" href="apps/lighting/"><span class="art"><img class="full" src="apps/img/lighting.png" alt=""></span><span class="name">Lighting</span></a>
 <a class="app" id="landscape" href="apps/landscape/"><span class="art"><img class="full" src="apps/img/landscape.png" alt=""></span><span class="name">Landscape</span></a>
 <a class="app" id="continuity" href="apps/continuity/"><span class="art" style="background:#120e33"><svg aria-hidden="true" viewBox="0 0 400 340"><path d="M110 60v220M110 120h80M110 175h80M110 230h80" fill="none" stroke="#6a5cff" stroke-width="4"/><g fill="#e8ecff" font-size="22" font-weight="600"><path d="M101 51h18v18h-18z"/><text x="132" y="68">Genève</text><path d="M181 111h18v18h-18z"/><text x="212" y="128">Aigle</text><path d="M181 166h18v18h-18z"/><text x="212" y="183">Saint-Maurice</text><path d="M181 221h18v18h-18z"/><text x="212" y="238">Saillon</text><path d="M101 271h18v18h-18z"/><text x="132" y="288">Sion</text></g></svg></span><span class="name">Continuity</span></a>
@@ -24,6 +25,7 @@
 <a class="app" id="characters" href="apps/characters/"><span class="art" style="background:#e0388f"><img class="mid" src="apps/img/characters.png" alt="" style="width:48%;left:54%;top:56%"></span><span class="name">Characters</span></a>
 <a class="app" id="ui" href="apps/ui/"><span class="art"><img class="full" src="apps/img/ui.png" alt=""></span><span class="name">User Interface</span></a>
 <a class="app" id="balance" href="apps/balance/"><span class="art" style="background:#e0a02c"><svg aria-hidden="true" viewBox="0 0 400 340"><g fill="none" stroke="#1a1430" stroke-width="12" stroke-linecap="round"><path d="M70 100h260M70 170h260M70 240h260"/></g><g fill="#fff" stroke="#1a1430" stroke-width="12"><path d="M116 78h44v44h-44zM246 148h44v44h-44zM166 218h44v44h-44z"/></g></svg></span><span class="name">Balance</span></a>
+<a class="app" id="upgrades" href="apps/upgrades/"><span class="art"><svg aria-hidden="true" viewBox="0 0 400 340"><path d="M130 160l70-70 70 70M130 225l70-70 70 70" fill="none" stroke="#7d78a8" stroke-width="5" stroke-linejoin="round"/></svg></span><span class="name">Upgrades<small>No upgrades yet</small></span></a>
 <div class="wait" hidden><p></p></div>
 </main>
 </div>
@@ -46,7 +48,8 @@ play.onclick = async () => {
 };
 // a red dot on every app whose code has been changed and is not in the demo yet
 const wait = document.querySelector('.wait'), note = wait.firstElementChild, tiles = [...document.querySelectorAll('.app')];
-const found = await Promise.allSettled(tiles.filter(t => t.id !== 'story').map(async t => [t, await changedIn(t.id)]));
+const empty = ['story', 'upgrades']; // no code of the demo in these yet
+const found = await Promise.allSettled(tiles.filter(t => !empty.includes(t.id)).map(async t => [t, await changedIn(t.id)]));
 const changed = found.filter(f => f.status === 'fulfilled' && f.value[1].length).map(f => f.value[0]);
 for (const t of changed) {
   const name = t.querySelector('.name').firstChild.textContent;

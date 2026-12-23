@@ -1,13 +1,10 @@
-// Pulling the trigger, every step: firing, reloading, spread, kick, muzzle flash, the shell, and using tonics and repair kits. A stretch of update in the demo. The function around it is only for this app. Keep the "//@" lines as they are.
+// Pulling the trigger, every step: firing, reloading, spread, kick, muzzle flash, the shell. What tonics and repair kits do is in the Consumables app. A stretch of update in the demo. The function around it is only for this app. Keep the "//@" lines as they are.
 function fireStep(dt, fire, hx, hy) {
-//@ update:fire lf6211
+//@ update:fire b1j3pj
 if(!pl.plane){const cur=HB[sel],Wp=cur?WEAP[cur.id]:null,am=attMods(cur);pl.grid=Wp&&!Wp.isAmmo?gridFor(cur):HAND;
 if(pl.reloading>0){if(sel!==pl.relSlot||!cur||pl.dying>0)pl.reloading=0;else{pl.reloading-=dt;if(pl.reloading<=0){pl.reloading=0;finishReload()}}}
 if(wantReload){wantReload=false;startReload()}
-if(FS&&(!Wp||!Wp.rod||inside||pl.swim))FS=null;if(!Wp||Wp.isAmmo||Wp.knife){if(fire&&cd<=0)meleeStart(!!Wp&&!!Wp.knife)}else if(Wp.rod){fishTick(fire,prevFire,dt)}else if(Wp.tonic){if(fire&&!prevFire){let ok=0;
-if(Wp.gcan){const cr=!CAR.gar&&!CAR.dead&&!inside&&CARS.length&&Math.abs(pl.x-CAR.x)<40,pn=!inside&&!plane.dead&&!plane.sink&&Math.abs(pl.x-plane.x)<44;if(cr||pn){const k=cr?'car':'air',[a,c]=tankOf(k);if(a<c-1){if(cr)MYC().gas=Math.min(c,a+10);else PFU[PTYPE]=Math.min(c,a+10);ok=1;msg='10 L poured into the tank';msgT=1.8}else{msg='The tank is full';msgT=1.4}}else{msg='Stand next to your car or plane to pour it in';msgT=1.8}}else if(Wp.repair){if(Math.abs(pl.x-CAR.x)<34&&CAR.hp<CAR.max&&!inside&&Math.abs(pl.y-(roadTop(CAR.x)-4))<22){CAR.hp=CAR.max;CAR.dead=0;CAR.glass=0;ok=1;sparks(CAR.x,roadTop(CAR.x)+CAR.ly-12);msg='Car repaired';msgT=1.4}else if(Math.abs(pl.x-plane.x)<40&&Math.abs(pl.y-(plane.y+PW))<20&&!plane.dead&&!plane.sink&&plane.hp<plane.max){plane.hp=plane.max;ok=1;sparks(plane.x,plane.y+6);msg='Plane repaired';msgT=1.4}else if(!msgT){msg=plane.hp>=plane.max?'Your plane is in good shape':'Stand next to your parked plane';msgT=1.2}}
-else if(pl.hp<MAXHP||(Wp.cure&&(pl.limp>0||pl.slow>0))){const h=Math.min(MAXHP-pl.hp,Wp.heal);pl.hp+=h;if(Wp.cure){pl.limp=0;pl.slow=0}ok=1;TX.push({x:pl.x,y:pl.y-44,s:'+'+Math.round(h),l:1,c:'#5ae080'});puff(pl.x,pl.y-18,8,'#a0ffb0',40)}
-if(ok){cur.n--;if(cur.n<=0)HB[sel]=null}}}
+if(FS&&(!Wp||!Wp.rod||inside||pl.swim))FS=null;if(!Wp||Wp.isAmmo||Wp.knife){if(fire&&cd<=0)meleeStart(!!Wp&&!!Wp.knife)}else if(Wp.rod){fishTick(fire,prevFire,dt)}else if(Wp.tonic){/*@ update:use */}
 else if(pl.reloading>0||cur&&cur.jam){}else if(fire&&cd<=0&&Wp.mag&&magOf(cur)<=0){cd=.25;if(reserveOf(Wp.ammo)>0)startReload();else{msg='Out of '+WEAP[Wp.ammo].name;msgT=1}}
 else if(fire&&cd<=0){cd=Wp.cd;if(Wp.mag&&!SET.dev)cur.mag=magOf(cur)-1;if(Wp.mag&&!pl.car&&magOf(cur)>0&&Math.random()<jamOdds(Wp)*JMO)jamSet(cur);pl.kick=1;pl.sinceShot=0;const spr=aimErr(Wp)*am.spr;pl.inst=Math.min(1,pl.inst+(Wp.kickI||0));pl.spread=Math.min(Wp.maxB,(pl.spread||0)+Wp.bloom*am.spr);
 const mz=pl.car?12:Wp.muzzle+am.mz,mp=pl.car?null:pl.mzp,ox=mp?mp.x:hx+Math.cos(pl.ang)*mz,oy=mp?mp.y:hy+Math.sin(pl.ang)*mz;

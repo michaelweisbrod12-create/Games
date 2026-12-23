@@ -8,7 +8,8 @@ export const FILES = [
   'guns/weapons.js', 'guns/hits.js', 'guns/shoot.js', 'guns/jam.js', 'animation/hits.js', 'animation/melee.js', 'armor/armor.js',
   'movement/places.js', 'movement/player.js', 'movement/foot.js', 'movement/swim.js', 'movement/solid.js', 'characters/places.js',
   'cars/settings.js', 'planes/settings.js', 'planes/enemies.js', 'ui/store.js', 'landscape/shops.js', 'landscape/airport.js', 'lighting/sky.js',
-  'balance/police.js', 'balance/guards.js', 'balance/hunting.js', 'balance/life.js', 'balance/money.js', 'balance/food.js', 'balance/spawns.js',
+  'balance/police.js', 'balance/guards.js', 'balance/hunting.js', 'balance/life.js', 'balance/money.js', 'balance/spawns.js',
+  'consumables/items.js', 'consumables/use.js', 'consumables/cook.js', 'ui/gas.js',
 ];
 
 // v(spots, options): scale = the box shows the number times this (100 for percent), unit = behind the box, min = the smallest allowed
@@ -28,6 +29,7 @@ export function catalog(tree) {
   const guns = keys(W).filter(k => W[k].mag), food = keys(W).filter(k => W[k].heal > 0), P = tree.PTYPES, C = tree.CARM;
   // what the shop says about an item names some numbers too: they change along
   const said = (id, find) => { const s = tree.DESC?.[id], m = typeof s === 'string' && s.match(find); if (!m) return []; const at = ['apple', 'tonic', 'bread', 'gruyere', 'choc', 'hotchoc', 'fondue', 'bandage', 'sand', 'chips', 'nrg', 'cafe', 'pistol', 'rifle'].includes(id) ? 'DESC' : 'aptLights+2'; return [`${at}: ${s.slice(0, m.index + m[1].length)}§${s.slice(m.index + m[0].length)}`] };
+  const slot = k => k === 'apple' || k === 'tonic' ? null : v(`WEAP.${k}.stack`, { min: 1, whole: 1 });
   const item = q => typeof q[0] !== 'string' ? '' : q[0].startsWith('P:') ? P[q[0].slice(2)]?.n : W[q[0]]?.name || q[0];
   const aero = k => keys(D.aero.items).filter(i => D.aero.items[i][0] === 'P:' + k).map(i => `DEPT.aero.items.${i}.2`);
   const cop = 'climb:false,vx:0,vy:0,hp:§,', L5 = [1, 2, 3, 4, 5];
@@ -113,8 +115,12 @@ export function catalog(tree) {
       table('Animals', 'Worth is what the camp pays.', ['Health', 'Damage', 'Speed', 'Worth'], keys(tree.GMK).map(k => [tree.GMK[k].n.toLowerCase().replace(/\b[a-z]/g, up), v(`GMK.${k}.hp`, { min: 1 }), has('GMK', k, 'dmg') ? v(`GMK.${k}.dmg`) : null, v(`GMK.${k}.run`), v(`GMK.${k}.v`, { unit: 'gold' })])),
       table('Fish', 'Sizes in centimetres.', ['Smallest', 'Largest', 'Gold per kilo'], keys(tree.FSP).map(k => [tree.FSP[k].n, v(`FSP.${k}.lo`, { min: 1 }), v(`FSP.${k}.hi`, { min: 1 }), v(`FSP.${k}.ppk`)])),
     ] },
-    { id: 'items', name: 'Items', groups: [
-      list('Healing', 'Health you get back.', ...food.map(k => one(W[k].name, [`WEAP.${k}.heal`, ...said(k, /(\+)\d+(?= HP)/)]))),
+    { id: 'consumables', name: 'Consumables', groups: [
+      table('Food, drinks and medicine', 'Their prices are under Shop prices.', ['Health you get back', 'Most in one slot'], food.map(k => [W[k].name, v([`WEAP.${k}.heal`, ...said(k, /(\+)\d+(?= HP)/)]), slot(k)])),
+      table('Fuel and repair', 'Tank sizes and fuel use are under Cars and Planes.', ['Fuel in it', 'Most in one slot'], [[W.gcan.name, v(['update:use: Math.min(c,a+§)', "update:use: msg='§ L poured", "drawGasShop: w.gcan?'§ L FOR"], { unit: 'L', min: 1 }), slot('gcan')], [W.kit.name, null, slot('kit')]]),
+      table('Ammo', 'Damage and rounds in a gun are under Guns.', ['Most in one slot'], keys(W).filter(k => W[k].isAmmo).map(k => [W[k].name, slot(k)])),
+      list('Slots shared by two', 'The game has one number for these.', one('Most Apples or Healing Tonics in one slot', "HAND: ||id==='apple'?§:", { min: 1, whole: 1 })),
+      list('Cooking', 'What one dish takes at the kitchen stove.', ...keys(tree.RCP).flatMap(i => keys(tree.RCP[i].need).map(j => one(`${W[tree.RCP[i].o].name}: ${tree.RCP[i].need[j][0] === 'F' ? 'Fish' : W[tree.RCP[i].need[j][0]].name}`, `RCP.${i}.need.${j}.1`, { min: 1, whole: 1 })))),
     ] },
     { id: 'shops', name: 'Shop prices', groups: [
       ...keys(D).filter(k => k !== 'aero' && keys(D[k].items || {}).length).map(k => table(D[k].n, '', ['Pieces', 'Price'], keys(D[k].items).map(i => [item(D[k].items[i]), v(`DEPT.${k}.items.${i}.1`, { min: 1, whole: 1 }), v(`DEPT.${k}.items.${i}.2`, { unit: 'gold' })]))),

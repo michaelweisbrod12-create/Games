@@ -1,6 +1,6 @@
 # Balance
 
-The master list of the game's numbers, 793 of them in 14 subsections, each with a box to type in. No mini game runs here. Never open `geneva/index.html` for a change here.
+The master list of the game's numbers, 825 of them in 14 subsections, each with a box to type in. No mini game runs here. Never open `geneva/index.html` for a change here.
 
 | What | Open |
 | --- | --- |
@@ -10,7 +10,7 @@ The master list of the game's numbers, 793 of them in 14 subsections, each with 
 | The game full screen, with the sent numbers in it | `play.html` |
 | Writes numbers into the apps, and checks the list | `send.mjs` |
 | How a number is found in the code and replaced | `../lib/numbers.js` |
-| Code no other app owns, kept here for its numbers | `police.js`, `guards.js`, `hunting.js`, `life.js`, `money.js`, `food.js`, `spawns.js` |
+| Code no other app owns, kept here for its numbers | `police.js`, `guards.js`, `hunting.js`, `life.js`, `money.js`, `spawns.js` |
 
 **The numbers stay with their app.** The page reads them from the files listed at the top of catalog.js (gun damage from `guns/weapons.js`, and so on). Nothing is copied, so the boxes always show what the apps have.
 
@@ -22,7 +22,7 @@ The master list of the game's numbers, 793 of them in 14 subsections, each with 
 3. `node apps/check.mjs <app>` for each of these apps (it also renews the shared data), then `node apps/sync.mjs push <app>` for each, then `node apps/sync.mjs pull`.
 4. Pull request as usual.
 
-**A new number**: add a line to catalog.js, then run `node apps/balance/send.mjs` without numbers. It checks that every number is found, in the apps and in the demo. New guns, cars, planes, animals and shop items appear by themselves.
+**A new number**: add a line to catalog.js, then run `node apps/balance/send.mjs` without numbers. It checks that every number is found, in the apps and in the demo. New guns, cars, planes, animals, consumables and shop items appear by themselves.
 
 **The pictures** follow the boxes while typing. A group in catalog.js gets one with `pic`, and a number gets a name for them with `key`. They repeat the rules of `crime`, `polTick`, `sendWave`, `blockTick`, `updAir`, `cityAir`, `updGame`, `spawnGame`, `evKind` and `evTick` in short. When one of these rules changes, not just a number, change pictures.js too.
 
