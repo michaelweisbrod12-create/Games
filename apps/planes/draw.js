@@ -23,7 +23,7 @@ if(o.hit>0){c.globalCompositeOperation='source-atop';c.globalAlpha=.6;c.fillStyl
 //@ itp o9d171
 const itp=(pts,x)=>{for(let i=0;i+1<pts.length;i++)if(x<=pts[i+1][0]){const [a,ya]=pts[i],[b,yb]=pts[i+1];return ya+(yb-ya)*(x-a)/((b-a)||1)}return pts[pts.length-1][1]};
 //@ paintPlane 1tzy70y
-function paintPlane(c,P,o){c.clearRect(0,0,96,56);const cx=48,cy=28,rp=P.ramp,OL='#07070f',Q=(x,y,w,h,col)=>R(c,cx+x,cy+y,w,h,col),L=(x0,y0,x1,y1,col)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0||1;for(let i=0;i<=n;i++)Q(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),1,1,col)};
+function paintPlane(c,P,o){const cx=c.canvas.width>>1,cy=c.canvas.height>>1;c.clearRect(0,0,cx*2,cy*2);const rp=P.ramp,OL='#07070f',Q=(x,y,w,h,col)=>R(c,cx+x,cy+y,w,h,col),L=(x0,y0,x1,y1,col)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0||1;for(let i=0;i<=n;i++)Q(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),1,1,col)};
 // shaded hull between a top and a bottom outline
 const hull=(top,bot,pn=9)=>{const a=top[0][0],b=top[top.length-1][0];for(let x=a;x<=b;x++){const y0=Math.round(itp(top,x)),y1=Math.round(itp(bot,x));Q(x,y0-1,1,y1-y0+3,OL)}Q(a-1,Math.round(top[0][1]),1,Math.round(bot[0][1]-top[0][1])+1,OL);
 for(let x=a;x<=b;x++){const y0=Math.round(itp(top,x)),y1=Math.round(itp(bot,x)),H=Math.max(1,y1-y0);for(let y=y0;y<=y1;y++){let v=Math.floor((y-y0)/H*4.4+.6+((x+y)&1?.16:-.16));if(y===y0)v=0;let col=rp[clamp(v,0,5)];if((x+(y>>1)+90)%pn===0&&y>y0)col=rp[clamp(v+1,0,5)];Q(x,y,1,1,col)}}};
@@ -45,6 +45,7 @@ const jnoz=(x,y,h)=>{Q(x-5,y-h-1,8,h*2+3,OL);for(let q=-h;q<=h;q++){Q(x-1,y+q,3,
 const slits=(x,y,n)=>{for(let i=0;i<n;i++){Q(x+i*3,y,2,3,OL);Q(x+i*3,y+1,1,1,P.nc2)}},eye=(x,y)=>{Q(x-1,y-1,5,3,OL);Q(x,y,3,1,P.nc2);Q(x+2,y,1,1,'#ffffff')},edge=(pts,c)=>{for(let i=0;i+1<pts.length;i++)L(...pts[i],...pts[i+1],c)};
 const chev=(x,y,n)=>{for(let i=0;i<n;i++)for(let q=0;q<4;q++)Q(x+i*4+(q<2?q:3-q),y+q,2,1,i%2?OL:P.nc2)};
 if(o.hov)return paintHover(c,P,o,{Q,L,hull,blade,noz,cockpit,can,jnoz});
+if(o.gs)return paintGunship(c,P,o,{Q,L,hull,blade,can,intake,eye,slits});
 if(o.reb)return paintRebel(c,P,o,{Q,L,hull,blade,can,intake,jnoz,eye});
 const f=o.flap||0;
 if(o.bat){// stealth fighter: a flat arrowhead, two canted fins, rockets in the belly

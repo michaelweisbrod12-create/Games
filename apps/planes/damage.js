@@ -27,7 +27,7 @@ let by=Math.floor(s.sy/T)+1,cx=Math.floor(p.x/T);while(by<MH-1&&O(cx,by)===WATER
 if(p.y+PW>=s.bed){p.y=s.bed-PW;s.rest=1;p.vx=0;p.vy=0;p.pitch=clamp(p.pitch,-.15,.15);for(let i=0;i<24;i++)P.push({x:p.x+(Math.random()-.5)*50,y:s.bed-2,vx:(Math.random()-.5)*40,vy:-8-Math.random()*14,g:-4,l:1.6+Math.random(),m:2.4,s0:2,s1:6,c:'#b8a070',a:.5})}
 if(Math.random()<dt*18)BUBS.push({x:p.x+(Math.random()-.5)*30,y:p.y+4,r:.8+Math.random()*2.2,vy:-25-Math.random()*25,ph:Math.random()*6,l:4})}
 else{p.pitch*=Math.exp(-2*dt);if(Math.random()<dt*2.5)BUBS.push({x:p.x+(Math.random()-.5)*20,y:p.y+2,r:.6+Math.random()*1.4,vy:-20-Math.random()*15,ph:Math.random()*6,l:4})}
-if(s.t>30){resetPlane();if(!pl.plane){msg='A new plane is ready at Chillon or the airport desk';msgT=2}}
+if(s.t>30){resetPlane();if(!pl.plane){msg='A new plane is ready at the fishing village or the airport desk';msgT=2}}
 const gm=loc(10,7);p.gx=gm.x;p.gy=gm.y}
 //@ explodePlane 630bmw
 function explodePlane(){const p=plane,x=p.x,y=p.y;boom(x,y,1.6);boom(x+(Math.random()-.5)*20,y-6,.8);planeDebris(x,y,p.vx,p.vy,PLP,1);

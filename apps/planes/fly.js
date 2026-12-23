@@ -1,7 +1,7 @@
 // Flying: gas, takeoff, steering, landing, climbing in and out. Keep the "//@" lines as they are.
 //@ burnPlane ad2h82
 function burnPlane(p,dt,f){const k=p.type,P=PTYPES[k];const r=planeDry()?0:.06+f;p.use=(p.use||0)+(Math.min(1,r/1.4)-(p.use||0))*Math.min(1,dt*5);if(SET.dev||!r)return;const cap=planeTank(k),a=PFU[k]/cap;PFU[k]=Math.max(0,PFU[k]-P.use*r*dt);const b=PFU[k]/cap;
-if(a>.2&&b<=.2){msg='Low fuel. Land at the airport or at Chillon to fill up';msgT=3.4}if(!PFU[k]){msg='Out of fuel! The engine is dead, glide down';msgT=4}}
+if(a>.2&&b<=.2){msg='Low fuel. Land at the airport or at the fishing village to fill up';msgT=3.4}if(!PFU[k]){msg='Out of fuel! The engine is dead, glide down';msgT=4}}
 //@ planeBurn btyreq
 function planeBurn(p,dt,v,rho,Q){const a=dt>0?(v-(p.lv??v))/dt:0;p.lv=v;p.la=(p.la||0)+(a-(p.la||0))*Math.min(1,dt*4);const up=Math.max(0,-(p.vy||0)/Math.max(60,v)),dn=Math.min(1,rho/Q.sc)**.6;
 burnPlane(p,dt,(p.thr>.02?.8*(v/Q.max)**2+p.thr*dn*clamp(Math.max(0,p.la)/PTYPES[p.type].T0+up*1.1,0,1):0)*(1-.3*p.gu)*(p.boost?5:1)*UPA.t.m[Q.tk])}
@@ -55,7 +55,7 @@ if(Math.abs(p.pitch)>Math.PI/2+.16){p.pitch=Math.sign(p.pitch)*Math.PI-p.pitch;p
 const planeFloor=(p,x)=>{const w=waterAtX(x);return w?Math.min(w.y0,gAt(x)):Math.min(pgAt(x),x===p.x?aeRoof(p):1e9)};
 //@ updPlane 15erw80
 function updPlane(dt,ix,up,down,boost,fire,stk){const p=plane;p.tip=Math.max(0,p.tip-dt);p.hit=Math.max(0,p.hit-dt);p.kick=Math.max(0,p.kick-dt*10);p.cd-=dt;
-if(p.dead){p.dead-=dt;if(p.dead<=0){resetPlane();if(!pl.plane){msg='A new plane is ready at Chillon or the airport desk';msgT=2}}return}
+if(p.dead){p.dead-=dt;if(p.dead<=0){resetPlane();if(!pl.plane){msg='A new plane is ready at the fishing village or the airport desk';msgT=2}}return}
 if(p.sink){sinkStep(p,dt);return}
 if((PTYPES[p.type]||PTYPES.moi).opt.hov){hovStep(p,dt,ix,up,down,boost,fire);return}
 const man=pl.plane;p.grace=Math.max(0,(p.grace||0)-dt);
@@ -99,7 +99,6 @@ if(!man&&p.float&&pl.ground&&!pl.plane&&Math.abs(pl.y-(p.y-17))<3&&pl.x>p.x-26&&
 p.pv+=((man?(p.thr>.05?42:18):0)-p.pv)*Math.min(1,dt*1.5);p.prop+=p.pv*dt;
 const tail=loc(-42,0);
 if(p.boost)jetSparks(tail.x,tail.y,ha+Math.PI,p.vx,p.vy,Math.random()<dt*110?2:0);
-if(man&&Math.random()<dt*7){const e=loc(15,-9);P.push({x:e.x,y:e.y,vx:-p.vx*.1+(Math.random()-.5)*8,vy:-10-Math.random()*8,g:0,l:.9,m:.9,s0:1,s1:4,c:'#d0d0d0',a:.5})}
 if(p.hp<p.max*.45&&Math.random()<dt*(p.hp<p.max*.2?22:8)){const e=loc(10,-2);P.push({x:e.x,y:e.y,vx:(Math.random()-.5)*10,vy:-14,g:0,l:1.6,m:1.6,s0:2,s1:7,c:'#3a3430',a:.6});if(p.hp<p.max*.2)P.push({x:e.x,y:e.y,vx:(Math.random()-.5)*20,vy:-30,g:0,l:.35,m:.35,s0:1,s1:1,c:'#ff8a30',a:1,add:1})}
 const gm=loc(10,7);p.gx=gm.x;p.gy=gm.y;
 if(man&&fire&&p.cd<=0&&!(pl.dying>0)){p.cd=PQ.cd;const a=(p.dir>0?-p.pitch:Math.PI+p.pitch)+(Math.random()-.5)*.04;for(let gi=0;gi<PQ.guns;gi++){const off=PQ.guns>1?(gi?3.5:-3.5)*p.sy:0,ox=p.gx+Math.cos(a)*12-Math.sin(a)*off,oy=p.gy+Math.sin(a)*12+Math.cos(a)*off;const bv=980+Math.max(0,fwd)*.5;BUL.push({x:ox,y:oy,vx:Math.cos(a)*bv,vy:Math.sin(a)*bv,l:.8,dmg:PQ.dmg,c:'#ffe070'});FL.push({x:ox,y:oy,a,l:.06,sp:980,pw:1.3,vx:p.vx,vy:p.vy})}p.kick=1;
