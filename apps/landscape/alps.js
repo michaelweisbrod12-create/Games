@@ -1,4 +1,4 @@
-// The Alps behind the mountain towns. Keep the "//@" lines as they are.
+// The mountains behind the mountain towns. Keep the "//@" lines as they are.
 //@ ALP 14n2ac8
 let ALP=null;
 //@ pn1 1i4e9vo
@@ -18,11 +18,11 @@ ALP={A:mkAlp(1500,190,{sd:31,r:16,sn:92,sw:46,pk:[...P(9,1500,92,176,1.05,3),[70
 B:mkAlp(1300,150,{sd:52,r:14,sn:104,sw:34,tr:52,pk:P(9,1300,66,142,.92,5),lo:20,c:['#c4d0f4','#aab8e6','#7482c0','#6474b2','#4e507e','#444672','#2f4660','#28405a','#333660','#2b2e56','#5c5c98'],fn:(c,W,H)=>lights(c,W,H,16,7,8,44)}),
 C:mkAlp(1100,96,{sd:77,r:7,tr:140,pk:P(8,1100,40,86,.42,9),lo:26,c:['#fff','#fff','#fff','#fff','#2c3a56','#2c3a56','#24405a','#1d3550','#22304c','#1c2944','#343a66'],fn:(c,W,H)=>{const d=c.getImageData(0,0,W,H).data;for(let x=0;x<W;x+=4){let y=0;while(y<H&&!d[(y*W+x)*4+3])y++;const h=6+hsh(x,1,631)%8;pine(c,x,y+h*.5,h,'#1f3852','#182c46')}lights(c,W,H,12,8,14,40)}}),
 D:layer(1300,92,(c,W,H)=>{for(let k=0;k<2;k++)for(let i=0;i<78;i++){const x=(i*W/78+hsh(i,k,641)%14)%W,h=(k?34:46)+hsh(i,k,642)%(k?30:40);if(!k&&hsh(i,5,643)%5===0)continue;for(const q of [x,x-W,x+W])if(q>-30&&q<W+30)pine(c,q,H-2,h,k?'#1b3044':'#22394e',k?'#142436':'#1a2c42',!k&&h>62)}R(c,0,H-6,W,6,'#152434')}),
-S:layer(620,168,(c,W,H)=>{// the two castle hills of Sion
+S:layer(620,168,(c,W,H)=>{// two hills with the harbor antennas
 for(const [cx,h,w,sd] of [[170,96,150,1],[430,84,170,2]]){for(let x=Math.max(0,cx-w);x<Math.min(W,cx+w);x++){const u=Math.abs(x-cx)/w,t0=u<.24?h-u*14:h*(1-Math.pow((u-.24)/.76,1.25))-3.4,y0=Math.round(H-Math.max(0,t0)-(pn1(x,W,90,sd+70)-.5)*7);for(let y=y0;y<H;y++){const v=pn2(x/7,y/5,sd+80);R(c,x,y,1,1,(H-y)<h*.5+v*18-8?(v>.5?'#2b4a52':'#24404c'):x<cx+(v-.5)*30?(v>.6?'#6c6286':'#665c80'):(v>.6?'#484266':'#433d60'))}}}
-const wl=(x,y,w,h,a='#a39ab8',b='#7c7498')=>{R(c,x,y,w,h,a);R(c,x+Math.round(w*.62),y,Math.ceil(w*.38),h,b);for(let i=0;i<w;i+=5)R(c,x+i,y-2,3,2,a)},sl=(x,y)=>{R(c,x,y,2,4,'#ffd080');WNS.push([x+1,y+2])},WNS=[];
-wl(140,H-114,62,20);wl(134,H-128,13,34);wl(196,H-122,12,28);wl(164,H-124,20,12);for(const x of [150,160,186,200])sl(x,H-108);
-wl(392,H-104,76,22);wl(384,H-122,15,40);wl(436,H-128,30,26);R(c,448,H-152,8,26,'#a39ab8');for(let i=0;i<14;i++)R(c,452-(i*.32|0),H-166+i,1+(i*.64|0),1,'#5a5486');wl(462,H-112,14,32);for(const x of [400,414,428,444,456,466])sl(x,H-98);sl(451,H-146);c.WNS=WNS})}}
+const WNS=[],dish=(x,y,r)=>{R(c,x-1,y,3,r+8,'#5a5a80');for(let a=-r;a<=r;a++)for(let i=0;i<Math.sqrt(r*r-a*a);i++)R(c,Math.round(x-4+i*.55+a*.25),Math.round(y+a-i*.25),1,1,i<r*.4?'#c8cce6':'#8a8cb0');WNS.push([x-r*.6|0,y-r*.3|0])},mst=(x,y,h)=>{for(let i=0;i<h;i++){const w=1+(h-i)*.06;R(c,x-w,y-i,1,1,'#a39ab8');R(c,x+w,y-i,1,1,'#7c7498');if(i%8<1)R(c,x-w,y-i,w*2,1,'#8a82a6')}WNS.push([x,y-h])};
+R(c,142,H-108,58,16,'#7c7ca2');R(c,140,H-111,62,3,'#b0b0d0');for(let i=0;i<5;i++){R(c,147+i*11,H-104,7,5,'#ffd890');WNS.push([150+i*11,H-102])}dish(154,H-126,13);mst(188,H-110,52);
+dish(404,H-112,16);dish(446,H-108,11);mst(430,H-98,64);R(c,456,H-98,24,12,'#7c7ca2');R(c,454,H-100,28,2,'#b0b0d0');R(c,460,H-95,14,4,'#ffd890');WNS.push([466,H-93]);c.WNS=WNS})}}
 //@ wrapLay snyufg
 const wrapLay=(cv,f,bottom,ox,VW)=>{const W=cv.width;let sx=-Math.round((((camX-ox)*f)%W+W)%W);for(;sx<VW;sx+=W)g.drawImage(cv,sx,bottom-cv.height)};
 //@ hwK 1mungf5

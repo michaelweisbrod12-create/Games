@@ -8,26 +8,26 @@ function F(c,it,x,by,b,fx){const cx=x+(WID[it]>>1);switch(it){
 case 'bed':R(c,x,by-16,3,16,'#1b1d37');R(c,x+27,by-11,3,11,'#1b1d37');R(c,x,by-8,30,4,'#212442');R(c,x+3,by-11,24,3,'#878eb8');R(c,x+10,by-12,17,4,'#3b2b60');R(c,x+3,by-13,7,3,'#f0f1fb');R(c,x+2,by-4,2,4,'#16172c');R(c,x+26,by-4,2,4,'#16172c');break;
 case 'table':R(c,x,by-16,2,16,'#1b1d37');R(c,x,by-8,7,2,'#212442');R(c,x+6,by-8,1,8,'#16172c');R(c,x+8,by-12,14,2,'#343869');R(c,x+9,by-10,1,10,'#212442');R(c,x+20,by-10,1,10,'#212442');R(c,x+14,by-16,2,4,'#828bbe');R(c,x+14,by-18,2,2,'#43ddf5');R(c,x+23,by-8,7,2,'#212442');R(c,x+28,by-16,2,16,'#1b1d37');R(c,x+23,by-8,1,8,'#16172c');break;
 case 'shelf':R(c,x,by-40,18,40,'#1b1d37');for(let s=0;s<4;s++){const sy=by-38+s*9;R(c,x+1,sy+8,16,1,'#101121');for(let bx=x+2;bx<x+16;bx+=3){const v=hsh(bx,sy)%3;R(c,bx,sy+2+v,2,6-v,BOOK[hsh(bx,sy,1)%5])}}break;
-case 'fire':R(c,x,by-30,24,30,'#565977');R(c,x-2,by-32,28,3,'#6e7196');R(c,x+5,by-18,14,18,'#0f0b19');R(c,x+9,by-46,6,14,'#4b4d67');fx.push({t:'fire',x:x+12,y:by});break;
+case 'fire':R(c,x,by-22,24,22,'#2c2e44');R(c,x,by-22,24,1,'#6e7196');R(c,x+3,by-17,18,13,'#0f0b19');R(c,x+3,by-4,18,1,'#ff9a4a');fx.push({t:'fire',x:x+12,y:by-5});break;
 case 'bar':R(c,x,by-42,44,3,'#16172c');for(let bx=x+2;bx<x+42;bx+=4)R(c,bx,by-49+(hsh(bx,1)%2),2,7,['#3a685e','#412f6a','#15d5f3','#5a8aaa'][hsh(bx,2)%4]);R(c,x,by-18,44,18,'#272a4f');R(c,x,by-18,44,2,'#7a5cff');R(c,x,by-6,44,1,'#7a5cff');for(let i=x+6;i<x+40;i+=10)R(c,i,by-22,3,4,'#8ce6fc');break;
 case 'counter':R(c,x,by-16,32,16,'#272a4f');R(c,x,by-16,32,2,'#3b4177');R(c,x+22,by-22,8,6,'#7a5cff');R(c,x+23,by-21,6,2,'#151622');break;
 case 'barrel':R(c,x,by-14,12,14,'#272b50');R(c,x+1,by-14,3,14,'#34396a');R(c,x,by-11,12,1,'#242532');R(c,x,by-4,12,1,'#242532');break;
 case 'crate':R(c,x,by-14,14,14,'#393f6c');R(c,x,by-14,14,1,'#4a5285');for(let i=0;i<13;i++)R(c,x+i,by-14+i,1,1,'#222645');R(c,x,by-14,1,14,'#222645');R(c,x+13,by-14,1,14,'#222645');break;
-case 'boiler':R(c,x,by-34,22,34,'#303462');R(c,x+2,by-34,18,34,'#4906e5');R(c,x+3,by-34,3,34,'#7238fa');for(let ry=by-30;ry<by-2;ry+=7)for(let rx=x+3;rx<x+20;rx+=4)R(c,rx,ry,1,1,'#242749');disc(c,cx,by-20,4,'#151622');disc(c,cx,by-20,3,'#bef1fd');R(c,cx,by-22,1,3,'#d4147a');R(c,x+15,by-44,4,10,'#515370');fx.push({t:'steam',x:x+17,y:by-44});break;
-case 'clock':R(c,x,by-40,10,40,'#1b1d37');R(c,x+1,by-39,8,1,'#7a5cff');disc(c,x+5,by-33,4,'#bef1fd');R(c,x+5,by-36,1,3,'#151622');R(c,x+3,by-26,4,20,'#0f0b19');fx.push({t:'pend',x:x+5,y:by-25});break;
+case 'boiler':R(c,x,by-40,22,40,'#14161f');R(c,x+1,by-39,20,38,'#262a40');for(let i=0;i<7;i++){R(c,x+3,by-36+i*5,16,4,'#14161f');for(let q=0;q<5;q++)R(c,x+4+q*3,by-35+i*5,2,1,['#38e8ff','#2affa0','#38e8ff','#ffb03a','#2c3450'][hsh(x+q,i,9)%5]);R(c,x+4,by-33+i*5,13,1,'#343a58')}fx.push({t:'lamp',x:cx,y:by-24});break;
+case 'clock':R(c,x+4,by-44,2,42,'#6a6c92');R(c,x+1,by-2,8,2,'#3a3c51');R(c,x+1,by-46,8,3,'#d8e4ff');fx.push({t:'lamp',x:x+5,y:by-42});break;
 case 'bench':R(c,x,by-14,30,4,'#30345f');R(c,x,by-14,30,1,'#3f4478');R(c,x+2,by-10,2,10,'#1b1d37');R(c,x+26,by-10,2,10,'#1b1d37');R(c,x+5,by-18,10,4,'#5e6082');R(c,x+20,by-20,3,6,'#7a5cff');break;
 case 'case':R(c,x,by-20,24,20,'#1b1d37');R(c,x+2,by-18,20,10,'#9ec4cc');for(let px=x+5;px<x+21;px+=6)disc(c,px,by-12,2,'#38e8ff');R(c,x+3,by-17,1,6,'#d8eef2');break;
 case 'pew':R(c,x,by-16,3,16,'#16182d');R(c,x,by-9,30,3,'#212342');R(c,x+27,by-9,3,9,'#16182d');R(c,x+2,by-6,1,6,'#16182d');break;
-case 'altar':R(c,x,by-16,26,16,'#868ebd');R(c,x,by-16,26,2,'#7a5cff');R(c,cx-1,by-34,2,18,'#7a5cff');R(c,cx-5,by-29,10,2,'#7a5cff');R(c,x+3,by-22,2,6,'#d6f6fe');R(c,x+21,by-22,2,6,'#d6f6fe');break;
-case 'organ':for(let i=0;i<7;i++){const h=18+Math.abs(3-i)*-3+14;R(c,x+i*4,by-h,3,h,'#20d7f3');R(c,x+i*4,by-h,1,h,'#61e3f7')}R(c,x,by-10,30,10,'#1b1d37');break;
+case 'altar':R(c,x,by-16,26,16,'#868ebd');R(c,x,by-16,26,2,'#38e8ff');for(let i=0;i<9;i++)R(c,cx-6+Math.abs(4-i),by-34+i*2,13-2*Math.abs(4-i),1,'#8ae8ff');fx.push({t:'lamp',x:cx,y:by-26});break;
+case 'organ':R(c,x,by-36,30,36,'#14161f');R(c,x+1,by-35,28,24,'#101a30');for(let i=0;i<8;i++)R(c,x+3,by-33+i*3,6+hsh(x,i,9)%18,1,i%3?'#38e8ff':'#b48cff');R(c,x,by-10,30,2,'#3b4177');R(c,x+3,by-8,24,8,'#1b1d37');fx.push({t:'lamp',x:x+15,y:by-24});break;
 case 'desk':R(c,x,by-12,22,3,'#272a4f');R(c,x+1,by-9,2,9,'#1b1d37');R(c,x+14,by-9,7,9,'#212442');R(c,x+3,by-14,8,2,'#ccf4fe');R(c,x+16,by-20,2,8,'#303243');R(c,x+14,by-22,6,3,'#2f5a52');break;
-case 'gears':{const gy=by-30;for(const [ox,r] of[[6,6],[15,4]]){disc(c,x+ox,gy+(r===4?5:0),r,'#4a3aa0');for(let a=0;a<8;a++){const an=a*Math.PI/4;R(c,Math.round(x+ox+Math.cos(an)*(r+1))-1,Math.round(gy+(r===4?5:0)+Math.sin(an)*(r+1))-1,2,2,'#3f4880')}disc(c,x+ox,gy+(r===4?5:0),1,'#151622')}break}
+case 'gears':R(c,x,by-14,24,14,'#262a40');R(c,x,by-14,24,1,'#5a6490');R(c,x+4,by-9,8,1,'#2affa0');R(c,x+4,by-22,3,8,'#8a94c0');for(let i=0;i<10;i++)R(c,x+5+i,by-23-Math.round(Math.sin(i/9*3.1)*6),2,2,'#a8b2de');R(c,x+14,by-23,3,5,'#ffb03a');R(c,x+13,by-18,5,2,'#38e8ff');break;
 case 'plant':R(c,x+2,by-8,7,8,'#393c73');R(c,x+2,by-8,7,1,'#5007f9');disc(c,cx,by-13,5,'#2c5a4f');disc(c,cx-2,by-15,2,'#3d8272');break;
 case 'safe':R(c,x,by-22,20,22,'#3a3c51');R(c,x+1,by-21,18,20,'#535572');disc(c,x+10,by-12,5,'#2e2f3f');disc(c,x+10,by-12,2,'#7a5cff');break;
 case 'painting':R(c,x,by-36,14,12,'#7a5cff');R(c,x+1,by-35,12,10,['#5a7a9a','#363a61','#395b54'][hsh(x,by)%3]);R(c,x+3,by-30,8,3,'#8ce6fc');break;
 case 'flags':R(c,x+5,by-38,1,38,'#21222e');R(c,x+6,by-38,5,8,'#1dd7f3');R(c,x+11,by-38,5,8,'#d4147a');break;
-case 'bell':R(c,cx,by-46,1,6,'#303243');for(let r=0;r<12;r++){const hw=3+(r/2|0);R(c,cx-hw,by-40+r,hw*2+1,1,r%3?'#7a5cff':'#3a4275')}break;
-case 'coal':for(let r=0;r<8;r++)R(c,x+r,by-8+r,20-2*r,1,'#181821');R(c,x+6,by-6,2,1,'#2e2f3f');break;
+case 'bell':R(c,cx,by-50,1,10,'#303243');R(c,cx-5,by-40,11,2,'#6a6c92');R(c,cx-4,by-38,9,1,'#e8f4ff');fx.push({t:'lamp',x:cx,y:by-37});break;
+case 'coal':for(let i=0;i<3;i++){R(c,x+i*7,by-11,6,11,'#262a40');R(c,x+i*7,by-11,6,1,'#5a6490');R(c,x+2+i*7,by-8,2,5,['#2affa0','#2affa0','#ffb03a'][i])}break;
 case 'jars':R(c,x,by-40,18,40,'#1b1d37');for(let s2=0;s2<4;s2++){const sy=by-38+s2*9;R(c,x+1,sy+8,16,1,'#101121');for(let j=0;j<3;j++){const jx=x+2+j*5,v=hsh(x+j,sy)%4;if(v===3){disc(c,jx+2,sy+5,2,'#24d8f4');R(c,jx+1,sy+4,1,1,'#61e3f7')}else{R(c,jx,sy+2,4,6,['#5109f9','#412f6a','#43ddf5'][v]);R(c,jx,sy+1,4,1,'#7a5cff');R(c,jx+1,sy+3,1,3,'#b3eefd')}}}break;
 case 'cheese':R(c,x,by-12,22,2,'#30345f');R(c,x+1,by-10,2,10,'#1b1d37');R(c,x+19,by-10,2,10,'#1b1d37');for(let i=0;i<3;i++){const cy=by-17-i*5,cx2=x+2+(i%2);R(c,cx2,cy,18,5,i===2?'#cc1e7b':'#24d8f4');R(c,cx2,cy,18,1,i===2?'#ea469d':'#70e5f8');R(c,cx2,cy+4,18,1,i===2?'#372859':'#3c457a')}break;
 case 'basket':R(c,x+2,by-10,16,10,'#3f457d');for(let i=x+3;i<x+18;i+=3)R(c,i,by-10,1,10,'#2d315b');R(c,x+2,by-10,16,1,'#484e8e');for(let i=0;i<4;i++){const bx=x+4+i*3;for(let j=0;j<12;j++)R(c,bx+(j>>2),by-10-j,2,1,j%3?'#763efa':'#454c8c')}break;
@@ -71,49 +71,12 @@ for(let px=X0+20;px<X1-20;px+=34){R(m,px,top+40,24,2,'#1b1e37');R(m,px+2,top+30,
 for(const px of [X0+60,cx,X1-60]){R(m,px,top-6,1,22,'#21222e');R(m,px-4,top+16,9,4,'#2e2f3f');R(m,px-3,top+20,7,2,'#65e3f7');LAMPS.push({x:px+1,y:top+21})}
 {const ex=cx,ey=top-40;disc(m,ex,ey,9,'#141014');disc(m,ex,ey,8,'#7a5cff');disc(m,ex,ey,6,'#212444');R(m,ex-1,ey-7,3,14,'#38e8ff');R(m,ex-7,ey-1,14,3,'#38e8ff');disc(m,ex,ey,2,'#141014')}
 for(let i=0;i<3;i++){const bx=X1-18-i*13;R(m,bx,G0-14,12,14,'#141014');R(m,bx+1,G0-13,10,13,'#453371');R(m,bx+1,G0-10,10,1,'#38e8ff');R(m,bx+1,G0-4,10,1,'#38e8ff')}}
-// Château de Chillon on the east shore of the lake
-{const ST='#797fa5',SM='#686e92',SD='#676a8f',SK='#515370',RF='#3a2c6a',RD='#2a2050',RH='#5a40a8';
-const wall=(x0,x1,y0)=>{R(m,x0,y0,x1-x0,G0-y0,ST);for(let yy=y0+2,row=0;yy<G0;yy+=6,row++){R(m,x0,yy,x1-x0,1,SM);for(let xx=x0+(row%2?7:0);xx<x1;xx+=14)R(m,xx,yy,1,6,SM)}
-for(let i=0;i<(x1-x0)*(G0-y0)/260;i++){const h=hsh(x0+i,y0,21),bx=x0+(h%Math.max(1,x1-x0-12)),by=y0+4+((h>>>8)%Math.max(1,G0-y0-10));R(m,bx,by-(by-y0-2)%6,13,5,(h>>>16)%3?'#71779c':'#8287ac')}
-R(m,x0,y0,2,G0-y0,SD);R(m,x1-2,y0,2,G0-y0,SD);R(m,x0,G0-8,x1-x0,8,SD);R(m,x0,G0-8,x1-x0,1,SM)};
-const crenel=(x0,x1,y0)=>{for(let x=x0;x<x1-3;x+=10){R(m,x,y0-7,6,7,ST);R(m,x,y0-7,6,1,'#868cb4');R(m,x+5,y0-7,1,7,SD)}R(m,x0,y0-1,x1-x0,2,SK)};
-const roof=(x0,x1,y0,h,cone)=>{const w=x1-x0,cx=(x0+x1)/2;for(let r=0;r<h;r++){const hw=Math.max(1,(w/2+5)*(1-r/h)),c=cone?((r>>1)%2?RF:RD):((r>>2)%2?RF:RH);R(m,Math.round(cx-hw),y0-1-r,Math.round(hw*2),1,c);R(m,Math.round(cx-hw),y0-1-r,2,1,RD)}
-R(m,x0-6,y0-1,w+12,2,'#1c152e');R(m,Math.round(cx),y0-h-9,1,9,'#38e8ff');disc(m,Math.round(cx),y0-h-9,1,'#83e4fc')};
-const flag=(x,y)=>{R(m,x,y-22,1,22,'#21222e');for(let i=0;i<10;i++){R(m,x+1+i,y-22+Math.round(Math.sin(i*.6)),1,4,'#2e7465');R(m,x+1+i,y-18+Math.round(Math.sin(i*.6)),1,4,'#959cc5')}};
-const slit=(x,y,h)=>{R(m,x-1,y-1,4,h+2,SK);R(m,x,y,2,h,'#0e0e15')};
-const winA=(x,y,lit)=>{R(m,x-1,y-1,12,16,SK);R(m,x,y,10,14,lit?'#9c74fb':'#1b1b24');R(m,x+1,y-2,8,1,SK);R(m,x+2,y-3,6,1,SK);R(m,x+4,y,2,14,SK);if(lit){R(m,x+1,y+1,2,10,'#c2f1fd');WINL.push({x:x+5,y:y+7,c:'#c04aff'})}};
-const torch=(x,y)=>{R(m,x,y,3,6,'#21222e');R(m,x-1,y-2,5,3,'#212444');R(m,x,y-5,3,3,'#8654fb');R(m,x+1,y-6,1,1,'#a2ebfd');LAMPS.push({x:x+1,y:y-4})};
-// castle rock and footings in the shallows
-for(let x=961*T;x<967*T;x+=4){const hgt=10+hsh(x,7)%14;R(m,x,G0+T,4,hgt+60,hsh(x,8)%2?'#4b4d67':'#3f4057')}
-// the shore below the castle: boulders on the step, reeds in the shallows, mooring posts
+// the shore: boulders on the step, reeds in the shallows, mooring posts, then the village
 for(let x=944*T;x<958*T;x+=3){if(hsh(x,11)%3)continue;const tx=Math.floor(x/T),bed=LBED(tx)*T,top=(tx<955?LKS*T-13:bed-19)-hsh(x,12)%11;for(let y=top;y<bed;y++)R(m,x+((y>>3)&1),y,1,1,y<LKS*T-9?'#3a685c':'#374e49');if(hsh(x,13)%2){R(m,x,top-4,2,5,'#3c34a0');R(m,x,top-4,1,1,'#393f6c')}}
 for(const [bx,r] of [[956*T+6,7],[958*T+2,9],[959*T+10,6],[953*T+8,5]]){const by=LBED(Math.floor(bx/T))*T;disc(m,bx,by,r,'#3d3f55');disc(m,bx-2,by-2,r-3,'#4b4d68');R(m,bx-r+3,by-r+2,3,1,'#606385')}
 for(const px of [957*T+4,958*T+12]){R(m,px,G0-6,4,(GY+3)*T-G0+6,'#222546');R(m,px+1,G0-6,1,(GY+3)*T-G0+6,'#31355f');R(m,px-1,G0-7,6,2,'#16172c');R(m,px,G0+4,4,1,'#101121')}
 R(m,957*T+6,G0+1,24,1,'#4e5372');
-// west tower rising from the water's edge (open crenellated top with a lookout)
-{const x0=961*T,x1=966*T,y0=G0-12*T;wall(x0,x1,y0);crenel(x0,x1,y0);for(let y=y0+18;y<G0-30;y+=34)slit(x0+38,y,10);winA(x0+12,y0+60,1);winA(x0+56,y0+60,0);torch(x0+34,G0-40);
-R(m,x0-2,y0,x1-x0+4,3,SK);flag(x0+40,y0-7)}
-// curtain wall with the roofed wooden wall-walk (hoarding)
-{const x0=966*T,x1=976*T,y0=G0-7*T;wall(x0,x1,y0);for(let x=x0+10;x<x1-10;x+=26)slit(x,y0+20,12);
-R(m,x0,y0-14,x1-x0,14,'#212444');for(let x=x0;x<x1;x+=4)R(m,x,y0-14,1,14,'#1b1d36');R(m,x0,y0-3,x1-x0,3,'#16172c');for(let r=0;r<10;r++)R(m,x0-3+r,y0-15-r,x1-x0+6-2*r,1,r%2?RF:RD);
-for(let x=x0+6;x<x1;x+=16)R(m,x,y0-11,6,5,'#111321');torch(x0+60,G0-42)}
-// great hall roof trim (the hall itself is the workshop building)
-// donjon: the tall central keep with its hipped roof and flag
-{const x0=990*T,x1=996*T,y0=G0-17*T;wall(x0,x1,y0);for(let y=y0+16;y<G0-60;y+=40){winA(x0+20,y,y%80<40);winA(x0+64,y,y%80>=40)}slit(x0+46,G0-70,14);
-R(m,x0-3,y0-4,x1-x0+6,4,SK);roof(x0,x1,y0-4,58,0);flag((x0+x1)/2+8,y0-62)}
-// east curtain wall with round corner turrets (bartizans)
-{const x0=996*T,x1=1007*T,y0=G0-7*T;wall(x0,x1,y0);crenel(x0+30,x1-30,y0);for(let x=x0+40;x<x1-40;x+=30)slit(x,y0+22,12);
-for(const tx of [x0+2,x1-30]){R(m,tx,y0-40,28,40,ST);for(let yy=y0-38;yy<y0;yy+=6)R(m,tx,yy,28,1,SM);R(m,tx,y0-40,3,40,SD);R(m,tx+25,y0-40,3,40,SD);slit(tx+13,y0-30,9);R(m,tx+4,y0+1,20,4,SD);R(m,tx+8,y0+5,12,4,SK);roof(tx,tx+28,y0-40,34,1)}
-torch(x0+90,G0-40)}
-// gate tower with the arched entrance and raised portcullis
-{const x0=1007*T,x1=1012*T,y0=G0-10*T;wall(x0,x1,y0);crenel(x0,x1,y0);const gx=x0+20,gw=40,gh=46;R(m,gx-4,G0-gh-6,gw+8,gh+6,SK);R(m,gx,G0-gh,gw,gh,'#0e0e15');for(let i=0;i<8;i++){const hw=Math.round(Math.sqrt(64-(i-8)**2)*2.4);R(m,gx+gw/2-hw,G0-gh-8+i,hw*2,1,'#0e0e15')}
-for(let x=gx+3;x<gx+gw;x+=6)R(m,x,G0-gh-4,2,14,'#2e2f3f');R(m,gx,G0-gh+8,gw,2,'#2e2f3f');winA(x0+30,y0+24,1);slit(x0+12,y0+30,10);slit(x0+66,y0+30,10);torch(gx-10,G0-36);torch(gx+gw+7,G0-36);flag(x0+40,y0-7)}
-// covered wooden bridge from the gate onto the land
-{const x0=1012*T,x1=1014*T;for(const px of [x0+2,x0+16,x1-4])R(m,px,G0-34,3,34,'#1b1d36');R(m,x0,G0-36,x1-x0,3,'#212444');for(let r=0;r<8;r++)R(m,x0-2+r,G0-37-r,x1-x0+4-2*r,1,r%2?RF:RD)}
-// courtyard brazier
-{const x=FIRE.x;R(m,x-1,G0-14,3,14,'#21222e');R(m,x-5,G0-2,11,2,'#21222e');R(m,x-7,G0-17,15,4,'#2e2f3f');R(m,x-6,G0-18,13,1,'#484a63')}}
-
-for(const [a,b,h,c] of [[961,966,12,'#38e8ff'],[966,976,7,'#8f5cff'],[990,996,17,'#ff3fb4'],[996,1007,7,'#8f5cff'],[1007,1012,10,'#38e8ff']]){const y=GY*T-h*T+6,x0=a*T,x1=b*T;R(m,x0,y-1,x1-x0,3,'#0c0d18');R(m,x0,y,x1-x0,1,c);for(let x=x0+30;x<x1;x+=60)neonL(x,y,44,16,c,.5);for(const q of [x0+3,x1-4]){R(m,q-1,y,3,GY*T-y,'#0c0d18');R(m,q,y,1,GY*T-y-8,c);for(let yy=y+30;yy<GY*T;yy+=60)neonL(q,yy,13,38,c,.38)}}
+village();
 // runway lights and windsock
 for(let x=1040;x<=1094;x+=3){const X=x*T+7;R(m,X,G0-3,3,3,'#21222e');R(m,X+1,G0-3,1,1,'#77e7f8');RWL.push({x:X+1,y:G0-3})}
 {const X=1097*T+4;R(m,X,G0-50,2,50,'#484a63');for(let i=0;i<5;i++)R(m,X+2+i*4,G0-50+(i>>1),4,7-(i>>1)*2,i%2?'#8a91bc':'#5007f9')}

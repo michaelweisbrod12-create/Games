@@ -38,11 +38,13 @@ for(let y=GY+5;y<=GY+12;y++)so(10,y,LADDER);
 //@ LBED+9 evmewh
 for(let x=263;x<=266;x++)for(let y=GY+1;y<=GY+6;y++)so(x,y,TANK);
 //@ LBED+10 1ro59pz
-for(const [r,a,b] of [[25,214,250],[20,214,250],[15,218,246],[10,222,247]])for(let x=a;x<=b;x++)so(x,r,PAL);
+// the deck of the Space Needle
+for(const [r,a,b] of [[3,225,239]])for(let x=a;x<=b;x++)so(x,r,PAL);
 //@ LBED+11 o0uxrn
-for(const [x,rs] of [[214,[26,27,21,22,23,24]],[250,[26,27,21,22,23,24]],[218,[16,17]],[246,[16,17]],[222,[11,12]],[242,[11,12]]])for(const y of rs)so(x,y,PAL);
+for(const [x,rs] of [])for(const y of rs)so(x,y,PAL);
 //@ LBED+12 13sz8jc
-for(const [x,r0,r1] of [[244,25,29],[221,20,24],[240,15,19],[225,10,14],[214,12,19],[250,12,19]])for(let y=r0;y<=r1;y++)so(x,y,LADDER);
+// the ladder in its shaft, from the street to the deck
+for(const [x,r0,r1] of [[232,3,29]])for(let y=r0;y<=r1;y++)so(x,y,LADDER);
 //@ HILL 1lm838p
 const HILL=[[306,313,1],[314,321,2],[322,331,3],[332,345,4],[346,357,5],[358,367,4],[368,377,3],[378,385,2],[386,387,1]],WILDH=new Int8Array(MW);
 //@ raise d40n4u

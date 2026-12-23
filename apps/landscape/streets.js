@@ -3,7 +3,7 @@
 function buildStreets(){const G=GY*T;
 // the old town side: the road runs out over the gorge, and one alley leads up past the garden
 R(m,0,(GY+3)*T,11*T,9,'#2a2e48');R(m,0,(GY+3)*T,11*T,1,'#5a6690');for(let x=0;x<176;x+=22){for(let i=0;i<11;i++){R(m,x+i,(GY+3)*T+9+i,2,1,'#3a4060');R(m,x+21-i,(GY+3)*T+9+i,2,1,'#3a4060')}}R(m,0,(GY+3)*T+20,176,3,'#2a2e48');R(m,0,G-13,160,2,'#38406a');for(let x=2;x<160;x+=8)R(m,x,G-12,1,12,'#2c3252');R(m,0,G-13,160,1,'#8f5cff');neonL(80,G-12,90,10,'#8f5cff',.4);
-alleyUp(300,150,'town','RUE DE LAUSANNE','#ffb860',{w:76,x0:293.6,x1:304.8});
+alleyUp(300,150,'town','JACKSON STREET','#ffb860',{w:76,x0:293.6,x1:304.8});
 mTo(1);for(let y=GY;y<GY+9;y++)for(let x=OW;x<HWT0;x++)if(SEC.some(q=>x>=q.x0&&x<q.x1)){wTo(x);tileArt(x,y)}
 for(let i=3;i<22;i++){wTo(SEC[i].x0);groundFill(SEC[i].x0,SEC[i].x1,GY+1,GY+10)}mTo(1);
 for(const [i,k] of [[4,'slum'],[5,'slum'],[6,'town'],[7,'town'],[8,'town'],[9,'villa']]){const q=QUAYS.find(z=>z[0]===i);pave(SEC[i].x0,q?SEC[i].x0+q[1]:SEC[i].x1,k);southRoofs(SEC[i].x0,q?SEC[i].x0+q[1]-1:SEC[i].x1,GY*T+24,k)}southRoofs(SEC[3].x0,PIT0-1,GY*T+48+SWK,'slum');
@@ -11,25 +11,25 @@ for(const [i,k] of [[4,'slum'],[5,'slum'],[6,'town'],[7,'town'],[8,'town'],[9,'v
 for(const [s,a,b] of QUAYS){wTo(SEC[s].x0);const X0=(SEC[s].x0+a)*T,X1=(SEC[s].x0+b)*T;for(let x=X0;x<X1;x+=44){R(m,x+8,G+8,5,72,'#2c2438');R(m,x+8,G+8,1,72,'#4a4058');R(m,x+7,G-9,7,9,'#3a3048');R(m,x+7,G-10,7,1,'#6a5c80')}for(let x=X0;x<X1;x+=6)R(m,x,G+1,1,4,'#1c1a2c');lampAt(SEC[s].x0+b-3,'#38e8ff')}
 mTo(1);
 // ----- Les Pâquis
-let p=SEC[3].x0;endWall(p,p+6,150);{const x=p*T+4,y=G-96;R(m,x,y,86,46,'#dfe8ff');R(m,x+1,y+1,84,44,'#0f7a4e');R(m,x+5,y+5,18,9,'#d02a3a');ptxt(m,'A9',x+9,y+7,'#ffffff');ptxt(m,'SION',x+28,y+5,'#ffffff',2);ptxt(m,'AIGLE  SAILLON',x+6,y+22,'#d8ffe8');for(let i=0;i<9;i++)R(m,x+8+i,y+36-(i<5?i:8-i)*0-Math.min(i,4),1,1+Math.min(i,4)*2,'#ffffff');R(m,x+16,y+35,26,3,'#ffffff');LAMPS.push({x:x+43,y:y-3,c:'#b8ffd8'})}for(let i=0;i<9;i++){const x=(p+5)*T+i*9,h=26-i*2.6|0;R(m,x,G-h,12,h,['#3a3040','#2c2434','#443444'][i%3]);R(m,x,G-h,12,1,'#5a4a5c')}graffiti((p+1)*T,G-28,9,1);
-alleyUp(p+53,120,'slum','PLACE CORNAVIN','#38e8ff');drum(p+28.3);
+let p=SEC[3].x0;endWall(p,p+6,150);{const x=p*T+4,y=G-96;R(m,x,y,86,46,'#dfe8ff');R(m,x+1,y+1,84,44,'#0f7a4e');R(m,x+5,y+5,18,9,'#d02a3a');ptxt(m,'101',x+8,y+7,'#ffffff');ptxt(m,'PORT ANGELES',x+31,y+7,'#ffffff');ptxt(m,'SHELTON  SEQUIM',x+6,y+22,'#d8ffe8');for(let i=0;i<9;i++)R(m,x+8+i,y+36-(i<5?i:8-i)*0-Math.min(i,4),1,1+Math.min(i,4)*2,'#ffffff');R(m,x+16,y+35,26,3,'#ffffff');LAMPS.push({x:x+43,y:y-3,c:'#b8ffd8'})}for(let i=0;i<9;i++){const x=(p+5)*T+i*9,h=26-i*2.6|0;R(m,x,G-h,12,h,['#3a3040','#2c2434','#443444'][i%3]);R(m,x,G-h,12,1,'#5a4a5c')}graffiti((p+1)*T,G-28,9,1);
+alleyUp(p+53,120,'slum','KING STREET','#38e8ff');drum(p+28.3);
 for(let x=p+9;x<p+206;x+=13){const v=hsh(x,1,96)%5;if(Math.abs(x-p-53)<4||Math.abs(x-p-120)<5)continue;if(v<3)lampAt(x,PAQC[hsh(x,2,96)%6]);else{const X=x*T+7;R(m,X,G-46,2,46,'#2a2430');R(m,X+2,G-46,2,1,'#2a2430');for(let i=0;i<6;i++)R(m,X+3+i,G-45+i,1,2,'#2a2430')}}
 // the bridge: railing, lit pylons with cables, arches down to the water
 {const X0=PIT0*T,X1=1700*T,Y=(GY+3)*T+SWK;R(m,X0,Y,X1-X0,7,'#2e3352');R(m,X0,Y,X1-X0,1,'#6a78a8');R(m,X0,Y+4,X1-X0,1,'#ff3fb4');for(let x=X0;x<X1;x+=160)neonL(x+80,Y+5,90,12,'#ff3fb4',.45);
 for(let x=X0+80;x<X1;x+=200){R(m,x-9,Y+7,18,100,'#3a4060');R(m,x-9,Y+7,3,100,'#5a6690');R(m,x-14,Y+7,28,5,'#4a527a')}for(let x=X0;x<X1;x++){const u=((x-X0+120)%200)/200,h=Math.round(9*(1-Math.sin(u*Math.PI)));if(h>0)R(m,x,Y+7,1,h,'#2e3352')}
 R(m,X0,G-14,X1-X0,2,'#38406a');R(m,X0,G-14,X1-X0,1,'#ff3fb4');for(let x=X0+2;x<X1;x+=8)R(m,x,G-12,1,12,'#2c3252');
 for(const q of [X0+190,X0+610]){for(const o of [0,1]){R(m,q-7+o*16,G-150,6,150,o?'#363c5e':'#4a527a');R(m,q-7+o*16,G-150,1,150,'#7a86b8')}for(const y of [G-146,G-108,G-60])R(m,q-7,y,22,5,'#4a527a');BLK.push({x:q+4,y:G-153});for(let j=1;j<=5;j++)for(const d of [-1,1])for(let i=0;i<=j*30;i++)R(m,q+4+d*i,Math.round(G-148+i*(134/(j*30))),1,1,i%3?'#5a6690':'#8f9ad0');R(m,q-6,G-140,2,120,'#ff3fb4');neonL(q+4,G-80,24,84,'#ff3fb4',.45);LAMPS.push({x:q+4,y:G-104,c:'#ff8ad0'})}
-const s='PONT DES PÂQUIS',tw=pfw(s);R(m,X0+190-tw/2,G-130,tw+8,11,'#16469a');ptxt(m,s,X0+194-tw/2,G-127,'#ffffff')}
+const s='DUWAMISH BRIDGE',tw=pfw(s);R(m,X0+190-tw/2,G-130,tw+8,11,'#16469a');ptxt(m,s,X0+194-tw/2,G-127,'#ffffff')}
 // ----- Rue de Berne and the Ruelle du Fond
-p=SEC[4].x0;endWall(p,p+4,140);alleyUp(p+100,116,'slum','LES PÂQUIS','#ff3fb4');alleyUp(p+167,108,'slum','LES PÂQUIS','#ffa83a');drum(p+48.2);drum(p+163);tent(p+161,'#5a3a3a');
+p=SEC[4].x0;endWall(p,p+4,140);alleyUp(p+100,116,'slum','GEORGETOWN','#ff3fb4');alleyUp(p+167,108,'slum','GEORGETOWN','#ffa83a');drum(p+48.2);drum(p+163);tent(p+161,'#5a3a3a');
 for(let x=p+12;x<p+208;x+=17)if(Math.abs(x-p-100)>3&&Math.abs(x-p-167)>3)lampAt(x,PAQC[hsh(x,2,97)%6],40);
-p=SEC[5].x0;endWall(p,p+4,120);alleyUp(p+186,112,'slum','RUE DE BERNE','#c03aff');lot(p+95,p+104);drum(p+37);drum(p+98);drum(p+127);tent(p+101,'#3a5a4c');tent(p+177,'#4a3a5c');drum(p+180.5);for(let x=p+24;x<p+208;x+=25)if(Math.abs(x-p-186)>3)lampAt(x,PAQC[hsh(x,3,97)%6],38);
+p=SEC[5].x0;endWall(p,p+4,120);alleyUp(p+186,112,'slum','AIRPORT WAY','#c03aff');lot(p+95,p+104);drum(p+37);drum(p+98);drum(p+127);tent(p+101,'#3a5a4c');tent(p+177,'#4a3a5c');drum(p+180.5);for(let x=p+24;x<p+208;x+=25)if(Math.abs(x-p-186)>3)lampAt(x,PAQC[hsh(x,3,97)%6],38);
 // ----- the casino, Rue de Lausanne and the station
 p=SEC[6].x0;endWall(p,p+2,130);endWall(p+177,p+180,130);for(let x=p+18;x<p+176;x+=11)if(Math.abs(x-p-82)>19)oldLamp(x,'#ffcf80');fountain((p+59)*T);fountain((p+103)*T);garden(p+31,p+38);garden(p+121,p+135);for(const q of [33,125,131])tree(p+q);
-p=SEC[7].x0;endWall(p,p+3,130);alleyUp(p+43,118,'town','PLACE DU CASINO','#ffcf5a');estate(p+82,p+120);estate(p+170,p+210);estate(p+217,p+250);alleyUp(p+213,96,'gate','DOMAINE DE COLOGNY','#ffd890',{w:112});for(const q of [208.6,217]){const X=(p+q)*T;R(m,X,G-84,20,84,'#b4badc');R(m,X,G-84,3,84,'#d4d9f4');R(m,X-3,G-89,26,6,'#e6e9fc');disc(m,X+10,G-95,6,GOLD);LAMPS.push({x:X+10,y:G-95,c:'#ffd890'})}
+p=SEC[7].x0;endWall(p,p+3,130);alleyUp(p+43,118,'town','CASINO SQUARE','#ffcf5a');estate(p+82,p+120);estate(p+170,p+210);estate(p+217,p+250);alleyUp(p+213,96,'gate','QUEEN ANNE VILLAS','#ffd890',{w:112});for(const q of [208.6,217]){const X=(p+q)*T;R(m,X,G-84,20,84,'#b4badc');R(m,X,G-84,3,84,'#d4d9f4');R(m,X-3,G-89,26,6,'#e6e9fc');disc(m,X+10,G-95,6,GOLD);LAMPS.push({x:X+10,y:G-95,c:'#ffd890'})}
 {const X=(p+219)*T;R(m,X,G-40,34,40,'#d4d9f4');R(m,X-3,G-43,40,4,'#5a6088');R(m,X+4,G-32,26,14,'#8ae0ff');WINL.push({x:X+17,y:G-25,c:'#8ae0ff'});ptxt(m,'SECURITY',X+3,G-12,'#16469a')}
 for(const q of [304,309,314,320])tree(p+q);for(let x=p+301;x<p+326;x+=9){const X=x*T;R(m,X,G-9,26,3,'#8a5a3c');R(m,X+2,G-6,2,6,'#2a2c3c');R(m,X+22,G-6,2,6,'#2a2c3c');R(m,X,G-15,26,2,'#8a5a3c')}for(let x=p+7;x<p+326;x+=14)if(Math.abs(x-p-42)>7&&Math.abs(x-p-213)>9)oldLamp(x,'#ffcf80');
-p=SEC[8].x0;endWall(p,p+3,130);endWall(p+180,p+184,130);alleyUp(p+43,118,'town','PLACE DU CASINO','#ffcf5a');artPark(p+48);for(let x=p+8;x<p+180;x+=13)if(Math.abs(x-p-42)>7&&!(x>p+108&&x<p+152))oldLamp(x,'#ffcf80');
+p=SEC[8].x0;endWall(p,p+3,130);endWall(p+180,p+184,130);alleyUp(p+43,118,'town','CASINO SQUARE','#ffcf5a');artPark(p+48);for(let x=p+8;x<p+180;x+=13)if(Math.abs(x-p-42)>7&&!(x>p+108&&x<p+152))oldLamp(x,'#ffcf80');
 // ----- Cologny
 p=SEC[9].x0;estate(p,p+7);estate(p+256,p+276);for(const [a,z] of [[7,8],[26,28],[34,36],[56,58],[64,66],[83,84],[90,92],[112,120],[138,146],[166,168],[174,176],[194,196],[202,204],[222,224],[230,232],[254,256]])garden(p+a,p+z);pool(p+29,p+33.4);pool(p+59.5,p+63.5);pool(p+86,p+90);pool(p+170,p+174);pool(p+198,p+202);pool(p+226,p+230);fountain((p+124)*T);for(const q of [114,118,135,139,143,27,57,113])tree(p+q);for(let x=p+10;x<p+270;x+=15)oldLamp(x,'#ffe0b0');
 // ----- the crossings: a real street running up into the picture

@@ -92,7 +92,7 @@ function signCv(key,w,h,fn){let q=SGC.get(key);if(!q){q=layer(w,h,fn);SGC.set(ke
 const hwDir=()=>pl.trn&&pl.trn.rp?pl.trn.rp.dir:CAR.dir;
 //@ hwSigns 17nohch
 function hwSigns(){const L=[],d=hwDir();for(const e of HEX){const gx=goreX(e,d),n=SEC[e.s].n;for(const [m,q] of [[1000,8000],[500,4000]])L.push({x:gx-d*q,k:'big',a:n,b:m+' M',d});L.push({x:gx-d*(EXL-160),k:'big',a:n,b:'EXIT',ar:1,d});L.push({x:gx+d*30,k:'gore',a:'EXIT',d});for(const [n2,q] of [[3,1500],[2,1000],[1,500]])L.push({x:gx-d*q,k:'bar',n:n2,d});L.push({x:joinX(e,d)+d*(MGL+500),k:'lim'})}
-L.push({x:d<0?HX1-700:HX0+700,k:'lim'},{x:HX1-26000,k:'lim'},{x:d<0?HX0+4000:HX1-4000,k:'big',a:d<0?'Sion':'Genève',b:'500 M',d},{x:d<0?HX0+900:HX1-900,k:'big',a:d<0?'Sion':'Genève',b:'END OF HIGHWAY',d});L.push({x:d<0?HX1-1500:HX0+1500,k:'list',d});return L}
+L.push({x:d<0?HX1-700:HX0+700,k:'lim'},{x:HX1-26000,k:'lim'},{x:d<0?HX0+4000:HX1-4000,k:'big',a:d<0?'Port Angeles':'Seattle',b:'500 M',d},{x:d<0?HX0+900:HX1-900,k:'big',a:d<0?'Port Angeles':'Seattle',b:'END OF HIGHWAY',d});L.push({x:d<0?HX1-1500:HX0+1500,k:'list',d});return L}
 //@ drawSign 9wt7z7
 function drawSign(s){const X=Math.round(s.x-camX),G=GY*T-camY;let q;
 const face=(c,x,y,w,h)=>{R(c,x,y,w,h,'#dfe8ff');R(c,x+1,y+1,w-2,h-2,'#0d6a44');R(c,x+2,y+2,w-4,h-4,'#0f7a4e')};
@@ -101,7 +101,7 @@ R(g,X-1,G-54,4,60,'#5a6088');R(g,X-1,G-54,1,60,'#8a92bc');R(g,X-(w>>1),G-92,w,2,
 else if(s.k==='gore'){const w=pfw('EXIT',2)+22;q=signCv('g'+s.d,w,20,c=>{face(c,0,0,w,20);ptxt(c,'EXIT',s.d<0?18:5,6,'#ffffff',2);const x=s.d<0?4:w-13;for(let i=0;i<8;i++)R(c,s.d<0?x+i:x+8-i,s.d<0?5+i:13-i,2,2,'#ffffff')});const y=s.d<0?G-22:G-22;R(g,X-1,y+18,3,16,'#5a6088');g.drawImage(q,X-(w>>1),y)}
 else if(s.k==='bar'){R(g,X-4,G-26,9,30,'#dfe8ff');R(g,X-3,G-25,7,28,'#0f7a4e');for(let i=0;i<s.n;i++)for(let k=0;k<5;k++)R(g,X-2+(s.d<0?k:4-k),G-21+i*7+k,1,2,'#ffffff')}
 else if(s.k==='lim'){R(g,X-1,G-36,2,42,'#8a92bc');disc(g,X,G-46,13,'#e02a3a');disc(g,X,G-46,10,'#ffffff');ptxt(g,'120',X-(pfw('120')>>1),G-48,'#14141e')}
-else if(s.k==='list'){const N=(s.d<0?HEX:[...HEX].reverse()).map(e=>[SEC[e.s].n,s.d<0?e.d:HWL-e.d]).concat([[s.d<0?'Sion':'Genève',HWL]]);q=signCv('l'+s.d,150,62,c=>{face(c,0,0,150,62);R(c,6,5,18,9,'#d02a3a');ptxt(c,'A9',10,7,'#ffffff');N.forEach(([n,d],i)=>{ptxt(c,n,30,7+i*13,'#ffffff');const k=(d/8000).toFixed(1)+' KM';ptxt(c,k,144-pfw(k),7+i*13,'#d8ffe8')})});R(g,X-50,G-40,3,46,'#5a6088');R(g,X+48,G-40,3,46,'#5a6088');g.drawImage(q,X-75,G-100)}}
+else if(s.k==='list'){const N=(s.d<0?HEX:[...HEX].reverse()).map(e=>[SEC[e.s].n,s.d<0?e.d:HWL-e.d]).concat([[s.d<0?'Port Angeles':'Seattle',HWL]]);q=signCv('l'+s.d,150,62,c=>{face(c,0,0,150,62);R(c,6,5,18,9,'#d02a3a');ptxt(c,'101',9,7,'#ffffff');N.forEach(([n,d],i)=>{ptxt(c,n,30,7+i*13,'#ffffff');const k=(d/8000).toFixed(1)+' KM';ptxt(c,k,144-pfw(k),7+i*13,'#d8ffe8')})});R(g,X-50,G-40,3,46,'#5a6088');R(g,X+48,G-40,3,46,'#5a6088');g.drawImage(q,X-75,G-100)}}
 //@ hwFront 1kduh66
 function hwFront(){if(curSec!==HWS2||inside)return;for(const e of HEX){const X=Math.round(e.cx-camX);if(X<-90||X>VWz+90)continue;const cv=signCv('ov',112,190,c=>{const w=84,x=14;R(c,x-4,150,10,40,'#4a4868');R(c,x+w-6,150,10,40,'#3c3a58');R(c,x-4,150,2,40,'#6a6888');
 for(let y=20;y<142;y++)R(c,x,y,w,1,'#1f2038');for(let y=24;y<138;y+=20)R(c,x+(w>>1)-1,y,2,10,'#ffcc30');R(c,x+4,20,1,122,'#c8cef0');R(c,x+w-5,20,1,122,'#c8cef0');for(const q of [x-5,x+w-2]){R(c,q,14,7,130,'#5c5a7c');R(c,q,14,2,130,'#8a88aa');R(c,q+6,14,1,130,'#34324e');for(let y=20;y<140;y+=16)R(c,q+2,y,3,3,'#38e8ff')}

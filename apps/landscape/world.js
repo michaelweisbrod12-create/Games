@@ -7,7 +7,7 @@ const localStorage = { getItem: () => null, setItem() {} }, none = () => {}, no 
 const pl = { x: -1e4, y: 480, vx: 0, vy: 0, dz: 9, face: 1, ground: true }, plane = { dead: 1 }, CAR = { x: -1e9, ly: 0, gar: 1 }, APT = {}, TRK = null, EVT = null, DEB = [], P = [], SHL = [], STN = [], COIN = [], CIV = [], COPS = [], CG = [], AIRC = [], BUL = [], FB = [], EB = [], RIB = [], FL = [], HUS = [], GAME = [], GMK = {}, TRAF = [], OWNED = {}, ship = { x: -1e6, y: 0 };
 const drawPl = none, plFront = no, drawCop = none, drawCiv = none, drawCars = none, drawTraffic = none, drawAirship = none, airshipLights = none, drawPlaneW = none, drawParked = none, planeHere = nil, drawTrails = none, drawAA = none, drawAirc = none, airLights = none, drawSwans = none, drawLakeLife = none, drawJellies = none, wildFolk = none;
 const drawPick = none, pickLights = none, jetpackLights = none, slashLights = none, laserLights = none, flashLights = none, drawRib = none, drawTracer = none, drawFlash = none, drawSpark = none, drawGnd = none, drawFishLine = none, drawUpHints = none, drawZone = none, zoneLights = none, drawRain = none;
-const drawShowCars = none, drawVanDyn = none, vanLights = none, drawFolk = none, partyLights = none, ctrArt = none, drawAptDyn = none, aptLights = none, drawAptDoor = none, drawXBack = none, polWash = none, roadLight = none, roadCut = none, lightScene = none, allCars = () => [], roadSec = () => RSC[curSec], siren = no, headOf = nil, mkLook = nil, mkCiv = () => ({}), dzOf = o => o.dz || 0;
+const drawShowCars = none, drawVanDyn = none, vanLights = none, drawFolk = none, partyLights = none, ctrArt = none, drawAptDyn = none, aptLights = none, drawAptDoor = none, drawXBack = none, polWash = none, roadLight = none, roadCut = none, lightScene = none, allCars = () => [], roadSec = () => RSC[curSec], siren = no, headOf = nil, mkLook = () => ({}), mkCiv = () => ({}), dzOf = o => o.dz || 0;
 // number of the road of a scene, 0 = none; the demo keeps this list together with its traffic
 const RSC = new Proxy({}, { get: (_, s) => Math.max(0, RDS.findIndex(q => q.sec === +s)) });
 // the street layer: here only what stands on the pavement (short copy of the demo's drawStreet)
@@ -18,6 +18,8 @@ function drawStreet() {
 }
 
 // --- the camera: scene s, share u of its length, height v (0 = usual, 1 = up to the sky, -1 = down) ---
+// the Seattle names of the scenes, until those of the Continuity app are in the full game and come back in borrowed.js
+function seattleNames() { ['Seattle · Downtown', 'Elliott Bay', 'Alki · Fishing village', 'Georgetown', 'Airport Way', 'Corson Alley', 'Casino Square', 'Jackson Street', 'King Street Station', 'Queen Anne Villas', 'Fifth Avenue', 'Rainier Avenue', 'Waterfront Parking', 'Sea-Tac Airport', 'Pike Street', 'Yesler Way', 'Alaskan Way', 'Shelton', 'Hoodsport', 'Sequim', 'Port Angeles', 'Port Angeles · Old town', 'Highway 101', 'Hurricane Ridge Road', 'Redwood forest', 'Mount Olympus · Lab'].forEach((n, i) => { if (SEC[i]) SEC[i].n = n }) }
 let hour = 18.5, share = .5, rise = 0, wide = 1, murk = 1;
 // the places of the opening scene (opening.js) are no scenes of the map: here = the one that is shown
 let here = null;
@@ -26,7 +28,7 @@ function aim() {
   const S = SEC[curSec]; zoom = wide; VWz = Math.ceil(VW * zoom); VHz = Math.ceil(VH * zoom);
   camX = Math.round(S.x0 * T + share * ((S.x1 - S.x0) * T - VWz)); const x = camX + VWz / 2;
   camY = curSec > 21 || hasRoad(curSec) ? Math.round(roadTop(x) + RH + 30 - VHz) : Math.round(clamp(gAt(x) - 20 - VHz * .55 + (curSec === 1 ? -20 : 16), -SKYUP, MH * T - VHz));
-  camY = Math.round(clamp(camY - rise * 420, -SKYUP, MH * T - VHz));
+  camY = Math.round(clamp(camY - rise * (curSec === LABS ? 560 : 420), curSec === LABS ? -960 : -SKYUP, MH * T - VHz));
 }
 function setHour(h) { hour = TOD = h; DAYK = dayKOf(TOD); DUSK = duskOf(TOD); LF = 1 - DAYK * .5; const A = parseInt(ambNow().slice(1), 16), l = (.3 * (A >> 16) + .59 * (A >> 8 & 255) + .11 * (A & 255)) / 255; murk = clamp((l - .2) / .5, .3, 1); WFX.style.filter = `brightness(${murk})`; WFX.style.opacity = .55 + .45 * murk }
 function useOpening(o) { here = opPlace(o); share = o.at; rise = 0; onlyLayer = null; aim() }
@@ -34,11 +36,12 @@ function useScene(i) { here = null; curSec = i; share = .5; rise = 0; onlyLayer 
 
 // --- the layers of the background, back to front. Each gives the pictures it is made of ---
 function layersOf(s) {
-  if (s === 24) mkWild(); else if (s > 16) mkAlps(); const L = [['Sky', 'sky']], add = (n, ...pics) => L.push([n, pics]);
+  if (s === LABS) mkLab(); if (s === 24) mkWild(); else if (s > 16) mkAlps(); const L = [['Sky', 'sky']], add = (n, ...pics) => L.push([n, pics]);
   if (s === 24) { add('Far trees', WLA.L1); add('Middle trees', WLA.L2); add('Near trees', WLA.L3) }
-  else if (s > 16) { add('Far Alps', ALP.A); add('Near Alps', ALP.B); if (s < 23) add('Foothills', ALP.C); if (s === 20 || s === 21) add('Castle hills', ALP.S); if (s === 22) add('Rock wall', ALP.D) }
+  else if (s === LABS) { add('Far mountains', ALP.A); add('Near mountains', ALP.B); add('Tree tops', ALP.D); add('The lab', LABA) }
+  else if (s > 16) { add('Far mountains', ALP.A); add('Near mountains', ALP.B); if (s < 23) add('Foothills', ALP.C); if (s === 20 || s === 21) add('Harbor hills', ALP.S); if (s === 22) add('Rock wall', ALP.D) }
   else {
-    add('Alps skyline', PANO); add('Far shore', SHORE[s > 2 ? 0 : s]);
+    add('Mountain skyline', PANO); add('Far shore', SHORE[s > 2 ? 0 : s]);
     if (s === 1) add('Houses and trees at both ends', LAKEW); else if (s === 2) { add('Far forest', FOR1); add('Near forest', FOR2) }
     else { add('Far city', CITY2); add('Middle city', CITY); if (s !== 13) { add('Near city', CITY3); add('Nearest city', CITY4) } }
   }
