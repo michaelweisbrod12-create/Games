@@ -24,6 +24,7 @@ import { $, el } from '../base/boot.js';
 import { pieces } from '../lib/pieces.js';
 import { read, valueOf, numbers, sent, KEY } from '../lib/numbers.js';
 import { catalog, FILES } from './catalog.js';
+import { picture } from './pictures.js';
 import '../vendor/acorn.js';
 const DRAFT = KEY + '_draft', round = x => +x.toPrecision(10);
 try {
@@ -36,12 +37,14 @@ try {
   // `now` = numbers that differ from the game. A draft is kept until it is sent.
   let inGame = load(sent()), now = inGame; try { const d = JSON.parse(localStorage.getItem(DRAFT)); if (d) now = load(d) } catch {} now = { ...now };
   const same = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => a[k] === b[k]), many = n => n === 1 ? '1 number' : n + ' numbers', wrong = new Set();
-  let failed = false;
+  const byKey = new Map(all.flatMap(n => [[n.id, n], [n.key, n]])), nowOf = k => { const n = byKey.get(k); if (!n) throw new Error('No number called ' + k); return now[n.id] ?? n.game };
+  let failed = false, pics = [];
   function state() {
     const n = Object.keys(now).length, g = Object.keys(inGame).length, open = !same(now, inGame), ids = new Set([...Object.keys(now), ...Object.keys(inGame)]), diff = [...ids].filter(k => now[k] !== inGame[k]).length;
     $('#state').textContent = failed ? 'This browser does not allow saving, so the numbers could not be sent.' : wrong.size ? `${many(wrong.size)} cannot be used. Look for the red boxes.` : open ? `${diff === 1 ? '1 change' : diff + ' changes'} not sent yet.` : g ? `${many(g)} sent. The game on this computer plays with them from the next start.` : 'Every box shows what the game has now. Change a number, then send it.';
     $('#send').disabled = !open || wrong.size > 0; $('#play').hidden = !g || open; $('#copy').disabled = !n || wrong.size > 0; $('#reset').disabled = !n && !g && !wrong.size; $('#copied').hidden = true;
     for (const [s, b] of tabs) { const c = numbers([s]).filter(n => n.id in now).length; b.lastChild.textContent = many(numbers([s]).length) + (c ? `, ${c} changed` : '') }
+    for (const p of pics) p.redraw();
   }
   // a box for one number. The box shows it in the unit people read, the game keeps its own.
   function box(n, name) {
@@ -50,10 +53,10 @@ try {
     i.oninput = () => { const x = i.value === '' ? NaN : round(+i.value / n.scale); wrong.delete(n.id); if (!ok(n, x)) wrong.add(n.id); else if (x === n.game) delete now[n.id]; else now[n.id] = x; store(DRAFT, now); mark(); state() };
     back.onclick = () => { i.value = shown(n.game); i.oninput(); i.focus() }; i.onwheel = () => i.blur(); mark(); return c;
   }
-  const table = (q, rows) => { const multi = q.cols.length > 1 || q.cols[0]; return el('section', { className: 'group' }, el('h3', { textContent: q.name }), q.note ? el('p', { textContent: q.note }) : '', el('div', { className: 'scroll' }, el('table', {}, multi ? el('thead', {}, el('tr', {}, el('td'), ...q.cols.map(c => { const h = el('th', { textContent: c }); h.scope = 'col'; return h }))) : '', el('tbody', {}, ...rows.map(r => { const h = el('th', { textContent: r.name }); h.scope = 'row'; return el('tr', {}, h, ...r.cells.map((n, i) => el('td', {}, n ? box(n, [r.name, q.cols[i]].filter(Boolean).join(', ')) : ''))) }))))) };
-  let cur = cat[0];
+  const table = (q, rows) => { const multi = q.cols.length > 1 || q.cols[0]; return el('section', { className: 'group' }, el('h3', { textContent: q.name }), q.note ? el('p', { textContent: q.note }) : '', q.pic ? pics[pics.push(picture(q.pic, nowOf)) - 1] : '', el('div', { className: 'scroll' }, el('table', {}, multi ? el('thead', {}, el('tr', {}, el('td'), ...q.cols.map(c => { const h = el('th', { textContent: c }); h.scope = 'col'; return h }))) : '', el('tbody', {}, ...rows.map(r => { const h = el('th', { textContent: r.name }); h.scope = 'row'; return el('tr', {}, h, ...r.cells.map((n, i) => el('td', {}, n ? box(n, [r.name, q.cols[i]].filter(Boolean).join(', ')) : ''))) }))))) };
+  let cur = cat.find(s => '#' + s.id === location.hash) || cat[0]; // index.html#spawns opens that subsection
   function draw() {
-    const find = $('#find').value.trim().toLowerCase(), hit = s => s.toLowerCase().includes(find), out = [];
+    const find = $('#find').value.trim().toLowerCase(), hit = s => s.toLowerCase().includes(find), out = []; pics = [];
     for (const s of find ? cat : [cur]) { const L = s.groups.map(q => [q, !find || hit(q.name) || hit(s.name) ? q.rows : q.rows.filter(r => hit(r.name))]).filter(([, r]) => r.length); if (L.length) out.push(el('h2', { textContent: s.name }), ...L.map(([q, r]) => table(q, r))) }
     if (!out.length) out.push(el('p', { textContent: 'No number has that name.' })); $('.tables').replaceChildren(...out); for (const [s, b] of tabs) b.setAttribute('aria-pressed', !find && s === cur);
   }
