@@ -30,7 +30,7 @@ fishsell:{small:['barrel'],n:'Sell your fish',t:'Sell fish',c:'#88e0cb',sell:1,w
 aero:{small:['crate','painting'],n:'Aviation',t:'Aviation',c:'#9ae8ff',wp:'#2a2b3a',props:['prop','engine'],items:[['P:hyd',1,65000],['P:bou',1,105000],['P:hir',1,160000],['P:lib',1,270000],['P:bat',1,480000],['kit',1,35]]}};
 //@ DESC 4hsle3
 const DESC={pistol:'Reliable 12-shot sidearm. Uses 9mm',revolver:'Six heavy .45 rounds. Hits hard',shotgun:'Six-pellet spread, brutal up close',tesla:'Rapid lightning bolts. Uses cells',rifle:'Long gun, 5 rounds of 7.5mm',
-a9:'For the Pulse Pistol',a45:'For the Magnum Revolver',shell:'For the Scattergun',cell:'For the Arc Rifle',a75:'For the long 7.5mm rifle',
+a9:'For the Pulse Pistol',a45:'For the Magnum Revolver',shell:'For the Scattergun',cell:'For the Arc Rifle',a75:'For the Cascade Rifle',
 apple:'Crisp Washington apple. +20 HP',tonic:'Bubbling green draught. +50 HP',bread:'Fresh baguette. +25 HP',gruyere:'Aged Gruyère wedge. +35 HP',choc:'Smooth milk chocolate. +15 HP',hotchoc:'Steaming hot chocolate. +30 HP',fondue:'A whole pot of fondue. +90 HP',
 bandage:'Mends wounds, cures a limp. +30 HP',gtonic:'Golden elixir. Full health',kit:'Fully repairs your parked plane',rod:'Cast at water, hold to keep the fish in the zone',sand:'Ham, cheese and salad. +40 HP',chips:'Paprika chips. +15 HP',nrg:'Fizzy and very sweet. +30 HP',cafe:'Black coffee. +15 HP',gcan:'Fills up a car that ran dry'};
 //@ SHP 193wgw7
