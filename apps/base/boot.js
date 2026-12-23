@@ -5,12 +5,12 @@ const json = async u => { const r = await fetch(u, { cache: 'no-cache' }); if (!
 const image = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('No picture ' + u)); i.src = u });
 
 export async function boot() {
-  const app = await json('app.json'); self.POOL = {};
+  const app = await json('app.json'), now = Date.now(); self.POOL = {}; // now: never an old copy of a file
   for (const id in app.uses) {
     const d = POOL[id] = await json(`../pool/${id}.json`);
     for (const k of new Set(app.uses[id].map(u => u.split('.')[0]))) { if (!(k in d)) throw new Error(`${id} does not share "${k}"`); if (d[k].img) d[k].image = await image('../pool/' + d[k].img) }
   }
-  for (const f of app.files) await new Promise((ok, no) => { const s = el('script', { src: f, onload: ok, onerror: () => no(new Error('No file ' + f)) }); document.head.append(s) });
+  for (const f of app.files) await new Promise((ok, no) => { const s = el('script', { src: f + '?' + now, onload: ok, onerror: () => no(new Error('No file ' + f)) }); document.head.append(s) });
   return app;
 }
 // a list to pick from, under the game
