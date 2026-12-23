@@ -1,0 +1,6 @@
+{
+  "files": ["world.js", "scenes.js", "borrowed.js", "ways.js", "places.js"],
+  "extra": ["walk.js", "drive.js", "stairs.js", "teleport.js"],
+  "borrowed": ["borrowed.js"],
+  "uses": { "landscape": ["scenes.houses", "scenes.picture"] }
+}

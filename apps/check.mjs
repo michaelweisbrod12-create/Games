@@ -20,7 +20,7 @@ for (const id of apps.filter(a => !only || a === only)) {
   try {
     await page.waitForFunction(() => { const l = document.querySelector('.load'); return l.hidden || l.textContent.includes('could not start') }, null, { timeout: 15000 });
     const said = await page.locator('.load').textContent(); if (said.includes('could not start')) throw new Error(said);
-    const items = page.locator('.list button, .cast button'), n = await items.count();
+    const items = page.locator('.wrap > .list button, .cast button, .map button'), n = await items.count();
     for (let i = 0; i < n; i++) { await items.nth(i).click(); await page.keyboard.down('d'); await page.waitForTimeout(n > 40 ? 250 : 700); await page.keyboard.up('d') }
     const share = await page.evaluate(() => typeof SHARE === 'function' ? SHARE() : null);
     if (share && !bad.length) {

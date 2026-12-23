@@ -15,7 +15,6 @@ const { hash, pieces, named } = await import('data:text/javascript,' + encodeURI
 // Which piece of the game belongs to which app. 'a..b' = everything from piece a to piece b in the game file. The first app that claims a piece gets it.
 const DOMAINS = {
   movement: ['update', 'moveX..onPlatform', 'fallLand', 'hurtPlayer', 'crouchTick', 'myCover..coverList', 'crouchBlock', 'swimStep', 'depthTick', 'dzMax', 'hrGnd..kerbHop', 'solidPl', 'boxUnder', 'onBox', 'drawJetpack..jetDir', 'gspr', 'GC', 'pl', 'MAXHP', 'stairY'],
-  continuity: ['SEC', 'XC', 'CDS', 'HEX', 'ALE', 'nearAlley', 'alSwitch..alleyUse', 'useDoor', 'palGo', 'doorGo', 'linkTick', 'dnStart..sideLink', 'hwEnter..hwRampMe', 'DVL', 'dvGo', 'STAIRS', 'START', 'AT', 'atTick', 'lpEnter', 'BUSX'],
   landscape: ['HILL', 'brick..ugBg', 'tileArt..tree', 'WLC..facade', 'airFront..airWorld', 'ICONS..villa', 'chalet..fountain', 'buildStreets..alley', 'LAKEW..BGO', 'layer..pine', 'FOR1..haze', 'horizonWater', 'mkCaustic..drawWaterFX', 'shipArt..drawShips', 'CLOUDS', 'skyDark..seaVeil', 'drawWorld', 'drawStairs', 'drawRoad', 'WKC..drawWalk', 'cdsArt..drawIsl', 'lotArt', 'drawLot', 'lotStreet', 'ALP..alps', 'rockTile..drawMts', 'hwGround..hwFront', 'GHT..crkAt', 'FALLS..wildM', 'wChunk', 'LFP..mkCamp', 'wildGround..wildFront', 'drawCrossRoad', 'KTALL..drawObsD', 'drawObs', 'drawDnAlleys', 'drawDnFX', 'ORDER'],
 };
 const read = () => { const html = fs.readFileSync(MASTER, 'utf8'), i = html.lastIndexOf('<script>') + 8, j = html.indexOf('</script>', i), js = html.slice(i, j);
