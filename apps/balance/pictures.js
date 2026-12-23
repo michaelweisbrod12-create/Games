@@ -67,7 +67,7 @@ const streets = n => {
   const every = k => span(n(k), n(k) + n(k + 'More'));
   return [line(end, 120, [{ name: 'Storm', note: `lasts ${every('storm')}`, marks: S }, { name: 'Police car drives past', note: `every ${every('patrol')}`, marks: P }], s => `${s / 60} min`), el('p', { textContent: `The first 20 minutes of a new game, with average times and no crime. At a crossing a car comes from each side every ${every('cross')}. When you fish, one comes after ${every('fish')} and bites ${every('bite')} later.` })];
 };
-const back = n => { const L = [['Police officers', 'backCop'], ['Passers-by', 'backCiv'], ['Castle guards', 'backGuard'], ['Hunters', 'backHunter']], top = Math.max(...L.map(([, k]) => n(k))), step = [5, 10, 15, 30, 60, 120, 300, 600].find(s => top / s <= 8) ?? Math.ceil(top / 8); return [line(Math.ceil(top / step) * step, step, L.map(([name, k]) => ({ name, note: `after ${sec(n(k))}`, marks: [{ start: 0, end: n(k) }] })))] };
+const back = n => { const L = [['Police officers', 'backCop'], ['Passers-by', 'backCiv'], ['Village watch', 'backGuard'], ['Hunters', 'backHunter']], top = Math.max(...L.map(([, k]) => n(k))), step = [5, 10, 15, 30, 60, 120, 300, 600].find(s => top / s <= 8) ?? Math.ceil(top / 8); return [line(Math.ceil(top / step) * step, step, L.map(([name, k]) => ({ name, note: `after ${sec(n(k))}`, marks: [{ start: 0, end: n(k) }] })))] };
 
 const ALL = { police, low, air, forest, streets, back };
 // a picture that can be drawn again: q.redraw() after a number changed

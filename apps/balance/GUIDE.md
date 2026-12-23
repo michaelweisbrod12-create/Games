@@ -28,4 +28,6 @@ The master list of the game's numbers, 825 of them in 14 subsections, each with 
 
 **Texts that name a number**: healing amounts, rounds and scope zoom in the shop texts change along. Not so the knife ("40-80 damage"), the percentages of car and plane parts (`pc`) and the texts of compensator, laser and drum magazine. Change these by hand.
 
+**The village watch** (guards.js, called "castle" in the code) stands where the fishing village of Landscape is. Push it only together with Landscape's Seattle, because the demo still has the castle. The watch leaves the player alone until one of them is hit, then fights for 18 seconds after the last hit (`castleW` in `hitCop`, Guns). It always fights the city police and police aircraft that come near.
+
 After a change: `node apps/check.mjs balance`.

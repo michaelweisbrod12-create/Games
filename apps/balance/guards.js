@@ -1,8 +1,9 @@
-// Castle guards and the hunters at the camp. Only the numbers are meant to be changed here. Keep the "//@" lines as they are.
+// The watch of the fishing village (in the code still "castle") and the hunters at the camp. Only the numbers are meant to be changed here. Keep the "//@" lines as they are.
 //@ castleW+1 lwllra
-{const mk=(x,oy,o={})=>CG.push(Object.assign({cg:1,ox:x*T+8,x:x*T+8,y:oy,oy,face:-1,walk:0,ang:Math.PI-.35,kick:0,ground:true,climb:false,vx:0,vy:0,hp:60,hostile:false,cd:1+Math.random(),dir:1,pause:Math.random()*2,dead:false,dt:0,hurt:0,lost:0,rng:3*T,minX:961*T+6,maxX:1013*T},o));
-mk(963,GY*T,{rng:T});mk(971,GY*T,{rng:4*T});mk(983,GY*T,{rng:5*T});mk(1000,GY*T,{rng:5*T});mk(1008,GY*T,{rng:T,face:1});mk(1013,GY*T,{rng:T,face:1,maxX:1015*T});
-mk(963,GY*T-12*T,{sn:1,rng:0});mk(1009,GY*T-10*T,{sn:1,rng:0,face:1})}
+{const mk=(x,oy,o={})=>CG.push(Object.assign({cg:1,ox:x*T+8,x:x*T+8,y:oy,oy,face:-1,walk:0,ang:Math.PI-.35,kick:0,ground:true,climb:false,vx:0,vy:0,hp:60,hostile:false,cd:1+Math.random(),dir:1,pause:Math.random()*2,dead:false,dt:0,hurt:0,lost:0,rng:3*T,minX:961*T+6,maxX:1012*T},o));
+// the watch of the fishing village, all on the street: six who walk, then a still one with a rifle at each end
+mk(968,GY*T,{rng:2*T});mk(976,GY*T,{rng:4*T});mk(986,GY*T,{rng:5*T});mk(992,GY*T,{rng:3*T});mk(998,GY*T,{rng:5*T});mk(1007,GY*T,{rng:2*T,face:1});
+mk(965,GY*T,{sn:1,rng:0});mk(1011,GY*T,{sn:1,rng:0,face:1})}
 //@ updCastle 18qzcq3
 function updCastle(dt){castleW=Math.max(0,castleW-dt);wildTick(dt);
 for(const c of CG){if(c.hu)continue;c.kick=Math.max(0,c.kick-dt*10);c.slow=Math.max(0,(c.slow||0)-dt);c.hurt=Math.max(0,c.hurt-dt);
