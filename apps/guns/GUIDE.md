@@ -25,7 +25,7 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 
 **Firing itself** is fire.js, a stretch of the demo's long function `update`. Edit between `//@ update:fire` and `//@/`, push puts it back into its place. How bullets fly on (`shotsTick` in world.js) is a short copy, the real one is in Movement's update.js.
 
-**Opening scene**: the page opens straight in the fight with `#fight`, in the stray shot with `#stray`. The deck gun puts its shells in `BUL` like every gun, so the demo's `hitAir` decides what they hit. `strayShot(x, y)` sends the shot to a point, `strayStep(dt)` returns true in the step it hits. A gun with `trc` in its numbers has tracers and flames in those colors. The rebel's picture comes from Planes: one called `rebel` in `pool/planes.json` is used as soon as it is there.
+**Opening scene**: the page opens straight in the fight with `#fight`, in the stray shot with `#stray`. The deck gun puts its shells in `BUL` like every gun, so the demo's `hitAir` decides what they hit. `strayShot(x, y)` sends the shot to a point, `strayStep(dt)` returns true in the step it hits. A gun with `trc` in its numbers has tracers and flames in those colors. The rebel's picture comes from Planes: `rebel` in `pool/planes.json` is used as soon as it is there.
 
 **Rules**
 - Leave the `//@ name hash` lines alone. For a new function, add a line `//@ itsName new` above it.

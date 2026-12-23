@@ -3,8 +3,8 @@
 const WAVES = [2, 3, 4, 5], DECK = 330, SKYW = 768, REB = [], EBL = [];
 let mode = '', FT = null, gun = null, rebPic = null;
 const FALC = { x: START, y: GY * T - 120 };
-const rebelInfo = () => POOL.planes.planes.find(p => p.id === 'rebel' || p.id === 'reb') || POOL.planes.planes.find(p => p.id === 'moi');
-{ const i = new Image(); i.onload = () => { rebPic = document.createElement('canvas'); rebPic.width = i.width; rebPic.height = i.height; rebPic.getContext('2d').drawImage(i, 0, 0) }; i.src = '../pool/' + rebelInfo().picture }
+const rebelInfo = () => POOL.planes.rebel || POOL.planes.planes.find(p => p.id === 'moi');
+{ const i = new Image(); i.onload = () => { rebPic = document.createElement('canvas'); rebPic.width = i.width; rebPic.height = i.height; rebPic.getContext('2d').drawImage(i, 0, 0) }; i.src = '../pool/' + (rebelInfo().img || rebelInfo().picture) }
 
 function setMode(m) {
   mode = m; for (const L of [REB, EBL, BUL, SHL, RIB, DEB, FL, LGT, TX, P]) L.length = 0; SHK = 0; STRAY.on = STRAY.hit = 0; prevFire = true; msgT = 0;
@@ -15,7 +15,7 @@ function setMode(m) {
 }
 function view() { VWz = Math.ceil(VW * zoom); VHz = Math.ceil(VH * zoom); camX = Math.round((mode === 'fight' ? START : FALC.x) - VWz / 2 + cox); camY = Math.round((mode === 'fight' ? GY * T - VHz * .8 : FALC.y - VHz / 2) + coy); if (SHK > 0) { camX += Math.round((Math.random() - .5) * 14 * SHK); camY += Math.round((Math.random() - .5) * 14 * SHK) } }
 
-function newRebel(i) { const s = (i + FT.wave) % 2 ? 1 : -1, hp = 70; return { x: START + s * (430 + i * 90), y: GY * T - 130 - hsh(i, FT.wave) % 90, a: s > 0 ? Math.PI : 0, v: 150, hp, max: hp, cd: 1, hit: 0, out: 0, run: hsh(FT.wave, i, 5) % 100 / 100, vx: 0, vy: 0 } }
+function newRebel(i) { const s = (i + FT.wave) % 2 ? 1 : -1, hp = POOL.planes.rebel?.hp || 70; return { x: START + s * (430 + i * 90), y: GY * T - 130 - hsh(i, FT.wave) % 90, a: s > 0 ? Math.PI : 0, v: 150, hp, max: hp, cd: 1, hit: 0, out: 0, run: hsh(FT.wave, i, 5) % 100 / 100, vx: 0, vy: 0 } }
 const turnTo = (a, b, m) => a + clamp(Math.atan2(Math.sin(b - a), Math.cos(b - a)), -m, m);
 function rebelStep(r, dt) {
   r.hit = Math.max(0, r.hit - dt); r.cd -= dt; const X = START, Y = GY * T;
