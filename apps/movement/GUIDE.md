@@ -1,0 +1,34 @@
+# Movement
+
+Read this page, then open only the file you need. Never open `geneva/index.html` or `borrowed.js` for a change here.
+
+| What | Open | KB |
+| --- | --- | --- |
+| On foot, every step: slide, climb, jump, jetpack, walk, run, gravity, landing | `foot.js` | 4 |
+| The camera | `camera.js` | 2 |
+| What the player starts with, and health | `player.js` | 1 |
+| Bumping into walls, landing on floors, roofs, platforms and stairs | `solid.js` | 3 |
+| Stepping towards the wall or the road (W and S), boxes in the way, the kerb | `depth.js` | 5 |
+| Swimming | `swim.js` | 2 |
+| Crouching behind things | `cover.js` | 2 |
+| The jetpack: sparks, flame, wings, direction | `jetpack.js` | 3 |
+| The camera in rooms | `room.js` | 1 |
+| The rest of the big step function: reading keys, doors, menus, shooting, bullets, hints (not in the mini game) | `update.js` | 21 |
+| The camera at crossings, alleys and the turning circle. Health and jetpack fuel at the start (not in the mini game) | `places.js` | 1 |
+| The 12 scenarios on the page, the tile map, the keys | `world.js` | 10 |
+
+**A new scenario**: add an entry to `SCENES` in world.js. Either `hill(x)` gives the height of the ground in pixels, or `build()` sets tiles, platforms and boxes. A tile is 16 pixels, 8 pixels are 1 metre, a storey is 5 tiles.
+
+**Speeds and jump** are in foot.js. In the line with `sp=`: 34 crouched, 78 walking, 128 running, in pixels per second. The jump is `-238`, gravity `640`, the slide `70+190`. The page shows how high and how far the last jump went.
+
+**A stretch of a long function**: the demo does everything in one function, `update`. foot.js and camera.js each hold a stretch of it, between `//@ update:foot` and `//@/`. Edit there. `push` puts the stretch back into its place. The rest of `update` is in update.js, with a mark where each stretch belongs. Leave the marks alone, and only read update.js for the order of things or for shooting, doors and hints.
+
+**Poses** (how the legs move) belong to Animation. Falling damage is `fallLand` in solid.js.
+
+**Rules**
+- Leave the `//@ name hash` lines alone. For a new function, add a line `//@ itsName new` above it.
+- `world.js` is only for testing. Nothing in it reaches the demo.
+- `borrowed.js` holds copies of code of other apps. One more needed? `node apps/sync.mjs borrow movement <name>`. To change such code, ask the app that owns it.
+- After a change: `node apps/check.mjs movement`. It tries every item on the page and reports errors.
+- Into the demo only when Michael says so: `node apps/sync.mjs push movement`. Then test it in the demo itself.
+- Need something from another part of the game? Look in `apps/pool/`. If it is missing, ask that app's chat to share it.

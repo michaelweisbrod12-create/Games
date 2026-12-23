@@ -14,7 +14,6 @@ const { hash, pieces, named } = await import('data:text/javascript,' + encodeURI
 
 // Which piece of the game belongs to which app. 'a..b' = everything from piece a to piece b in the game file. The first app that claims a piece gets it.
 const DOMAINS = {
-  movement: ['update', 'moveX..onPlatform', 'fallLand', 'hurtPlayer', 'crouchTick', 'myCover..coverList', 'crouchBlock', 'swimStep', 'depthTick', 'dzMax', 'hrGnd..kerbHop', 'solidPl', 'boxUnder', 'onBox', 'drawJetpack..jetDir', 'gspr', 'GC', 'pl', 'MAXHP', 'stairY'],
   landscape: ['HILL', 'brick..ugBg', 'tileArt..tree', 'WLC..facade', 'airFront..airWorld', 'ICONS..villa', 'chalet..fountain', 'buildStreets..alley', 'LAKEW..BGO', 'layer..pine', 'FOR1..haze', 'horizonWater', 'mkCaustic..drawWaterFX', 'shipArt..drawShips', 'CLOUDS', 'skyDark..seaVeil', 'drawWorld', 'drawStairs', 'drawRoad', 'WKC..drawWalk', 'cdsArt..drawIsl', 'lotArt', 'drawLot', 'lotStreet', 'ALP..alps', 'rockTile..drawMts', 'hwGround..hwFront', 'GHT..crkAt', 'FALLS..wildM', 'wChunk', 'LFP..mkCamp', 'wildGround..wildFront', 'drawCrossRoad', 'KTALL..drawObsD', 'drawObs', 'drawDnAlleys', 'drawDnFX', 'ORDER'],
 };
 const read = () => { const html = fs.readFileSync(MASTER, 'utf8'), i = html.lastIndexOf('<script>') + 8, j = html.indexOf('</script>', i), js = html.slice(i, j);
@@ -28,9 +27,16 @@ const mini = app => { try { const a = JSON.parse(fs.readFileSync(new URL(`apps/$
 const MINI = fs.readdirSync(new URL('apps/', ROOT)).filter(mini), TAKEN = new Set(MINI.flatMap(a => mini(a).flatMap(f => pieces(fs.readFileSync(f, 'utf8')).map(p => p.name))));
 const stale = p => p.base !== 'new' && (!cur.has(p.name) || hash(cur.get(p.name).text) !== p.base);
 // rewrites every piece of a file: f(piece) gives { base, text }
-const rewrite = (url, f) => { const src = fs.readFileSync(url, 'utf8'), i = src.search(/^\/\/@ /m); if (i < 0) return; const out = src.slice(0, i) + pieces(src).map(p => { const q = f(p); return `//@ ${p.name} ${q.base}\n${q.text}\n` }).join(''); if (out !== src) fs.writeFileSync(url, out) };
+const rewrite = (url, f) => { const src = fs.readFileSync(url, 'utf8'), i = src.search(/^\/\/@ /m); if (i < 0) return; const out = src.slice(0, i) + pieces(src).map(p => { const q = f(p); return `//@ ${p.name} ${q.base}\n${q.text}\n${p.tail}` }).join(''); if (out !== src) fs.writeFileSync(url, out) };
 const file = app => new URL(`apps/${app}/game.js`, ROOT), load = app => { const m = mini(app); if (m) return m.flatMap(f => pieces(fs.readFileSync(f, 'utf8'))); try { return pieces(fs.readFileSync(file(app), 'utf8')) } catch (e) { return [] } };
 const [cmd, only, ...more] = process.argv.slice(2), M = read(), cur = new Map(M.list.map(p => [p.name, p]));
+// A long piece can be cut up. "parts" in an app.json names a stretch of it, "piece:part", by the text right before and right after it.
+// The app holds that stretch in a file of its own, and the piece itself holds only a mark in its place.
+for (const app of MINI) for (const [name, { after, before }] of Object.entries(JSON.parse(fs.readFileSync(new URL(`apps/${app}/app.json`, ROOT), 'utf8')).parts || {})) {
+  const host = cur.get(name.split(':')[0]), raw = host.raw ??= host.text, a = raw.indexOf(after), b = raw.indexOf(before, a + after.length);
+  if (a < 0 || b < 0) { console.error(`${app}: cannot find where ${name} begins or ends in the demo, see "parts" in its app.json`); process.exit(1) }
+  const text = raw.slice(a + after.length, b).trim(); (host.parts ??= []).push(name); cur.set(name, { name, host, text }); host.text = host.text.replace(text, () => `/*@ ${name} */`);
+}
 if (only && !DOMAINS[only] && !MINI.includes(only)) { console.error('No app called ' + only); process.exit(1) }
 if (cmd === 'pull') {
   for (const f of [KIT, ...MINI.filter(a => !only || a === only).flatMap(borrowed)]) rewrite(f, p => { const m = cur.get(p.name); if (!m) { console.warn(`${f.pathname.split('/apps/')[1]}: the game no longer has ${p.name}`); return p } return { base: hash(m.text), text: m.text } });
@@ -47,9 +53,10 @@ else if (cmd === 'push' && only) {
   if (bad.length) { console.error('The master changed these pieces too, merge them by hand first: ' + bad.map(p => p.name).join(', ')); process.exit(1) }
   const clash = ch.filter(p => p.base === 'new' && cur.has(p.name)); if (clash.length) { console.error('The demo already has something called ' + clash.map(p => p.name).join(', ')); process.exit(1) }
   // a new piece goes in right behind the piece above it in the app's file
-  const edits = [], after = new Map();
-  for (const [i, p] of all.entries()) { if (!p.changed) continue; if (p.base !== 'new') { const n = cur.get(p.name); edits.push({ start: n.start, end: n.end, text: p.text }); continue }
-    let k = i - 1; while (k >= 0 && all[k].base === 'new') k--; let at = (all[k] || all.find(q => q.base !== 'new')).name.split('+')[0], n = cur.get(at); for (let j = 1; cur.has(`${at}+${j}`); j++) n = cur.get(`${at}+${j}`);
+  const edits = [], after = new Map(), mine = new Map(ch.map(p => [p.name, p.text])), hosts = new Set(ch.map(p => cur.get(p.name)).map(n => n && (n.host || n.parts && n)).filter(Boolean));
+  for (const h of hosts) edits.push({ start: h.start, end: h.end, text: h.parts.reduce((s, n) => s.replace(`/*@ ${n} */`, () => mine.get(n) ?? cur.get(n).text), mine.get(h.name) ?? h.text) });
+  for (const [i, p] of all.entries()) { if (!p.changed) continue; if (p.base !== 'new') { const n = cur.get(p.name); if (n.host || n.parts) continue; edits.push({ start: n.start, end: n.end, text: p.text }); continue }
+    let k = i - 1; while (k >= 0 && all[k].base === 'new') k--; let at = (all[k] || all.find(q => q.base !== 'new')).name.split('+')[0], n = cur.get(at); if (n.host) n = n.host; for (let j = 1; cur.has(`${at}+${j}`); j++) n = cur.get(`${at}+${j}`);
     after.set(n.end, (after.get(n.end) || '') + '\n' + p.text) }
   for (const [at, text] of after) { const e = edits.find(e => e.end === at); if (e) e.text += text; else edits.push({ start: at, end: at, text }) }
   let js = M.js; for (const e of edits.sort((a, b) => b.start - a.start)) js = js.slice(0, e.start) + e.text + js.slice(e.end);

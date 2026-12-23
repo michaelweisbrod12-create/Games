@@ -1,0 +1,10 @@
+{
+  "files": ["../base/engine.js", "world.js", "borrowed.js", "player.js", "solid.js", "depth.js", "swim.js", "cover.js", "jetpack.js", "foot.js", "camera.js", "room.js"],
+  "extra": ["update.js", "places.js"],
+  "borrowed": ["borrowed.js"],
+  "uses": {},
+  "parts": {
+    "update:foot": { "after": "prevDn=down;if(noGun())fire=false;\n", "before": "}\nif(pl.plane||pl.car||inside){pl.dz=0;" },
+    "update:camera": { "after": "linkTick();\n// camera\n", "before": "\n// aim + fire\n" }
+  }
+}
