@@ -6,11 +6,11 @@
     {"id":"tesla","name":"Arc Rifle","damage":10,"pellets":1,"rounds":40,"secondsPerShot":0.07,"reload":2.2,"picture":"guns/tesla.png"},
     {"id":"rifle","name":"Cascade Rifle","damage":55,"pellets":1,"rounds":5,"secondsPerShot":1.8,"reload":2.8,"picture":"guns/rifle.png"},
     {"id":"hunt","name":"Hunting Rifle","damage":140,"pellets":1,"rounds":3,"secondsPerShot":1.9,"reload":3.4,"picture":"guns/hunt.png"},
-    {"id":"knife","name":"Edge Knife","pellets":1,"rounds":0,"secondsPerShot":0.75,"reload":0,"picture":"guns/knife.png"},
+    {"id":"knife","name":"Edge Knife","pellets":1,"rounds":0,"secondsPerShot":0.5,"reload":0,"picture":"guns/knife.png"},
     {"id":"erifle","name":"Empire Rifle","damage":16,"pellets":1,"rounds":30,"secondsPerShot":0.12,"reload":2,"picture":"guns/erifle.png"},
     {"id":"epistol","name":"Empire Sidearm","damage":14,"pellets":1,"rounds":10,"secondsPerShot":0.28,"reload":1.3,"picture":"guns/epistol.png"}
   ],
-  "zones": {"head":2,"body":1,"legs":0.3},
+  "zones": {"head":2,"body":1,"legs":0.5},
   "tiers": [
     {"name":"Common","color":"#b4b8c4","damage":1,"aimError":1,"reload":1,"per100":50},
     {"name":"Uncommon","color":"#3ddc5a","damage":1.12,"aimError":0.92,"reload":0.94,"per100":27},

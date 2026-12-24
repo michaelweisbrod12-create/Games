@@ -3,8 +3,8 @@
 function coverHit(b){ricochet(b,0,[-Math.sign(b.vx)||1,0]);for(let i=0;i<4;i++)P.push({x:b.x,y:b.y,vx:-Math.sign(b.vx)*(20+Math.random()*70),vy:-30-Math.random()*60,g:380,l:.4,m:.4,s0:1,s1:1,c:i%2?'#6a6c92':'#3c3d56',a:1})}
 //@ losBlocked 1fqa3ls
 function losBlocked(c){if(!palVis(c))return true;const x0=c.x,y0=c.y-21,x1=pl.x,y1=pl.y-(pl.duck?14:29),n=Math.ceil(Math.hypot(x1-x0,y1-y0)/6);for(let i=1;i<n;i++){const k=i/n,qx=x0+(x1-x0)*k,qy=y0+(y1-y0)*k;if(losT(Math.floor(qx/T),Math.floor(qy/T)))return true}return boxBlocks(c)||carBlocks(c)}
-//@ ZM 1vth1ee
-const ZM={head:2,body:1,legs:.3};
+//@ ZM 1vth2z4
+const ZM={head:2,body:1,legs:.5};
 //@ zoneOf 2b67b0
 function zoneOf(o,bx,by){if(o.ko>0){const d=(bx-o.x)*-o.face;return d>5?'head':d<-3?'legs':'body'}const drop=o.slide>0?11:o.duck||o.cover?8:0;return by<o.y-23+drop?'head':by>=o.y-13+drop*.6?'legs':'body'}
 //@ hitCop 1qoj50s

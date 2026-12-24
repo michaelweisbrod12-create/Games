@@ -9,9 +9,9 @@ function shade(hex,a){const n=parseInt(hex.slice(1),16),cl=v=>Math.max(0,Math.mi
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 //@ CKG zs3pj5
 const CKG={grillon:[780,35,.15],saleve:[1250,50,.17],taureau:[1650,60,.3],mistral:[1100,45,.26],comete:[1480,65,.36],zero:[1390,60,.45],mulet:[2100,60,.258],colosse:[7400,160,.704]};
-//@ DEPT 13xbn33
+//@ DEPT 3t9364
 const DEPT={
-trap:{n:'Rifles',t:'Rifles and ammo',c:'#ff8a3a',wp:'#2a2e48',props:['crate'],items:[['hunt',1,480],['a300',6,22],['a300',12,40],['a45',12,14],['shell',5,8]]},
+trap:{n:'Rifles',t:'Rifles and ammo',c:'#ff8a3a',wp:'#2a2e48',props:['crate'],items:[['hunt',1,600],['a300',6,30],['a300',12,40],['a45',12,14],['shell',5,8]]},
 tgrub:{n:'Supplies',t:'Supplies',c:'#ffd0a0',wp:'#2a2e48',props:['crate'],items:[['bandage',2,18],['tonic',1,15],['gruyere',2,16],['hotchoc',1,8]]},
 bakery:{small:['plant','barrel'],n:'Bakery',t:'Bakery',c:'#ffb870',wp:'#2a2e48',props:['jars','cheese','basket','jars','plant'],items:[['bread',1,5],['bread',4,18],['sand',1,9]]},
 deli:{n:'Deli',t:'Deli',c:'#ffe070',wp:'#2a2e48',props:['cheese'],items:[['gruyere',1,9],['apple',3,3],['fondue',1,24]]},
@@ -24,16 +24,16 @@ light:{small:['plant','painting'],n:'Light armor',t:'Light armor',c:'#ffb040',wp
 medium:{n:'Medium armor',t:'Medium',c:'#d88460',wp:'#2c2748',props:['manikin'],armor:['bronze'],items:[]},
 heavy:{n:'Heavy armor',t:'Heavy',c:'#d4d6dc',wp:'#2c2748',props:['manikin'],armor:['steel'],items:[]},
 armc:{small:['crate','painting'],n:'Smuggled armor',t:'Armor',c:'#20e8ff',wp:'#26243c',props:['manikin','crate'],armor:['carbon'],items:[]},
-guns:{small:['crate','painting'],n:'Sidearms',t:'Sidearms',c:'#ff9a5a',wp:'#292a39',props:['gunrack','ammo','gunrack','case'],items:[['knife',1,25],['pistol',1,45],['revolver',1,60]]},
-longg:{n:'Long guns',t:'Long guns',c:'#ff6a5a',wp:'#292a39',props:['gunrack'],items:[['shotgun',1,90],['rifle',1,180]]},
-ammo:{small:['crate','barrel'],n:'Ammunition',t:'Ammo',c:'#ffd040',wp:'#25283c',props:['ammo','jars','ammo','crate'],items:[['a9',12,6],['a45',6,8],['shell',5,8],['a75',5,12],['cell',40,10]]},
+guns:{small:['crate','painting'],n:'Sidearms',t:'Sidearms',c:'#ff9a5a',wp:'#292a39',props:['gunrack','ammo','gunrack','case'],items:[['knife',1,25],['pistol',1,500],['revolver',1,600]]},
+longg:{n:'Long guns',t:'Long guns',c:'#ff6a5a',wp:'#292a39',props:['gunrack'],items:[['shotgun',1,900],['rifle',1,1800]]},
+ammo:{small:['crate','barrel'],n:'Ammunition',t:'Ammo',c:'#ffd040',wp:'#25283c',props:['ammo','jars','ammo','crate'],items:[['a9',12,60],['a45',6,80],['shell',5,80],['a75',5,120],['cell',40,200]]},
 atts:{n:'Attachments',t:'Attachments',c:'#c08aff',wp:'#292a39',props:['case'],ws:1,items:[]},
 kiosk:{n:'Kiosk',t:'Kiosk',c:'#8ff0ff',wp:'#25283c',props:['jars'],items:[['hotchoc',1,8],['chips',2,6],['nrg',1,9],['choc',2,6]]},
-eng:{small:['crate','barrel'],n:'Energy weapons',t:'Energy guns',c:'#8a7aff',wp:'#2f3040',props:['gears','engine','pipes','ammo'],items:[['tesla',1,140],['cell',40,9]]},
+eng:{small:['crate','barrel'],n:'Energy weapons',t:'Energy guns',c:'#8a7aff',wp:'#2f3040',props:['gears','engine','pipes','ammo'],items:[['tesla',1,2500],['cell',40,200]]},
 tools:{n:'Tools',t:'Tools',c:'#9ab8ff',wp:'#2f3040',props:['pipes'],items:[['kit',1,40],['gcan',1,40]]},
 tavern:{small:['barrel','plant'],n:'Bar',t:'Drinks',c:'#ffb870',wp:'#222546',props:['table','barrel','fire','table'],items:[['hotchoc',1,7],['cafe',1,6],['nrg',1,9]]},
 kitchen:{n:'Kitchen',t:'Food',c:'#ffe070',wp:'#222546',props:['table'],items:[['fondue',1,20],['bread',1,4],['gruyere',1,8],['apple',3,3]]},
-smug:{small:['crate','barrel'],n:'Smuggled ammo',t:'Ammo',c:'#ffd040',wp:'#2a2b3a',props:['crate','ammo','barrel'],items:[['a9',12,5],['a45',6,7],['shell',5,7],['a75',5,10],['cell',40,8]]},
+smug:{small:['crate','barrel'],n:'Smuggled ammo',t:'Ammo',c:'#ffd040',wp:'#2a2b3a',props:['crate','ammo','barrel'],items:[['a9',12,30],['a45',6,50],['shell',5,50],['a75',5,80],['cell',40,120]]},
 used:{n:'Second hand',t:'Second hand',c:'#ff9a5a',wp:'#2a2b3a',props:['case'],items:[['pistol',1,35],['revolver',1,50],['shotgun',1,78],['tonic',1,14]]},
 tackle:{small:['barrel','crate'],n:'Fishing tackle',t:'Tackle',c:'#7ad8ff',wp:'#2e4448',props:['basket','barrel','crate'],items:[['rod',1,25]]},
 fishsell:{small:['barrel'],n:'Sell your fish',t:'Sell fish',c:'#88e0cb',sell:1,wp:'#2e4448',props:['barrel'],items:[]},
@@ -151,8 +151,8 @@ for(const id of ['rifle','shotgun']){const i=CS.findIndex(q=>q&&q.id===id);if(i>
 let ZO=0;
 //@ GAMT 1id58xc
 const GAMT=[10,25,50,100],SNACK=[['sand',1,9],['chips',1,5],['nrg',1,8],['cafe',1,4],['choc',2,6],['gcan',1,40]];
-//@ ATK wo9tfz
-const ATK={jab:{d:.24,h:.4,r:25},cross:{d:.27,h:.42,r:26},body:{d:.26,h:.42,r:25},upper:{d:.44,h:.42,r:24},kick:{d:.42,h:.45,r:30},stomp:{d:.46,h:.5,r:22},khi:{d:.32,h:.42,r:38,kn:1},kmid:{d:.32,h:.42,r:38,kn:1},klo:{d:.34,h:.44,r:36,kn:1},kst:{d:.5,h:.5,r:26,kn:1}};
+//@ ATK q88lpq
+const ATK={jab:{d:.17,h:.4,r:25},cross:{d:.27,h:.42,r:26},body:{d:.26,h:.42,r:25},upper:{d:.44,h:.42,r:24},kick:{d:.52,h:.45,r:30},stomp:{d:.46,h:.5,r:22},khi:{d:.32,h:.42,r:38,kn:1},kmid:{d:.32,h:.42,r:38,kn:1},klo:{d:.34,h:.44,r:36,kn:1},kst:{d:.5,h:.5,r:26,kn:1}};
 //@ startAtk 1y1547k
 function startAtk(o,k,w=.04){o.atk={k,t:0,w,d:ATK[k].d,done:0};o.guardT=1.4+w}
 //@ meleeAt 11g8tel
