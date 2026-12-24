@@ -32,7 +32,7 @@ for(const x of [-80,62]){L(x,36,x-5,43,m[2]);L(x+18,36,x+22,43,m[2]);Q(x-12,43,4
 function paintPod(c,P,o,k){const {Q,hull}=k,rp=P.ramp,OL='#07070f',m=['#7c8494','#5a6072','#40465a'];hull([[-30,-11],[-20,-15],[14,-15],[26,-12]],[[-30,11],[-20,15],[14,15],[26,12]],12);
 Q(22,-14,8,29,OL);Q(23,-13,5,27,m[1]);Q(23,-13,5,3,m[0]);Q(28,-10,3,21,'#05050b');for(let y=-9;y<10;y+=4)Q(28,y,2,1,m[1]);Q(-36,-10,8,21,OL);Q(-35,-9,6,19,m[2]);Q(-35,-9,6,4,m[0]);Q(-37,-7,2,15,'#e0f8ff');Q(-18,-4,30,8,OL);Q(-17,-3,28,6,m[2]);for(let i=0;i<5;i++)Q(-15+i*5,-2,3,4,i%2?P.nc:'#5a2a10');for(let i=0;i<5;i++)Q(8+i,-14,1,28,'#c8402c');Q(-6,-14,1,28,rp[4])}
 //@ trPic new
-const TRC={},trPic=(n,w,h)=>TRC[n]=TRC[n]||(()=>{const c=document.createElement('canvas');c.width=w;c.height=h;paintPlane(c.getContext('2d'),REBP[1],{[n]:1,fly:1,pv:40});return c})();
+const TRIM={},trPic=(n,w,h)=>TRIM[n]=TRIM[n]||(()=>{const c=document.createElement('canvas');c.width=w;c.height=h;paintPlane(c.getContext('2d'),REBP[1],{[n]:1,fly:1,pv:40});return c})();
 //@ newTransport new
 // to = where it hovers, f = 1 nose to the right, n = boarders, stay = seconds it waits after the last one (or set leave = 1; stay 0 = only then)
 const newTransport=(x,y,q)=>({x,y,vx:0,vy:0,to:q.to,f:q.f||(q.to[0]>=x?1:-1),n:q.n||6,stay:q.stay??5,st:'in',t:0,cd:.8,sent:0,tilt:0,pod:0,rope:0,men:[],leave:0,pw:1});
