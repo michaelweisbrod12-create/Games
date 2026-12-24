@@ -1,7 +1,7 @@
 // The stores with departments: what they sell and how the list looks. Keep the "//@" lines as they are.
-//@ DEPT 13xbn33
+//@ DEPT 3t9364
 const DEPT={
-trap:{n:'Rifles',t:'Rifles and ammo',c:'#ff8a3a',wp:'#2a2e48',props:['crate'],items:[['hunt',1,480],['a300',6,22],['a300',12,40],['a45',12,14],['shell',5,8]]},
+trap:{n:'Rifles',t:'Rifles and ammo',c:'#ff8a3a',wp:'#2a2e48',props:['crate'],items:[['hunt',1,600],['a300',6,30],['a300',12,40],['a45',12,14],['shell',5,8]]},
 tgrub:{n:'Supplies',t:'Supplies',c:'#ffd0a0',wp:'#2a2e48',props:['crate'],items:[['bandage',2,18],['tonic',1,15],['gruyere',2,16],['hotchoc',1,8]]},
 bakery:{small:['plant','barrel'],n:'Bakery',t:'Bakery',c:'#ffb870',wp:'#2a2e48',props:['jars','cheese','basket','jars','plant'],items:[['bread',1,5],['bread',4,18],['sand',1,9]]},
 deli:{n:'Deli',t:'Deli',c:'#ffe070',wp:'#2a2e48',props:['cheese'],items:[['gruyere',1,9],['apple',3,3],['fondue',1,24]]},
@@ -14,16 +14,16 @@ light:{small:['plant','painting'],n:'Light armor',t:'Light armor',c:'#ffb040',wp
 medium:{n:'Medium armor',t:'Medium',c:'#d88460',wp:'#2c2748',props:['manikin'],armor:['bronze'],items:[]},
 heavy:{n:'Heavy armor',t:'Heavy',c:'#d4d6dc',wp:'#2c2748',props:['manikin'],armor:['steel'],items:[]},
 armc:{small:['crate','painting'],n:'Smuggled armor',t:'Armor',c:'#20e8ff',wp:'#26243c',props:['manikin','crate'],armor:['carbon'],items:[]},
-guns:{small:['crate','painting'],n:'Sidearms',t:'Sidearms',c:'#ff9a5a',wp:'#292a39',props:['gunrack','ammo','gunrack','case'],items:[['knife',1,25],['pistol',1,45],['revolver',1,60]]},
-longg:{n:'Long guns',t:'Long guns',c:'#ff6a5a',wp:'#292a39',props:['gunrack'],items:[['shotgun',1,90],['rifle',1,180]]},
-ammo:{small:['crate','barrel'],n:'Ammunition',t:'Ammo',c:'#ffd040',wp:'#25283c',props:['ammo','jars','ammo','crate'],items:[['a9',12,6],['a45',6,8],['shell',5,8],['a75',5,12],['cell',40,10]]},
+guns:{small:['crate','painting'],n:'Sidearms',t:'Sidearms',c:'#ff9a5a',wp:'#292a39',props:['gunrack','ammo','gunrack','case'],items:[['knife',1,25],['pistol',1,500],['revolver',1,600]]},
+longg:{n:'Long guns',t:'Long guns',c:'#ff6a5a',wp:'#292a39',props:['gunrack'],items:[['shotgun',1,900],['rifle',1,1800]]},
+ammo:{small:['crate','barrel'],n:'Ammunition',t:'Ammo',c:'#ffd040',wp:'#25283c',props:['ammo','jars','ammo','crate'],items:[['a9',12,60],['a45',6,80],['shell',5,80],['a75',5,120],['cell',40,200]]},
 atts:{n:'Attachments',t:'Attachments',c:'#c08aff',wp:'#292a39',props:['case'],ws:1,items:[]},
 kiosk:{n:'Kiosk',t:'Kiosk',c:'#8ff0ff',wp:'#25283c',props:['jars'],items:[['hotchoc',1,8],['chips',2,6],['nrg',1,9],['choc',2,6]]},
-eng:{small:['crate','barrel'],n:'Energy weapons',t:'Energy guns',c:'#8a7aff',wp:'#2f3040',props:['gears','engine','pipes','ammo'],items:[['tesla',1,140],['cell',40,9]]},
+eng:{small:['crate','barrel'],n:'Energy weapons',t:'Energy guns',c:'#8a7aff',wp:'#2f3040',props:['gears','engine','pipes','ammo'],items:[['tesla',1,2500],['cell',40,200]]},
 tools:{n:'Tools',t:'Tools',c:'#9ab8ff',wp:'#2f3040',props:['pipes'],items:[['kit',1,40],['gcan',1,40]]},
 tavern:{small:['barrel','plant'],n:'Bar',t:'Drinks',c:'#ffb870',wp:'#222546',props:['table','barrel','fire','table'],items:[['hotchoc',1,7],['cafe',1,6],['nrg',1,9]]},
 kitchen:{n:'Kitchen',t:'Food',c:'#ffe070',wp:'#222546',props:['table'],items:[['fondue',1,20],['bread',1,4],['gruyere',1,8],['apple',3,3]]},
-smug:{small:['crate','barrel'],n:'Smuggled ammo',t:'Ammo',c:'#ffd040',wp:'#2a2b3a',props:['crate','ammo','barrel'],items:[['a9',12,5],['a45',6,7],['shell',5,7],['a75',5,10],['cell',40,8]]},
+smug:{small:['crate','barrel'],n:'Smuggled ammo',t:'Ammo',c:'#ffd040',wp:'#2a2b3a',props:['crate','ammo','barrel'],items:[['a9',12,30],['a45',6,50],['shell',5,50],['a75',5,80],['cell',40,120]]},
 used:{n:'Second hand',t:'Second hand',c:'#ff9a5a',wp:'#2a2b3a',props:['case'],items:[['pistol',1,35],['revolver',1,50],['shotgun',1,78],['tonic',1,14]]},
 tackle:{small:['barrel','crate'],n:'Fishing tackle',t:'Tackle',c:'#7ad8ff',wp:'#2e4448',props:['basket','barrel','crate'],items:[['rod',1,25]]},
 fishsell:{small:['barrel'],n:'Sell your fish',t:'Sell fish',c:'#88e0cb',sell:1,wp:'#2e4448',props:['barrel'],items:[]},
@@ -68,5 +68,5 @@ if(!DEPT[dk].armor)ptxt(g,hint,SHP.x+10,fy+6,'#8f96c8');R(g,SHP.x+SHP.w-76,fy,68
 const goldTxt=()=>SET.dev?'Infinite gold':num(gold)+' gold';
 //@ aptLights+2 dfkvqi
 Object.assign(DESC,{grill:'Lake fish grilled over the stove. +45 HP',soup:'Hearty fish soup. +80 HP',tart:'Warm apple tart. +60 HP'});
-//@ crowdTick+2 13z9aeh
-Object.assign(DESC,{knife:'Silent. 40-80 damage, 0.75s. Other police won\'t hear it'});
+//@ crowdTick+2 1gzmueo
+Object.assign(DESC,{knife:'Silent. 15-35 damage, 0.5s. Other police won\'t hear it'});

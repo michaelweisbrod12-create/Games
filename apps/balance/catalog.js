@@ -128,7 +128,7 @@ export function catalog(tree) {
       table('Gas stations', '', ['Pieces', 'Price'], keys(tree.SNACK).map(i => [item(tree.SNACK[i]), v(`SNACK.${i}.1`, { min: 1, whole: 1 }), v(`SNACK.${i}.2`, { unit: 'gold' })])),
     ] },
     { id: 'money', name: 'Money', groups: [
-      list('Start', '', one('Gold in a new game', 'gold: GOLD0??§,', { unit: 'gold' })),
+      list('Start', '', one('Gold in a new game', ['gold: GOLD0??§,', 'gold: realGold=§,', 'dvReset: realGold=§;'], { unit: 'gold' })),
       table('Gold that people drop', 'The least, and up to how much more at random.', ['Least', 'More'], [['Passer-by', v('dropGold: o.civ?§+'), v('dropGold: o.civ?#+(Math.random()*§|0)')], ['Police and guards', v('dropGold: o.civ?#+(Math.random()*#|0):§+'), v('dropGold: o.civ?#+(Math.random()*#|0):#+(Math.random()*§|0)')], ['Snipers', v('dropGold: o.sn?§+'), v('dropGold: o.sn?#+(Math.random()*§|0)')], ['Hunters', v('dropGold: o.hu?§+'), v('dropGold: o.hu?#+(Math.random()*§|0)')], ['Street vendors', v('dropGold: o.vendor?§:'), null], ['The king', v('dropGold: o.king?§:'), null]]),
       list('Hospital and insurance', '', one('Hospital fee', 'hospFee: ((§+', { unit: 'gold' }), one('Plus this share of your gold', 'hospFee: :gold)*§)', PC), one('Hospital fee at most', 'hospFee: Math.min(§,', { unit: 'gold' }), one('Insurance each day', 'INSP', { unit: 'gold' })),
       list('Rides', '', one('Night bus', "useHelp: k==='sos'?#:§;", { unit: 'gold' }), one('Tow truck home from the highway', "useHelp: k==='sos'?§:", { unit: 'gold' })),

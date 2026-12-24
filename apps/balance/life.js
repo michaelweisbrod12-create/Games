@@ -1,6 +1,6 @@
 // Healing by itself, the knife as an item, bullets, being hit by a car, shots at cars, health of cars in traffic. Keep the "//@" lines as they are.
-//@ REGEN flnf2s
-const REGEN=2.5;
+//@ REGEN 4rzlgm
+const REGEN=.5;
 //@ BSP 16v1rt2
 const BSP=1.7,TRC=['#ffffff','#ffe2c0','#ffb870','#ff9640','#ff7c24','#f46416','#d04c10','#9c380c'];
 //@ TRAF 1tpht4a
@@ -30,5 +30,5 @@ const L=l>3?[15,35]:[CAR.ly<25?15:35];for(const o of TRAF)if(!o.pol&&Math.abs(o.
 if(allCars().some(o=>Math.abs(o.x-x)<CARL+16&&L.some(y=>Math.abs(o.ly-y)<11)))return;
 L.forEach((ly,i)=>{const d=ly<25?-1:1;TRAF.push(mkCar({x:x+(i?5:-4),lane:ly<25?0:3,ly,dir:d,turn:d,vx:0,hp:500,max:500,st:POLST,sd:900,cruise:122,blk:0,pol:1,m:'park',crew:2,mt:0,perp:1,side:1,rb:1}))});
 RBT=30;msg=l>3?'The road ahead is blocked':'Roadblock ahead, one side is open';msgT=2.4}
-//@ crowdTick+1 hmamgk
-Object.assign(WEAP,{knife:{name:'Edge Knife',grid:["kkkkk.......","cccccswwkeee","cccccswwkmm.","kkkkk......."],knife:1,cd:.75}});
+//@ crowdTick+1 uo39yb
+Object.assign(WEAP,{knife:{name:'Edge Knife',grid:["kkkkk.......","cccccswwkeee","cccccswwkmm.","kkkkk......."],knife:1,cd:.5}});
