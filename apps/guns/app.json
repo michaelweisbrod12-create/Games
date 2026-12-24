@@ -1,5 +1,5 @@
 {
-  "files": ["../base/engine.js", "../base/walker.js", "world.js", "weapons.js", "borrowed.js", "art.js", "empire.js", "shoot.js", "fire.js", "hits.js", "tiers.js", "debris.js", "ground.js", "sights.js", "scope.js", "jam.js", "deckgun.js", "fight.js"],
+  "files": ["../base/engine.js", "../base/walker.js", "world.js", "weapons.js", "borrowed.js", "art.js", "empire.js", "shoot.js", "fire.js", "hits.js", "tiers.js", "debris.js", "ground.js", "sights.js", "scope.js", "jam.js", "deckgun.js", "crew.js", "fight.js"],
   "extra": ["town.js"],
   "borrowed": ["borrowed.js"],
   "uses": { "planes": ["planes"] },
