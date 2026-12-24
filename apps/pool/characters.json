@@ -13,6 +13,8 @@
     {"id":"trader","name":"Camp trader","role":"Sells the Hunting Rifle","scenes":[23],"picture":"characters/trader.png"},
     {"id":"buyer","name":"Game buyer","role":"Buys what you hunt","scenes":[23],"picture":"characters/buyer.png"},
     {"id":"hunter","name":"Hunters","role":"Live at the camp","scenes":[23],"picture":"characters/hunter.png"},
+    {"id":"uniform","name":"You, in uniform","role":"On the airship","scenes":[],"picture":"characters/uniform.png"},
+    {"id":"torn","name":"You, after the fall","role":"The same uniform, tattered","scenes":[],"picture":"characters/torn.png"},
     {"id":"captain","name":"The captain","role":"Commands the airship","scenes":[],"picture":"characters/captain.png"},
     {"id":"high","name":"High-level guards","role":"Stand at attention around the captain","scenes":[],"picture":"characters/high.png"},
     {"id":"crew","name":"Airship soldiers","role":"The ordinary guards on board","scenes":[],"picture":"characters/crew.png"},

@@ -34,6 +34,12 @@ LKHIGH=lk({top:'high',tc:'#241e34',neon:'#a050ff',tr:'#100c18',ol:'#040308',hat:
 LKCREW=lk({top:'crew',tc:'#2c2838',neon:'#a050ff',tr:'#1c1826',ol:'#06050a',hat:'crew',hatc:'crew',vis:'#a050ff',arm:{chest:'crew',boots:'crew'}}),
 LKDECK=lk({top:'jacket',tc:'#3a3446',in:'#8a52d8',neon:'#a050ff',tr:'#262230',ol:'#06050a',shoe:'#4a4456',hat:'side',hatc:'#3a3446',vis:'#a050ff',hs:'buzz',hc:'black',sk:1});
 //@/
+// the player in the opening: his own face and hair, in the uniform of the Empire. torn = after the fall:
+// cap and shoulder pieces gone, sleeves and knees ripped, the lights dead, a cut on the cheek
+//@ uniformLook new
+function uniformLook(torn){const L=MYL,U={...L,top:'uniform',tc:'#2e2740',neon:'#a050ff',tr:'#1e1a2a',ol:'#06050a',hat:'side',hatc:'#3a3150',vis:'#a050ff',coat:0,bare:0,arm:{chest:'uniform',boots:'uniform'}};if(!torn)return U;
+const S=SKINC[L.sk],k=L.sk,T0=TIER.uniform;TIER['torn'+k]??={...T0,A:'#342d42',B:'#5e5672',M:'#463e56',C:'#342d42',V:'#4a3a60',N:'#4a3a60',S:S[1],s:S[3],j:'#342d42',l:'#5e5672'};TIER['tornarm'+k]??={...TIER['torn'+k],A:S[1],N:S[3]};TIER['tornleg'+k]??={...T0,A:'#2a2436',B:'#3e364e',C:S[3],V:S[1]};
+return{...U,top:'torn',tc:'#342d42',tr:'#2a2436',hat:null,cut:1,arm:{chest:'tornarm'+k,legs:'tornleg'+k,boots:'torn'+k}}}
 // the friend in the opening: who it is is not decided, so the look gives nothing away
 //@ LKFRND g1hq1h
 const LKFRND=lk({top:'shirt',tc:'#4a4440',in:'#4a4440',neon:'#4a4440',tr:'#2c2826',ol:'#0a0808',shoe:'#3a3430',hat:'hood',hatc:'#46403c',vis:'#46403c',face:'mask',coat:1});

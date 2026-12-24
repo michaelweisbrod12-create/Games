@@ -23,6 +23,8 @@ const MAIN = [
 ];
 // the opening scene, from the Story chat. It has no place in the game yet, so no scene number
 const OPENING = [
+  ['uniform', 'You, in uniform', 'On the airship', () => body(uniformLook(), { civ: 1 })],
+  ['torn', 'You, after the fall', 'The same uniform, tattered', () => body(uniformLook(1), { civ: 1 })],
   ['captain', 'The captain', 'Commands the airship', () => body(LKCAPT)],
   ['high', 'High-level guards', 'Stand at attention around the captain', () => [0, 1].map(() => body(LKHIGH))],
   ['crew', 'Airship soldiers', 'The ordinary guards on board', () => [0, 1].map(() => body(LKCREW))],
