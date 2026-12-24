@@ -30,6 +30,8 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 
 **Where lamps and signs hang in the city** belongs to Landscape. Lights of single places (parking lot, garage, airfield) are in places.js and only run in the demo.
 
+**Light on the floor** (Michael, 2026-12-24: people and their shadow stand in front of it): draw it inside `onFloor(x,y,rx,ry,()=>…)` in canvas.js. It cuts out whoever stands there. Used by street lamps, neon reflections, fire barrels, the camp and the gunship's searchlight. After a push, Landscape's page needs it too: `node apps/sync.mjs borrow landscape onFloor lampFloor`.
+
 **The police gunship**: `gunLights(z)` in air.js. Its points (`GNS`) and picture (`gunPic`) belong to Planes, so Planes must be pushed into the demo before Lighting, or together with it.
 
 **The opening scene** (in the demo since 2026-12-23, joined in Movement's `joined.js`; coordinates are those of the world unless noted)
