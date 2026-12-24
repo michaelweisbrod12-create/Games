@@ -1,9 +1,9 @@
 // The opening scene in the game, from the start screen to the fall. It only joins the parts: every picture, move, light and rule comes from the app that owns it.
 // Runs in the demo only, the mini game has its own version with stand-ins (opening.js). Keep the "//@" lines as they are.
 // on = the opening runs instead of the city, nr = part (-1 start screen), mode = how it is drawn (calm, war, ship, room), o = place from OPN, A = people,
-// S = the running move from ACTS, run = the steps of the part, eb = rebel shots, say = spoken line
+// S = the running move from ACTS, run = the steps of the part, eb = rebel shots, say = spoken line, look = your clothes: the imperial uniform from Characters
 //@ OSC fes18o
-const OSC={on:1,tap:{},nr:-1,sel:0,T:0,mode:'calm',o:null,A:[],S:null,go:0,run:null,wait:0,f:null,ship:null,tq:-1,gun:null,man:0,hull:100,wave:0,eb:[],wall:[],say:null,hint:'',use:0,white:0,shut:0,left:0,right:0,z:1,prev:{},fix:[],end:0};
+const OSC={on:1,tap:{},nr:-1,sel:0,T:0,mode:'calm',o:null,A:[],S:null,go:0,run:null,wait:0,f:null,ship:null,tq:-1,gun:null,man:0,hull:100,wave:0,eb:[],wall:[],say:null,hint:'',use:0,white:0,shut:0,left:0,right:0,z:1,prev:{},fix:[],end:0,look:null};
 //@/
 // rebels per wave, and what a hit costs the airship (out of 100)
 //@ OSW x8hal6
@@ -11,7 +11,7 @@ const OSW=[2,3,4],OSD={deck:.4,man:.8};
 //@/
 // what people say. [who, line, seconds]
 //@ OSL 1qpyn2b
-const OSL={cabin:[['Captain','How is the cargo?',2.2],['Guard','Three tubes are full, Captain. Three are empty.',3.2],['Captain','Half is enough. It goes to the lab in the far east.',3.4]],top:['Captain','You are a rebel spy.',2.2]};
+const OSL={cabin:[['Captain','How is the cargo?',2.2],['Guard','Three tubes are full, Captain. Three are empty.',3.2],['Captain','Half is enough. It goes to the lab in the far west.',3.4]],top:['Captain','You are a rebel spy.',2.2]};
 //@/
 // changes to a place of Landscape. a and b = how far you can walk
 //@ osPlace at9z27
@@ -24,11 +24,11 @@ function osGo(n){const q=OSC;q.nr=n;q.T=0;q.wait=0;q.run=[osTitle,osDeck,osCabin
 //@/
 // back to the start screen, from the list of places in dev mode too
 //@ osBegin 18aojff
-function osBegin(){const q=OSC;q.on=1;q.nr=-1;q.T=0;q.run=null;q.end=0;CUT=null;inside=null;inPal=true;osPlace('calm');q.mode='calm';zoom=.78;camX=60;camY=112}
+function osBegin(){const q=OSC;q.on=1;q.look=uniformLook();q.nr=-1;q.T=0;q.run=null;q.end=0;CUT=null;inside=null;inPal=true;osPlace('calm');q.mode='calm';zoom=.78;camX=60;camY=112}
 //@/
 // out of the opening, into the flat
 //@ osEnd 16gf5w8
-function osEnd(){const q=OSC;osPlace('calm');q.on=0;q.o=q.run=null;CUT=null;pl.rp=null;inPal=false;respawn();mdown=false;prevUse=prevJump=prevFire=true;msg='Your flat in Les Pâquis. The street door is on the left, your garage on the right';msgT=4}
+function osEnd(){const q=OSC;osPlace('calm');q.on=0;q.o=q.run=null;CUT=null;pl.rp=null;inPal=false;respawn();mdown=false;prevUse=prevJump=prevFire=true;msg='Your flat in Georgetown. The street door is on the left, your garage on the right';msgT=4}
 //@ osKey hsyujl
 const osKey=(...c)=>c.some(k=>OSC.tap[k]||K[k]&&!OSC.prev[k]);
 //@/
@@ -48,7 +48,7 @@ const osHullAt=()=>{const x=330+Math.random()*1100;return[x,itp(WST,x)+Math.rand
 //@ OSPF 1ul7bte
 const OSPF=[],osPuff=i=>OSPF[i]||=(()=>{const q=cloudImg(i),S=q.S,c=mkCv(S.w,S.h),k=c.getContext('2d'),im=k.createImageData(S.w,S.h),C=OPCOL[i%2?'war':'fire'].map(h=>parseInt(h.slice(1),16));for(let j=0;j<q.N.length;j++){const v=q.N[j];if(v<0)continue;im.data[j*4]=C[v]>>16;im.data[j*4+1]=C[v]>>8&255;im.data[j*4+2]=C[v]&255;im.data[j*4+3]=255}k.putImageData(im,0,0);return c})();
 //@/
-// 1. the falcon above the clouds, the dive, the stray bullet, the airship, GENEVA, through the N
+// 1. the falcon above the clouds, the dive, the stray bullet, the airship, SEATTLE, through the A
 //@ osTitle 11thx08
 function*osTitle(){const q=OSC;osPlace('calm');q.mode='calm';const f=q.f={x:560,y:182,vx:62,vy:0,st:'glide',s:0,q:falGlide(0)};cutTo(null,{shut:0,hold:0});osLook(1);
 yield 6;f.st='dive';f.s=0;yield osFor(1.5,k=>{f.vx=62+70*k;f.vy=118*k;q.white=clamp((k-.45)/.5,0,1)});yield .25;
@@ -114,7 +114,7 @@ function osEvent(e){const q=OSC;if(e==='hit'){SHK=.3;if(q.nr===4)puff(pl.x-4,pl.
 // one step of the opening, in place of the city's
 //@ osStep kz87wm
 function osStep(dt){const q=OSC;if(!q.o)osBegin();q.dt=dt;t+=dt;q.T+=dt;RDT=dt;msgT=0;fade=0;
-// the picture of the Alps arrives a moment after the start
+// the picture of the mountains arrives a moment after the start
 if(q.nr<0){if(q.T<2)delete OPK.c0;osMenuStep(dt);osPrev();return}
 if(q.say&&(q.say.l-=dt)<=0)q.say=null;SHK=Math.max(0,SHK-dt);
 if(osKey('Enter')&&!CUT){if(q.nr>3)osEnd();else cutTo(()=>osGo(q.nr+1),{shut:.3,hold:.2});osPrev();return}
@@ -180,7 +180,7 @@ const osAll=o=>{const c=mkCv(8,8),G=g,x=camX,y=camY;g=c.getContext('2d');camX=60
 const osMenu=(W,H)=>['Start','Straight to the city'].map((s,i)=>({s,x:Math.round(W/2-110),y:Math.round(H*.6)+i*28,w:220,h:20}));
 //@ osPeople 3cquca
 function osPeople(){const q=OSC,gu=a=>a.gun?gunSpec(WEAP[a.gun].grid):null,one=(a,L,o)=>drawRig(a,L,a.act?{noArm:1,rot:a.rotA,noShadow:!a.ground,...o}:{gun:gu(a),...o});
-for(const a of q.A)one(a,a.L);if(q.gun)dgDraw(q.gun,q.man?()=>dgMan(q.gun,pl,MYL):null);if(!q.man)one(pl,MYL);if(q.S)for(const a of q.A)if(a.hk&&a.hk.F)one(a,a.L,{armOnly:1})}
+for(const a of q.A)one(a,a.L);if(q.gun)dgDraw(q.gun,q.man?()=>dgMan(q.gun,pl,q.look):null);if(!q.man)one(pl,q.look);if(q.S)for(const a of q.A)if(a.hk&&a.hk.F)one(a,a.L,{armOnly:1})}
 //@/
 // smoke, sparks and pieces: add = the glowing ones, drawn on the light
 //@ osBits cekfft
@@ -223,7 +223,7 @@ const p=dgPivot(G),n=live.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x
 const X=mx*hudS,Y=my*hudS;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])R(g,Math.round(X+a*6-(a<0?4:0)),Math.round(Y+b*6-(b<0?4:0)),a?5:1,b?5:1,G.hot?'#ff5040':'#d9c4ff')}
 if(q.wave<OSW.length){R(g,x-1,17,w+2,7,'#05050c');R(g,x,18,w,5,'#1c1e34');R(g,x,18,Math.round(w*clamp(q.hull/100,0,1)),5,q.hull<30?'#ff5040':'#9a62ff');ptxt(g,'AIRSHIP',x,9,'#d9c4ff');const s='WAVE '+(q.wave+1)+'/'+OSW.length;ptxt(g,s,x+w-pfw(s),9,'#d9c4ff')}}
 const back=(s,y,h)=>{const w=Math.ceil(g.measureText(s).width)+14;R(g,Math.round((W-w)/2),y,w,h,'#05050cb0')};if(q.say){back(q.say.s,H-63,30);txt(q.say.n,W/2,H-52,'#b98cff','center');txt(q.say.s,W/2,H-38,'#ffffff','center')}else if(q.hint&&!(CUT&&CUT.t<CUT.shut+CUT.hold)){back(q.hint,H-45,16);txt(q.hint,W/2,H-34,'#ffffff','center')};
-drawCut(W,H);if(q.end){txt('The fall is not built yet',W/2,H/2-10,'#d9c4ff','center');txt('On to Geneva',W/2,H/2+6,'#ffffff','center')}
+drawCut(W,H);if(q.end){txt('The fall is not built yet',W/2,H/2-10,'#d9c4ff','center');txt('On to Seattle',W/2,H/2+6,'#ffffff','center')}
 if(q.nr>=0&&q.T<4&&q.nr<4&&!CUT)ptxt(g,'Enter skips this part',W-pfw('Enter skips this part')-8,H-12,'#a4a8d8');if(paused)drawPause(W,H)}
 //@ osArrow 1kk9qzg
 function osArrow(){const x=Math.round(mx*hudS),y=Math.round(my*hudS);PNTR.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')R(g,x+i,y+j,1,1,r[i]==='#'?'#0a0a16':'#ffffff')})}
