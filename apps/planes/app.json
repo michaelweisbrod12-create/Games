@@ -1,5 +1,5 @@
 {
-  "files": ["../base/kit.js", "../base/engine.js", "../base/people.js", "world.js", "settings.js", "borrowed.js", "numbers.js", "fly.js", "hover.js", "damage.js", "draw.js", "hud.js", "warship.js", "rebels.js", "gunship.js", "opening.js"],
+  "files": ["../base/kit.js", "../base/engine.js", "../base/people.js", "world.js", "settings.js", "borrowed.js", "numbers.js", "fly.js", "hover.js", "damage.js", "draw.js", "hud.js", "warship.js", "rebels.js", "gunship.js", "transport.js", "opening.js"],
   "extra": ["airport.js", "airship.js", "enemies.js"],
   "borrowed": ["borrowed.js"],
   "uses": { "characters": ["player", "heads"], "guns": ["guns"] }

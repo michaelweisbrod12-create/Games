@@ -37,7 +37,7 @@ try {
     const s = el('select'); s.append(...UPA[k].tn.map((n, i) => el('option', { value: i, textContent: n }))); s.onchange = () => { up[k] = +s.value; use() };
     $('#parts').append(el('label', {}, UPA[k].n, s));
   }
-  const HOW = { burst: 'The airship breaks out of the cloud with rebel fighters around it. Start again plays it once more.', defend: 'You stand on the top deck. A and D walk, the mouse aims, hold click to fire. The rebel planes come in waves.' };
+  const HOW = { burst: 'The airship breaks out of the cloud with rebel fighters around it. Start again plays it once more.', defend: 'You stand on the top deck. A and D walk, the mouse aims, hold click to fire. The rebel planes come in waves. Every third pilot you shoot down is thrown onto the deck.', board: 'The rebel transport brakes over the deck, boarders slide down the ropes, then it waits and leaves. Start again plays it once more.' };
   const show = () => { const s = $('#scene').value; for (const e of document.querySelectorAll('.field')) e.hidden = !!s; $('#how').textContent = HOW[s] || ''; $('#how').hidden = !s; if (s) startScene(s); else use(); $('#c').focus({ preventScroll: true }) };
   $('#scene').append(...Object.entries(OPEN).map(([n, v]) => el('option', { value: v, textContent: n }))); $('#scene').onchange = show;
   $('#again').onclick = () => { if (scene) startScene(scene); else reset(); $('#c').focus({ preventScroll: true }) };
