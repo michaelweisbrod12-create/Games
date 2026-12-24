@@ -102,17 +102,17 @@ return[['Sky',(VW,VH)=>{opGrad(['#3f5fae','#6f8fd0','#a9b6e2','#ecc9d2','#ffdcae
 ['The cloud of the dive',(VW,VH)=>{const c=opK('c4',()=>opBank(1024,430,34,OPCOL.calm,top,24,1));g.drawImage(c,Math.round(1230-512-camX),4-camY);if(434-camY<VH)R(g,Math.max(0,718-camX),434-camY,VW,VH,'#7c70ae')}],
 ['Wisps in front',(VW,VH)=>{const c=opK('c5',()=>opBank(1024,120,35,OPCOL.calm,w(56,34,2),15));g.globalAlpha=.8;opTile(c,camX*1.5+t*14,350-camY,VW,'#7c70ae',VH);g.globalAlpha=1}]]}
 //@/
-// battle: the same height, but storm clouds and guns. The ship comes out between the two big clouds
+// battle: the same height, but storm clouds and guns. Always five layers: 0 sky, 1 far, 2 behind the ship, 3 and 4 in front of it (Movement counts on that). only = 3: open sky for a long fight, all clouds drift. The ship comes out between the two big clouds
 //@ opWar m50ia9
 function opWar(L,only){const w=(a,b,s)=>x=>a+b*Math.sin(x/1024*Math.PI*2*s+1)+b*.6*Math.sin(x/1024*Math.PI*2*(s*2+1)+2),back=x=>64+Math.max(0,Math.abs(x-640)-150)*1.15+14*Math.sin(x*.045),front=x=>{const d=Math.abs(x-640);return 185-Math.min(1,d/330)*75+Math.max(0,d-420)*1.3+9*Math.sin(x*.06)};
-const A=[['Sky',(VW,VH)=>{opGrad(['#0f0d20','#1a1634','#2c2148','#4a2c56','#7a3f5c','#b0604e'],-170-camY,280-camY,VW,VH);for(let i=0;i<5;i++){const y=40+i*31;g.globalAlpha=.35;for(let j=0;j<5;j++)R(g,Math.round(((hsh(i,2,821)%900-camX*.05+t*3)%1100+1100)%1100-200+j*23),y+j*3-camY,120,2,j%2?'#2a2040':'#3d2a50')}g.globalAlpha=1}],
-['Far clouds and gunfire',(VW,VH)=>{opTile(opK('w1',()=>opBank(1024,240,41,OPCOL.warFar,w(74,30,2),13)),camX*.12+t*3,140-camY,VW,'#252240',VH);
-// tracers and shell bursts, always at the same rhythm
-for(let i=0;i<9;i++){const T0=2.2+(i%4)*.5,n=Math.floor(t/T0+i*.37),u=(t/T0+i*.37)%1,x=Math.round(((hsh(n,i,822)%1200-camX*.3)%1200+1200)%1200-60),y=70+hsh(n,i,823)%130-camY,r=Math.round(3+u*8);if(u<.12){disc(g,x,y,5,'#ffb060');disc(g,x,y,3,'#fff0c8')}else{g.globalAlpha=(1-u)*.8;disc(g,x,y,r,'#17131f');disc(g,x-r*.5,y-2,r*.7|0,'#2b2334');disc(g,x+1,y-r*.4|0,r*.45|0,u<.3?'#8a4a3c':'#3a3044');g.globalAlpha=1}}
-for(let i=0;i<5;i++){const n=Math.floor(t*1.3+i*.21),u=(t*1.3+i*.21)%1,x0=((hsh(n,i,824)%900)-camX*.2+900)%900-200,k=hsh(n,i,825)%2?1:-1;g.globalAlpha=.9;for(let j=0;j<4;j++){const X=x0+k*(u*420-j*22),Y=230-camY-u*190+j*10;opLine(g,X,Y,X-k*7,Y+3.2,j%2?'#ff9a50':'#ffd9a0')}g.globalAlpha=1}}],
-['Cloud behind the ship',(VW,VH)=>{const c=opK('w2',()=>opBank(1280,420,42,OPCOL.war,back,24,1));g.drawImage(c,Math.round(-camX*.8-42),-24-camY)}],
+const A=[['Sky',(VW,VH)=>{opGrad(['#0f0d20','#1a1634','#2c2148','#4a2c56','#7a3f5c','#b0604e'],-170-camY,280-camY,VW,VH);for(let i=0;i<5;i++){const y=40+i*31;g.globalAlpha=.35;for(let j=0;j<5;j++)R(g,Math.round(((hsh(i,2,821)%900-camX*.05+t*3)%1100+1100)%1100-200+j*23),y+j*3-camY,120,2,j%2?'#2a2040':'#3d2a50')}g.globalAlpha=1;bsSky(VW,VH);bsRoof(VW,VH)}],
+['Far clouds, fleet and gunfire',(VW,VH)=>{opTile(opK('w0',()=>opBank(1400,200,46,['#7e4f62','#623f5a','#4c3350','#3c2a48','#302540'],w(66,34,3),12)),camX*.05+t*1.2,112-camY,VW,'#302540',VH);bsFleet(VW);bsFar(VW,VH);
+opTile(opK('w1',()=>opBank(1024,240,41,OPCOL.warFar,w(74,30,2),13)),camX*.12+t*3,140-camY,VW,'#252240',VH);
+
+bsNear(VW,VH)}],
+['Cloud behind the ship',(VW,VH)=>{const c=opK('w2',()=>opBank(1280,420,42,OPCOL.war,back,24,1));g.drawImage(c,Math.round(-camX*.8-42),-24-camY);bsLit(VW)}],
 ['Cloud in front of the ship',(VW,VH)=>{const c=opK('w3',()=>opBank(1280,330,43,OPCOL.war,front,20,1));g.drawImage(c,Math.round(-camX+60),102-camY)}],
-['Near storm clouds',(VW,VH)=>{opTile(opK('w4',()=>opBank(1024,150,44,OPCOL.fire,w(30,16,3),17)),camX*1.15+t*16,296-camY,VW,'#1a1930',VH)}]];return only?[A[0],A[1],['Clouds below',(VW,VH)=>{opTile(opK('w4',()=>opBank(1024,150,44,OPCOL.fire,w(30,16,3),17)),camX*.25+t*26,(only===2?270:250)-camY,VW,'#1a1930',VH);opTile(opK('w5',()=>opBank(1024,190,45,OPCOL.war,w(40,26,2),20)),camX*.5+t*60,(only===2?330:300)-camY,VW,'#1a1930',VH)}]]:A}
+['Near storm clouds',(VW,VH)=>{opTile(opK('w4',()=>opBank(1024,150,44,OPCOL.fire,w(30,16,3),17)),camX*1.15+t*16,296-camY,VW,'#1a1930',VH);bsAsh(VW,VH)}]];if(only===3)return[A[0],A[1],['Clouds behind the ship',(VW,VH)=>{opTile(opK('w5',()=>opBank(1024,190,45,OPCOL.war,w(40,26,2),20)),camX*.5+t*9,268-camY,VW,'#1a1930',VH);bsLit(VW)}],['Clouds in front of the ship',(VW,VH)=>{opTile(opK('w6',()=>opBank(1400,210,48,OPCOL.war,w(84,24,3),24)),camX*.9+t*22,332-camY,VW,'#1a1930',VH)}],['Near storm clouds',(VW,VH)=>{opTile(opK('w4',()=>opBank(1024,150,44,OPCOL.fire,w(30,16,3),17)),camX*1.2+t*46,436-camY,VW,'#1a1930',VH);bsAsh(VW,VH)}]];return only?[...A.slice(0,2),['Clouds below',(VW,VH)=>{opTile(opK('w4',()=>opBank(1024,150,44,OPCOL.fire,w(30,16,3),17)),camX*.25+t*26,(only===2?270:250)-camY,VW,'#1a1930',VH);opTile(opK('w5',()=>opBank(1024,190,45,OPCOL.war,w(40,26,2),20)),camX*.5+t*60,(only===2?330:300)-camY,VW,'#1a1930',VH);if(VH+camY>440){opTile(opK('w6',()=>opBank(1400,210,48,OPCOL.war,w(84,24,3),24)),camX*.7+t*84,400-camY,VW,'#1a1930',VH);if(VH+camY>560)opTile(OPK.w6,camX*.9+t*110+500,520-camY,VW,'#1a1930',VH)}bsLit(VW);bsAsh(VW,VH)}]]:A}
 //@/
 // ---------- aboard the ship. Each place: w = width, paint(c, L, X) paints it once; L = shine of the lights, X = lamps and strips for Lighting, free spots, doors ----------
 // gun deck: open to the sky under the belly of the ship. The spot for the mounted gun stays free (X.gun)
@@ -209,7 +209,7 @@ function opMapFx(x,y){g.globalAlpha=.75+.15*Math.sin(t*7);for(let i=0;i<9;i++){c
 //@/
 // ---------- the list of places. sky: 0 = a sky of its own, 1 battle sky behind, 2 the same, seen from high up ----------
 //@ OPN rjfp2t
-const OPN=[{id:'calm',n:'Opening · Above the clouds',w:1500,at:.15,L:[],layers:opCalm},{id:'battle',n:'Opening · Battle sky',w:1400,at:.5,L:[],layers:opWar},
+const OPN=[{id:'calm',n:'Opening · Above the clouds',w:1500,at:.15,L:[],layers:opCalm},{id:'battle',n:'Opening · Battle sky',w:1400,at:.5,L:[],layers:opWar},{id:'fight',n:'Opening · Gun fight outside',w:1600,at:.5,L:[],layers:L=>opWar(L,3)},
 {id:'guns',n:'Opening · Gun deck',w:1100,at:.45,sky:1,paint:opGunDeck},{id:'cabin',n:'Opening · Captain\'s room',w:1000,at:.62,sky:1,paint:opCabin},{id:'hold',n:'Opening · Cargo hold and cell',w:1000,at:.45,paint:opHold},{id:'top',n:'Opening · Top deck',w:1200,at:.1,sky:2,paint:opTop}];
 //@ opPlace i0oayk
 function opPlace(o){if(o.c||!o.paint)return o;o.c=mkCv(o.w,OPH);o.L=[];o.X={fix:[],doors:[],floor:[]};o.L.fix=o.X.fix;o.paint(o.c.getContext('2d'),o.L,o.X);o.X.fix=o.X.fix.map(([k,x,y,w,h])=>({k,x,y,w,h}));return o}
