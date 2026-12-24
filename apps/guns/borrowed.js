@@ -56,6 +56,8 @@ function splash(x,y,s){for(let i=0;i<Math.round(10*s+4);i++){const a=-Math.PI/2+
 //@ WATERS+1 627bod
 for(const w of WATERS){w.motes=[];const n=Math.round((w.x1-w.x0)*(w.y1-w.y0)/1800);for(let i=0;i<n;i++)w.motes.push({x:w.x0+hsh(i,w.x0,31)%(w.x1-w.x0),y:w.y0+6+hsh(i,w.y0,32)%Math.max(1,w.y1-w.y0-10),ph:hsh(i,5,33)%628/100,r:1+hsh(i,6,34)%3});
 w.weeds=[];if(!w.canal)for(let x=w.x0+10;x<w.x1-6;x+=16+hsh(x,3,35)%18)w.weeds.push({x,k:hsh(x,9,40)%5<2?0:hsh(x,9,40)%5<4?1:2,h:14+hsh(x,4,36)%44,ph:hsh(x,5,37)%628/100,c:hsh(x,6,38)%3})}
+//@ addTo 14s9omw
+function addTo(A,it){for(let i=0;i<A.length&&it.n>0;i++){const q=A[i];if(q&&q.id===it.id&&q.n<MAXS(q.id)){const k=Math.min(it.n,MAXS(q.id)-q.n);q.n+=k;it.n-=k}}for(let i=0;i<A.length&&it.n>0;i++)if(!A[i]){A[i]={...it};it.n=0}return it.n<=0}
 //@ RACK+1 ja793s
 for(const id of ['rifle','shotgun']){const i=CS.findIndex(q=>q&&q.id===id);if(i>=0)CS[i]=null}
 //@ aptLights+1 1m0z5t2
@@ -66,6 +68,8 @@ tart:{name:'Apple Tart',grid:["......kkkkkkk","......kryrryk","......kpppppk",".
 let ZO=0;
 //@ paveGap ife835
 const paveGap=(x,y,d)=>{if(inside||inPal||!(curSec===0&&x<RD1*T||curSec>2))return 0;const o=y-gAt(x);return o>=0&&o<DZM-(d||0)?o+.5:0};
+//@ shad 1az80to
+const shad=(x,y,w)=>{g.globalAlpha=.34;R(g,x-w,y-1,w*2,2,'#000');R(g,x-w+2,y-2,w*2-4,4,'#000');g.globalAlpha=1};
 //@ RDM 1ongxzy
 const RDM=56;
 //@ noGun 1cn95jo
