@@ -1,9 +1,9 @@
 // The opening scene in the game, from the start screen to the fall. It only joins the parts: every picture, move, light and rule comes from the app that owns it.
 // Runs in the demo only, the mini game has its own version with stand-ins (opening.js). Keep the "//@" lines as they are.
 // on = the opening runs instead of the city, nr = part (-1 start screen), mode = how it is drawn (calm, war, ship, room), o = place from OPN, A = people,
-// S = the running move from ACTS, run = the steps of the part, eb = rebel shots, say = spoken line
+// S = the running move from ACTS, run = the steps of the part, eb = rebel shots, say = spoken line, look = your clothes: the imperial uniform from Characters
 //@ OSC fes18o
-const OSC={on:1,tap:{},nr:-1,sel:0,T:0,mode:'calm',o:null,A:[],S:null,go:0,run:null,wait:0,f:null,ship:null,tq:-1,gun:null,man:0,hull:100,wave:0,eb:[],wall:[],say:null,hint:'',use:0,white:0,shut:0,left:0,right:0,z:1,prev:{},fix:[],end:0};
+const OSC={on:1,tap:{},nr:-1,sel:0,T:0,mode:'calm',o:null,A:[],S:null,go:0,run:null,wait:0,f:null,ship:null,tq:-1,gun:null,man:0,hull:100,wave:0,eb:[],wall:[],say:null,hint:'',use:0,white:0,shut:0,left:0,right:0,z:1,prev:{},fix:[],end:0,look:null};
 //@/
 // rebels per wave, and what a hit costs the airship (out of 100)
 //@ OSW x8hal6
@@ -24,7 +24,7 @@ function osGo(n){const q=OSC;q.nr=n;q.T=0;q.wait=0;q.run=[osTitle,osDeck,osCabin
 //@/
 // back to the start screen, from the list of places in dev mode too
 //@ osBegin 18aojff
-function osBegin(){const q=OSC;q.on=1;q.nr=-1;q.T=0;q.run=null;q.end=0;CUT=null;inside=null;inPal=true;osPlace('calm');q.mode='calm';zoom=.78;camX=60;camY=112}
+function osBegin(){const q=OSC;q.on=1;q.look=uniformLook();q.nr=-1;q.T=0;q.run=null;q.end=0;CUT=null;inside=null;inPal=true;osPlace('calm');q.mode='calm';zoom=.78;camX=60;camY=112}
 //@/
 // out of the opening, into the flat
 //@ osEnd 16gf5w8
@@ -180,7 +180,7 @@ const osAll=o=>{const c=mkCv(8,8),G=g,x=camX,y=camY;g=c.getContext('2d');camX=60
 const osMenu=(W,H)=>['Start','Straight to the city'].map((s,i)=>({s,x:Math.round(W/2-110),y:Math.round(H*.6)+i*28,w:220,h:20}));
 //@ osPeople 3cquca
 function osPeople(){const q=OSC,gu=a=>a.gun?gunSpec(WEAP[a.gun].grid):null,one=(a,L,o)=>drawRig(a,L,a.act?{noArm:1,rot:a.rotA,noShadow:!a.ground,...o}:{gun:gu(a),...o});
-for(const a of q.A)one(a,a.L);if(q.gun)dgDraw(q.gun,q.man?()=>dgMan(q.gun,pl,MYL):null);if(!q.man)one(pl,MYL);if(q.S)for(const a of q.A)if(a.hk&&a.hk.F)one(a,a.L,{armOnly:1})}
+for(const a of q.A)one(a,a.L);if(q.gun)dgDraw(q.gun,q.man?()=>dgMan(q.gun,pl,q.look):null);if(!q.man)one(pl,q.look);if(q.S)for(const a of q.A)if(a.hk&&a.hk.F)one(a,a.L,{armOnly:1})}
 //@/
 // smoke, sparks and pieces: add = the glowing ones, drawn on the light
 //@ osBits cekfft
