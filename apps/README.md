@@ -1,6 +1,6 @@
 # Project dashboard
 
-Each app covers one part of the Geneva game. `geneva/index.html` is the master demo.
+Each app covers one part of the Seattle game. `geneva/index.html` is the master demo (the folder keeps the old name so that links still work).
 
 Every app is a small game of its own and never loads the demo. Start with the app's `GUIDE.md`: it says which small file holds what. The shared base is described in `base/GUIDE.md`. Story has nothing written yet, and Upgrades is empty.
 
