@@ -5,7 +5,7 @@ let gold = 4200, realGold = 4200, TOD = 21.2, PH = 0, unseen = 0, LOAD = null, F
 const HX0 = 0, HX1 = 0, HEX = [], goreX = () => 0;
 const pl = { x: 5000, y: 480, dz: 0, hp: 118, fuel: 100, hurt: 0, car: false, plane: false, ground: true, reloading: 0, face: 1, ang: 0 }, plane = {}, CAR = { x: 0, dir: 1, hp: 400, max: 400 };
 const HWS2 = 22, HWS = null, STM = { k: 0 }, SC = { k: 0 }, HZ = {}, CATCH = [{ sp: 'perch', cm: 31, kg: .42 }, { sp: 'trout', cm: 48, kg: 1.3 }], CREEL = [...CATCH];
-const SEC = { 3: { n: 'Les Pâquis', x0: 0 }, 4: { n: 'Rue de Berne', x0: 0 } }, SUBN = {}, secOf = () => 3, LK0 = 0, LK1 = 0, AESLOT = { moi: 0, hov: 0, hyd: 0, bou: 0, hir: 0, lib: 0, bat: 0 };
+const SEC = { 3: { n: 'Georgetown', x0: 200 }, 4: { n: 'Airport Way', x0: 0 } }, secOf = () => 3, LK0 = 0, LK1 = 0, AESLOT = { moi: 0, hov: 0, hyd: 0, bou: 0, hir: 0, lib: 0, bat: 0 };
 const none = () => {}, no = () => false, demoOnly = () => { if (shopOpen && 'say' in shopOpen) shopOpen.say = 'This button works in the demo.'; else { msg = 'This button works in the demo'; msgT = 1.6 } };
 const scopeHud = no, drawSights = none, drawBlood = none, cinHud = none, jamHud = none, huTalk = none, drawHid = none, drawDev = none, drawAirHUD = none, drawCarHUD = none, drawTow = none, dzOf = () => 0;
 const sellCar = demoOnly, buyCar = demoOnly, gasBuy = demoOnly, gasPay = demoOnly, proFix = demoOnly, towPay = demoOnly, hospPay = demoOnly, insGo = demoOnly, fitPart = demoOnly, buildSpot = demoOnly, tankDown = demoOnly, airGo = demoOnly, fitPlane = demoOnly, buyPlane = demoOnly, cook = demoOnly, wearArm = demoOnly, gainArm = demoOnly;
@@ -28,15 +28,15 @@ const MENUS = {
   'Armor wardrobe': () => { aptUI = 'armor' },
   Mirror: () => { aptUI = 'mirror' },
   Kitchen: () => { aptUI = 'cook' },
-  'Food store': store('Necker Department Store', ['bakery', 'deli', 'sweets']),
-  Gunsmith: store('Necker Department Store', ['guns', 'longg', 'ammo', 'atts']),
-  'Armor store': store('Necker Department Store', ['light', 'medium', 'heavy']),
+  'Food store': store('Cascade Department Store', ['bakery', 'deli', 'sweets']),
+  Gunsmith: store('Cascade Department Store', ['guns', 'longg', 'ammo', 'atts']),
+  'Armor store': store('Cascade Department Store', ['light', 'medium', 'heavy']),
   'Fish market': store('Port Fish Market', ['fishsell', 'tackle']),
   'Hunting camp': store('Hunting camp', ['trap', 'tgrub']),
   'Car dealer': desk('deal'), Workshop: desk('tune'), 'Construction office': desk('build'), 'Gas station': desk('gas'), 'Body shop': desk('pro'), 'Towing company': desk('tow'),
   Hospital: desk('hosp'), Insurance: desk('ins'), 'Aero shop': desk('air'), 'Airport check-in': () => openDesk({}),
   'Fish on the line': () => { FS = { st: 'fight', f: CREEL[0], zp: 30, zh: 34, fp: 44, pr: .55, inZ: true } },
-  'Opening: GENEVA title': () => { cine = 'title'; cineT = 0 },
+  'Opening: SEATTLE title': () => { cine = 'title'; cineT = 0 },
   'Opening: knocked out': () => { cine = 'cut'; cineT = 0; CUT = null },
 };
 // The fight behind the title is only a stand-in made of the airship and planes of the demo. The real one belongs to Landscape, Planes and Characters.
