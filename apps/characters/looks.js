@@ -47,6 +47,17 @@ const LKFRND=lk({top:'shirt',tc:'#4a4440',in:'#4a4440',neon:'#4a4440',tr:'#2c282
 // rebel pilots: worn leather, fur collar, goggles, orange. The same number is always the same pilot
 //@ rebelLook k9uy75
 function rebelLook(i){const h=k=>hsh(i,k,677);return lk({top:'flight',tc:['#7a4a2c','#5c5a34','#8a5a30','#4a5a5c','#6a3a2c'][i%5],in:['#e8d8b8','#d0c0a0','#c8b490'][h(1)%3],neon:'#ff8a2a',tr:['#4a4030','#3c4034','#4a3a34'][h(2)%3],ol:'#120c08',shoe:'#5a3c28',hat:'flyer',hatc:['#6a4028','#4c3a2c','#7a5030','#54442e'][i%4],vis:['#ff9a30','#ffc860','#ff7a30'][i%3],sk:[1,3,0,4,2][i%5],hs:['messy','buzz','bob'][h(4)%3],hc:['brown','silver','red','black'][i*3%4],face:[null,'beard',null,'stache'][i%4]})}
+//@ boardLook new
+// rebels who board the airship: the leather of the pilots with a plate and a bandolier. The same number is always the same person
+function boardLook(i){const h=k=>hsh(i,k,751);return{...rebelLook(i+20),top:'raid',tc:['#6a4a30','#54563a','#4c5658','#744630'][i%4],in:['#8c8478','#9a8a6c'][h(1)%2],hat:['wrap','goggs','flyer','beanie'][i%4],hatc:['#7a5a3c','#5a5c40','#66605a'][h(2)%3],face:i%2?null:'mask',arm:{legs:'scrap',boots:'scrap'}}}
+//@ deckLook new
+// the crew of the gun deck: i%5 is the job (gunner, loader, mechanic, medic, deckhand), the rest gives face and skin. The same number is always the same person
+function deckLook(i){const h=k=>hsh(i,k,757),j=i%5,a={hs:['buzz','messy','bob','buzz'][h(1)%4],hc:['black','brown','red','silver'][h(2)%4],sk:h(3)%5,face:[null,'beard',null,'stache',null][h(4)%5]};
+return j===4?{...LKDECK,...a}:lk({...a,top:['flak','rig','overall','medic'][j],tc:['#3a3348','#5a5470','#4a4458','#a8a0c4'][j],in:['#5e5478','#2e2a3a','#2e2840','#6a6088'][j],neon:'#a050ff',tr:['#1e1a2a','#2a2636','#2e2840','#3a3450'][j],ol:'#06050a',shoe:'#4a4456',hat:['muffs','goggs',h(5)%2?'goggs':'cap','side'][j],hatc:['#3a3348','#2e2a3a','#3a3446','#8a82a8'][j],vis:'#a050ff',bare:j===1?1:0})}
+//@ DKCREW new
+// who runs where on the gun deck of the opening: i for deckLook, back and forth between a and b at speed v, w = seconds they stop there
+const DKCREW=[{i:1,a:150,b:470,v:92,w:1.4},{i:2,a:330,b:120,v:78,w:2.6},{i:4,a:640,b:1010,v:96,w:.9},{i:6,a:980,b:620,v:88,w:1.6},{i:3,a:420,b:760,v:104,w:3},{i:9,a:860,b:200,v:110,w:2.2},{i:7,a:700,b:900,v:70,w:3.4}];
+//@/
 //@ fisherLook new
 // the fishing village: handmade clothes, washed out by sun and salt, with old electronics on them. The same number is always the same person
 function fisherLook(i){const h=k=>hsh(i,k,733);return lk({top:['smock','poncho','smock','poncho','shirt'][i%5],tc:['#b8a284','#8a7a68','#6f8488','#a07a5a','#94907c'][h(1)%5],in:['#c89a3c','#4e6a70','#8a5a3c'][h(2)%3],neon:['#38d0b8','#ffb040'][i%2],tr:['#5a5044','#46505a','#6a5c48'][h(3)%3],ol:'#17130f',shoe:'#4a3a2c',hat:['rain','wrap','hood','rain',null,'beanie'][i%6],hatc:['#b89a60','#a08c70','#7c8a8a','#c0aa7c'][h(4)%4],vis:['#38d0b8','#ffb040'][i%2],sk:[1,3,0,2,4][i%5],hs:HAIRL[h(5)%HAIRL.length],hc:['brown','silver','black','red'][h(6)%4],face:['beard',null,'stache',null,null][h(7)%5],bare:i%5===4?1:0})}

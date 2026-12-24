@@ -19,6 +19,8 @@
     {"id":"high","name":"High-level guards","role":"Stand at attention around the captain","scenes":[],"picture":"characters/high.png"},
     {"id":"crew","name":"Airship soldiers","role":"The ordinary guards on board","scenes":[],"picture":"characters/crew.png"},
     {"id":"deck","name":"Deckhand","role":"Works on the airship","scenes":[],"picture":"characters/deck.png"},
+    {"id":"gundeck","name":"Gun deck crew","role":"Gunner, loader, mechanic, medic, deckhand","scenes":[],"picture":"characters/gundeck.png"},
+    {"id":"boarder","name":"Rebel boarders","role":"Come off the transport and storm the deck","scenes":[],"picture":"characters/boarder.png"},
     {"id":"rebel","name":"Rebel pilots","role":"Attack the airship","scenes":[],"picture":"characters/rebel.png"},
     {"id":"friend","name":"The friend","role":"Who it is is not decided yet","scenes":[],"picture":"characters/friend.png"},
     {"id":"hare","name":"Hare","role":"Lives in the forest","scenes":[24],"picture":"characters/hare.png"},
