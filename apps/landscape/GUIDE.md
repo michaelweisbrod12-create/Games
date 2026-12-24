@@ -31,6 +31,7 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | The redwood forest: trees, bushes, ferns, creeks, light shafts | `forest.js` | 25 |
 | The hunting camp | `camp.js` | 7 |
 | The places of the opening scene: sky above the clouds, battle sky, and aboard the Empire airship: gun deck, captain's room, hold and cell, top deck | `opening.js` | 40 |
+| The battle in the sky of the opening scene: far fleet, dogfights, flak, tracers, light in the clouds | `battlesky.js` | 17 |
 | An older pine tree. The demo has two functions with this name and uses the newer one (in tiles.js) | `unused.js` | 1 |
 | The order in which everything is drawn | `draw.js` | 10 |
 | The camera, the layer picker, the picture list, what Landscape shares; empty stand-ins for people, cars and planes | `world.js` | 8 |
@@ -51,7 +52,7 @@ Going into the full game: scene 25 needs `MW` of at least 13912 there, and the s
 
 **A house**: oldtown.js (old town) and newtown.js (everything else, scene by scene) say where each house stands and what it is; `mkB` puts it together. How it looks: `facade` in houses.js for ordinary ones, districts.js and shops.js for special ones.
 
-**The opening scene** (opening.js) stands apart from the map. `OPN` lists its places, each with its own width, 432 high, floor at y = 300 (`OPF`). `opPlace(o)` paints a place once; `opDraw(o, VWz, VHz)` draws it with camX, camY. Free spots and lights are in `o.X`: `gun` (foot of the mounted gun), `cell`, `edge`, `map`, `doors`, and `fix`, the list of lamps for Lighting as `{ k, x, y, w, h }` with the middle of the lamp as x, y. In the battle sky the ship goes between the layers "Cloud behind the ship" and "Cloud in front of the ship". The ship from outside and the fighters belong to Planes, the mounted gun to Guns.
+**The opening scene** (opening.js) stands apart from the map. `OPN` lists its places, each with its own width, 432 high, floor at y = 300 (`OPF`). `opPlace(o)` paints a place once; `opDraw(o, VWz, VHz)` draws it with camX, camY. Free spots and lights are in `o.X`: `gun` (foot of the mounted gun), `cell`, `edge`, `map`, `doors`, and `fix`, the list of lamps for Lighting as `{ k, x, y, w, h }` with the middle of the lamp as x, y. In the battle sky the ship goes between the layers "Cloud behind the ship" and "Cloud in front of the ship". The battle sky always has five layers: 0 sky, 1 far, 2 behind the ship, 3 and 4 in front of it. `opWar(L, 3)` (place `fight`) is the open sky for a long fight outside. Nothing in battlesky.js is stored: `bsEv` wakes each slot after changing waits and `bsX` puts each event far from the last ones, so it does not repeat. `bsFlash(x, y, size)` lights up the clouds where something blows up. The ship from outside and the fighters belong to Planes, the mounted gun to Guns.
 
 **Style** (Michael): detail everywhere, one matching style. Everything of the Empire is dark and angular, and all its lights are purple. Use `opPoly`, `opStrip`, `opRib`, `opWall`, `opDoor`, `opBox`, `opFlag` and the colours in `EMP`.
 
