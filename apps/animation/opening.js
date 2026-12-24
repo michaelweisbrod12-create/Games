@@ -46,7 +46,7 @@ const v=walk?(B[1]-A[1])/(B[0]-A[0]):0;o.vx=v;if(walk)o.walk=(o.walk||0)+dt*clam
 o.hk={};for(const q of ['F','B']){const w=get(i,'h'+q,0)||0,x=get(n,'h'+q,0)||0;if(w||x)o.hk[q]={at:w||x,k:w&&x?1:w?1-e:e}}}
 //@ actPose vmvboi
 function actPose(o){const a=o.act;if(!a.a){const s=Math.sin(o.walk),c=Math.cos(o.walk);return[[0,.22,-.2,s*.55,.3+Math.max(0,c)*.9,-s*.55,.3+Math.max(0,-c)*.9,.5-s*.3,1,.5+s*.3,1],30]}
-const p=ACTP[a.a],q=ACTP[a.b];return[p.map((v,i)=>v+(q[i]-v)*a.u),40]}
+const p=typeof a.a==='string'?ACTP[a.a]:a.a,q=typeof a.b==='string'?ACTP[a.b]:a.b;return[p.map((v,i)=>v+(q[i]-v)*a.u),40]}
 //@/
 // where a hand is held, or null when it moves with the pose: tied behind the back, or on the other one's mouth, chest, back ...
 //@ handAt 4gpudy
