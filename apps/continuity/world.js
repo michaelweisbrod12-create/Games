@@ -1,7 +1,7 @@
 // Stand-ins for the Continuity page, and what it works out from the game's own lists. Nothing in this file goes into the demo.
 const T = 16, GY = 30, VW = 384, OW = 1700, HMX = 1532, spawnApt = () => {};
 // where each scene stands on the map: column and row. A new scene without a place goes to the bottom row.
-const MAP = { 24: [0, 0], 23: [1, 0], 21: [2, 0], 20: [3, 0], 22: [4, 1], 19: [2, 1], 18: [3, 2], 17: [4, 2.6], 5: [5, 3.2], 4: [5, 2.2], 3: [6, 1], 0: [8, 1], 1: [9, 1], 2: [10, 1], 11: [7, 2.2], 15: [7, 3.4], 14: [9, 3.5], 10: [9, 2.5], 16: [7, 0], 8: [6, 4.4], 6: [7, 5], 7: [8, 4.4], 9: [9, 4.4], 12: [9, 0], 13: [10, 0] };
+const MAP = { 25: [0, 0], 24: [1, 0], 23: [2, 0], 21: [3, 0], 20: [4, 0], 22: [5, 1], 19: [3, 1], 18: [4, 2], 17: [5, 2.6], 5: [6, 3.2], 4: [6, 2.2], 3: [7, 1], 0: [9, 1], 1: [10, 1], 2: [11, 1], 11: [8, 2.2], 15: [8, 3.4], 14: [10, 3.5], 10: [10, 2.5], 16: [8, 0], 8: [7, 4.4], 6: [8, 5], 7: [9, 4.4], 9: [10, 4.4], 12: [10, 0], 13: [11, 0] };
 const COLOR = { 'Walk or fly on': '#5ac8ff', Road: '#ffffff', Highway: '#ffb03a', Crossing: '#54f08c', Alley: '#ff4fb0', Bridge: '#a48cff', 'Fenced off': '#8a86a8' };
 const len = s => SEC[s].x1 - SEC[s].x0, metres = tiles => Math.round(tiles * T / 8);
 
@@ -16,6 +16,6 @@ function ways() {
   return L;
 }
 // the named places of a scene: houses from Landscape, and the list of the developer menu
-const spots = s => [...(POOL.landscape.scenes[s].houses || '').split('|').filter(Boolean).map(q => { const i = q.indexOf(' '); return { x: +q.slice(0, i), name: q.slice(i + 1) } }), ...DVL().filter(q => q[1] === s && !q[3]).map(q => ({ x: Math.round(q[2]), name: q[0], place: 1 }))].sort((a, b) => a.x - b.x);
+const spots = s => [...(POOL.landscape.scenes[s]?.houses || '').split('|').filter(Boolean).map(q => { const i = q.indexOf(' '); return { x: +q.slice(0, i), name: q.slice(i + 1) } }), ...DVL().filter(q => q[1] === s && !q[3]).map(q => ({ x: Math.round(q[2]), name: q[0], place: 1 }))].sort((a, b) => a.x - b.x);
 // --- what Continuity shares with the other apps (apps/pool/continuity.json) ---
 const SHARE = () => ({ scenes: SEC.map((s, i) => ({ name: s.n, tiles: len(i) })), ways: ways().map(q => ({ from: q.a, at: q.ax, to: q.b, out: q.bx, how: q.how })) });
