@@ -2,7 +2,7 @@
 //@ drawDesk+1 we7g5e
 addEventListener('keydown',e=>{const S=shopOpen;if(!S||!S.desk||paused)return;const c=e.code,n=S.ids.length;if(c==='Escape')return;
 if(c==='KeyW'||c==='ArrowUp')S.sel=(S.sel+n-1)%n;else if(c==='KeyS'||c==='ArrowDown')S.sel=(S.sel+1)%n;else if(e.repeat){}else if(c==='KeyE'||c==='Enter'||c==='Space')deskPick(S.sel);else if(/^Digit[1-6]$/.test(c))deskPick(+c[5]-1);else if(c==='KeyF')return;e.stopImmediatePropagation();e.preventDefault()},true);
-//@ openGP 1mu4f6x
+//@ openGP 179sg35
 function openGP(k,drv){if(k==='tune'&&!CARS.length){msg='You have no car. Puget Motors sells them';msgT=2.6;return}mdown=false;shopOpen={gp:k,drv:!!drv,sel:k==='deal'?Math.max(0,CARL0.indexOf('saleve')):0,ci:CUR,pk:PTYPE,tabs:['gp'],tab:0,mx,my,own:0,amt:30,say:''}}
 //@ gpBtn dbj4x8
 const gpBtn=(x,y,w,h,f,o={})=>{GPB.push({x,y,w,h,f});const hv=mx>=x&&mx<x+w&&my>=y&&my<y+h;R(g,x,y,w,h,o.off?'#181828':o.on?'#4a3aa0':hv?'#3c34a0':'#232050');R(g,x,y,w,1,o.off?'#26263c':'#7a5cff');if(o.t)txt(o.t,x+(w>>1),y+((h-7)>>1),o.off?'#52577d':o.c||'#ffffff','center');return hv};
@@ -14,9 +14,9 @@ function gpGo(alt){const S=shopOpen;if(S.gp==='deal'){if(S.own)sellCar(S.sel);el
 function gpSide(d){const S=shopOpen;if(S.gp==='gas'||S.gp==='deal'||S.gp==='air'){S.own=S.own?0:1;S.sel=0}else if(S.gp==='tune')S.ci=(S.ci+d+CARS.length)%CARS.length}
 //@ gpClick soelqt
 function gpClick(){for(const b of GPB)if(mx>=b.x&&mx<b.x+b.w&&my>=b.y&&my<b.y+b.h){b.f();return}}
-//@ gpDraw 1x9qgn2
+//@ gpDraw 1h8v4r8
 function gpDraw(){const S=shopOpen,D=GPR;GPB.length=0;g.font='8px "Press Start 2P", monospace';g.globalAlpha=.6;R(g,0,0,VW,VH,'#000');g.globalAlpha=1;panel(D.x,D.y,D.w,D.h);const X=D.x,Y=D.y,rx=X+186;
-txt({deal:'Puget Motors',tune:'Volta Tuning',build:'Rochat Construction',air:'Aero Shop',gas:'Puget Fuel',pro:'Puget Pro Body Shop',tow:'Ghost Towing',hosp:'Seattle City Hospital',ins:'Second Life Insurance'}[S.gp],X+10,Y+7,'#8ff0ff');txt(SET.dev?'Infinite gold':num(gold)+' gold',X+D.w-10,Y+7,'#ffd040','right');const mv=S.mx!==mx||S.my!==my;S.mx=mx;S.my=my;
+txt({deal:'Puget Motors',tune:'Volta Tuning',build:'Dawson Construction',air:'Aero Shop',gas:'Puget Fuel',pro:'Puget Pro Body Shop',tow:'Ghost Towing',hosp:'Seattle City Hospital',ins:'Second Life Insurance'}[S.gp],X+10,Y+7,'#8ff0ff');txt(SET.dev?'Infinite gold':num(gold)+' gold',X+D.w-10,Y+7,'#ffd040','right');const mv=S.mx!==mx||S.my!==my;S.mx=mx;S.my=my;
 const row=(i,y,h,f)=>{GPB.push({x:X+8,y,w:172,h,f});if(mv&&mx>=X+8&&mx<X+180&&my>=y&&my<y+h)S.sel=i;const on=S.sel===i;R(g,X+8,y,172,h-1,on?'#262058':'#15152c');if(on){R(g,X+8,y,2,h-1,'#38e8ff');R(g,X+8,y+h-2,172,1,'#8045ff')}return on};let help='';
 if(S.gp==='gas')help=drawGasShop(X,Y,D,rx,row,mv);else if(S.gp==='pro')help=drawProShop(X,Y,D,rx,row,mv);else if(S.gp==='tow')help=drawTowShop(X,Y,D,rx,row,mv);else if(S.gp==='hosp')help=drawHospShop(X,Y,D,rx,row,mv);else if(S.gp==='ins')help=drawInsShop(X,Y,D,rx,row,mv);else if(S.gp==='air')help=drawAirShop(X,Y,D,rx,row,mv);else if(S.gp==='deal'){[['Showroom',0],['Your cars',1]].forEach(([n,k],i)=>gpBtn(X+8+i*87,Y+19,85,14,()=>{if(S.own!==k){S.own=k;S.sel=0}},{t:n,on:S.own===k,c:S.own===k?'#ffffff':'#8f96c8'}));
 if(!S.own){CARL0.forEach((id,i)=>{const M=CARM[id],y=Y+35+i*18;row(i,y,18,()=>{S.sel=i});R(g,X+13,y+2,3,13,M.st.nc);txt(M.n,X+20,y+2,'#e6ecff');ptxt(g,M.d,X+20,y+11,'#8f96c8');const s=num(M.price);ptxt(g,s,X+176-pfw(s),y+3,gold>=M.price?'#ffd040':'#8a6a50')});

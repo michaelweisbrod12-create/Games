@@ -9,7 +9,7 @@ const WALLC=['#383d5e','#413b64','#30405a','#473f62','#383856','#3a4866','#4a446
 const SWALL={shack:'#2e2c40',bwork:'#363c58',church:'#363c58',hall:'#38405e',tower:'#333a56',bank:'#303a52'};
 //@ WP 11ppwmd
 const WP={shack:['#22233b','#1d1f32'],bwork:['#2a2b3a'],house:['#3b2b60','#4a5a6a','#32344a'],tavern:['#222546'],workshop:['#343648'],boiler:['#2c2d3d'],clock:['#3a3a5a'],bank:['#2c403c'],shop:['#374e48'],church:['#5f6284'],hall:['#30234d'],tower:['#43465a']};
-//@ NM tefeqh
+//@ NM 1jkngil
 const NM={shack:()=>pick(['Bandit Cabin','The Stash','One-Eye Shack','Rat Nest']),bwork:()=>'Bandit Workshop',house:s=>s+' House',shop:s=>s+' '+pick(['Chocolates','Pharmacy','Books','Clothing','Bakery','Tobacco & Data']),
 tavern:()=>pick(['The Chrome Kettle','The Drunk Diode','Pike Grill','The Neon Pelican','Synth Cafe','Bay Tavern']),
 workshop:s=>s+' '+pick(['Workshop','Repairs','Robotics','Machine Shop']),clock:s=>s+' Implants',bank:s=>s+' Private Bank',
@@ -37,11 +37,11 @@ if(O(x+w,GY+3)===AIR){for(const c of[x+w-2,x+w-1])for(let y=GY+2;y<=GY+4;y++)so(
 b.win=[];for(let k2=0;k2<n2;k2++){const cnt=Math.max(1,Math.floor((w-2)/3)),sp=(w*T-2*T)/cnt,a=[];
 for(let i=0;i<cnt;i++){const wx=T+sp*(i+.5)-5|0;if(k2===0&&wx+10>b.d*T-4&&wx<b.d*T+20)continue;if(k2===0&&(wx+10>lad(1)*T&&wx<lad(1)*T+T))continue;a.push(wx)}b.win.push(a)}
 B.push(b);return b}
-//@ mkB+1 13o3jt7
+//@ mkB+1 doilt6
 mkB(98,8,[4,4,4,4],'tower',"Smith Tower",{noBase:1,style:'spire'});
 //@ mkB+2 1iuxg0u
 mkB(120,12,[5,4,4],'hall','City Hall',{style:'mansard'});
-//@ mkB+3 bhdyua
+//@ mkB+3 6bei3m
 mkB(140,18,[8,4,4],'church','Central Library',{style:'church'});
 //@ kindPick 1u4noyp
 const kindPick=()=>{const r=rnd();return r<.4?'house':r<.55?'shop':r<.66?'tavern':r<.78?'workshop':r<.88?'clock':r<.94?'bank':'boiler'};
@@ -53,22 +53,22 @@ for(const [a,b,h] of HILL.slice(1,8)){const w=Math.min(14,b-a+1),nf=2+(hsh(a,3)%
 mkB(398,8,[5,4,4],'boiler','Harbor Office',{noBase:1,style:'mansard'});
 //@ kindPick+4 lgllf6
 mkB(406,9,[5,5],'workshop','Dock Warehouse',{noBase:1,style:'flat'});
-//@ HWS 2eu9xu
+//@ HWS 1vwox8
 const HWS=mkB(976,14,[5,4],'bwork','The Net Loft',{style:'pitch'});
 //@ mkStore 2cy1pc
 function mkStore(x,name,floors,o={}){const b=B.find(q=>q.x===x);if(!b)return null;if(name)b.n=name;if(o.k)b.k=o.k;if(o.wall)b.wall=o.wall;if(o.roof)b.roof=o.roof;if(o.style)b.style=o.style;b.sign=o.sign||null;b.aw=o.aw||'#8a1c24';
 b.store=floors.map((f,k)=>{if(!f)return null;const e=typeof f==='string'?{d:[f],n:DEPT[f].n}:f;b.wp[k]=DEPT[e.d[0]].wp;return e});return b}
-//@ mkStore+1 ugfve0
+//@ mkStore+1 1pe0ifi
 mkStore(16,'Cascade Department Store',[{d:['bakery','deli','sweets'],n:'Food hall'},{d:['pharm','tonics'],n:'Pharmacy'},{d:['light','medium','heavy'],n:'Armor'},{d:['guns','longg','ammo','atts'],n:'Gunsmith'}],{k:'store',wall:'#322f52',roof:'#232545',style:'mansard',sign:'FOOD · PHARMACY · ARMOR · GUNS',aw:'#8a1c24'});
 //@ mkStore+2 po81qj
 mkStore(32,null,[{d:['pharm','tonics'],n:'Pharmacy'}],{sign:'PHARMACY',aw:'#2a6a4a'});
-//@ mkStore+3 100lvxp
+//@ mkStore+3 1d5lzzi
 mkStore(44,'Dawson Chocolates',[{d:['choco','hot'],n:'Chocolate shop'}],{k:'shop',sign:'CHOCOLATE',aw:'#6a3a22'});
 //@ mkStore+4 5943ju
 mkStore(77,null,[{d:['ammo','kiosk'],n:'Tobacco & ammo'}],{sign:'TOBACCO & AMMO',aw:'#3a4a6a'});
-//@ mkStore+5 1ktr4r7
+//@ mkStore+5 1ifwxnw
 mkStore(160,'Foster Engineering',[{d:['eng','tools'],n:'Engineer'}],{sign:'ENGINEER',aw:'#4a5a6a'});
-//@ mkStore+6 cjuyry
+//@ mkStore+6 1ar5s5j
 mkStore(252,'Mercer Gunsmith',[{d:['guns','longg','ammo','atts'],n:'Gunsmith'}],{k:'shop',sign:'GUNSMITH',aw:'#3a3a42'});
 //@ mkStore+7 tiabx3
 mkStore(314,null,[{d:['tavern','kitchen'],n:'Bar'}],{sign:'TAVERN',aw:'#7a4a1e'});

@@ -11,7 +11,7 @@ for(let x=0;x<W;x++){const rg=(pn1(x,W,W/9|0,o.sd)-.5)*o.r+(pn1(x,W,W/3|0,o.sd+1
 for(let y=y0;y<H;y++){const e=H-y,ny=pn2(x/11,y/7,o.sd+7),x2=x+(ny-.5)*22;let b=null,bh=-1e9;for(let j=0;j<pk.length;j++){const q=pk[j],d=near(x2+(y-y0)*(j%2?.55:-.55),q[0]),v=q[1]-Math.pow(Math.abs(d),.92)*q[2];if(v>bh){bh=v;b=[0,near(x2,q[0])+(y-y0)*((j*7%5)-2)*.12,0,q[0]]}}const lit=b[1]+Math.sin(y*.21+b[3])*4<0,gu=lit?pn2((x-y*.8)/7,(x+y)/26,o.sd+9):pn2((x+y*.8)/7,(x-y+4000)/26,o.sd+9),sn=o.sn&&e>o.sn+(gu-.5)*o.sw+(lit?0:6);let k;
 if(o.tr&&e<o.tr+ny*16)k=(gu>.56?7:6);else if(sn)k=lit?(gu>.7?1:0):(gu>.62?3:2);else k=lit?(gu>.6?5:4):(gu>.5?9:8);const q=C[k],i=(y*W+x)*4,f=clamp((e/H-.02)*2.2,0,1),hz=C[10];for(let z=0;z<3;z++)D[i+z]=hz[z]+(q[z]-hz[z])*(.35+.65*f);D[i+3]=255}}
 c.putImageData(im,0,0);if(o.fn)o.fn(c,W,H)})}
-//@ mkAlps 1q7u4fw
+//@ mkAlps 1dg8yfh
 function mkAlps(){if(ALP)return;const P=(n,W,h0,h1,s,sd)=>Array.from({length:n},(_,i)=>[(i+.2+(hsh(i,sd,611)%60)/100)*W/n,h0+hsh(i,sd,612)%(h1-h0),s*(.8+(hsh(i,sd,613)%50)/100)]);
 const lights=(c,W,H,n,sd,y0,y1)=>{for(let i=0;i<n;i++){const x=hsh(i,sd,621)%(W-30),y=H-y0-hsh(i,sd,622)%(y1-y0);for(let k=0;k<4+hsh(i,sd,623)%6;k++){const px=x+hsh(i,k,624)%26,py=y+hsh(i,k,625)%7;R(c,px,py,2,2,'#1a1830');R(c,px,py+1,1,1,['#ffd890','#ffb860','#38e8ff','#ff9ad0'][hsh(i,k,626)%4])}}};
 ALP={A:mkAlp(1500,190,{sd:31,r:16,sn:92,sw:46,pk:[...P(9,1500,92,176,1.05,3),[700,186,1.2],[742,176,1.5],[664,172,1.4]],c:['#e6ecff','#cdd8fa','#8f9ed6','#7b8ac6','#6d6fa8','#5f6199','#55588e','#4c4f84','#474a80','#3e4175','#8a86c0']}),

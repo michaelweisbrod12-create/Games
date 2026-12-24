@@ -1,27 +1,24 @@
 // Background of the city: mountains, far shore, four rows of city, lake forest. Keep the "//@" lines as they are.
 //@ layer fnyezb
 function layer(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c}
-//@ mtVol new
-// a snow volcano: centre x, height, half width, width of the flat top. Ridges run down from the top; snow lies deeper in the gullies
+//@ mtVol ud7wx2
 function mtVol(c,cx,hh,hw,tw,sd,C){const H=c.canvas.height,nz=(a,k)=>(hsh(Math.floor(a),k,sd)%1000)/1000,nl=(a,k)=>{const f=Math.floor(a),u=a-f;return nz(f,k)*(1-u)+nz(f+1,k)*u};
 for(let x=Math.floor(cx-hw);x<=cx+hw;x++){const d=Math.abs(x-cx),u=clamp((d-tw)/(hw-tw),0,1),top=hh*Math.pow(1-u,1.28)*(1-.05*u)+(d<tw?Math.sin((x-cx)*.42)*1.5+(x<cx?0:-2.5):0)+(nl(x/7,1)-.5)*7*Math.min(1,u*5)*(1-u);if(top<1)continue;
 for(let y=0;y<top;y++){const dn=top-y,ab=hh-y,di=OPX(x,y)-.5,a=(x-cx)/(ab*.62+tw*1.3),rg=a*3.1+(nl(ab/13+a*2,2)-.5)*1.1+(nl(ab/5+x/9,3)-.5)*.34+7,f=((rg%1)+1)%1,id=Math.floor(rg),nr=nz(id,6),lit=f<.42+.22*nr-(a>.5?.2:0),
 rock=f>.38&&f<.38+(.10+.3*nr)*clamp((ab-hh*.16)/(hh*.34),0,1)*(nl(ab/6+x/15,8)>.32?1:.2),sl=hh*(.40+.2*nz(id,4)+.12*(.5-Math.abs(f-.5))+.1*nl(x/4,5));
 let k;if(ab<sl+di*6&&!rock)k=lit?0:1;else if(ab<sl*1.45&&nl(rg*6+ab/11,9)>.66&&!rock)k=lit?0:1;else k=lit?2:3;if(dn<2&&ab<sl)k=0;const q=clamp((ab/hh-.62)/.38,0,1);if(q>0&&OPX(x+1,y+2)<q*.85)k=4;R(c,x,H-1-y,1,1,C[k])}}}
-//@ OPX new
+//@ OPX dfa77i
 const OPX=(x,y)=>[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5][(x&3)+(y&3)*4]/16;
-//@ mtRow new
-// a jagged range: peaks between lo and hi high, snow above the line sn
+//@ mtRow u5b6lc
 function mtRow(c,lo,hi,step,sd,C,sn){const H=c.canvas.height,W=c.canvas.width,r=mkR(sd),P=[];let x=-30;while(x<W+60){P.push([x,lo+(hi-lo)*Math.pow(r(),1.3)]);x+=step*(.5+r());P.push([x,lo*(.55+r()*.4)]);x+=step*(.35+r()*.6)}
 for(let i=0;i+1<P.length;i++){const [x0,h0]=P[i],[x1,h1]=P[i+1],up=h1>h0;for(let X=Math.round(x0);X<Math.round(x1);X++){if(X<0||X>=W)continue;const u=(X-x0)/(x1-x0),j=(hsh(X>>1,sd,911)%5)-2,top=h0+(h1-h0)*u+j*.7;for(let y=0;y<top;y++){const dn=top-y,m1=((X*(up?1:-1)+y*1.4+hsh(X>>3,y>>3,912)%5)%13+13)%13;let k=up?(m1<4?2:3):(m1<5?3:2);if(sn&&y>sn+((X*3+hsh(X>>2,sd,913)%9)%11)-4&&(m1<7||dn<4))k=up?1:0;const q=clamp(1-y/(lo*1.1),0,1);if(OPX(X,y)<q*.8)k=4;R(c,X,H-1-y,1,1,C[k])}}}}
 //@ PANO bpxrms
 const PANO=document.createElement('canvas');
-//@ PANO+1 1gm40zg
+//@ PANO+1 1gm6y2l
 PANO.width=1700;
-//@ PANO+2 wxqnzv
+//@ PANO+2 wxqu0m
 PANO.height=150;
-//@ PANO+3 12te2k4
-// Seattle: the Cascades, with Mount Rainier over the city, Glacier Peak, Mount Baker and the cut top of Mount St. Helens; dark fir hills in front
+//@ PANO+3 1nbbv3q
 {const c=PANO.getContext('2d'),far=['#c9cfec','#959ccb','#7c80ae','#6a6e9e','#7a76a8'];mtRow(c,30,62,34,611,far,38);
 mtVol(c,790,70,120,5,41,far);mtVol(c,1160,96,170,6,42,['#dfe4f8','#a3add8','#7478a6','#5f6394','#77729f']);mtVol(c,1500,74,150,30,43,far);
 mtRow(c,18,40,26,612,['#aab2da','#8088ba','#666b9a','#565b8a','#6b6896'],34);
@@ -36,15 +33,14 @@ const dzc=(f,a,b,lo)=>lx=>{const tx=((lx-250)/f+250)/T;return tx<a?1:tx>b?lo:1-(
 const D2=dzc(.3,405,478,.22),D1=dzc(.45,395,472,.12),D3=dzc(.62,385,440,0),D4=dzc(.88,376,402,0);
 //@ foot 15tabnf
 const foot=(c,x,bw,h,d)=>{if(d<.55)c.clearRect(x,h-1,bw,1)};
-//@ seaTower new
-// the towers one knows Seattle by: 0 three black curved slabs, 1 slim white tower with a pyramid, 2 tower on a narrow foot, 3 stepped round top, 4 slanted glass
+//@ seaTower 101vcqc
 function seaTower(c,x,h,k,r){const w=(X,Y,W,H,p,q)=>{for(let yy=Y+3;yy<h-2;yy+=3)for(let xx=X+2;xx<X+W-1;xx+=3)if(yy<Y+H&&r()<p)R(c,xx,yy,1,1,r()<.8?q:'#ffffff')};
 if(k===0){for(const [o,bw,bh,col] of [[22,13,112,'#1d1b38'],[0,14,130,'#211f40'],[11,15,150,'#191732']]){for(let y=0;y<bh;y++){const b=Math.round(2.5*Math.sin(y/bh*Math.PI));R(c,x+o+b,h-1-y,bw-b,1,col);R(c,x+o+b,h-1-y,1,1,'#4a4884')}R(c,x+o,h-bh-1,bw,1,'#6a68a8');w(x+o,h-bh,bw,bh,.2,'#9ae0ff')}NE2.push({x:x+18,y:h-153,c:'#ff3050',blink:1,r:5});R(c,x+18,h-158,1,8,'#4a4884')}
 if(k===1){R(c,x,h-84,15,84,'#6a6c98');R(c,x,h-84,2,84,'#8c8ebc');R(c,x+3,h-98,9,14,'#62648e');for(let i=0;i<16;i++)R(c,x+3+(i*4.5/16|0),h-99-i,Math.max(1,9-(i*9/16|0)),1,'#8c8ebc');R(c,x+7,h-122,1,8,'#c8ccec');NE2.push({x:x+7,y:h-118,c:'#8ae8ff',r:9});w(x,h-84,15,84,.3,'#ffd890')}
 if(k===2){for(let y=0;y<26;y++){const b=Math.round(9*Math.pow(1-y/26,1.8));R(c,x+b,h-1-26+26-y,26-2*b,1,'#5a5c88')}R(c,x,h-112,26,87,'#3a3c68');for(let i=0;i<26;i+=3)R(c,x+i,h-112,1,87,'#565a8c');w(x,h-112,26,85,.22,'#ffe0b0');R(c,x,h-112,26,1,'#a0a4d4')}
 if(k===3){R(c,x,h-104,28,104,'#34366a');R(c,x+3,h-116,22,12,'#3c3e74');for(let i=0;i<10;i++){const q=Math.sqrt(100-i*i)|0;R(c,x+14-q,h-117-i,q*2,1,i%3?'#46498a':'#7a7ec4')}R(c,x,h-104,1,104,'#6a6eb4');R(c,x+13,h-104,2,104,'#4a4e90');w(x,h-104,28,104,.3,'#8ae8ff');NE2.push({x:x+14,y:h-120,c:'#8ae8ff',r:14})}
 if(k===4){for(let i=0;i<20;i++)R(c,x+i,h-96-i*1.4,1,96+i*1.4,i<2?'#5a6cae':'#2a3566');for(let i=0;i<20;i++)R(c,x+i,(h-96-i*1.4)|0,1,1,'#8ae8ff');for(let y=h-90;y<h;y+=7)for(let i=0;i<20;i++)R(c,x+i,(y-i*.5)|0,1,1,'#3f4f90');w(x,h-96,20,96,.2,'#8ae8ff');NE2.push({x:x+19,y:h-123,c:'#8ae8ff',r:10})}}
-//@ CITY2 o9s90e
+//@ CITY2 1iuuptc
 const CITY2=layer(3400,160,(c,w,h)=>{let x=0;const r=mkR(311);while(x<w){const dd=D2(x);if(dd<1&&r()>dd){x+=10+(r()*40|0);continue}const x00=x,k=r(),col=['#2c2650','#282a54','#332650'][r()*3|0],hi=shade(col,16),wc2=WDOT[r()*4|0];
 const wins=(X,Y,W,H,p)=>{for(let yy=Y+3;yy<h-2;yy+=4)for(let xx=X+2;xx<X+W-2;xx+=3)if(r()<p)R(c,xx,yy,1,2,r()<.75?wc2:WDOT[r()*4|0])};
 if(k<.2){const bw=34+(r()*26|0),bh=60+(r()*30|0),st=3;for(let i=0;i<st;i++){const ins=i*(bw/8|0),hh=bh*(.5+.25*i)|0;R(c,x+ins,h-hh,bw-2*ins,hh,shade(col,i*5));R(c,x+ins,h-hh,bw-2*ins,1,wc2)}wins(x+2,h-bh*.5,bw-4,bh,.3);R(c,x+(bw>>1),h-bh-16,1,16,hi);NE2.push({x:x+(bw>>1),y:h-bh-17,c:'#ff3050',blink:1,r:4});x+=bw}
@@ -93,10 +89,9 @@ if(r()<q.city){const bw=4+(r()*9|0),bh=Math.round((5+r()*15)*(.45+.55*q.city)),c
 else if(r()<q.forest){const th=Math.round((5+r()*10)*(.5+.5*q.forest));for(let yy=0;yy<th;yy++){const hw=Math.round((th-yy)*.38);R(c,x+2-hw,h-2-yy,hw*2+1,1,r()<.5?'#3a4a52':'#36464e')}R(c,x-2,h-2,8,2,'#30404a');x+=3+(r()*3|0)}
 else x+=3+(r()*5|0)}
 for(const b of (prof.extra||[]))b(c,w,h,f,S)})}
-//@ miniNeedle new
-// the Space Needle from far away: x = middle, y = foot, h = height
+//@ miniNeedle 1htrnjs
 function miniNeedle(c,x,y,h){const a='#c4cbe8',b='#8088b4';for(let i=0;i<h*.72;i++){const u=i/(h*.72),w=u<.62?1+h*.07*Math.pow(1-u/.62,1.7):1+h*.045*Math.pow((u-.62)/.38,2);R(c,Math.round(x-w),y-i,1,1,a);R(c,Math.round(x+w),y-i,1,1,b);if(i%2)R(c,x,y-i,1,1,b)}const t0=y-h*.72|0,W=h*.17;R(c,Math.round(x-W*.6),t0,Math.round(W*1.2),1,b);R(c,Math.round(x-W),t0-2,Math.round(W*2),2,a);R(c,Math.round(x-W*.8),t0-3,Math.round(W*1.6),1,'#8ae8ff');R(c,Math.round(x-W*.7),t0-5,Math.round(W*1.4),2,a);R(c,Math.round(x-W*.25),t0-7,Math.round(W*.5)+1,2,b);R(c,x,y-h,1,h*.22|0,a);R(c,x,y-h-1,1,1,'#ff5a6a')}
-//@ LAKEW 1gut935
+//@ LAKEW elw2rs
 const LAKEW=(()=>{const S=SEC[1],f=.45,w=Math.ceil((S.x1-S.x0)*T*f+900),h=90;return layer(w,h,(c)=>{const r=mkR(417);let x=0;while(x<w){const tx=S.x0+((x-250)/f+250)/T,dc=tx<560?clamp((560-tx)/70,0,1):0,df=tx>872?clamp((tx-872)/50,0,1):0;
 if(dc>0&&r()<dc){const bw=12+(r()*26|0),bh=Math.round((16+r()*46)*(.4+.6*dc)),col=['#3e3a4c','#3a3648','#343648'][r()*3|0],top=h-3-bh,rs=r();R(c,x,top,bw,bh,col);R(c,x,top,1,bh,shade(col,10));R(c,x+bw-1,top,1,bh,shade(col,-8));
 if(rs<.4)for(let i=0;i<bw;i++)R(c,x+i,top-(i*.45|0),1,(i*.45|0)+1,i%5?col:shade(col,14));
@@ -106,7 +101,7 @@ for(let yy=top+4;yy<h-6;yy+=6)for(let xx=x+2;xx<x+bw-3;xx+=4){const q=r();if(q<.
 R(c,x-1,h-3,bw+2,3,'#2c2a3a');if(r()<.3){R(c,x+2,h-6,1,3,'#21212d');R(c,x+1,h-7,3,1,'#5ae1f6')}x+=bw+(r()*3|0)}
 else if(df>0&&r()<df){pine(c,x,h-2,Math.round((14+r()*26)*(.5+.5*df)),'#3a4c50','#46585c');R(c,x-3,h-3,9,3,'#2d3836');x+=4+(r()*5|0)}else x+=6+(r()*10|0)}
 miniNeedle(c,330,h-3,82);{const cx=408,cy=h-26;for(let a=0;a<48;a++){const q=a/48*Math.PI*2;R(c,Math.round(cx+Math.cos(q)*20),Math.round(cy+Math.sin(q)*20),1,1,a%2?'#8ae8ff':'#ffffff');if(a%4===0)for(let k=3;k<20;k+=2)R(c,Math.round(cx+Math.cos(q)*k),Math.round(cy+Math.sin(q)*k),1,1,'#5a6494')}for(let i=0;i<24;i++){R(c,cx-(i/3|0),cy+i,1,1,'#a0a8d4');R(c,cx+(i/3|0),cy+i,1,1,'#a0a8d4')}R(c,cx-16,h-3,34,3,'#2c2a3a')}})})();
-//@ SHORE 8l8jsz
+//@ SHORE nkrscb
 const SHORE=[
 shoreLayer(0,401,tx=>({city:.92,forest:.05})),
 shoreLayer(1,402,Object.assign(tx=>({city:tx<600?clamp((600-tx)/120,0,1)*.95:0,forest:tx>820?clamp((tx-820)/80,0,1):tx<640?.15:0}),{extra:[(c,w,h,f,S)=>{

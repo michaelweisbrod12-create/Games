@@ -25,7 +25,7 @@ const e=1-u,k=u*u;glow(x,y,q.r*(1.1+e*1.3),q.c[0],.55*k);glow(x,y,q.r*(.35+e*.5)
 //@ opWedge my3xw1
 function opWedge(x,y,a0,a1,rad,col,a,d0=0){const L=airList(x,y,rad),d=typeof d0==='number'?()=>d0:d0,mid=(a0+a1)/2,far=rad/Math.cos(Math.min(1.2,(a1-a0)/2))*1.02,W=[];for(let i=0;i<4;i++){const h=(a1-a0)/2*(1.09-i*.06),p=new Path2D();for(const [b,q] of [[mid-h,0],[mid-h,1],[mid+h,1],[mid+h,0]])p.lineTo(Math.cos(b)*(q?far:d(b)),Math.sin(b)*(q?far:d(b)));p.closePath();W.push(p)}
 for(const [u,v] of L.length?[[-1.4,-.8],[1.4,.8]]:[[0,0]]){const q=new Path2D();for(const r of aFan(x+u,y+v,rad,L))q.lineTo(u+r[0]*r[2],v+r[1]*r[2]);q.closePath();for(const p of W){g.save();g.translate(x-camX,y-camY);g.clip(p);g.globalAlpha=Math.min(1,a/(L.length?8:4));g.clip(q);g.scale(rad,rad);g.fillStyle=fallOff(col,'r');g.fillRect(-1,-1,2,2);g.restore()}}}
-//@ opLamps 1ljrai0
+//@ opLamps bdgjni
 function opLamps(L,k=1,box){if(box){g.save();g.beginPath();g.rect(box.x-camX,box.y-camY,box.w,box.h);g.clip();opLamps(L,k);g.restore();return}for(const [i,q] of L.entries()){const f=k*(q.a??1)*(q.fl?(Math.sin(t*23+i)>.75&&Math.sin(t*2.7+i*2)>.1?.25:.93+.07*Math.sin(t*13+i)):1),c=q.c||OPC.emp[0],e=q.e||OPC.emp[1],x=q.x-camX,y=q.y-camY,fl=q.k==='door'||q.k==='bars';if(f<=0||!vis2(q.x,q.y,260))continue;if(fl){g.save();g.beginPath();g.rect(0,0,VWz,(q.fy??(q.k==='door'?q.y+q.h:OPF))+16-camY);g.clip()}
 if(q.k==='lamp'){rayGlow(q.x,q.y,q.r||64,c,.62*f);if(q.fy)glowE(x,q.fy-camY,(q.r||64)*.75,9,c,.5*f);glow(x,y,7,e,.9*f)}
 else if(q.k==='strip'){const h=q.h>q.w,w=q.w/2,v=q.h/2;for(const [m,o] of [[26,.3],[10,.5]])glowE(x+w,y+v,w*(h?1:1.25)+m,v*(h?1.25:1)+m,c,o*f);g.globalAlpha=Math.min(1,f);R(g,x,y,q.w,q.h,e);g.globalAlpha=1}

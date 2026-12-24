@@ -10,7 +10,7 @@ PTYPE=k;savePlanes();resetPlane();const x=aeBay();Object.assign(plane,{x,gx:x+10
 const DKR={x:42,y:4,w:300,h:208},dkRow=i=>DKR.y+34+i*22;
 //@ deskHit lykurd
 function deskHit(x,y){if(x>=DKR.x+DKR.w-76&&x<DKR.x+DKR.w-8&&y>=DKR.y+DKR.h-19&&y<DKR.y+DKR.h-3)return 'close';if(x>=DKR.x+8&&x<DKR.x+DKR.w-8)for(let i=0;i<shopOpen.ids.length;i++)if(y>=dkRow(i)&&y<dkRow(i)+21)return{row:i};return null}
-//@ drawDesk 1qtnn5t
+//@ drawDesk 1xwdof5
 function drawDesk(){const S=shopOpen,D=DKR,h=deskHit(mx,my);if(S.mx!==mx||S.my!==my){S.mx=mx;S.my=my;if(h&&h.row>=0)S.sel=h.row}
 g.globalAlpha=.6;R(g,0,0,VW,VH,'#000');g.globalAlpha=1;panel(D.x,D.y,D.w,D.h);txt('Check-in',D.x+10,D.y+7,'#8ff0ff');ptxt(g,'SEA-TAC AIRPORT',D.x+D.w-10-pfw('SEA-TAC AIRPORT'),D.y+9,'#ff3fb4');
 ptxt(g,(S.say||'Good day! Choose the plane you want to take out.'),D.x+10,D.y+22,S.say?'#ffd98a':'#c8d0f8');

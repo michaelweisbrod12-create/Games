@@ -5,7 +5,7 @@ function lot(a,z){const X0=a*T,X1=z*T,G=GY*T;for(let i=0;i<26;i++){const x=X0+hs
 const drum=x=>{if(inGas(x*T+6))return;const X=x*T,G=GY*T;R(m,X,G-14,12,14,'#5a3024');R(m,X,G-14,12,2,'#7a4632');R(m,X,G-8,12,1,'#3a1c14');for(const q of [3,8])R(m,X+q,G-11,1,2,'#ff9a3a');FIREB.push({x:X+6,y:G-14})};
 //@ tent 1oamgb1
 const tent=(x,c)=>{const X=x*T,G=GY*T;for(let r=0;r<17;r++)R(m,X+r,G-1-r,36-r*2,1,r%4?c:shade(c,-20));R(m,X+13,G-12,8,12,'#0c0a12');R(m,X+30,G-5,12,5,'#4a4038')};
-//@ artPark kyazzs
+//@ artPark 14cs4cd
 function artPark(a){const G=GY*T,A=x=>(a+x)*T,plinth=(x,w,c='#7c82ac')=>{R(m,x-(w>>1),G-9,w,9,c);R(m,x-(w>>1)-2,G-11,w+4,2,shade(c,26));R(m,x-(w>>1)+3,G-5,w-6,1,shade(c,-22))},spot=(x,y,r,c)=>neonL(x,y,r,r,c,.45);
 for(let x=A(0);x<A(58);x+=7){R(m,x,G-5-hsh(x,1,93)%3,7,6,'#2f6450');R(m,x+2,G-7,1,3,'#4a8a68')}for(const q of [1,9,17,30,41,52,56])tree(a+q);
 // the broken chair: a giant seat on three and a half legs

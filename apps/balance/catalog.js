@@ -7,7 +7,7 @@
 export const FILES = [
   'guns/weapons.js', 'guns/hits.js', 'guns/shoot.js', 'guns/jam.js', 'animation/hits.js', 'animation/melee.js', 'armor/armor.js',
   'movement/places.js', 'movement/player.js', 'movement/foot.js', 'movement/swim.js', 'movement/solid.js', 'characters/places.js',
-  'cars/settings.js', 'planes/settings.js', 'planes/enemies.js', 'ui/store.js', 'landscape/shops.js', 'landscape/airport.js', 'lighting/sky.js',
+  'cars/settings.js', 'planes/settings.js', 'planes/enemies.js', 'planes/gunship.js', 'ui/store.js', 'landscape/shops.js', 'landscape/airport.js', 'lighting/sky.js',
   'balance/police.js', 'balance/guards.js', 'balance/hunting.js', 'balance/life.js', 'balance/money.js', 'balance/spawns.js',
   'consumables/items.js', 'consumables/use.js', 'consumables/cook.js', 'ui/gas.js',
 ];
@@ -108,7 +108,7 @@ export function catalog(tree) {
     ] },
     { id: 'air', name: 'Air defense', groups: [
       list('Health', '', one('Police plane', ['spawnAir: Math.PI:0,hp:§,', "spawnAir: Math.PI:0,hp:#,max:§,"], { min: 1 }), one('Police airship', ['spawnAir: f:-s,hp:§,', 'spawnAir: f:-s,hp:#,max:§,'], { min: 1 })),
-      list('Damage to your plane', '', one('Police plane, each bullet', 'updPolPlane: ,dmg:§,'), one('Airship, each bullet', 'updZep: ,dmg:§,'), one('Flak, right beside you', 'flakBurst: hurtPlane(Math.round(§*k))'), one('Missile over the city', 'cityAir: hurtPlane(§)'), one('Crash with a police plane', ['updPolPlane: hurtPlane(§)', 'updPolPlane: a.hp-=§;sparks'])),
+      list('Damage to your plane', '', one('Police plane, each bullet', 'updPolPlane: ,dmg:§,'), one('Police gunship, each bullet', 'updGunship: ,dmg:§,'), one('Flak, right beside you', 'flakBurst: hurtPlane(Math.round(§*k))'), one('Missile over the city', 'cityAir: hurtPlane(§)'), one('Crash with a police plane', ['updPolPlane: hurtPlane(§)', 'updPolPlane: a.hp-=§;sparks'])),
       list('Seconds between shots', '', one('Police plane', 'updPolPlane: a.cd=a.fast?#:§;', S), one('Police plane high above the clouds', 'updPolPlane: a.cd=a.fast?§:', S), one('Flak gun', 'updAA: q.cd=§;q.kick', S)),
     ] },
     { id: 'animals', name: 'Animals and fish', groups: [

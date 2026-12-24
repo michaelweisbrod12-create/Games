@@ -1,13 +1,11 @@
 // The two looks of Seattle's houses: new glass and light in the good streets, rust and patches in the run-down ones. Keep the "//@" lines as they are.
-//@ lookOf new
-// 'grim' = run-down, 'new' = clean and futuristic, 'lodge' = the wooden houses out on the peninsula
+//@ lookOf 1v5ob6k
 function lookOf(b){if(b.look)return b.look;const s=SEC.findIndex(q=>b.x>=q.x0&&b.x<q.x1),h=hsh(b.x,9,900)%10;let l='new';if(b.fx2===chalet)l='lodge';else if([3,4,5,11].includes(s)||b.fx2===slum||b.fx2===club)l='grim';else if(s===0&&(['tavern','workshop','boiler','shack'].includes(b.k)||b.k==='house'&&h<3))l='grim';else if((s===15||s===16)&&b.k==='house'&&h<6)l='grim';return b.look=l}
-//@ alphaR new
+//@ alphaR 86qtt7
 const alphaR=(a,x,y,w,h,c)=>{m.globalAlpha=a;R(m,x,y,w,h,c);m.globalAlpha=1};
-//@ GLS new
+//@ GLS 16a7zbd
 const GLS=[['#142038','#22395f','#4a7aa8'],['#1a1e40','#2f3568','#6470b4'],['#112a34','#1c4a56','#4a96a0'],['#211a3a','#3c2c62','#7a64b4']];
-//@ paneX new
-// one pane of glass: dark with the evening sky in it, or lit with a room behind it
+//@ paneX 13xevrs
 function paneX(x,y,w,h,s,G,on){if(w<3||h<4)return;const v=hsh(x,y,s);
 if(!on){for(let i=0;i<h;i++){const u=i/h;R(m,x,y+i,w,1,u<.18?G[1]:u<.5?shade(G[1],-6):G[0])}for(let i=0;i<h;i++){const q=x+w*.75-i*.45|0;if(q>=x&&q<x+w)alphaR(.35,q,y+i,Math.min(3,x+w-q),1,G[2]);const q2=q-7;if(q2>=x&&q2<x+w)alphaR(.2,q2,y+i,1,1,G[2])}return}
 const P=[['#ffe2ae','#f0b06a','#a8683c'],['#d8f2ff','#8ccaf0','#3f749c'],['#ffe9c8','#e8b888','#8f5e58'],['#e6dcff','#b29cf0','#5e4a9c']][v%4];
@@ -22,14 +20,13 @@ else if(k===5){R(m,c,y+1,1,7,D);R(m,c-3,y+8,7,2,'#fffbe6');R(m,c-5,b-7,11,1,D);R
 else if(k===6){for(let i=y+2;i<y+h*.55;i+=2)R(m,x,i,w,1,dim(P[1],.78))}
 else{R(m,x+2,y+6,w-4,Math.min(9,h*.3),D);R(m,x+3,y+7,w-6,Math.min(7,h*.3-2),['#ff8ad0','#7ae0ff','#b8a0ff'][v%3])}}
 WINL.push({x:x+(w>>1),y:y+(h>>1),c:P[1]})}
-//@ ledX new
-// a thin line of light with its glow
+//@ ledX i1637l
 const ledX=(x,y,w,c,a=.3)=>{R(m,x,y,w,1,shade(c,50));neonL(x+w/2,y+2,w*.52,8,c,a)};
-//@ leafX new
+//@ leafX kb4o5f
 function leafX(x,y,w,s){for(let i=0;i<w;i+=3){const v=hsh(x+i,y,s);R(m,x+i,y-2-v%4,4,3+v%4,['#235443','#2f6e54','#3d8a68'][v%3]);if(v%9===0)R(m,x+i+1,y-3-v%4,1,1,'#ff9ac8')}}
-//@ treeX new
+//@ treeX 16rvj6m
 function treeX(x,y,h,s){R(m,x,y-h,1,h,'#3a3048');for(let i=0;i<9;i++){const v=hsh(x,i,s);disc(m,x-5+v%11,y-h-2+(v>>4)%7,2+(v>>8)%2,['#24594a','#2f7058','#408a6a'][v%3])}}
-//@ facadeX new
+//@ facadeX 16t356s
 function facadeX(b){const X=b.x*T,Y=b.top*T,Wp=b.w*T,G0=b.gy*T,cx=X+(Wp>>1),h=hsh(b.x,1,901),nc=b.nc=b.sign&&{'PHARMACY':'#2affc0','CHOCOLATE':'#ffa83a','GUNSMITH':'#ff4a5a','FISH MARKET':'#38e8ff'}[b.sign]||['#38e8ff','#b48cff','#8af0d8','#ffc88a','#ff9ad8'][h%5],lib=b.k==='church',V=lib?2:b.k==='bank'?0:b.k==='hall'?1:(h>>>4)%4,G=GLS[(h>>>7)%4],n=b.fl.length,yf=k=>(b.top+b.sr[k])*T,y1st=n>1?yf(1)+4:Y+6;
 const MET=['#59628c','#8a94c0','#343b5e'],WHT=['#8d95bd','#b6bee2','#666e98'],DRK=['#23273f','#454c72','#151829'],F=V===1?WHT:V===3?DRK:MET;
 R(m,X,Y,Wp,G0-Y,V===1?WHT[0]:G[0]);
@@ -52,8 +49,7 @@ if(V!==1&&(h>>>11)%3){const q=(h>>>13)%2?X+1:X+Wp-3;R(m,q,Y+4,1,y1st-Y-10,shade(
 lobbyX(b,X,Wp,n>1?y1st:Y+6,G0,nc,G,F,h);roofX(b,X,Y,Wp,cx,nc,G,F,h,lib)
 if(b.store){const d0=(b.store.find(Boolean)||{d:['food']}).d[0];if(b.k!=='store')HOLO.push({x:cx,y:Y-58,k:HKIND[d0]||'cog',c:nc})}
 if(!b.noBase)baseX(b)}
-//@ lobbyX new
-// the ground floor: high glass, a lit hall behind it, a floating canopy and a glass door
+//@ lobbyX 1fne8em
 function lobbyX(b,X,Wp,y0,G0,nc,G,F,h){const H=G0-y0,dX=X+b.d*T+8,shop=!!b.sign;R(m,X+4,y0,Wp-8,H,'#0c0e1c');const wa=shop||b.k==='house'?['#ffe8c4','#e9b77e','#8a5a4a']:['#dff4ff','#93c4e8','#3e6a94'];
 for(let i=0;i<H;i++){const u=i/H;R(m,X+5,y0+i,Wp-10,1,u<.1?wa[0]:u<.55?shade(wa[1],-(u*46|0)):shade(wa[1],-28-((u-.5)*70|0)))}R(m,X+5,G0-4,Wp-10,4,wa[2]);
 for(let q=X+14;q<X+Wp-16;q+=26){R(m,q,y0+3,14,1,'#ffffff');neonL(q+7,y0+7,16,12,wa[0],.26);WINL.push({x:q+7,y:y0+H/2,c:wa[1]})}
@@ -69,7 +65,7 @@ const cw=shop?Wp-8:Math.min(Wp-12,76),cX=shop?X+4:clamp(dX-(cw>>1),X+4,X+Wp-4-cw
 R(m,dX-14,G0-39,28,39,F[2]);R(m,dX-12,G0-37,24,37,wa[0]);for(let i=0;i<36;i++)R(m,dX-12,G0-36+i,24,1,shade(wa[1],-(i*.6|0)));R(m,dX-1,G0-37,2,37,F[2]);R(m,dX-4,G0-22,1,8,'#ffffff');R(m,dX+3,G0-22,1,8,'#ffffff');R(m,dX-13,G0-38,26,1,nc);R(m,dX-13,G0-38,1,38,nc);R(m,dX+12,G0-38,1,38,nc);R(m,dX+15,G0-22,3,5,'#0c0e1c');R(m,dX+16,G0-21,1,3,'#2affc0');R(m,dX-15,G0-1,30,1,'#c8d4ff');neonL(dX,G0-20,28,30,nc,.36,0,{rf:1});
 if(shop){const tw=pfw(b.sign,1),two=pfw(b.sign,2)<Wp-20,s=two?2:1,w=pfw(b.sign,s),x=X+((Wp-w)>>1),y=cy-5-s*5;R(m,x-6,y-4,w+12,s*5+7,'#0a0c18');R(m,x-6,y-4,w+12,1,F[1]);signW(b.sign,x,y,nc,s);neonL(X+Wp/2,y+4,w*.6+12,16,nc,.5,0,{rf:1})}
 else if(!b.sg&&!b.rs){const q=dX+22;if(q+12<X+Wp-4){R(m,q,G0-30,9,13,'#0c0e1c');ptxt(m,String(100+hsh(b.x,3,919)%800),q-1+0,G0-28,'#ffffff');R(m,q+2,G0-21,5,2,nc)}}}
-//@ roofX new
+//@ roofX 1mofqzl
 function roofX(b,X,Y,Wp,cx,nc,G,F,h,lib){const st=b.style;R(m,X-3,Y-3,Wp+6,5,F[0]);R(m,X-3,Y-3,Wp+6,1,F[1]);R(m,X-3,Y+1,Wp+6,1,F[2]);
 const mast=(x,y,l)=>{R(m,x,y-l,1,l,'#a0aad6');R(m,x-1,y-(l*.6|0),3,1,'#a0aad6');BLK.push({x,y:y-l-1})},solar=(x,y,k)=>{for(let i=0;i<k;i++){R(m,x+i*15,y-6,12,2,'#27407c');R(m,x+i*15+1,y-7,10,1,'#6a92e0');R(m,x+i*15+5,y-4,1,4,'#4a5078')}};
 if(lib){// the library: folded glass on top
@@ -86,16 +82,14 @@ const a=X+12,w=Wp-24;R(m,a-3,Y-29,w+6,3,F[1]);R(m,a-3,Y-27,w+6,1,F[2]);for(let q
 else{// a slanted roof of solar glass
 const d=(h>>>6)%2,H=Math.min(34,Wp*.24|0)+8;for(let i=0;i<Wp+6;i++){const u=d?i/(Wp+6):1-i/(Wp+6),y=Y-4-Math.round(H*u);R(m,X-3+i,y,1,Y-3-y,G[0]);if(i%14<13&&u>.1&&u<.96){R(m,X-3+i,y+3,1,Math.max(0,Math.min(6,H*u-5)),'#27407c');R(m,X-3+i,y+3,1,1,'#6a92e0')}R(m,X-3+i,y,1,2,F[1]);if(i%14===0)R(m,X-3+i,y+2,1,Y-3-y,F[0])}
 const wx=d?X+Wp-26:X+8;for(let i=0;i<2;i++){R(m,wx+i*10,Y-15,8,9,'#ffd898');WINL.push({x:wx+4+i*10,y:Y-11,c:'#ffc070'})}const e=d?X+Wp+1:X-2;R(m,e,Y-3-H,1,H,shade(nc,60));neonL(e,Y-H/2,12,H,nc,.4);mast(d?X+Wp-6:X+6,Y-4-H,12)}}
-//@ baseX new
-// cellar seen from the street side
+//@ baseX htpm1t
 function baseX(b){const c=m,X=b.x*T,Wp=b.w*T,by=(GY+1)*T;R(c,X,by,Wp,5*T,'#20202e');for(let yy=by;yy<by+5*T;yy+=8)R(c,X,yy,Wp,1,'#181824');R(c,X+T,by+T,(b.w-2)*T,3*T,'#101018');
 for(const d of b.doors)if(d.cel){const ax=(b.x+(d.lx===1?0:b.w-2))*T;for(let yy=GY+2;yy<=GY+4;yy++)for(let xx=0;xx<2;xx++)brick(ax+xx*T,yy*T,b.x+xx,yy,'#22222e');const dx2=(b.x+d.lx)*T+1;R(c,dx2-1,(GY+5)*T-29,16,29,'#2affc0');R(c,dx2,(GY+5)*T-28,14,28,'#0c0d18');R(c,dx2+1,(GY+5)*T-27,12,27,'#2a3250');R(c,dx2+9,(GY+5)*T-14,2,2,'#2affc0');neonL(dx2+6,(GY+5)*T-18,30,28,'#2affc0',.55,0,{ug:1})}}
-//@ rustX new
+//@ rustX 5m8l3m
 function rustX(x,y,w,s){for(let i=0;i<w;i+=2){const v=hsh(x+i,y,s);if(v%3===0)continue;const l=4+(v>>3)%16;alphaR(.42,x+i,y,1+v%2,l,'#6e3c28');alphaR(.3,x+i,y,1,l>>1,'#a8603a')}}
-//@ corrX new
-// a sheet of corrugated iron, nailed on
+//@ corrX 1sn7phd
 function corrX(x,y,w,h,s){const c=['#4a4252','#5c4238','#3c4656','#54483c'][hsh(x,y,s)%4];R(m,x-1,y-1,w+2,h+2,'#0e0c14');for(let i=0;i<w;i++)R(m,x+i,y,1,h,shade(c,[10,3,-8,-3][i%4]));for(const [a,q] of [[1,1],[w-2,1],[1,h-2],[w-2,h-2]])R(m,x+a,y+q,1,1,'#b0a090');rustX(x+1,y,w-3,s+1);R(m,x,y+h-2,w,2,shade(c,-20))}
-//@ facadeG new
+//@ facadeG 6ndj8e
 function facadeG(b){const X=b.x*T,Y=b.top*T,Wp=b.w*T,G0=b.gy*T,cx=X+(Wp>>1),h=hsh(b.x,1,930),q=(i,k)=>hsh(b.x+i*7,k,931),nc=b.nc=b.nc0||(b.sign?NEO[h%4]:NEO[h%5]),br=(h>>>4)%3,W=b.wall=br===0?['#4a2f36','#54343a','#45303c'][h%3]:br===1?'#3c3b48':['#38424a','#443e44'][h%2],n=b.fl.length,yf=k=>(b.top+b.sr[k])*T;
 R(m,X,Y,Wp,G0-Y,W);
 if(br===0)for(let y=Y,r=0;y<G0;y+=4,r++){R(m,X,y+3,Wp,1,shade(W,-14));for(let x=X+(r%2?4:0);x<X+Wp;x+=8){R(m,x,y,1,3,shade(W,-14));const v=hsh(x,y,932)%11;if(v<4)R(m,x+1,y,Math.min(7,X+Wp-x-1),3,shade(W,[9,-8,14,-13][v]))}}
@@ -128,8 +122,7 @@ if(b.sign){storeFront(m,b,X,Wp,G0,Y);const w=Math.min(Wp-6,190),x0=X+((Wp-w)>>1)
 else if(!b.sg&&!b.rs&&(b.k==='tavern'||b.k==='shop'||b.k==='workshop')){const s=b.club?'CLUB':b.k==='tavern'?'BAR':b.k==='shop'?'SHOP':'REPAIR',w=pfw(s,2);corrX(dX+7-(w>>1)-6,G0-59,w+12,16,951);signW(s,dX+7-(w>>1),G0-56,nc,2);neonL(dX+7,G0-51,w*.7,16,nc,.5,1,{rf:1})}
 if(b.gy===GY&&!b.sign&&(h>>>14)%5<3){const s=VSG[(h>>>16)%VSG.length],sy=Y+16;if(sy+s.length*7<G0-50){const sx=(h>>>18)%2?X-10:X+Wp+2;R(m,sx<X?sx+8:sx-3,sy+3,4,2,'#4a3a38');vsign(m,sx,sy,s,nc,1)}}
 roofG(b,X,Y,Wp,cx,nc,h,q);if(!b.noBase)baseX(b)}
-//@ roofG new
-// flat roofs full of stuff: water tank, hut, dishes, washing lines
+//@ roofG 1ujyn21
 function roofG(b,X,Y,Wp,cx,nc,h,q){R(m,X-2,Y-6,Wp+4,6,'#2c2a36');for(let i=0;i<Wp+4;i+=7)if(hsh(X+i,3,952)%8)R(m,X-2+i,Y-8,7,3,'#4c4754');rustX(X,Y-5,Wp,953);
 const dish=(x,y,s)=>{R(m,x,y-6,1,6,'#6a6470');for(let r=-4;r<=4;r++){const w=Math.sqrt(16-r*r)*.8;R(m,x+s*2-(s>0?0:w),y-10+r,w+1,1,r<0?'#a09a94':'#6e6868')}R(m,x+s*5,y-11,2,1,'#c0b8a8')},ant=(x,l)=>{R(m,x,Y-8-l,1,l,'#6a6470');for(let i=0;i<3;i++)R(m,x-4+i,Y-6-l+i*4,9-i*2,1,'#6a6470');R(m,x+(l%2?1:-9),Y-9-l+9,8,1,'#3a3640')};
 const L=(h>>>5)%2,tx=L?X+8:X+Wp-40;// tank

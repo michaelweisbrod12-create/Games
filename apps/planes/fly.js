@@ -1,5 +1,5 @@
 // Flying: gas, takeoff, steering, landing, climbing in and out. Keep the "//@" lines as they are.
-//@ burnPlane ad2h82
+//@ burnPlane ehnaio
 function burnPlane(p,dt,f){const k=p.type,P=PTYPES[k];const r=planeDry()?0:.06+f;p.use=(p.use||0)+(Math.min(1,r/1.4)-(p.use||0))*Math.min(1,dt*5);if(SET.dev||!r)return;const cap=planeTank(k),a=PFU[k]/cap;PFU[k]=Math.max(0,PFU[k]-P.use*r*dt);const b=PFU[k]/cap;
 if(a>.2&&b<=.2){msg='Low fuel. Land at the airport or at the fishing village to fill up';msgT=3.4}if(!PFU[k]){msg='Out of fuel! The engine is dead, glide down';msgT=4}}
 //@ planeBurn btyreq
@@ -53,7 +53,7 @@ if(key||brk||p.stl||p.hold===undefined||p.rcv>0)p.hold=p.pitch;
 if(Math.abs(p.pitch)>Math.PI/2+.16){p.pitch=Math.sign(p.pitch)*Math.PI-p.pitch;p.dir=-p.dir;p.turn=p.dir;p.sy=-1;p.roll=.4}}
 //@ planeFloor 1rvjpvz
 const planeFloor=(p,x)=>{const w=waterAtX(x);return w?Math.min(w.y0,gAt(x)):Math.min(pgAt(x),x===p.x?aeRoof(p):1e9)};
-//@ updPlane 15erw80
+//@ updPlane vdk0nd
 function updPlane(dt,ix,up,down,boost,fire,stk){const p=plane;p.tip=Math.max(0,p.tip-dt);p.hit=Math.max(0,p.hit-dt);p.kick=Math.max(0,p.kick-dt*10);p.cd-=dt;
 if(p.dead){p.dead-=dt;if(p.dead<=0){resetPlane();if(!pl.plane){msg='A new plane is ready at the fishing village or the airport desk';msgT=2}}return}
 if(p.sink){sinkStep(p,dt);return}

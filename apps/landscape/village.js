@@ -1,8 +1,7 @@
 // The fishing village on Alki shore: clay, driftwood and thatch, with cables, panels and thin lights. Also the icebreaker in the port. Keep the "//@" lines as they are.
-//@ VCL new
+//@ VCL khgmrc
 const VCL=[['#c9a988','#a98768','#7c5f52','#543f42'],['#b9a294','#98806f','#6d5a58','#4a3d44'],['#c2b09a','#9f8c7c','#746460','#4d4348']];
-//@ clayHut new
-// a house of clay: x = left edge, w wide, h high, set on the street. d = where the door is (0 to 1), look = colour
+//@ clayHut 1e1gxdk
 function clayHut(x,w,h,d,look,o={}){const G=GY*T,P=VCL[look],cx=x+w/2,hw=r=>w/2*Math.pow(Math.max(0,1-Math.pow(r/h,o.p||2.7)),1/(o.p||2.7));
 for(let r=0;r<h;r++){const a=Math.max(1,Math.round(hw(r))),y=G-1-r,j=hsh(x,r>>2,980)%3-1;for(let i=-a;i<a;i+=2){const u=(i+a)/(2*a)+(hsh(x+i>>1,y,979)%100-50)*.0016,v=hsh(x+i>>2,y>>1,981)%9,q=u<.1?1:u<.36?0:u<.66?1:u<.88?2:3;R(m,cx+i,y,2,1,shade(P[q],(v<2?-7:v>7?6:0)+j-Math.round((1-r/h)*10)))}R(m,cx-a,y,1,1,P[2])}
 // rings where one day's clay ended, cracks, washed-out plaster, damp foot
@@ -15,18 +14,15 @@ if(h>60)for(const s of [-1,1])for(let i=0;i<3;i++){const r=h*.62,a=hw(r)*(.96-i*
 for(const [u,v,c,s=5] of o.win||[]){const X=Math.round(x+w*u),Y=Math.round(G-h*v);disc(m,X,Y,s+3,P[3]);disc(m,X+1,Y+1,s+2,P[0]);disc(m,X,Y,s+1,'#241a20');disc(m,X,Y,s,c);R(m,X-s,Y,s*2+1,1,'#241a20');R(m,X-1,Y-s+1,2,2,'#ffffff');WINL.push({x:X,y:Y,c});neonL(X,Y,s*4,s*4,c,.35)}
 if(d!=null){const X=Math.round(x+w*d),n='#38e8ff';// deep doorway, steel door, light panel
 for(let r=0;r<40;r++){const a=r<26?14:Math.round(Math.sqrt(Math.max(0,196-(r-26)**2)));if(a<1)continue;R(m,X-a-4,G-1-r-(r>25?3:0),a*2+8,1,P[0]);R(m,X-a-2,G-1-r-(r>25?1:0),a*2+4,1,P[3])}for(let r=0;r<39;r++){const a=r<26?12:Math.round(Math.sqrt(Math.max(0,150-(r-26)**2)));if(a<1)continue;R(m,X-a,G-1-r,a*2,1,r%9===0?'#2a3040':r<14?'#6a6a78':'#7c7c8c');R(m,X-a,G-1-r,2,1,'#9a9aac');R(m,X+a-3,G-1-r,3,1,'#4c4c5c')}R(m,X-1,G-38,2,38,'#2a3040');R(m,X-9,G-24,5,3,'#ffd08a');R(m,X+4,G-24,5,3,'#ffd08a');R(m,X+18,G-26,5,9,'#1a1c28');R(m,X+19,G-25,3,2,n);R(m,X+19,G-22,1,1,'#ff5a4a');R(m,X+21,G-22,1,1,'#2affa0');R(m,X-16,G-2,32,2,'#6a5850');neonL(X,G-20,30,26,'#ffb868',.35,0,{rf:1});LAMPS.push({x:X,y:G-46,c:'#ffc080'});R(m,X-3,G-48,7,3,'#3a3038');R(m,X-2,G-45,5,2,'#fff0c8')}}
-//@ vMast new
-// a mast that catches water out of the fog, with rings and a tank
+//@ vMast 1e17bsk
 function vMast(x,h,s=0){const G=GY*T;R(m,x-6,G-12,13,12,'#4a4650');R(m,x-6,G-12,13,2,'#7a7480');R(m,x-4,G-8,3,4,'#38e8ff');R(m,x-1,G-h,3,h-12,'#8a8490');R(m,x-1,G-h,1,h-12,'#b8b0b4');for(let i=0;i<4;i++){const y=G-h+8+i*13,w=9-i;R(m,x-w,y,w*2+1,2,'#a89c98');R(m,x-w,y+2,w*2+1,1,'#4a4248');for(const d of [-w,w])R(m,x+d,y-4,1,6,'#8a8490')}R(m,x,G-h-9,1,9,'#b8b0b4');BLK.push({x,y:G-h-10});for(let i=0;i<h-20;i+=3)R(m,x+2+((i/3|0)%2),G-h+16+i,1,2,s?'#a04a3a':'#2a2a38')}
-//@ vNet new
+//@ vNet 1njrlsp
 function vNet(x0,y0,x1,y1,l,c='#7a8a80'){const n=x1-x0;for(let i=0;i<=n;i++){const u=i/n,y=y0+(y1-y0)*u+Math.sin(u*Math.PI)*6,q=l*(.7+.3*Math.sin(u*7+x0));R(m,x0+i,Math.round(y),1,1,'#4a3a34');for(let k=0;k<q;k++)if((i+k)%6===0||(i-k+600)%6===0)R(m,x0+i,Math.round(y+k),1,1,c);if(i%14===5){disc(m,x0+i,Math.round(y+q),2,'#e07a3a');if(i%28===5){R(m,x0+i,Math.round(y+q),1,1,'#8ff0ff');neonL(x0+i,y+q,10,10,'#38e8ff',.35)}}}}
-//@ vWire new
+//@ vWire ctkfzd
 const vWire=(x0,y0,x1,y1,s,li)=>{const n=x1-x0;for(let i=0;i<=n;i++){const u=i/n,y=Math.round(y0+(y1-y0)*u+Math.sin(u*Math.PI)*s);R(m,x0+i,y,1,1,'#1c1820');if(li&&i%22===11){R(m,x0+i-1,y+1,3,3,'#ffd89a');neonL(x0+i,y+3,13,13,'#ffb060',.45)}}};
-//@ vThatch new
-// a steep roof of reed, cx = middle, y = eaves
+//@ vThatch 1b157mb
 function vThatch(cx,y,w,h){for(let r=0;r<h;r++){const u=r/h,a=Math.round((w/2)*(1-Math.pow(u,.8))+3);for(let i=-a;i<a;i+=2){const v=hsh(cx+i,(y-r)>>2,988)%6;R(m,cx+i,y-r,2,1,['#8a7048','#7a6040','#96794e','#6a5238','#80663f','#a0855a'][v])}R(m,cx+a-Math.max(2,a*.35),y-r,Math.max(2,a*.35),1,'#5a4634')}for(let i=-w/2-3;i<w/2+3;i+=2)R(m,cx+i,y,1,2+hsh(cx+i|0,1,989)%6,i%4?'#6a5238':'#8a7048');for(const r of [h*.3,h*.62]){const a=Math.round((w/2)*(1-Math.pow(r/h,.8))+3);R(m,cx-a,y-r,a*2,2,'#4a3628')}R(m,cx-5,y-h-2,10,4,'#5a4634');for(const s of [-1,1])for(let i=0;i<10;i++)R(m,cx+s*i*.7-1,y-h-i,2,1,'#4a3628')}
-//@ villageLoft new
-// the big house: workshop below, smuggler and armor above
+//@ villageLoft 72dr2g
 function villageLoft(b){const X=b.x*T,Wp=b.w*T,G=GY*T,dX=X+b.d*T+8;b.nc='#ffb060';
 clayHut(X+4,Wp-8,150,null,0,{p:3.2,win:[[.17,.6,'#ffc070',7],[.38,.62,'#ffc070',6],[.62,.62,'#7ae0ff',6],[.83,.6,'#ffc070',7],[.14,.24,'#ffb050',6],[.86,.24,'#7ae0ff',6]]});
 // wooden gallery all round, held by driftwood
@@ -39,9 +35,7 @@ R(m,dX-13,G-37,26,37,'#1a1c26');R(m,dX-11,G-35,22,35,'#787888');R(m,dX-1,G-35,2,
 for(let i=0;i<4;i++)for(let k=0;k<62;k++)R(m,dX+38+i*3+Math.round(Math.sin(k*.08+i)*1.5),G-68+k,1,1,['#1c1820','#7a3a30','#1c1820','#2a5a6a'][i]);
 {const s='NET LOFT',w=pfw(s,2),x=dX-(w>>1),y=G-92;for(let i=0;i<w+18;i++)R(m,x-9+i,y-6+Math.round(Math.sin(i*.09)),1,21,i%9===0?'#4a3630':'#6a4e3e');signW(s,x,y,'#ffc878',2);neonL(dX,y+5,w*.7,20,'#ffb060',.5)}
 for(const [q,c] of [[X+22,'#6a5a50'],[X+Wp-50,'#5a4a48']]){R(m,q,G-13,16,13,c);R(m,q,G-13,16,2,shade(c,30));for(let i=2;i<16;i+=4)R(m,q+i,G-11,1,11,shade(c,-20))}LAMPS.push({x:dX-44,y:G-58,c:'#ffc080'},{x:dX+46,y:G-58,c:'#ffc080'})}
-HWS.fx2=villageLoft;HWS.look='village';
-//@ village new
-// everything else of the village, from the water's edge to the hangar
+//@ village 1gl5jhc
 function village(){const G=GY*T,X=961*T;
 // boulders and footings at the water
 for(let x=X;x<967*T;x+=4){const h=10+hsh(x,7)%14;R(m,x,G+T,4,h+60,hsh(x,8)%2?'#4b4d67':'#3f4057')}
@@ -70,8 +64,7 @@ vMast(X+674,96,1);vWire(X+596,G-66,X+674,G-88,9,1);vWire(X+674,G-88,X+806,G-86,1
 // baskets, floats, crates, sea grass
 for(const [q,k] of [[168,0],[232,1],[466,0],[556,1],[624,0],[670,1],[838,0]]){const x=X+q;if(k){R(m,x,G-11,14,11,'#6a4e3e');for(let i=1;i<14;i+=3)R(m,x+i,G-10,1,10,'#4a3630');R(m,x-1,G-12,16,2,'#8a6a50');for(let i=0;i<3;i++)R(m,x+2+i*4,G-14,3,2,'#b8c8d8')}else{for(const [a,b2,c] of [[3,-3,'#e07a3a'],[9,-3,'#3a7a8a'],[6,-8,'#d8b050']]){disc(m,x+a,G+b2,3,c);R(m,x+a-1,G+b2-2,2,1,'#ffffff')}}}
 for(let x=X+2;x<1012*T;x+=5)if(hsh(x,6,995)%4===0){const h=3+hsh(x,7,995)%6;R(m,x,G-h,1,h,'#4a6a50');R(m,x+2,G-h+2,1,h-2,'#5a7a5a')}}
-//@ iceShip new
-// the icebreaker: one long block of raw concrete and steel, bow to the right
+//@ iceShip mc9dmr
 function iceShip(){const W=736,H=330,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),wl=H-24,L=[],K={l:'#a5a8b4',a:'#838796',b:'#666a7a',c:'#4a4d5c',d:'#30323f',k:'#14151d'},dk=wl-66;
 const slab=(X,Y,w,h,s=0)=>{for(let i=0;i<w;i+=2)for(let y=0;y<h;y+=3){const v=hsh(X+i>>2,Y+y,996)%12;R(x,X+i,Y+y,Math.min(2,w-i),Math.min(3,h-y),shade(K.b,s+(v<2?-6:v>9?6:0)-Math.round(y/h*16)))}for(let y=11;y<h;y+=11)R(x,X,Y+y,w,1,shade(K.b,s-22));for(let i=26;i<w;i+=26)R(x,X+i,Y,1,h,shade(K.b,s-15));for(let y=5;y<h;y+=11)for(let i=13;i<w;i+=26)R(x,X+i,Y+y,2,2,shade(K.b,s-30));R(x,X,Y,w,2,K.l);R(x,X,Y,2,h,K.a);R(x,X+w-3,Y,3,h,K.d);for(let i=0;i<w/9;i++){const q=X+3+hsh(X,i,997)%Math.max(1,w-6),l=6+hsh(Y,i,997)%Math.max(4,Math.min(26,h-4));x.globalAlpha=.35;R(x,q,Y+2,1,Math.min(l,h-2),K.k);x.globalAlpha=1}},
 slot=(X,Y,w,h,lit)=>{R(x,X-1,Y-2,w+2,h+3,K.k);R(x,X-1,Y+h,w+2,1,K.l);if(lit){for(let i=0;i<w;i++)R(x,X+i,Y,1,h,i%13===12?K.k:shade(lit,i%26<13?0:-14));R(x,X,Y,w,1,'#ffffff');for(let i=12;i<w;i+=36)L.push({x:X+i,y:Y+h/2,r:9})}else R(x,X,Y,w,h,'#1e2734')},under=(X,Y,w,h=6)=>{x.globalAlpha=.5;R(x,X,Y,w,h,K.k);x.globalAlpha=1};

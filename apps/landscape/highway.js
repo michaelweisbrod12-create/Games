@@ -90,10 +90,10 @@ const SGC=new Map();
 function signCv(key,w,h,fn){let q=SGC.get(key);if(!q){q=layer(w,h,fn);SGC.set(key,q)}return q}
 //@ hwDir 1vtk2p7
 const hwDir=()=>pl.trn&&pl.trn.rp?pl.trn.rp.dir:CAR.dir;
-//@ hwSigns 17nohch
+//@ hwSigns a780fl
 function hwSigns(){const L=[],d=hwDir();for(const e of HEX){const gx=goreX(e,d),n=SEC[e.s].n;for(const [m,q] of [[1000,8000],[500,4000]])L.push({x:gx-d*q,k:'big',a:n,b:m+' M',d});L.push({x:gx-d*(EXL-160),k:'big',a:n,b:'EXIT',ar:1,d});L.push({x:gx+d*30,k:'gore',a:'EXIT',d});for(const [n2,q] of [[3,1500],[2,1000],[1,500]])L.push({x:gx-d*q,k:'bar',n:n2,d});L.push({x:joinX(e,d)+d*(MGL+500),k:'lim'})}
 L.push({x:d<0?HX1-700:HX0+700,k:'lim'},{x:HX1-26000,k:'lim'},{x:d<0?HX0+4000:HX1-4000,k:'big',a:d<0?'Port Angeles':'Seattle',b:'500 M',d},{x:d<0?HX0+900:HX1-900,k:'big',a:d<0?'Port Angeles':'Seattle',b:'END OF HIGHWAY',d});L.push({x:d<0?HX1-1500:HX0+1500,k:'list',d});return L}
-//@ drawSign 9wt7z7
+//@ drawSign 1jt9cvj
 function drawSign(s){const X=Math.round(s.x-camX),G=GY*T-camY;let q;
 const face=(c,x,y,w,h)=>{R(c,x,y,w,h,'#dfe8ff');R(c,x+1,y+1,w-2,h-2,'#0d6a44');R(c,x+2,y+2,w-4,h-4,'#0f7a4e')};
 if(s.k==='big'){const w=Math.max(pfw(s.a,2),pfw(s.b,2))+(s.ar?34:16),h=36;q=signCv('b'+s.a+s.b+s.d+(s.ar||0),w,h,c=>{face(c,0,0,w,h);const o=s.ar&&s.d<0?26:8;ptxt(c,s.a,o,6,'#ffffff',2);ptxt(c,s.b,o,21,'#d8ffe8',2);if(s.ar){const x=s.d<0?6:w-22,v=s.d<0?1:-1;for(let i=0;i<13;i++){R(c,x+(v>0?i:15-i),(s.d<0?9:24)+(s.d<0?i:-i),3,3,'#ffffff')}R(c,x+(v>0?0:7),s.d<0?8:25,10,3,'#ffffff');R(c,x+(v>0?0:14),s.d<0?8:18,3,10,'#ffffff')}});

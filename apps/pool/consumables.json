@@ -5,7 +5,7 @@
     {"id":"shell","name":"12-Gauge Shells","kind":"Ammo","heals":0,"slot":24,"picture":"consumables/shell.png"},
     {"id":"cell","name":"Arc Cells","kind":"Ammo","heals":0,"slot":120,"picture":"consumables/cell.png"},
     {"id":"a300","name":".300 Hunting Rounds","kind":"Ammo","heals":0,"slot":24,"picture":"consumables/a300.png"},
-    {"id":"a75","name":"7.5mm Swiss Rifle Rounds","kind":"Ammo","heals":0,"slot":30,"picture":"consumables/a75.png"},
+    {"id":"a75","name":"7.5mm Rifle Rounds","kind":"Ammo","heals":0,"slot":30,"picture":"consumables/a75.png"},
     {"id":"apple","name":"Apple","kind":"Food","heals":20,"slot":9,"picture":"consumables/apple.png"},
     {"id":"tonic","name":"Healing Tonic","kind":"Medicine","heals":50,"slot":9,"picture":"consumables/tonic.png"},
     {"id":"bread","name":"Baguette","kind":"Food","heals":25,"slot":9,"picture":"consumables/bread.png"},

@@ -3,7 +3,7 @@
 const REBT={hp:60,speed:235,turn:2.5,dmg:6,range:430,burst:4,gap:.09,rest:1.1,guns:[[25,5],[25,-2]],engine:[-34,0]};
 //@ REBP gidarq
 const REBP=[['#ff8a30','#ffd98a',['#e6cfa4','#bb9a70','#8f6e4e','#684e3a','#45352b','#251d1b']],['#ff8a30','#ffd98a',['#d2d0b0','#a3a17c','#79785a','#575641','#3c3b30','#22211d']],['#ff8a30','#ffd98a',['#e0b494','#b57f5f','#8a5a42','#643f32','#432c27','#241a19']]].map(([nc,nc2,ramp])=>palFill({nc,nc2,ramp}));
-//@ paintRebel 1cam3hs
+//@ paintRebel 17hctkz
 function paintRebel(c,P,o,k){const {Q,L,hull,blade,can,intake,jnoz,eye}=k,rp=P.ramp,OL='#07070f',v=o.reb-1,st='#c8402c',m=['#7c8494','#5a6072','#40465a'];
 // a stubby home-built jet: forward-swept wing, big open engine, plates that do not match
 blade([[-2,-3],[8,-11],[0,-12],[-16,-4]],4,P.nc,1,2);blade([[-20,-4],[-28,-12],[-33,-12],[-31,-3]],4,P.nc,1,2);
@@ -15,7 +15,7 @@ Q(20,-4,4,8,st);Q(20,-4,4,1,'#f07a5a');Q(20,3,4,1,'#7a2018');Q(27,0,2,3,rp[1]);
 {const w=[[-14,4],[3,11],[-5,12],[-23,4]];blade(w,2,P.nc,1,2);L(-13,5,2,11,rp[0]);L(-4,8,-10,9,st);L(-4,9,-11,10,st)}
 Q(6,6,17,3,OL);Q(6,7,16,1,m[1]);Q(23,6,3,2,m[0]);Q(9,8,6,3,OL);Q(10,8,4,2,m[2]);jnoz(-33,0,3);L(-31,-5,-24,-7,m[0]);eye(24,-1);
 if(o.hit>0){c.globalCompositeOperation='source-atop';c.globalAlpha=.7;c.fillStyle='#ffffff';c.fillRect(0,0,96,56);c.globalAlpha=1;c.globalCompositeOperation='source-over'}}
-//@ REBC 1ccrwzz
+//@ REBC 1hmgtxe
 const REBC={},rebPic=(v,hit,open=0)=>REBC[v+'|'+hit+open]=REBC[v+'|'+hit+open]||(()=>{const c=document.createElement('canvas');c.width=96;c.height=56;paintPlane(c.getContext('2d'),REBP[v],{reb:v+1,fly:1,pv:40,pilot:1,hit,open});return c})();
 //@ REB 1rmzfmd
 const REB=[];
@@ -23,7 +23,7 @@ const REB=[];
 function spawnRebel(x,y,a,z=1,tgt=null){const v=REB.n=((REB.n||0)+1)%3,r={x,y,vx:0,vy:0,a,sy:Math.cos(a)<0?-1:1,v,z,tgt,hp:REBT.hp,st:'in',tm:0,cd:.4+Math.random(),n:0,hit:0,dead:0,side:Math.random()<.5?-1:1,off:Math.random()*6.28,spd:.9+Math.random()*.25};REB.push(r);return r}
 //@/
 // ship = the airship they swarm (its movement carries them along), man = who the fighters without a target of their own go for, shoot(shot) = adds a shot
-//@ updRebels j8huc6
+//@ updRebels 18ub6fd
 function updRebels(dt,ship,man,shoot){for(let i=REB.length;i--;){const r=REB[i];r.hit=Math.max(0,r.hit-dt);
 if(r.dead){r.dead+=dt;r.vy+=230*dt;r.x+=r.vx*dt;r.y+=r.vy*dt;r.a+=r.spin*dt;if(Math.random()<dt*55)P.push({x:r.x,y:r.y,vx:(Math.random()-.5)*16,vy:-12,g:0,l:1.7,m:1.7,s0:3,s1:9,c:Math.random()<.5?'#2a2632':'#4a4450',a:.65});if(Math.random()<dt*45)P.push({x:r.x,y:r.y,vx:r.vx*.5+(Math.random()-.5)*40,vy:r.vy*.5-20,g:0,l:.35,m:.35,s0:3,s1:1,c:Math.random()<.5?'#ff8a30':'#ffd070',a:1,add:1});
 const on=r.z>0&&r.dead>.25&&inWarship(ship,r.x,r.y);if(r.dead>r.end||on){boom(r.x,r.y,on?1.3:1);planeDebris(r.x,r.y,r.vx,r.vy,REBP[r.v],0);if(on)hitWarship(ship,r.x,r.y,30);REB.splice(i,1)}continue}
@@ -39,9 +39,8 @@ r.cd-=dt;if(r.cd<=0&&(r.n>0||r.st==='in'&&d<REBT.range&&Math.abs(angD(aim,r.a))<
 function rebAt(r,q){const c=Math.cos(r.a),s=Math.sin(r.a),y=q[1]*(r.sy<0?-1:1);return{x:r.x+q[0]*c-y*s,y:r.y+q[0]*s+y*c}}
 //@ hitRebel bibonv
 function hitRebel(b){for(const r of REB){if(r.dead||r.z!==(b.z||1))continue;const dx=b.x-r.x,dy=b.y-r.y,c=Math.cos(r.a),s=Math.sin(r.a),u=dx*c+dy*s,v=-dx*s+dy*c;if(Math.abs(u)>32||Math.abs(v)>11)continue;r.hp-=b.dmg;r.hit=.1;sparks(b.x,b.y,b);if(r.hp<=0){r.dead=.001;r.end=.9+Math.random()*.9;r.spin=(Math.random()<.5?-1:1)*(1.5+Math.random()*4);boom(r.x,r.y,.6)}return r}return null}
-//@ throwPilot new
-// the cockpit of a fighter that was hit flies open; returns where the pilot leaves it and how fast. at = [x, y] he should land on, s = after how many seconds
+//@ throwPilot 1xfgpnq
 function throwPilot(r,at,s=1.1,grav=420){const o=rebAt(r,[6,-10]);r.open=1;for(let i=0;i<7;i++)DEB.push({x:o.x,y:o.y,vx:r.vx*.5+(Math.random()-.5)*160,vy:-90-Math.random()*150,r:Math.random()*6,vr:(Math.random()-.5)*20,img:PIX(i?3:9,i?2:4,'#5ab4d8','#c8f6ff'),ox:2,oy:1,l:5,rest:0});puff(o.x,o.y,6,'#e8e8f0',60);return at?{x:o.x,y:o.y,vx:(at[0]-o.x)/s,vy:(at[1]-o.y)/s-grav*s/2}:{x:o.x,y:o.y,vx:r.vx*.6,vy:-170}}
-//@ drawRebels 1a4jvv2
+//@ drawRebels wq9hzu
 function drawRebels(z){for(const r of REB){if(r.z!==z||!vis2(r.x,r.y,80))continue;const X=Math.round(r.x-camX),Y=Math.round(r.y-camY);if(!r.dead){const e=rebAt(r,[REBT.engine[0]-3,0]);drawJet(e.x-camX,e.y-camY,r.a+Math.PI,26,5,r.st==='out'?.9:.6)}
 g.save();g.translate(X,Y);g.rotate(r.a);g.scale(1,Math.abs(r.sy)<.15?.15:r.sy);g.drawImage(rebPic(r.v,r.hit>0?1:0,r.open||0),-48,-28);g.restore()}}

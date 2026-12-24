@@ -9,16 +9,16 @@ function shade(hex,a){const n=parseInt(hex.slice(1),16),cl=v=>Math.max(0,Math.mi
 function disc(c,cx,cy,r,col){c.fillStyle=col;cx|=0;cy|=0;for(let dy=-r;dy<=r;dy++){const hw=Math.floor(Math.sqrt(r*r-dy*dy)+.5);c.fillRect(cx-hw,cy+dy,hw*2+1,1)}}
 //@ clamp 7g6vva
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-//@ CARM 12mof4b
+//@ CARM gvw7o5
 const CARM={
-grillon:{n:'Grillon 4',d:'SMALL, SLOW, YOURS',price:900,top:95,acc:124,dr:.5,gr:[.29,.53,.77,1],br:240,ga:134,gb:268,sh:.42,red:5600,idle:800,pk:.55,hp:400,st:{bd:'#22243c',hi:'#5a6090',nc:'#8f5cff',shape:0,me:1}},
-saleve:{n:'Salève Berline',d:'QUIET FAMILY SALOON',price:3500,top:125,acc:140,dr:.45,gr:[.25,.44,.64,.83,1],br:300,ga:152,gb:335,sh:.34,red:6200,idle:750,pk:.52,hp:460,st:{bd:'#1d3b46',hi:'#6fb6c4',nc:'#38e8ff',shape:4}},
-mulet:{n:'Mulet Cargo',d:'GUN RACK, CHEST, WORKBENCH',price:7500,top:112,acc:120,dr:.48,gr:[.26,.47,.7,.86,1],br:255,ga:140,gb:285,sh:.4,red:4800,idle:750,pk:.45,hp:640,cargo:1,st:{bd:'#3d4668',hi:'#8d9ad8',nc:'#ffb03a',shape:9}},
-taureau:{n:'Taureau V8',d:'LONG HOOD, BIG ENGINE',price:9000,top:158,acc:172,dr:.42,gr:[.3,.52,.76,1],br:335,ga:178,gb:372,sh:.32,red:5800,idle:850,pk:.42,hp:520,st:{bd:'#5a1420',hi:'#d8485a',nc:'#ff5a2a',shape:5,strp:'#f0e6d8'}},
-colosse:{n:'Colosse 6x4',d:'SEMI TRUCK, HEAVY AND THIRSTY',price:14000,top:92,acc:150,dr:.6,gr:[.13,.22,.33,.45,.58,.72,.86,1],br:190,ga:190,gb:225,sh:.3,red:2400,idle:600,pk:.4,hp:1100,mass:1,st:{bd:'#7a1f2c',hi:'#e8606a',nc:'#38e8ff',shape:10}},
-mistral:{n:'Mistral S',d:'LIGHT SPORTS COUPE',price:21000,top:185,acc:208,dr:.4,gr:[.22,.38,.55,.72,.87,1],br:420,ga:222,gb:462,sh:.22,red:8200,idle:950,pk:.68,hp:420,st:{bd:'#c8a01c',hi:'#ffe86a',nc:'#2affc0',shape:6,lip:1}},
-comete:{n:'Comète GT',d:'TWELVE CYLINDERS, ALL NIGHT',price:48000,top:212,acc:250,dr:.36,gr:[.21,.36,.52,.68,.84,1],br:505,ga:270,gb:548,sh:.17,red:7800,idle:850,pk:.6,hp:480,st:{bd:'#1a3f8a',hi:'#7ab0ff',nc:'#ff3fb4',shape:7,lip:1,lb:1}},
-zero:{n:'Zéro Absolu',d:'HYPERCAR. ONE OF THREE',price:120000,top:235,acc:330,dr:.3,gr:[.21,.35,.5,.65,.8,.91,1],br:640,ga:352,gb:690,sh:.1,red:9200,idle:1100,pk:.66,hp:520,st:{bd:'#f2f4ff',b2:'#4a2ad0',hi:'#ffffff',nc:'#19f0ff',shape:8,wing:1,lb:1}}};
+grillon:{n:'Cricket 4',d:'SMALL, SLOW, YOURS',price:900,top:95,acc:124,dr:.5,gr:[.29,.53,.77,1],br:240,ga:134,gb:268,sh:.42,red:5600,idle:800,pk:.55,hp:400,st:{bd:'#22243c',hi:'#5a6090',nc:'#8f5cff',shape:0,me:1}},
+saleve:{n:'Rainier Sedan',d:'QUIET FAMILY CAR',price:3500,top:125,acc:140,dr:.45,gr:[.25,.44,.64,.83,1],br:300,ga:152,gb:335,sh:.34,red:6200,idle:750,pk:.52,hp:460,st:{bd:'#1d3b46',hi:'#6fb6c4',nc:'#38e8ff',shape:4}},
+mulet:{n:'Mule Cargo',d:'GUN RACK, CHEST, WORKBENCH',price:7500,top:112,acc:120,dr:.48,gr:[.26,.47,.7,.86,1],br:255,ga:140,gb:285,sh:.4,red:4800,idle:750,pk:.45,hp:640,cargo:1,st:{bd:'#3d4668',hi:'#8d9ad8',nc:'#ffb03a',shape:9}},
+taureau:{n:'Sasquatch V8',d:'LONG HOOD, BIG ENGINE',price:9000,top:158,acc:172,dr:.42,gr:[.3,.52,.76,1],br:335,ga:178,gb:372,sh:.32,red:5800,idle:850,pk:.42,hp:520,st:{bd:'#5a1420',hi:'#d8485a',nc:'#ff5a2a',shape:5,strp:'#f0e6d8'}},
+colosse:{n:'Colossus 6x4',d:'SEMI TRUCK, HEAVY AND THIRSTY',price:14000,top:92,acc:150,dr:.6,gr:[.13,.22,.33,.45,.58,.72,.86,1],br:190,ga:190,gb:225,sh:.3,red:2400,idle:600,pk:.4,hp:1100,mass:1,st:{bd:'#7a1f2c',hi:'#e8606a',nc:'#38e8ff',shape:10}},
+mistral:{n:'Chinook S',d:'LIGHT SPORTS COUPE',price:21000,top:185,acc:208,dr:.4,gr:[.22,.38,.55,.72,.87,1],br:420,ga:222,gb:462,sh:.22,red:8200,idle:950,pk:.68,hp:420,st:{bd:'#c8a01c',hi:'#ffe86a',nc:'#2affc0',shape:6,lip:1}},
+comete:{n:'Aurora GT',d:'TWELVE CYLINDERS, ALL NIGHT',price:48000,top:212,acc:250,dr:.36,gr:[.21,.36,.52,.68,.84,1],br:505,ga:270,gb:548,sh:.17,red:7800,idle:850,pk:.6,hp:480,st:{bd:'#1a3f8a',hi:'#7ab0ff',nc:'#ff3fb4',shape:7,lip:1,lb:1}},
+zero:{n:'Absolute Zero',d:'HYPERCAR. ONE OF THREE',price:120000,top:235,acc:330,dr:.3,gr:[.21,.35,.5,.65,.8,.91,1],br:640,ga:352,gb:690,sh:.1,red:9200,idle:1100,pk:.66,hp:520,st:{bd:'#f2f4ff',b2:'#4a2ad0',hi:'#ffffff',nc:'#19f0ff',shape:8,wing:1,lb:1}}};
 //@ CKG zs3pj5
 const CKG={grillon:[780,35,.15],saleve:[1250,50,.17],taureau:[1650,60,.3],mistral:[1100,45,.26],comete:[1480,65,.36],zero:[1390,60,.45],mulet:[2100,60,.258],colosse:[7400,160,.704]};
 //@ CKG+1 357y7u
@@ -97,19 +97,19 @@ function glowE(x,y,rx,ry,col,a){g.globalAlpha=Math.min(1,a);g.drawImage(gspr(col
 const ARM=["kkkkk.........","cccccsymmmmmmk","cccccskmmkkkkk","kkkkk.kmk.....","......kk......"];
 //@ ACOL 1ugdebl
 const ACOL={o:'#f0c040',b:'#5a3018',p:'#d8a860',u:'#ece4d4',n:'#6a4026',q:'#b87333',k:'#141014',c:'#8a5430',s:'#e8c49a',y:'#d8a84a',m:'#7a7a84',w:'#7a4a26',t:'#5ab0ff',e:'#e0f6ff',g:'#3ad070',d:'#3a3a42',r:'#c02a2a'};
-//@ WEAP 1p8jo09
+//@ WEAP 1my0gep
 const WEAP={pistol:{name:'Pulse Pistol',grid:ARM,muzzle:14,cd:.35,dmg:10,speed:620,life:.6,bloom:.055,maxB:.32,base:0,pellets:1,col:'#ffb040'},
 revolver:{name:'Magnum Revolver',grid:["kkkkk.........","cccccsyymmmmmk","cccccskyykkkkk","kkkkk.kwk.....","......kk......"],muzzle:13,cd:.5,dmg:30,speed:780,life:.7,bloom:.14,maxB:.3,base:0,pellets:1,col:'#ffd070',flash:.09},
 shotgun:{name:'Scattergun',grid:["kkkkk............","cccccsymmmmmmmmmk","cccccswwwkmmmmmmk","kkkkk.kwwwkkkkkkk","......kkkk......."],muzzle:16,cd:.85,dmg:10,speed:540,life:.3,bloom:.05,maxB:.15,base:.2,pellets:6,col:'#ff9a40',flash:.1},
 tesla:{name:'Arc Rifle',grid:["kkkkk......ttt...","cccccsymtmtmtmmek","cccccskmmmmmmmmk.","kkkkk.kmk..ttt...","......kk........."],muzzle:16,cd:.07,dmg:10,speed:720,life:.5,bloom:.03,maxB:.26,base:0,pellets:1,col:'#5aa8ff'},
-rifle:{name:'Léman Rifle',grid:["kkkkk......kddddk..........","cccccskwwwwkmmmmmmmmmmmmmdd","cccccskwwwwwwwmmmmkmmmmmmk.","kkkkk.kwk...kykk...........","......kk..................."],muzzle:27,cd:1.8,dmg:55,speed:1150,life:.9,bloom:0,maxB:0,base:0,pellets:1,col:'#fff0b0',flash:.13},
+rifle:{name:'Cascade Rifle',grid:["kkkkk......kddddk..........","cccccskwwwwkmmmmmmmmmmmmmdd","cccccskwwwwwwwmmmmkmmmmmmk.","kkkkk.kwk...kykk...........","......kk..................."],muzzle:27,cd:1.8,dmg:55,speed:1150,life:.9,bloom:0,maxB:0,base:0,pellets:1,col:'#fff0b0',flash:.13},
 a9:{name:'9mm Rounds',grid:["......m.m","......y.y","......y.y","......k.k"],isAmmo:1,stack:60},
 a45:{name:'.45 Rounds',grid:["......mmm","......yyy","......yyy","......yyy","......kkk"],isAmmo:1,stack:36},
 shell:{name:'12-Gauge Shells',grid:["......rr.rr","......rr.rr","......rr.rr","......yy.yy"],isAmmo:1,stack:24},
 cell:{name:'Arc Cells',grid:["......kmmk","......kttk","......kttk","......kttk","......kkkk"],isAmmo:1,stack:120},
 hunt:{name:'Hunting Rifle',grid:["kkkkk"],muzzle:30,cd:1.9,dmg:140,speed:2100,life:1.5,bloom:0,maxB:0,base:0,pellets:1,col:'#ffd8a0',flash:.16,scope:1},
 a300:{name:'.300 Hunting Rounds',grid:["......m..m","......m..m","......y..y","......y..y","......y..y","......k..k"],isAmmo:1,stack:24},
-a75:{name:'7.5mm Swiss Rifle Rounds',grid:["......m.m.m","......y.y.y","......y.y.y","......y.y.y","......k.k.k"],isAmmo:1,stack:30},
+a75:{name:'7.5mm Rifle Rounds',grid:["......m.m.m","......y.y.y","......y.y.y","......y.y.y","......k.k.k"],isAmmo:1,stack:30},
 apple:{name:'Apple',grid:["......kgk","......rrr","......rrr","......krk"],tonic:1,heal:20,stack:9},
 tonic:{name:'Healing Tonic',heal:50,grid:["kkkkk..kk.","cccccskggk","cccccskggk","kkkkk..kk."],tonic:1},
 bread:{name:'Baguette',grid:["......kppppppk.","......kpypypypk",".......kppppppk"],tonic:1,heal:25,stack:9},
@@ -172,15 +172,15 @@ function drawGrid(gr,x,y,s){for(let gy=0;gy<gr.length;gy++)for(let gx=6;gx<gr[gy
 const LAKEX=480*T,HANG=1024*T,PW=13;
 //@ PLP0 1zne1o
 const PLP0={};
-//@ PTYPES cdrnoi
+//@ PTYPES umztsq
 const PTYPES={
-moi:{n:'Moineau Trainer',d:'Slow, patient, forgiving',hp:300,T0:42,max:340,vs:160,H0:1600,sp:2.2,turn:1.8,dmg:14,guns:1,price:12000,pal:PLP0,opt:{trn:1}},
-bat:{n:'Chauve-Souris',d:'Stealth fighter, twin rockets',hp:400,T0:235,max:620,vs:168,H0:4800,sp:.7,turn:2.6,dmg:20,guns:1,price:480000,pal:'PLP',opt:{bat:1,rockets:1}},
-lib:{n:'Libellule Racer',d:'Needle racer. Fast, fragile',hp:260,T0:185,max:680,vs:192,H0:3500,sp:.9,turn:2.7,dmg:15,guns:1,price:270000,pal:PLP0,opt:{mono:1,stripe:'#f0e6d0'}},
-hir:{n:'Hirondelle Triplane',d:'Three blades. Turns tightest',hp:420,T0:118,max:430,vs:118,H0:3000,sp:1,turn:3.3,dmg:20,guns:1,price:160000,pal:PLP0,opt:{tri:1}},
-hyd:{n:'Héron Flying Boat',d:'Lands and floats on water',hp:520,T0:60,max:370,vs:148,H0:2150,sp:1.6,turn:2,dmg:20,guns:1,price:65000,pal:PLP0,opt:{boat:1,stripe:'#2a5a8a'}},
-bou:{n:'Bourdon Heavy Bomber',d:'Armoured, two guns',hp:800,T0:84,max:390,vs:172,H0:2500,sp:1.8,turn:1.7,dmg:25,guns:2,price:105000,pal:PLP0,opt:{bi:1,steam:1,twin:1}},
-hov:{n:'Frelon Hoverjet',d:'Skims ground and water',hp:480,thr:250,max:430,turn:2.2,cd:.1,dmg:20,guns:1,price:45000,pal:PLP0,opt:{hov:1}}};
+moi:{n:'Sparrow Trainer',d:'Slow, patient, forgiving',hp:300,T0:42,max:340,vs:160,H0:1600,sp:2.2,turn:1.8,dmg:14,guns:1,price:12000,pal:PLP0,opt:{trn:1}},
+bat:{n:'Nightbat',d:'Stealth fighter, twin rockets',hp:400,T0:235,max:620,vs:168,H0:4800,sp:.7,turn:2.6,dmg:20,guns:1,price:480000,pal:'PLP',opt:{bat:1,rockets:1}},
+lib:{n:'Dragonfly Racer',d:'Needle racer. Fast, fragile',hp:260,T0:185,max:680,vs:192,H0:3500,sp:.9,turn:2.7,dmg:15,guns:1,price:270000,pal:PLP0,opt:{mono:1,stripe:'#f0e6d0'}},
+hir:{n:'Swallow Tri-Wing',d:'Three pairs of wings. Turns tightest',hp:420,T0:118,max:430,vs:118,H0:3000,sp:1,turn:3.3,dmg:20,guns:1,price:160000,pal:PLP0,opt:{tri:1}},
+hyd:{n:'Heron Flying Boat',d:'Lands and floats on water',hp:520,T0:60,max:370,vs:148,H0:2150,sp:1.6,turn:2,dmg:20,guns:1,price:65000,pal:PLP0,opt:{boat:1,stripe:'#2a5a8a'}},
+bou:{n:'Bumblebee Heavy Bomber',d:'Armoured, two guns',hp:800,T0:84,max:390,vs:172,H0:2500,sp:1.8,turn:1.7,dmg:25,guns:2,price:105000,pal:PLP0,opt:{bi:1,twin:1}},
+hov:{n:'Hornet Hoverjet',d:'Skims ground and water',hp:480,thr:250,max:430,turn:2.2,cd:.1,dmg:20,guns:1,price:45000,pal:PLP0,opt:{hov:1}}};
 //@ PMET xjvyi7
 const PMET=2,AHS=8500/PMET,SKYTOP=12500,PGE=80,altOf=y=>GY*T-PW-y,airD=h=>Math.exp(-Math.max(0,h)/AHS);
 //@ UPA 15pcnf7
@@ -276,8 +276,8 @@ palFill(POLP);
 for(const [k,nc,nc2,tk,rgb] of [['moi','#ff7a4a','#ffd98a',.4,[128,96,84]],['lib','#ff3fb4','#ffffff',.3,[120,40,90]],['hir','#38e8ff','#8f5cff',.3,[40,100,120]],['hyd','#2affc0','#38e8ff',.35,[90,110,120]],['bou','#ffa83a','#ff3f5a',.35,[90,84,70]],['hov','#ffe14a','#38e8ff',.3,[92,86,80]]])PTYPES[k].pal=palFill({nc,nc2,ramp:tintR(tk,rgb)});
 //@ itp o9d171
 const itp=(pts,x)=>{for(let i=0;i+1<pts.length;i++)if(x<=pts[i+1][0]){const [a,ya]=pts[i],[b,yb]=pts[i+1];return ya+(yb-ya)*(x-a)/((b-a)||1)}return pts[pts.length-1][1]};
-//@ paintPlane 1tzy70y
-function paintPlane(c,P,o){c.clearRect(0,0,96,56);const cx=48,cy=28,rp=P.ramp,OL='#07070f',Q=(x,y,w,h,col)=>R(c,cx+x,cy+y,w,h,col),L=(x0,y0,x1,y1,col)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0||1;for(let i=0;i<=n;i++)Q(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),1,1,col)};
+//@ paintPlane 1lge9e6
+function paintPlane(c,P,o){const cx=c.canvas.width>>1,cy=c.canvas.height>>1;c.clearRect(0,0,cx*2,cy*2);const rp=P.ramp,OL='#07070f',Q=(x,y,w,h,col)=>R(c,cx+x,cy+y,w,h,col),L=(x0,y0,x1,y1,col)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0||1;for(let i=0;i<=n;i++)Q(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),1,1,col)};
 // shaded hull between a top and a bottom outline
 const hull=(top,bot,pn=9)=>{const a=top[0][0],b=top[top.length-1][0];for(let x=a;x<=b;x++){const y0=Math.round(itp(top,x)),y1=Math.round(itp(bot,x));Q(x,y0-1,1,y1-y0+3,OL)}Q(a-1,Math.round(top[0][1]),1,Math.round(bot[0][1]-top[0][1])+1,OL);
 for(let x=a;x<=b;x++){const y0=Math.round(itp(top,x)),y1=Math.round(itp(bot,x)),H=Math.max(1,y1-y0);for(let y=y0;y<=y1;y++){let v=Math.floor((y-y0)/H*4.4+.6+((x+y)&1?.16:-.16));if(y===y0)v=0;let col=rp[clamp(v,0,5)];if((x+(y>>1)+90)%pn===0&&y>y0)col=rp[clamp(v+1,0,5)];Q(x,y,1,1,col)}}};
@@ -299,6 +299,8 @@ const jnoz=(x,y,h)=>{Q(x-5,y-h-1,8,h*2+3,OL);for(let q=-h;q<=h;q++){Q(x-1,y+q,3,
 const slits=(x,y,n)=>{for(let i=0;i<n;i++){Q(x+i*3,y,2,3,OL);Q(x+i*3,y+1,1,1,P.nc2)}},eye=(x,y)=>{Q(x-1,y-1,5,3,OL);Q(x,y,3,1,P.nc2);Q(x+2,y,1,1,'#ffffff')},edge=(pts,c)=>{for(let i=0;i+1<pts.length;i++)L(...pts[i],...pts[i+1],c)};
 const chev=(x,y,n)=>{for(let i=0;i<n;i++)for(let q=0;q<4;q++)Q(x+i*4+(q<2?q:3-q),y+q,2,1,i%2?OL:P.nc2)};
 if(o.hov)return paintHover(c,P,o,{Q,L,hull,blade,noz,cockpit,can,jnoz});
+if(o.gs)return paintGunship(c,P,o,{Q,L,hull,blade,can,intake,eye,slits});
+if(o.tr)return paintTransport(c,P,o,{Q,L,hull,blade});if(o.pod)return paintPod(c,P,o,{Q,hull});
 if(o.reb)return paintRebel(c,P,o,{Q,L,hull,blade,can,intake,jnoz,eye});
 const f=o.flap||0;
 if(o.bat){// stealth fighter: a flat arrowhead, two canted fins, rockets in the belly
@@ -335,20 +337,19 @@ Q(-24,5,23,7,OL);for(let q=0;q<5;q++)Q(-23,6+q,21,1,rp[q+1>5?5:q+(q>0?1:0)]);Q(-
 Q(14,6,13,3,OL);Q(15,7,11,1,rp[1]);if(o.twin){Q(12,9,12,2,OL);Q(13,9,10,1,rp[2]);Q(-13,-12,8,4,OL);Q(-12,-11,6,3,rp[2]);Q(-12,-11,6,1,rp[0]);Q(-6,-11,9,1,rp[1]);chev(-32,-3,2)}eye(22,0);
 if(o.police){Q(-9,-10,8,3,OL);Q(-8,-10,3,2,(t*4|0)%2?'#ff3050':'#401020');Q(-4,-10,3,2,(t*4|0)%2?'#102040':'#4a9aff');Q(-20,-1,16,2,'#e8ecff')}}
 if(o.hit>0){c.globalCompositeOperation='source-atop';c.globalAlpha=.6;c.fillStyle='#ffffff';c.fillRect(0,0,96,56);c.globalAlpha=1;c.globalCompositeOperation='source-over'}}
-//@ ASH 12ia2uu
-const ASH={"big":{"w":501,"h":133,"pad":16,"sc":1,"E":[[174,100,9],[366,98,9],[496,76,8]],"N":[[264,2],[302,12],[490,46],[490,106]],"src":"data:image/png;base64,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","top":[112,29,29,28,28,28,28,28,28,28,28,28,28,28,28,28,27,27,27,27,27,27,27,27,27,27,27,27,26,26,26,26,26,26,26,26,26,26,26,26,25,25,25,25,25,25,25,25,25,25,25,25,24,24,24,24,24,24,24,24,24,24,24,24,23,23,23,23,23,23,23,23,23,23,23,23,22,22,22,22,22,22,22,22,22,22,22,21,21,21,21,21,21,21,21,21,21,21,21,20,20,20,20,20,20,20,20,20,20,20,20,19,19,19,19,19,19,19,19,19,19,19,19,18,18,18,18,18,18,18,18,18,18,18,18,17,17,17,17,17,17,17,17,17,17,17,17,16,16,16,16,16,16,16,16,16,16,17,17,17,17,17,17,17,17,18,18,18,18,18,18,18,18,19,19,19,19,19,19,19,19,20,20,20,20,20,20,20,20,20,20,20,21,21,21,21,21,22,22,22,22,22,22,22,22,23,23,23,23,23,23,23,23,24,24,24,24,24,24,24,24,25,25,25,25,25,25,24,24,24,24,23,23,23,22,22,22,22,21]},"mid":{"w":225,"h":70,"pad":16,"sc":0.44,"E":[[78,53,4],[162,52,4],[220,42,4]],"N":[[117,9],[134,12],[217,29],[217,56]],"src":"data:image/png;base64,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"}};
+//@ ASH 1vomaka
+const ASH={big:{w:1,h:1,pad:0,sc:1,E:[],N:[],top:[0,0],src:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='},mid:{w:1,h:1,pad:0,sc:1,E:[],N:[],top:[0,0],src:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}};
 //@ ASH+1 cnuncf
 for(const k in ASH){const A=ASH[k],im=new Image();A.c=document.createElement('canvas');A.c.width=A.w;A.c.height=A.h;im.onload=()=>A.c.getContext('2d').drawImage(im,0,0);im.src=A.src}
-//@ ASD 1qu0os6
-const ASD={big:[250,74],mid:[112,42]};
-//@ drawAirship 2kwyfv
-function drawAirship(k,x,y,f,hit){const A=ASH[k],[ox,oy]=ASD[k];if(f>0){g.save();g.translate(Math.round(x),0);g.scale(-1,1);g.drawImage(A.c,-ox,Math.round(y)-oy);g.restore()}else g.drawImage(A.c,Math.round(x)-ox,Math.round(y)-oy);
-if(hit>0){g.globalAlpha=.4;g.globalCompositeOperation='lighter';drawAirship(k,x,y,f,0);g.globalCompositeOperation='source-over';g.globalAlpha=1}}
-//@ paintRebel 1cam3hs
+//@ ASD 1ug0sdy
+const ASD={big:[0,0],mid:[0,0]};
+//@ drawAirship 8vapfc
+function drawAirship(){}
+//@ paintRebel 17hctkz
 function paintRebel(c,P,o,k){const {Q,L,hull,blade,can,intake,jnoz,eye}=k,rp=P.ramp,OL='#07070f',v=o.reb-1,st='#c8402c',m=['#7c8494','#5a6072','#40465a'];
 // a stubby home-built jet: forward-swept wing, big open engine, plates that do not match
 blade([[-2,-3],[8,-11],[0,-12],[-16,-4]],4,P.nc,1,2);blade([[-20,-4],[-28,-12],[-33,-12],[-31,-3]],4,P.nc,1,2);
-hull([[-32,-4],[-22,-6],[-6,-7],[8,-6],[18,-4],[25,-2],[28,0]],[[-32,4],[-20,6],[-4,7],[12,6],[22,5],[28,3]],8);can(-2,17,-6,8);
+hull([[-32,-4],[-22,-6],[-6,-7],[8,-6],[18,-4],[25,-2],[28,0]],[[-32,4],[-20,6],[-4,7],[12,6],[22,5],[28,3]],8);if(o.open){Q(-3,-9,19,4,OL);Q(-2,-8,17,2,'#2a1810');Q(-1,-8,5,3,'#4a4e70');Q(15,-10,1,4,m[0])}else can(-2,17,-6,8);
 blade([[-15,-5],[-24,-19],[-32,-19],[-32,-3]],2,P.nc,1,2);for(let i=0;i<4;i++)L(-21-i,-14+i-1,-31,-14+i-1,st);
 const plate=(x,y,w,h,q)=>{Q(x,y,w,h,m[q]);Q(x,y,w,1,m[Math.max(0,q-1)]);Q(x,y+h,w,1,OL);Q(x+w,y,1,h+1,OL);Q(x,y,1,1,'#c8ccd8');Q(x+w-1,y+h-1,1,1,OL)};plate(...[[-19,-3,7,4,0],[-27,-3,6,5,1],[10,-3,6,4,0]][v]);plate(...[[14,1,5,3,1],[-12,-5,6,4,0],[-22,-2,8,4,1]][v]);
 for(let i=0;i<3;i++){Q(-29+i*3,-1+(v===1?3:0),2,3,OL);Q(-28+i*3,0+(v===1?3:0),1,1,P.nc)}intake(4,0,14,5);
@@ -569,7 +570,7 @@ bob:["","...ooooooo...","..olllllllo..",".olllllllllo.",".ollmllllmlo.",".ollm..
 bun:["..ooo........",".olllo.......",".ollmoooooo..","..oolllllllo.","..olllllllmo.","..olmm...mo..","..olo........","..oo........."],
 swept:["","....ooooooo..","..oollllllloo",".olllllmmmlo.",".ollmmmmmoo..","..olm........","..oo.........","..o.........."],
 bald:["","","....ooooo....","...isssssi...","...iiiiiii..."]};
-//@ HATG 8844vu
+//@ HATG 1oeiiid
 const HATG={visor:["","","","","","","..KVVVVVVV...","..KKVVVVVK..."],phones:["","","....KKKKK....","","","..GG.........","..GVG........","..GVG........","..GG........."],
 hood:["...KKKKKKK...","..KAAAAAAAK..",".KAAABBBAAAK.",".KAABBAAAAAK.",".KABBAKKKKK..",".KABAK.......",".KABAK.......",".KABAK.......",".KAABK.......",".KKAABK......","..KAAAAK....."],
 cap:["","...KKKKKK....","..KAAAABBK...",".KAAAAAABBK..",".KAAAAAAAAKKK",".KVVVVVVVVKKK"],
@@ -579,32 +580,51 @@ full:["...KKKKKKK...",".KKBBBBAAAK..",".KBBAAAAAACK.","KBBAAAAAAACCK","KBAAKKKKK
 crest:["..GGGGGGG....",".GGKKKKKKK...",".GKBBBBAAAK..",".KBBAAAAAACK.",".KBAAAAAAACCK",".KAAKKKKKKKKK",".KAKVVVVVVVK.",".KAAKKKKKKK..","..KCAAGACK...","...KKCCCK...."],
 crown:["....Y.Y.Y....","...YYYYYYY...","...YrYrYrY..."],
 wraith:["aaaabbaaaaaaba...","...aaabbbbbbaba..","....ababbbbbbba..",".....abbaaaaaaaa.",".....babbcdeefaaa","....aabbaaagaaaaa",".....abaaaaaaaaa.","....aaaaaaaaaa...",".....aaaaaaaa...."],
+// the fishing village: rain hat, and a head wrap with goggles
+rain:["",".....KKK.....","....KBAAK....","..KKBBAAAKK..",".KBBBAAAACCK.","KBBAAAAAAACCK","KKKKKKKKKKKKK"],
+wrap:["","...KKKKKKK...","..KBBBAAAAK..",".KBAABBBAAAK.",".KAABAAABBAK.",".KKKKKKKKKKK.",".KAKVVVKVVVK.",".KAAKKKKKKK..",".KBAK........",".KABAK.......","..KKKK......."],
 // the hats of the airship and of the rebels
 side:["","..KKKKKKKK...",".KAAAAABBBKK.",".KAAAAAAABBBK",".KVVVVVVVVVVK",".KKKKKKKKKKK."],
 flyer:["","...KKKKKK....","..KABBBBAAK..",".KAABBBAAAAK.",".KAKKKKKKKKK.",".KKKVVKVVVVK.",".KAAKKKKKKK..",".KAA.........",".KCAA........",".KCA.........","..KK........."],
+// ear protection of the gunners, goggles pushed up on the forehead
+muffs:["","...KKKKKKK..","..KAAABBBBK.",".KAAAAAABBBK",".KVVVVVVVVVKK",".KKKKKKKKKKKK",".KBBK........",".KBVK........",".KBBK........","..KK........."],
+goggs:["","","",".KKKKKKKKKKK.",".KAKVVKVVVVK.",".KKKKKKKKKKK."],
 // from here on: hats on the full 20 by 14 field of headPart (see HATF)
 wedge:["","...KKKKK","..KBBBBBKKK","..KMMMMMBBBKK","..KAMMMMMMMBBKK","..KAAAMMMMMMMMBKK","..KAAAAAAAAAAMMMBK","..KCAAKKKKKKKKKKKKK","..KCAAKVVVVVVVVWWK","..KCCAAKKKKKKKKKKK","...KCAAMMMMMMMK","...KCCAAAAAAAK","...KCCCCCCCCK","...KKKKKKKKK"],
+needle:["","....KKKKKKKKKK","...KBBBBBBBBBBK","..KBBMMMMMMMMBBK","..KBMMMMMMMMMMMBK","..KMMMMKKKKKKKKKKK","..KMMMKVVVVVVVVVWK","..KMMMKVVVVVVVVWK","..KAMMMKVVVVVVVK","..KAMMMMKVVVVVK","..KAAMMMMKVVVK","..KAAAMMMMKVK","..KCCCNNCCKK","..KKKKKKKKK"],
 high:["....KKK","...KNNBKKK","..KNNBBBBBKK","..KNKMMMMBBBKK","..KNKAMMMMMMBBK","..KNKAAMMMMMMMBK","..KNKAAKKKKKKKKKKK","..KKKAAKVVVVVVVVWK","..KCAAAAKKVVVVVWK","..KCAAAAAAKKKKKK","..KCCAAAAAMMMMK","...KCCAAAAAMMK","...KCCCCCAAAK","...KKKKKKKKK"],
 crew:["","","","...KKKKKKKKK","..KBBBBBBBBBKK","..KMMMMMMMMMBBKK","..KAMMMMMMMMMMBBK","..KAAAAAAAAAAAAAKK","..KNNAKKKKKKKKKKKKK","..KNNAKVVVVVVVVWK","..KCAAKKKKKKKKKK","...KCCAAK","....KCCCK",".....KKKK"],
 captain:[".............KKK","..........KKKBBK","......KKKKMMMBBK","..KKKKMMMMMMYMBK","..KAAAAAAAAYNYBK","...KAAAAAAAAYAAK","...KNNNNNNNNNNNK","...KKKKKKKKKKKKKKKK"]};
-//@ HATF sd3is6
-const HATF={wedge:14,high:14,crew:11,captain:8};
+//@ HATF h2nqcm
+const HATF={wedge:14,needle:14,high:14,crew:11,captain:8};
 //@ WRPAL 630gpm
 const WRPAL={a:'#000000',b:'#2b2b2b',c:'#787878',d:'#959595',e:'#a6a6a6',f:'#868686',g:'#24222e'};
-//@ TORG po5ggi
+//@ TORG 1pbzrc
 const TORG={shirt:["..LLLLLL..",".LLLLLLLL.",".LLLLLLLL.","KLLLLLLLMK","KLMLLLLLMK","KLLLLLMLMK","KMLLLLLMDK","KMMLLLLMDK","KDMMLMMDDK","KYDYDYDDYK"],
 jacket:["..LLWWLL..",".LLLWWLLL.",".LLLWWLLL.","KLLMWWMLLK","KLLMWWMLLK","KLLMWWMLMK","KMLMWWMLDK","KMLMWWMLDK","KDMDDDDMDK","KYDYDYDDYK"],
 neon:["..LLLLLL..",".LLNLLNLL.",".LLNLLNLL.","KLLNLLNLMK","KLLLNNLLMK","KLLLLLMLMK","KMLLLLLMDK","KNNNNNNNNK","KDMMLMMDDK","KYDYDYDDYK"],
 vest:["..DLLLLD..",".WDLLLLDW.",".WDLLLLDW.","KWDNLLNDWK","KWDLLLLDWK","KWDLLLLDMK","KMDNLLNDDK","KMDLLLLDDK","KDMMLMMDDK","KYDYDYDDYK"],
 suit:["..LWWWWL..",".LLLWNLLL.",".LLLWNLLL.","KLLLLNLLMK","KLLMLLLLMK","KLLLLLMLMK","KMLLLLLMDK","KMMLLLLMDK","KDMMLMMDDK","KDDDDDDDDK"],
+poncho:["..WWWWWW..",".LLWWWWLL.","KLLLWWLLLK","KLLLLLLLLK","KLMLLLLMLK","KNLNNLNNLK","KLNLLNLLNK","KMLLLLLLMK","KDMLLLLMDK",".KDDDDDDK."],
+smock:["..LLLLLL..",".LWLLLLWL.",".LWWLLWWL.","KLWWWWWWMK","KLWNWWWWMK","KMWNWWWWMK","KMWWWWWWDK","KMWWWWYWDK","KDWWWWWWDK","KDDDDDDDDK"],
 flight:["..WWWWWW..",".LWWWWWWL.",".LLLWWLLL.","KLDLLLLDLK","KLLDLLDLMK","KLLLDDLLMK","KMLDLLDLDK","KMDLLLLDDK","KDNNYYNNDK","KYDYDYDDYK"],
+// the crew of the airship's gun deck, and the rebels who board it
+flak:["..DNLLND..",".WWNLLNWW.",".WWDNNDWW.","KWLDNNDLWK","KLLDDDDLMK","KLWWDDWWMK","KMWWDDWWDK","KMLLDDLMDK","KDDDYYDDDK","KDDDDDDDDK"],
+rig:["..LNLLNL..",".LLNLLNLL.",".LLLNNLLL.","KLLLNNLLMK","KLLNLLNLMK","KLNLLLLNMK","KMLLLLLMDK","KDDDYYDDDK","KDWWDDWWDK","KDWWDDWWDK"],
+overall:["..LWLLWL..",".LLWLLWLL.",".LLWWWWLL.","KLLWNWWLMK","KLLWWWWLMK","KLMWWWWLMK","KMMWWWWMDK","KDDDYDDWDK","KDWWDDWWDK","KDWWDDWWDK"],
+medic:["..LLWWLL..",".LLLWWLLL.",".LLLWWNLL.","KLLLWNNNMK","KLLLLLNLMK","KLLLLLLLMK","KMLLLLLMDK","KNNNNNNNNK","KMLLDLLMDK","KMLLDLLMDK"],
+raid:["..WWLLWW..",".LWWLLWYL.",".LLLLLYNL.","KLDDDYNDLK","KLDWYNWDMK","KLDYNWWDMK","KMYNDDDDDK","KYNLLLLMDK","KDNNYYNNDK","KYDYDYDDYK"],
 // from here on: on the full 20 by 14 field of torsoPart, in the colors of TIER (see TORF)
 wedge:["","......KKKKKKK","....KKMMMMMMBKK","...KMMMMMMMMMBBK","...KAAMMMMMMMMBBK","...KAAAMMNNMMMMBK","....KAAAANNNAMMK","....KCAAAANNNAK",".....KCAAAANNK",".....KCCAAAAAK",".....KDDDDYYDK",".....KKKKKKKKK"],
+needle:["","......KKKKKKK","...KKKBBBBBBKKK","..KBBMMMMMMMMBBK","..KMMMMMMMMMMMMK","...KAMMMNMMMMMK","....KAMMNMMMMK","....KAAMNNMMMK","....KKAAANMMKK","....KCKKKKKCK","....KDDDYYDDK","....KKKKKKKKK"],
 high:["","......KKKKKKK","...KKKBBBBBBKKK","..KBBKMMMMMMKBBK","..KMMKMMNNMMKMMK","...KKAMNVVNMBKK","....KAAMNNMMK","....KCAAAAAAK","....KCKKKKKCK","....KCAAAAACK","....KDDDYYDDK","....KKKKKKKKK"],
+// the player's own imperial uniform, and what the fall leaves of it (S, s = skin)
+uniform:["......KKKKKK","......KMMMBK","....KKKMNNBKKK","...KMMMKNNKMMBK","...KAMMMKNKMMBK","...KAMYMMNYMMBK","...KKAMMMNMMMK","....KAYMMNYMMK","....KAAMMNMMK","....KKKKKKYYKK","....KAAAKNMMK","....KCAAKAAMK","....KKKKKKKKK"],
+torn:["","......KK..KK","....KKKMSSKKK","...KMMMKSSSKMBK","...KAMMKKSSKMMK","...KASSKMNSKMBK","...KKSSsKMKMMMK","....KAKKMMsKMK","....KAAMMKSSKK","....KKKYKKKSKK","....KAAKK.KMK","....KCK....KK","....KK"],
 captain:["....KK.....KKK","....KMKKKKKMBK","....KMMKNNKMBK","...KMMMMKNKMMBK","...KAMMMMKKMMBK","...KAAMMMKYMYMK","...KAAAMMKNMMK","....KAAAAKYAAK","....KCAAAKNAAK","....KKKKKKYYKK","....KCAAAKAAAK","....KCCAAKAAAK","....KKKKKKKKKK"],
 crew:["","......KKKKKKK","....KKBBBBBBKK","...KBMMMMMMMBBK","...KMMMMMMMMMMK","...KKKKKMKKKKKK","....KAAKNKAAAK","....KAAKNKAAAK","....KCAKNKAAAK","....KCCAKAAAAK","....KDDDYDDDK","....KKKKKKKKK"]};
-//@ TORF 1x1pe3e
-const TORF={wedge:1,high:1,captain:1,crew:1};
+//@ TORF 19z4zzx
+const TORF={wedge:1,uniform:1,torn:1,needle:1,high:1,captain:1,crew:1};
 //@ PLG q5jb50
 const PLG=["...j.........","..jlj......hj","..jjj......joj","...j.j.....jjj",".....tttttt",".....tvtwtvt",".....wwwtwwt",".....ttttttt",".....twwtwwt",".....ttwtwtt",".....tttttt"];
 //@ PLG2 10q1llp
@@ -620,7 +640,7 @@ pink:['#5a0f3c','#c8267c','#ff5cae'],cyan:['#0a3c50','#148cb0','#3ce0f0'],violet
 const SKINC=[['#c99a7b','#e0ac89','#d18469','#bc775e','#443226'],['#dcb69a','#f0d0b0','#e09a80','#c88468','#5a4030'],['#a87850','#c8946a','#b87048','#985838','#3a2618'],['#845434','#a06a44','#8c5030','#6c3c24','#2c1a10'],['#50301c','#6a4228','#5c3420','#44241a','#1c100a']];
 //@ lk 73mbvv
 const lk=o=>Object.assign({hs:'messy',hc:'brown',sk:0,top:'shirt',tc:'#656565',in:'#c8ccd8',neon:'#8045ff',tr:'#2b2b2b',ol:'#00002e',shoe:'#a6a6a6',hat:null,hatc:'#3a3f52',vis:'#38e8ff',bare:0,coat:0,arm:{}},o);
-//@ TIER xo8tx7
+//@ TIER iai89y
 const TIER={scrap:{K:'#1c1410',C:'#3a2a20',A:'#5e4632',B:'#7a5e44',V:'#ffb040',G:'#8a8078',j:'#3a2e26',l:'#1c1612',t:'#6a5038',w:'#54402e',v:'#8a8078',N:'#ffb040'},
 bronze:{K:'#2a120a',C:'#7a3a24',A:'#b86144',B:'#d88460',V:'#ffd070',G:'#a3340f',j:'#7a3a24',l:'#272527',t:'#b86144',w:'#ba4923',v:'#a3340f',N:'#ffd070'},
 steel:{K:'#22242a',C:'#6a6e78',A:'#adadad',B:'#d4d6dc',V:'#9ae8ff',G:'#8b8b8b',j:'#7a3a24',l:'#272527',t:'#adadad',w:'#9b9b9b',v:'#8b8b8b',N:'#9ae8ff'},
@@ -629,28 +649,32 @@ titan:{K:'#10081e',C:'#3a2c5c',A:'#5c4a8a',B:'#8c78c4',V:'#ff4cf0',G:'#c050ff',j
 // police officers and their special unit: colors of helmet, vest, shoulders, legs and boots
 police:{K:'#05060e',C:'#1a2444',A:'#243868',B:'#6a7eae',M:'#3a4e7e',V:'#38a0ff',G:'#122656',j:'#1b2a50',l:'#6a7eae',t:'#243868',w:'#3a4e7e',v:'#122656',N:'#38a0ff'},
 swat:{K:'#05060e',C:'#12141c',A:'#1e2230',B:'#646876',M:'#343846',V:'#ff3040',G:'#0c101e',j:'#14161e',l:'#646876',t:'#1e2230',w:'#343846',v:'#0c101e',N:'#ff3040'},
+// the security of the Space Needle: pale armor over a dark suit, cyan lights
+needle:{K:'#0e131b',C:'#2c3542',A:'#a4afbd',B:'#ffffff',M:'#d3dbe4',V:'#20d8ff',G:'#2c3542',j:'#e8eef4',l:'#20d8ff',t:'#a4afbd',w:'#d3dbe4',v:'#2c3542',N:'#20d8ff'},
 // the Empire's airship: near-black violet with purple lights. high = high-level guards
 high:{K:'#040308',C:'#14101e',A:'#241e34',B:'#8478a4',M:'#3a3150',V:'#a050ff',G:'#14101e',j:'#4a3e68',l:'#c090ff',t:'#241e34',w:'#3a3150',v:'#14101e',N:'#a050ff'},
+uniform:{K:'#06050a',C:'#262034',A:'#2e2740',B:'#7a6e98',M:'#443a5c',V:'#a050ff',G:'#262034',j:'#8a80a8',l:'#d8d0ec',t:'#2e2740',w:'#443a5c',v:'#262034',N:'#a050ff'},
 captain:{K:'#040308',C:'#15111d',A:'#1f1a2a',B:'#6a5f84',M:'#2c253a',V:'#a050ff',G:'#15111d',j:'#c8ccd8',l:'#ffffff',t:'#1f1a2a',w:'#2c253a',v:'#15111d',N:'#a050ff'},
 crew:{K:'#06050a',C:'#24202e',A:'#332e40',B:'#7a7390',M:'#484258',V:'#a050ff',G:'#24202e',j:'#2a2636',l:'#7a7390',t:'#332e40',w:'#484258',v:'#24202e',N:'#a050ff'}};
 //@ PCACHE nysj9u
 const PCACHE=new Map(),memo=(k,f)=>{let v=PCACHE.get(k);if(!v){v=f();PCACHE.set(k,v)}return v};
 //@ hatPal 3lmsao
 const hatPal=(col,vis)=>({K:shade(col,-46),C:shade(col,-22),A:col,B:shade(col,26),V:vis,G:vis,Y:'#e8c050',r:'#ff3060'});
-//@ headPart r0y74u
-function headPart(L){const a=L.arm.head,k='h'+[L.hs,L.hc,L.sk,L.hat,L.hatc,L.vis,L.eye||'',a||'',L.face||''].join('|');return memo(k,()=>{const c=document.createElement('canvas');c.width=20;c.height=14;const x=c.getContext('2d'),S=SKINC[L.sk],H=HAIRC[L.hc]||HAIRC.brown;
+//@ headPart l7v0ph
+function headPart(L){const a=L.arm.head,k='h'+[L.hs,L.hc,L.sk,L.hat,L.hatc,L.vis,L.eye||'',a||'',L.face||'',L.cut||''].join('|');return memo(k,()=>{const c=document.createElement('canvas');c.width=20;c.height=14;const x=c.getContext('2d'),S=SKINC[L.sk],H=HAIRC[L.hc]||HAIRC.brown;
 const pal={s:S[0],i:S[1],j:S[2],p:S[3],n:S[4],w:'#e6ebd6',e:L.eye||'#24222e',o:H[0],m:H[1],l:H[2]};
 if(a==='wraith'){x.drawImage(pxPart(FACEG,pal),3,2);x.drawImage(pxPart(HATG.wraith,WRPAL),0,2);return c}
-x.drawImage(pxPart(FACEG,pal),3,3);const covered=L.hat==='hood'||L.hat==='helm'||L.hat==='full'||L.hat==='crest'||L.hat==='flyer'||HATF[L.hat]>8||a;
+x.drawImage(pxPart(FACEG,pal),3,3);const covered=L.hat==='hood'||L.hat==='helm'||L.hat==='full'||L.hat==='crest'||L.hat==='flyer'||L.hat==='wrap'||HATF[L.hat]>8||a;
 if(L.face==='mask'){R(x,6,11,8,2,'#2e2a2c');R(x,7,11,6,1,'#443e40')}else if(L.face==='beard'){R(x,8,11,5,2,H[1]);R(x,10,11,2,1,S[3])}else if(L.face==='stache')R(x,9,11,4,1,H[1]);
-if(!covered){const hr=HAIRG[L.hs];if(L.hat==='cap'||L.hat==='beanie'||L.hat==='side'||HATF[L.hat]){if(hr.slice(5).join(''))x.drawImage(pxPart(hr.map((r,i)=>i<5?'':r),pal),3,3)}else x.drawImage(pxPart(hr,pal),3,3)}
+if(!covered){const hr=HAIRG[L.hs];if(L.hat==='cap'||L.hat==='beanie'||L.hat==='side'||L.hat==='muffs'||L.hat==='rain'||HATF[L.hat]){if(hr.slice(5).join(''))x.drawImage(pxPart(hr.map((r,i)=>i<5?'':r),pal),3,3)}else x.drawImage(pxPart(hr,pal),3,3)}
+if(L.cut){R(x,10,11,1,1,'#c03030');R(x,9,12,1,1,'#a02424');R(x,7,11,1,2,S[3])}
 if(a){const T0=TIER[a],g2={scrap:'cap',bronze:'helm',steel:'helm',carbon:'full',titan:'crest'}[a];x.drawImage(pxPart(HATG[g2],T0),3,3)}
 else if(HATF[L.hat]){x.clearRect(0,0,20,HATF[L.hat]);x.drawImage(pxPart(HATG[L.hat],{...TIER[L.hatc],V:L.vis,W:shade(L.vis,90),Y:'#e8c050'}),0,0)}
 else if(L.hat)x.drawImage(pxPart(HATG[L.hat],hatPal(L.hatc,L.vis)),3,3);return c})}
-//@ torsoPart 6qirgk
+//@ torsoPart 12mmooy
 function torsoPart(L){const a=L.arm.chest,k='t'+[L.top,L.tc,L.in,L.neon,a||''].join('|');return memo(k,()=>{const c=document.createElement('canvas');c.width=20;c.height=14;const x=c.getContext('2d');
 if(a==='wraith'){x.drawImage(pxPart(WTOR,WTPAL),0,2);return c}
-if(TORF[L.top]){x.drawImage(pxPart(TORG[L.top],{...TIER[a],D:'#0c0e18',Y:'#e8c050'}),0,0);return c}
+if(TORF[L.top]){x.drawImage(pxPart(TORG[L.top],{...TIER[L.top==='torn'?a.replace('arm',''):a],D:'#0c0e18',Y:'#e8c050'}),0,0);return c}
 const pal={L:L.tc,M:shade(L.tc,-9),D:shade(L.tc,-24),K:shade(L.tc,-44),W:L.in,N:L.neon,Y:'#6a6020'};x.drawImage(pxPart(TORG[L.top],pal),5,2);
 if(a)x.drawImage(pxPart(a==='titan'||a==='carbon'?PLG2:PLG,TIER[a]),2,0);return c})}
 //@ RCACHE 42qpvd
@@ -708,7 +732,7 @@ function skel(p){const s={},la=p[1];const leg=(x,a,k)=>{const kx=x+Math.sin(a)*T
 s.F=leg(1,p[3],p[4]);s.B=leg(-1.5,p[5],p[6]);const nx=Math.sin(la)*9.5,ny=-Math.cos(la)*9.5;
 const foot=l=>l.ay+(Math.abs(l.b)<.5?2.6:2);const low=Math.max(foot(s.F),foot(s.B),3,ny+2.5,ny-Math.cos(la+p[2])*5+3.5);
 s.hy=-low-p[0];s.nx=nx;s.ny=ny;const ca=Math.cos(la),sa=Math.sin(la);s.sh=(x,y)=>[x*ca-y*sa,x*sa+y*ca];return s}
-//@ drawRig uupd9e
+//@ drawRig nrzner
 function drawRig(o,L,opt={}){const f=o.face;let p=easePose(o);if(o.atk&&!o.dead&&!(o.ko>0))p=atkPose(o,p);const s=skel(p),c=rg,X=ROX,Y=ROY+s.hy;c.clearRect(0,0,RW,RH2);
 const A=L.arm,la=p[1],S=SKINC[L.sk],chT=A.chest&&A.chest!=='wraith'?TIER[A.chest]:null;
 const sleeve=L.bare&&!A.chest?S[1]:A.chest==='wraith'?'#232323':chT&&A.chest!=='bronze'&&A.chest!=='steel'?chT.C:L.tc,fore=chT?(A.chest==='bronze'||A.chest==='steel'?L.tc:chT.A):A.chest==='wraith'?'#141414':sleeve;
@@ -722,7 +746,7 @@ const lh=!lying&&!o.atk&&o.lh>.02?o.lh:0,
 cw=o.ej&&o.ej.ph==='crawl'&&!(o.dying>0)?o.ej.cy:null,cs=cw===null?0:Math.sin(cw),cc2=cw===null?0:Math.cos(cw),kick=o.kick||0,shF=s.sh(cw===null?-3.5:-.6,-7.5),shB=s.sh(cw===null?2.6:1,-7.5),hnd=(sh,k,d)=>[X+sh[0]+1.2-3.4*k,ROY-1.2-1.9*Math.max(0,d)];
 const arm=(sh,a1,a2,back,tgt)=>{let x0=X+sh[0],y0=Y+sh[1],ex,ey,hx,hy;if(tgt){let dx=tgt[0]-x0,dy=tgt[1]-y0,d=Math.hypot(dx,dy)||1;const z=o.hk?clamp(d/(UAR+FAR-.2),1,1.3):1,U=UAR*z,W=FAR*z,m=U+W-.2;if(d>m){dx*=m/d;dy*=m/d;d=m}const q=Math.acos(clamp((U*U+d*d-W*W)/(2*U*d),-1,1)),b=Math.atan2(dy,dx)+q;ex=x0+Math.cos(b)*U;ey=y0+Math.sin(b)*U;hx=x0+dx;hy=y0+dy}
 else{const a=a1+la*.6;ex=x0+Math.sin(a)*UAR;ey=y0+Math.cos(a)*UAR;const b=a+a2;hx=ex+Math.sin(b)*FAR;hy=ey+Math.cos(b)*FAR}
-if(o.dead||o.dying>0){ey=Math.min(ey,ROY-2);hy=Math.min(hy,ROY-2)}
+if(o.dead||o.dying>0||o.act&&o.fly&&o.ground){ey=Math.min(ey,ROY-2);hy=Math.min(hy,ROY-2)}
 const ol=A.chest==='wraith'?'#000000':shade(L.tc,-44),dk=back?-16:0,c1=dk?shade(sleeve,dk):sleeve,c2=dk?shade(fore,dk):fore;
 seg(c,x0,y0,ex,ey,4,ol);seg(c,ex,ey,hx,hy,4,ol);R(c,Math.round(hx)-2,Math.round(hy)-1,4,4,L.glove?shade(L.glove,-26):S[4]);seg(c,x0,y0,ex,ey,2,c1);seg(c,ex,ey,hx,hy,2,c2);
 R(c,Math.round(hx)-1,Math.round(hy),2,2,L.glove||(back?S[0]:S[1]));if(chT&&!back&&A.chest!=='steel'&&A.chest!=='bronze')R(c,Math.round((ex+hx)/2)-1,Math.round((ey+hy)/2),2,1,chT.N);
@@ -840,9 +864,9 @@ kneel:[0,.34,-.05,1.3,1.6,-.1,1.6,1,.8,.8,.9],rise:[0,.16,.1,.7,1,-.3,.8,.6,.8,.
 proud:[0,-.1,-.12,.1,.05,-.14,.05,-.55,.5,-.6,.5],point:[0,.1,-.08,.3,.15,-.25,.1,1.62,.02,-.55,.5],chamber:[1,-.12,.1,1.75,2.05,-.08,.15,-.4,1,.8,1],
 boot:[.5,-.42,.35,1.62,.05,-.2,.12,-.9,.5,1.1,.7],bootEnd:[0,.12,0,.55,.5,-.35,.2,-.2,.6,.4,.6],bow:[0,.18,.3,.1,.1,-.06,.1,-.5,.2,-.5,.2],stiff:[0,-.02,-.2,.12,.1,-.08,.1,-.5,.2,-.5,.2],
 fold:[1.5,.55,.45,.95,.25,.6,.4,-.5,.2,-.5,.2],over:[2,-.9,.1,1.5,.5,1.1,.7,-.5,.2,-.5,.2],tumble:[0,-.5,.2,1.4,1.2,.7,1,-.5,.2,-.5,.2]};
-//@ actPose vmvboi
+//@ actPose 1kzkpky
 function actPose(o){const a=o.act;if(!a.a){const s=Math.sin(o.walk),c=Math.cos(o.walk);return[[0,.22,-.2,s*.55,.3+Math.max(0,c)*.9,-s*.55,.3+Math.max(0,-c)*.9,.5-s*.3,1,.5+s*.3,1],30]}
-const p=ACTP[a.a],q=ACTP[a.b];return[p.map((v,i)=>v+(q[i]-v)*a.u),40]}
+const p=typeof a.a==='string'?ACTP[a.a]:a.a,q=typeof a.b==='string'?ACTP[a.b]:a.b;return[p.map((v,i)=>v+(q[i]-v)*a.u),40]}
 //@ handAt 4gpudy
 function handAt(o,s,k,X,Y){if(o.bound){const q=s.sh(-6.5,k==='F'?-.6:-1.4);return[X+q[0],Y+q[1]]}const h=o.hk&&o.hk[k];if(!h||h.k<.02)return null;
 const S=o.act.S,y=S.bodies.you,me=o===y,p=y.rp||POSE.stand,z=skel(p),la=p[1];let q;

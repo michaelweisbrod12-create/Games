@@ -1,9 +1,8 @@
 // The police gunship that comes when the police want you badly: a flat, angular machine on two turning engine pods.
 // It took the place of the old police airship. Keep the "//@" lines as they are.
-//@ GNS new
-// points measured from its middle, nose to the right: searchlight, gun, engine pods, blue and red lights
+//@ GNS rtwtdh
 const GNS={w:176,h:80,lamp:[13,15],gun:[-9,16],pods:[[-46,8],[40,8]],lights:[[-22,-17],[-14,-17],[-6,-17]]};
-//@ paintGunship new
+//@ paintGunship 12c1317
 function paintGunship(c,P,o,k){const {Q,L,hull,blade,can,intake,eye,slits}=k,rp=P.ramp,OL='#07070f';
 // far fin and stub wing, then twin fins at the back
 blade([[-50,-6],[-62,-22],[-70,-22],[-66,-4]],4,P.nc,1,2);blade([[34,-4],[20,-15],[8,-15],[10,-4]],4,P.nc,1,2);
@@ -19,18 +18,18 @@ Q(-19,13,20,3,OL);Q(-18,13,18,1,rp[3]);Q(7,12,12,5,OL);Q(8,12,10,3,rp[2]);Q(14,1
 for(const [px,py] of GNS.pods){hull([[px-17,py-6],[px-11,py-9],[px+10,py-9],[px+17,py-3]],[[px-17,py+4],[px-11,py+7],[px+11,py+7],[px+17,py+4]],7);Q(px-12,py+8,24,3,OL);for(let i=0;i<5;i++)Q(px-11+i*5,py+8,3,2,o.pv>0?'#e0fbff':rp[3]);Q(px-8,py-4,16,1,P.nc);Q(px-8,py-1,16,3,OL);for(let i=0;i<5;i++)Q(px-7+i*3,py-1,2,2,rp[4])}
 blade([[-48,-6],[-60,-26],[-69,-26],[-68,-2]],2,P.nc,1,2);L(-50,-9,-61,-25,rp[0]);Q(-65,-20,4,8,P.nc2);Q(-64,-19,2,6,'#ffffff');
 if(o.hit>0){c.globalCompositeOperation='source-atop';c.globalAlpha=.6;c.fillStyle='#ffffff';c.fillRect(0,0,c.canvas.width,c.canvas.height);c.globalAlpha=1;c.globalCompositeOperation='source-over'}}
-//@ gunPic new
+//@ gunPic jv1e1k
 const GNC={},gunPic=hit=>GNC[hit]=GNC[hit]||(()=>{const c=document.createElement('canvas');c.width=GNS.w;c.height=GNS.h;paintPlane(c.getContext('2d'),POLP,{gs:1,fly:1,pv:40,pilot:1,hit});return c})();
-//@ inGunship new
+//@ inGunship 1fi2u6w
 const inGunship=(z,dx,dy)=>{const x=dx*z.f;return Math.abs(x)<66&&dy>-16+Math.abs(x)*.14&&dy<14||x>-70&&x<-48&&dy>-26&&dy<4};
-//@ drawGunship new
+//@ drawGunship 1mx8vzj
 function drawGunship(z){const f=z.f,x=Math.round(z.x-camX),y=Math.round(z.y-camY),tilt=clamp(z.vx*.0022,-.14,.14);g.save();g.translate(x,y);g.rotate((z.rot||0)+tilt);
 if(!z.dead)for(const [px,py] of GNS.pods)drawJet(px*f,py+11,Math.PI/2-tilt*2,20,9,.75);
 g.save();g.scale(f,1);g.drawImage(gunPic(z.hit>0?1:0),-GNS.w/2,-GNS.h/2);g.restore();
 const bl=(t*5|0)%2;GNS.lights.forEach(([lx,ly],i)=>{R(g,lx*f-3,ly-5,6,2,(i+bl)%2?'#ff3050':'#3a8cff')});R(g,(f>0?-20:-8),-9,27,8,'#07070f');ptxt(g,'POLICE',f>0?-18:-6,-7,'#e6ecff');
 {const gx=GNS.gun[0]*f,gy=GNS.gun[1],a=z.ga-(z.rot||0)-tilt,c=Math.cos(a),s=Math.sin(a);for(const d of [-1.5,1.5])for(let e=2;e<16;e++)R(g,Math.round(gx+c*e-s*d),Math.round(gy+s*e+c*d),2,2,e>13?'#07070f':'#5a5b7e');disc(g,gx,gy,4,'#07070f');disc(g,gx,gy,3,'#74759a')}
 g.restore();if(!z.dead&&z.hp<z.max){R(g,x-30,y-46,60,3,'#2a0a1e');R(g,x-30,y-46,Math.round(60*z.hp/z.max),3,'#ff3f8a')}}
-//@ updGunship new
+//@ updGunship 1hdd8od
 function updGunship(z,dt,T0){z.prop=(z.prop||0)+dt*30;
 if(z.dead){z.vy+=150*dt;z.y+=z.vy*dt;z.x+=z.vx*dt*.5;z.rot+=dt*.5*z.f;for(let i=0;i<3;i++)if(Math.random()<dt*20)P.push({x:z.x+(Math.random()-.5)*90,y:z.y+(Math.random()-.5)*20,vx:(Math.random()-.5)*20,vy:-40-Math.random()*30,g:0,l:.5,m:.5,s0:1,s1:1,c:Math.random()<.5?'#ff8a30':'#ffd070',a:1,add:1});
 if(Math.random()<dt*14)P.push({x:z.x+(Math.random()-.5)*100,y:z.y-10,vx:(Math.random()-.5)*10,vy:-18,g:0,l:2,m:2,s0:3,s1:10,c:'#2a2420',a:.55});

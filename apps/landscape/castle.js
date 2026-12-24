@@ -9,8 +9,7 @@ COV.height=(MH-GY-1)*T;
 {const c=COV.getContext('2d');
 for(let y=GY+1;y<MH;y++)for(let x=0;x<OW;x++){if(isGorge(x)||O(x,y)===QUAY)continue;const X=x*T,Y=(y-GY-1)*T,base=y===MH-1?'#14151c':y===GY+1?'#23253b':y>GY+11?'#1f2032':'#2c2e49';R(c,X,Y,T,T,base);
 for(let i=0;i<5;i++)R(c,X+hsh(x,y,i+30)%14,Y+hsh(x,y,i+35)%14,2,2,i%2?shade(base,14):shade(base,-14));if(hsh(x,y,40)%11===0)R(c,X+4,Y+6,5,3,shade(base,-24))}}
-//@ ROYAL+1 1ghlh3v
-// the plaza under the Space Needle: glass hall, pools, trees, the monorail stop
+//@ ROYAL+1 6mnhfb
 {const G=GY*T,X0=214*T,X1=251*T,P={w:'#d5dbf2',a:'#a8b0d6',b:'#7880aa',c:'#4d5480',d:'#2c3154',k:'#0d0f1c'},cy='#38e8ff';
 R(m,X0-16,G-3,X1-X0+32,3,P.b);R(m,X0-16,G-3,X1-X0+32,1,P.w);for(let x=X0-16;x<X1+16;x+=22)R(m,x,G-2,1,2,P.c);
 // monorail: beam on slim Y posts, a stop with a train, going on into the next house
@@ -30,12 +29,11 @@ for(const x of [218*T+10,247*T]){for(let i=0;i<54;i++)R(m,x+(i>40?Math.round((i-
 const PAL0=214,PAL1=250,PWL=[];
 //@ FAC 8qtvww
 const FAC=document.createElement('canvas');
-//@ FAC+1 1qjv0na
+//@ FAC+1 1b3cfha
 FAC.width=320;
-//@ FAC+2 49p17u
+//@ FAC+2 ykdtj5
 FAC.height=632;
-//@ FAC+3 1wzv09z
-// the Space Needle. x = 160 is the middle, the street is at the lower edge, h(y) counts up from there. Its deck lies at 432
+//@ FAC+3 1bte4vh
 {const f=FAC.getContext('2d'),C=160,P={w:'#eef1ff',a:'#c3cae8',b:'#8f97c2',c:'#5f6794',d:'#363c64',k:'#0e101e'},cy='#38e8ff',at=(h,x0,x1,col,t0=1)=>R(f,Math.round(C+x0),FAC.height-h-t0,Math.round(x1-x0),t0,col),hw=h=>h<270?12+44*Math.pow((270-h)/270,1.75):12+34*Math.pow((h-270)/145,2);
 // shaft with the lift rail and the ladder
 for(let h=0;h<416;h++){at(h,-10,10,h%18<1?P.k:'#232849');at(h,-10,-8,P.c);at(h,8,10,P.k);at(h,-6,-4,'#3d6a94');if(h%6<1)at(h,-4,6,'#7c88b8');at(h,-5,-4,'#8ac8e8');at(h,5,6,'#5a78a0')}
@@ -62,17 +60,15 @@ at(506,-14,14,P.a,9);at(508,-12,12,'#8ae8ff',3);at(515,-16,16,P.w,2);
 // mast with rings
 for(let h=517;h<628;h++){const w=h<545?5-(h-517)*.09:h<590?2:1;at(h,-w,w,P.b);at(h,-w,-w+1,P.w)}for(const [h,w] of [[528,9],[545,7],[560,6],[575,5],[590,4]]){at(h,-w,w,P.w,2);at(h-1,-w,w,cy)}at(628,-1,1,'#ff5a6a',3);
 const wy=h=>GY*T-h,X=232*T+8;for(let i=-100;i<=100;i+=40){neonL(X+i,wy(423),32,14,cy,.5);neonL(X+i,wy(476),30,11,cy,.4)}neonL(X,wy(450),80,24,'#ffb050',.4);neonL(X,wy(80),76,16,'#ffb050',.35);for(let h=60;h<400;h+=54)for(const k of [-1,1])neonL(X+k*hw(h),wy(h-14),11,16,cy,.4);for(const h of [528,560,590])neonL(X,wy(h),14,8,cy,.5);BLK.push({x:X,y:wy(630)})}
-//@ palIn 1s6gtwa
-// nobody can go inside any more: the Needle is climbed from outside
+//@ palIn veyn4w
 function palIn(x,y){return false}
-//@ palIn+1 1ohwt0u
+//@ palIn+1 qpvt4t
 for(let i=0;i<PWL.length;i++)PWL[i].c='#38a8ff';
-//@ palIn+2 1xw3uv2
+//@ palIn+2 45h
 
-//@ drawPalFacade pv3j7s
+//@ drawPalFacade 19yh1vg
 function drawPalFacade(VW){if(inside)return;const X=232*T+8-160-camX,Y=GY*T-FAC.height-camY;if(X>VW+20||X+FAC.width<-20)return;g.drawImage(FAC,Math.round(X),Math.round(Y));drawPalaceFX()}
 //@ drawPalFacade+1 107693d
 for(const l of LAMPS)if(palIn(l.x,(l.fy||l.y)-4))l.pal=1;
-//@ drawPalaceFX 180hn1w
-// the lift of the Needle on its way up and down
+//@ drawPalaceFX 3b9r46
 function drawPalaceFX(){const X=Math.round(232*T+8-camX),u=(t*.035)%2,k=smooth01(clamp((u<1?u:2-u)*1.25-.12,0,1)),Y=Math.round(GY*T-46-k*338-camY);R(g,X-9,Y,18,24,'#0e101e');R(g,X-8,Y+1,16,22,'#ffd890');R(g,X-8,Y+1,16,3,'#ffffff');R(g,X-1,Y+4,1,19,'#0e101e');R(g,X-8,Y+17,16,6,'#c08a50');R(g,X-10,Y+23,20,2,'#eef1ff')}

@@ -9,7 +9,7 @@ const carWorth=c=>{let v=CARM[c.id].price;for(const k of UPK)for(let i=0;i<c.up[
 function saveCars(){MYC().hp=Math.max(1,Math.round(CAR.hp>0?CAR.hp:CAR.max*.25));try{localStorage.setItem('geneva_cars',JSON.stringify({cars:CARS,cur:CUR,spots:SPOTS,gold:SET.dev?realGold:gold}))}catch(e){}}
 //@ outCar 1329q2w
 function outCar(){parkCar();const h=clamp(MYC().hp,1,CAR.max);Object.assign(CAR,{gar:0,x:DLK(),lane:0,ly:8,dir:-1,turn:-1,hp:h,w:null})}
-//@ buyCar 1tsh3m7
+//@ buyCar sz8xaj
 function buyCar(id){const S=shopOpen,M=CARM[id],r=pl.trn;if(freeSpots()<1){S.say='Garage full. Sell a car or go to the construction office.';return}if(!pay(M.price))return;if(CARS.length&&!(r&&r.foot))MYC().hp=Math.max(1,CAR.hp);
 CARS.push(newCar(id));CUR=CARS.length-1;applyCar(true);if(S.drv){r.foot=1;r.out=1}else outCar();S.say='Yours! It stands right outside.'+(CARS.length>1?' Your other car goes home.':'');saveCars()}
 //@ sellCar 11y9h53

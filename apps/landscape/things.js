@@ -1,5 +1,5 @@
 // Crates, stalls, benches, trash cans, the turning circle, the parking lot. Keep the "//@" lines as they are.
-//@ drawObs it8zbi
+//@ drawObs pbf6zo
 function drawObs(o){const x=Math.round(o.x0-camX),b=GY*T+(o.dz||0)-camY,dmg=1-o.hp/o.max,sd=o.sd;
 if(o.k==='can'){drawCan(o,x,b);return}
 if(o.k==='crate'){R(g,x,b-16,16,16,'#141014');R(g,x+1,b-15,14,14,'#393f6c');R(g,x+1,b-15,14,1,'#4a5285');R(g,x+1,b-10,14,1,'#272b4f');R(g,x+1,b-5,14,1,'#272b4f');for(let i=0;i<13;i++)R(g,x+1+i,b-14+i,1,1,'#222645');for(const [cx,cy] of [[1,-15],[13,-15],[1,-3],[13,-3]])R(g,x+cx,b+cy,2,2,'#7a5cff')}
@@ -73,7 +73,7 @@ for(let i=0;i<9;i++){const a=i/9*6.28+.35,x=Math.round(cx+Math.cos(a)*66),y=Math
 for(let y=-9;y<=11;y++){const w=y<3?el(cy+y,31,9):Math.round(31*Math.sqrt(Math.max(0,1-(y-2)**2/81)));if(w>0)R(c,cx-w,cy+y,w*2,1,'#07070f')}for(let y=-8;y<=10;y++){const w=Math.round(30*Math.sqrt(Math.max(0,1-(y-2)**2/64)));if(w>0)R(c,cx-w,cy+y,w*2,1,'#5a6088')}
 for(let y=-8;y<8;y++){const w=Math.round(30*Math.sqrt(Math.max(0,1-((y+.5)/8)**2)));R(c,cx-w,cy+y,w*2,1,'#38e8ff');if(w>3)R(c,cx-w+2,cy+y,w*2-4,1,'#1c3a34')}for(let y=-7;y<7;y++){const w=Math.round(27*Math.sqrt(Math.max(0,1-((y+.5)/7)**2)));R(c,cx-w,cy+y,w*2,1,'#234a40');for(let i=-w;i<w;i+=3)if(hsh(i+40,y,175)%3===0)R(c,cx+i,cy+y,2,1,hsh(i,y,176)%5?'#2f6450':'#ff7ad0')}
 return CDP=c0}
-//@ drawCds 1fsjh8v
+//@ drawCds 125jnf5
 function drawCds(){const X=CDS.cx-130-camX;if(curSec!==0||X>VWz+10||X+250<0)return;g.drawImage(cdsArt(),Math.round(X),RT0-camY);
 // blue sign on the far pavement
 const x=Math.round(CDS.cx-84-camX),y=GY*T-camY;R(g,x-1,y-52,3,56,'#07070f');R(g,x,y-51,1,55,'#5a6690');R(g,x-15,y-66,72,17,'#07070f');R(g,x-14,y-65,70,15,'#16307a');R(g,x-14,y-65,70,1,'#7aa8ff');R(g,x-12,y-63,11,11,'#e8f0ff');ptxt(g,'P',x-10,y-62,'#16307a',2);ptxt(g,'BAYSIDE',x+3,y-61,'#ffffff');const k=(t*2|0)%2;for(let i=0;i<5;i++)R(g,x+43-i+4,y-57+(4-i)+k-3,i*2+1,1,'#8ff0ff')}
@@ -96,7 +96,7 @@ return LOTP={a,b,n}}
 //@ drawLot fwtb1j
 function drawLot(k){if(curSec!==12||inside)return;const x0=LT0*T,X=Math.round(x0-camX),Y=RT0-30-camY;if(X>VWz)return;const A=lotArt()[k];g.drawImage(A,X,Y);
 if(k==='a'){drawWaterTop({x0,x1:SEC[12].x1*T,y0:RT0+76+44,bh:44,pil:[],lot:1})}}
-//@ lotStreet 3zr8a4
+//@ lotStreet thhck2
 function lotStreet(){const p=SEC[12].x0,G=GY*T;southRoofs(p,p+53,G+48+SWK,'town');endWall(p,p+3,150);for(const x of [p+4,p+15,p+30,p+43])oldLamp(x,'#ffcf80');
 R(m,(p+54)*T,G-9,86*T,9,'#2c2e46');R(m,(p+54)*T,G-10,86*T,2,'#5a6088');for(let x=(p+54)*T;x<(p+140)*T;x+=18)R(m,x,G-8,1,8,'#191a2c');
 for(let x=p+58,i=0;x<p+138;x+=7,i++)if(x<p+66||x>p+131)i%2?lampAt(x,i%4===1?'#9ab8ff':'#38e8ff',52):tree(x);
