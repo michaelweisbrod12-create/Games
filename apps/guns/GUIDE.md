@@ -9,7 +9,9 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | Aim, spread, muzzle flash, tracers, reloading | `shoot.js` | 3 |
 | Pulling the trigger: firing, spread, kick, flash, shell, reloading. Using food, tonics and kits is `use.js` in Consumables | `fire.js` | 4 |
 | Damage zones, ricochets, sparks, what stops a bullet | `hits.js` | 6 |
-| Dropped guns and pieces | `debris.js` | 1 |
+| The five tiers: names, colors, bonuses, how often each drops, the glow | `tiers.js` | 4 |
+| Things on the ground: dropping with Q, picking up with E, trash cans | `ground.js` | 6 |
+| Hats and pieces that fly off, enemies letting go of their gun | `debris.js` | 1 |
 | Aiming light: what you see over the barrel | `sights.js` | 8 |
 | The rifle scope | `scope.js` | 6 |
 | Is there a workbench near? (not in the mini game) | `town.js` | 1 |
@@ -26,6 +28,8 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 **Firing itself** is fire.js, a stretch of the demo's long function `update`. Edit between `//@ update:fire` and `//@/`, push puts it back into its place. How bullets fly on (`shotsTick` in world.js) is a short copy, the real one is in Movement's update.js.
 
 **Opening scene**: the page opens straight in the fight with `#fight`, in the stray shot with `#stray`. The deck gun puts its shells in `BUL` like every gun, so the demo's `hitAir` decides what they hit. `strayShot(x, y)` sends the shot to a point, `strayStep(dt)` returns true in the step it hits. A gun with `trc` in its numbers has tracers and flames in those colors. The rebel's picture comes from Planes: `rebel` in `pool/planes.json` is used as soon as it is there.
+
+**Tiers**: any gun can have any tier, `tier` 0 to 4 on the item in the bag. Change bonuses and odds in `GTR` (tiers.js). `attMods` hands them on: `dmg`, `spr`, `rel`. Common has exactly the numbers of weapons.js. An enemy's gun gets a random tier (`tierRoll`), can be picked up and disappears after 90 s.
 
 **Rules**
 - Leave the `//@ name hash` lines alone. For a new function, add a line `//@ itsName new` above it.

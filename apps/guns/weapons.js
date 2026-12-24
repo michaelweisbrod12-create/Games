@@ -57,7 +57,7 @@ ATT.laser={slot:'laser',name:'Laser Sight',desc:'-25% spread',price:120};
 //@ attOf wel5ti
 function attOf(it){return it&&it.att||{}}
 //@ attMods w6y0n3
-function attMods(it){const a=attOf(it);return{spr:(a.muzzle==='comp'?.6:1)*(laserOf(it)==='off'?1:.75),sil:a.muzzle==='sil',mz:a.muzzle==='sil'?4:a.muzzle==='comp'?2:0}}
+function attMods(it){const a=attOf(it),k=GTR[tierOf(it)];return{dmg:k.dmg,rel:k.rel,spr:k.spr*(a.muzzle==='comp'?.6:1)*(laserOf(it)==='off'?1:.75),sil:a.muzzle==='sil',mz:a.muzzle==='sil'?4:a.muzzle==='comp'?2:0}}
 //@ magCap zs2hfx
 function magCap(it){const W=WEAP[it.id];return W.mag?Math.round(W.mag*(attOf(it).mag?1.5:1)):0}
 //@ GFC 3gsmf9

@@ -11,12 +11,12 @@
 <div class="wrap">
 <header><h1>Guns</h1><a href="../../">Back to all apps</a></header>
 <div class="stage"><canvas id="c" tabindex="0" aria-label="Guns mini game"></canvas><div class="load" role="status">Starting the game</div></div>
-<div class="bar" id="range"><label>Dummy at <select id="away"><option value="25">3 m</option><option value="125" selected>16 m</option><option value="260">33 m</option><option value="600">75 m</option></select></label><label><input type="checkbox" id="boxes" checked> Show the hit zones</label><label><input type="checkbox" id="jams"> Gun jams</label><p id="hits" role="status"></p></div>
-<p id="how">Click fires, right click aims, R reloads, A and D walk, Shift runs, Space jumps, C crouches. Ammo never runs out here. The dummy gets up again by itself.</p>
+<div class="bar" id="range"><label>Dummy at <select id="away"><option value="25">3 m</option><option value="125" selected>16 m</option><option value="260">33 m</option><option value="600">75 m</option></select></label><label><input type="checkbox" id="boxes" checked> Show the hit zones</label><label><input type="checkbox" id="jams"> Gun jams</label><button type="button" class="plain" id="lay">Show all five tiers on the ground</button><p id="hits" role="status"></p></div>
+<p id="how">Click fires, right click aims, R reloads, A and D walk, Shift runs, Space jumps, C crouches. Q drops the gun, E picks one up. The dummy drops a gun of a random tier and gets up again by itself. Ammo never runs out here.</p>
 <div class="list" id="guns"></div>
 <h2>Opening scene</h2>
 <div class="list" id="opening"></div>
-<h2 id="partsname">Attachments</h2>
+<h2 id="partsname">Tier and attachments</h2>
 <div class="bar" id="parts"></div>
 <dl class="facts" id="facts"></dl>
 </div>
@@ -26,11 +26,13 @@ try {
   await boot(); await document.fonts.load('8px "Press Start 2P"').catch(() => {});
   const att = {}; let id = 'pistol';
   const facts = () => {
-    const w = WEAP[id], all = w.knife ? [['Reach', 'Close range']] : [['Damage', w.dmg + (w.pellets > 1 ? ' x ' + w.pellets : '')], ['Rounds', magCap(HB[0])], ['Shots a second', (1 / w.cd).toFixed(1)], ['Reload', w.reload + ' s'], ['Aim error', (aimErr(w) * attMods(HB[0]).spr * 180 / Math.PI).toFixed(1) + '°']];
+    const w = WEAP[id], all = w.knife ? [['Reach', 'Close range']] : [['Damage', +(w.dmg * attMods(HB[0]).dmg).toFixed(1) + (w.pellets > 1 ? ' x ' + w.pellets : '')], ['Rounds', magCap(HB[0])], ['Shots a second', (1 / w.cd).toFixed(1)], ['Reload', +(w.reload * attMods(HB[0]).rel).toFixed(2) + ' s'], ['Aim error', (aimErr(w) * attMods(HB[0]).spr * 180 / Math.PI).toFixed(1) + '°']];
     $('#facts').replaceChildren(...all.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
     for (const s of document.querySelectorAll('#parts select')) s.disabled = !w.mag;
   };
   const use = () => { useGun(id, WEAP[id].mag ? att : {}); facts() }, back = () => $('#c').focus({ preventScroll: true });
+  const ts = el('select'); ts.append(...GTR.map((q, i) => el('option', { value: i, textContent: q.name }))); ts.onchange = () => { tier = +ts.value; use(); back() }; $('#parts').append(el('label', {}, 'Tier', ts));
+  $('#lay').onclick = () => { layTiers(); back() };
   const slots = { Optic: 'optic', Muzzle: 'muzzle', Magazine: 'mag' };
   for (const n in slots) {
     const s = el('select'); s.append(el('option', { value: '', textContent: 'none' }), ...Object.keys(ATT).filter(k => ATT[k].slot === slots[n]).map(k => el('option', { value: k, textContent: ATT[k].name })));
@@ -45,10 +47,14 @@ try {
     for (const n of ['#range', '#parts', '#partsname', '#facts']) $(n).hidden = !!m; $('#how').textContent = m ? OPEN.find(q => q.id === m).how : how;
     for (const b of document.querySelectorAll(m ? '#guns button' : '#opening button')) b.setAttribute('aria-pressed', false);
   };
+  const SHARE_IDS = SHARE().guns.map(q => q.id);
   list($('#guns'), SHARE().guns.map(q => ({ id: q.id, name: q.name, note: q.rounds ? `${q.damage} damage, ${q.rounds} rounds` : 'Close range', pic: q.picture })), q => { id = q.id; show(''); setMode(''); use() });
   list($('#opening'), OPEN, q => { if (q) { show(q.id); setMode(q.id); $('.stage').scrollIntoView({ block: 'nearest' }) } }, -1);
   if (OPEN.some(q => '#' + q.id === location.hash)) $('#opening').children[OPEN.findIndex(q => '#' + q.id === location.hash)].click();
-  setInterval(() => { $('#hits').textContent = 'Damage done: ' + Math.round(done) }, 200);
+  let held = HB[0];
+  setInterval(() => { // a gun picked up from the ground: the page shows its numbers
+    if (HB[0] && HB[0] !== held && !mode) { id = HB[0].id; tier = tierOf(HB[0]); ts.value = tier; [...$('#guns').children].forEach((b, i) => b.setAttribute('aria-pressed', SHARE_IDS[i] === id)); facts() } held = HB[0];
+ $('#hits').textContent = 'Damage done: ' + Math.round(done) }, 200);
   run(); $('.load').hidden = true;
 } catch (e) { $('.load').textContent = 'The game could not start. ' + e.message; throw e }
 </script>
