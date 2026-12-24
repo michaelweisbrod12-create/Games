@@ -30,8 +30,11 @@ const act = name => ({ get every() { return ACTS[name].len + .6 }, act: 1, edge:
 // the falcon: at(s) gives its wings at second s, a stray bullet comes in at second "hit"
 const falcon = (len, at, hit) => ({ every: len, sky: 1, start: () => { fal = { s: 0, at, hit, x: 0, y: 0, vy: 0 } }, each: dt => { const f = fal; if (!f) return; f.s += dt; f.q = f.at(f.s);
   if (hit && f.s < hit) { const d = (hit - f.s) * 1500; if (d < 400) P.push({ x: START + d * .95, y: GY * T - 60 - d * .32, vx: 0, vy: 0, g: 0, l: .08, m: .08, s0: 2, s1: 1, c: '#ffe0a0', a: 1, add: 1 }) }
-  if (hit && f.s >= hit) { if (!f.done) { f.done = 1; falFeathers(START, GY * T - 60, 26); star(START + 6, GY * T - 62, -1); for (let i = 0; i < 9; i++) P.push({ x: START, y: GY * T - 60, vx: -30 - Math.random() * 60, vy: -30 - Math.random() * 40, g: 240, l: .6, m: .6, s0: 2, s1: 1, c: '#a01818', a: 1 }) } if (Math.random() < dt * 9) falFeathers(START + f.x, GY * T - 60 + f.y, 1); f.x -= 14 * dt; f.vy += 60 * dt; f.y += f.vy * dt } } });
-const OPENING = { 'Opening: guard grabs you': act('grab'), 'Opening: friend fits the glider': act('friend'), 'Opening: captain kicks you off': act('kick'), 'Guard at attention': { act: 1, begin: () => { const o = cast.guard1 ||= extra(); o.L = lk(CAST.guard); if (scene) actEnd(scene); scene = actGo('kick', { guard1: o }, START + 44) } },
+  if (hit && f.s >= hit) { if (!f.done) { f.done = 1; f.vx = -14; falFeathers(START, GY * T - 60, 26); falBlood(START, GY * T - 60); star(START + 6, GY * T - 62, -1); } if (Math.random() < dt * 9) falFeathers(START + f.x, GY * T - 60 + f.y, 1); falDrip(dt, START + f.x, GY * T - 60 + f.y, -14, f.vy, f.s - hit); f.x -= 14 * dt; f.vy += 60 * dt; f.y += f.vy * dt } } });
+// the rebel who falls out of his plane; the player stands to the right as his target
+const thrown = { every: 9, act: 1, far: .62, start: () => { if (scene) actEnd(scene); const o = cast.rebel = extra(); o.noArm = 0; o.rest = 0; o.L = rebelLook(1 + (thrown.n = (thrown.n || 0) + 1) % 5); scene = { bodies: { rebel: o } }; rebThrow(o, START - 70, GY * T - 78, START - 5, GY * T, 1.1) },
+  each: dt => { if (scene) rebTick(scene.bodies.rebel, dt, START + 110, GY * T - 20, e => { if (e === 'thud') SHK = .3 }) } };
+const OPENING = { 'Opening: rebel smashes onto the deck': thrown, 'Opening: guard grabs you': act('grab'), 'Opening: friend fits the glider': act('friend'), 'Opening: captain kicks you off': act('kick'), 'Guard at attention': { act: 1, begin: () => { const o = cast.guard1 ||= extra(); o.L = lk(CAST.guard); if (scene) actEnd(scene); scene = actGo('kick', { guard1: o }, START + 44) } },
   'Falcon: glide': falcon(6, s => falGlide(s)), 'Falcon: flap': falcon(6, s => falFlap(s)), 'Falcon: dive': falcon(2.6, s => falDive(s, clamp((s - .5) / .5, 0, 1))), 'Falcon: hit by a bullet': falcon(3.4, s => { const q = falDive(Math.min(s, .9), .35); return s < .9 ? q : falHit(s - .9, q) }, .9) };
 const MOVES = {
   Stand: {}, Walk: { hold: ['KeyD'] }, Run: { hold: ['KeyD', 'ShiftLeft'] }, 'Run with a gun': { hold: ['KeyD', 'ShiftLeft'], gun: 'pistol' }, Limp: { hold: ['KeyD'], each: () => { pl.limp = 5 } }, 'Limp with a gun': { hold: ['KeyD'], gun: 'pistol', each: () => { pl.limp = 5 } },
@@ -55,11 +58,11 @@ function useMove(name) {
   move = name; const m = MOVES[name]; ground = m.edge ? x => x > START + m.edge ? -4000 : 0 : () => 0; for (const k in K) K[k] = 0; for (const L of [FL, LGT, TX, P]) L.length = 0;
   Object.assign(pl, { x: START, y: gAt(START), vx: 0, vy: 0, dz: 0, ground: true, face: 1, ang: .05, ads: 0, reloading: 0, kick: 0, ko: 0, dying: 0, limp: 0, slide: 0, slideCd: 0, land: 0, atk: null, detained: null, ej: null, glide: false, swim: 0, duck: false, hp: MAXHP, rp: null, thud: 0, hurt: 0 });
   HB[0] = m.gun ? { id: m.gun, n: 1, mag: WEAP[m.gun].mag } : null; sel = 0; resetCiv(dummy); dummy.L = dummy.L || mkLook(7); dummy.rp = null; dummy.vendor = 1; near(); if (m.begin) m.begin();
-  wait = .3; now = 0; zoom = zoomTo; follow(1);
+  wait = .3; now = 0; zoom = Math.max(zoomTo, m.far || 0); follow(1);
 }
 const follow = k => { VWz = Math.ceil(VW * zoom); VHz = Math.ceil(VH * zoom); const m = MOVES[move]; if (m.sky || m.act) { camX = Math.round(START + (m.edge ? 10 : 0) - VWz / 2); camY = Math.round(GY * T - (m.sky ? 60 : 0) - VHz * (m.sky ? .5 : .72)); return } const y = (pl.ej ? roadTop(pl.x) + 20 : Math.min(gAt(pl.x), pl.y + VHz * .1)) - VHz * .72; camX = Math.round(pl.x - VWz / 2); camY = Math.round(k === 1 ? y : camY + (y - camY) * k) };
 function tick(dt) {
-  if (dt <= 0) return; const m = MOVES[move]; now += dt; zoom += (zoomTo - zoom) * Math.min(1, dt * 6);
+  if (dt <= 0) return; const m = MOVES[move]; now += dt; zoom += (Math.max(zoomTo, m.far || 0) - zoom) * Math.min(1, dt * 6);
   if (m.hold) for (const k of m.hold) K[k] = 1;
   if (m.every && (wait -= dt) <= 0) { wait = m.every; wait0 = now; m.start() }
   const cur = HB[sel]; pl.grid = gridFor(cur); if (pl.reloading > 0 && (pl.reloading -= dt) <= 0) { pl.reloading = 0; finishReload() }
@@ -72,7 +75,7 @@ function tick(dt) {
 function paintWorld() {
   const m = MOVES[move]; if (m.sky) { R(g, 0, 0, VWz + 1, VHz + 1, '#2a3a6a'); if (fal && fal.q) drawFalcon(START + fal.x - camX, GY * T - 60 + fal.y - camY, fal.q); return }
   paintGround(!!m.road);
-  if (m.act) { if (!scene) return; const S = scene.bodies, one = o => drawRig(o, o === pl ? MYL : o.L, { noArm: 1, rot: o.rotA, noShadow: !o.ground }); for (const k in S) if (k !== 'you') one(S[k]); if (S.you) one(pl); for (const k in S) if (k !== 'you' && S[k].hk && S[k].hk.F) drawRig(S[k], S[k].L, { noArm: 1, noShadow: 1, armOnly: 1 });
+  if (m.act) { if (!scene) return; const S = scene.bodies, one = o => o.fly && !o.act ? drawRig(o, o.L, { gun: gunSpec(WEAP.pistol.grid) }) : drawRig(o, o === pl ? MYL : o.L, { noArm: 1, rot: o.rotA, noShadow: !o.ground }); for (const k in S) if (k !== 'you') one(S[k]); if (S.you) one(pl); for (const k in S) if (k !== 'you' && S[k].hk && S[k].hk.F) drawRig(S[k], S[k].L, { noArm: 1, noShadow: 1, armOnly: 1 });
     if (dark) { g.globalAlpha = dark * .85; R(g, 0, 0, VWz + 1, VHz + 1, '#000'); g.globalAlpha = 1 } return }
   if (m.water) { const y = Math.round(gAt(pl.x) - 60 - camY); g.globalAlpha = .45; R(g, 0, y, VWz + 1, VHz, '#1d4a9a'); g.globalAlpha = 1; R(g, 0, y, VWz + 1, 1, '#9ad8f0') }
   if (m.partner && partner) drawCiv(dummy);
