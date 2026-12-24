@@ -13,7 +13,8 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | Speed, height, fuel and warnings on the screen | `hud.js` | 2 |
 | Opening scene: the empire airship from outside, its gun posts, damage | `warship.js` | 12 |
 | Opening scene: the rebel fighters, how they attack and go down | `rebels.js` | 6 |
-| Opening scene: the two tests, "Ship bursts from the cloud" and "Defend the ship" (stand-in sky, clouds and gun) | `opening.js` | 7 |
+| Opening scene: the big rebel transport, ropes and boarders | `transport.js` | 14 |
+| Opening scene: the three tests, "Ship bursts from the cloud", "Defend the ship" and "Transport drops boarders" (stand-in sky, clouds and gun) | `opening.js` | 7 |
 | The police gunship: look, hit area, flying and firing | `gunship.js` | 7 |
 | Empty names of the removed city airships | `airship.js` | 1 |
 | Other planes and guns that shoot at you: patrols, the police gunship's gun, flak, missiles (not in the mini game) | `enemies.js` | 14 |
@@ -22,7 +23,7 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 
 **In `PTYPES` (settings.js)**: `T0` pull, `max` top speed at sea level, `vs` slowest speed it can fly, `H0` height where the pull runs out, `sp` seconds the engine needs to spool up, `turn` how fast the nose turns, `hp` health, `dmg` and `guns`. The hoverjet has `thr` instead. Parts are in `UPA`, weight, tank and fuel use in `PKG`.
 
-**Opening scene**: the airship is Michael's own design, drawn three times finer, with purple lights. Keep its shape. `WSP` lists the points on the picture (deck, guns, lamps, engines), `REBT` the numbers of the fighters. Rebels are worn, patched and orange, the empire is dark, angular and purple. The real sky and rooms come from Landscape, the light from Lighting, the deck gun from Guns. `planes/#burst` and `planes/#defend` open the tests directly.
+**Opening scene**: the airship is Michael's own design, drawn three times finer, with purple lights. Keep its shape. `WSP` lists the points on the picture (deck, guns, lamps, engines), `REBT` the numbers of the fighters, `TRP` the points of the transport. How to use the transport: `newTransport`, `updTransport`, `drawTransport` (see the comments there). `throwPilot` opens the cockpit of a fighter that was hit and gives the start of the pilot's flight. Rebels are worn, patched and orange, the empire is dark, angular and purple. The real sky and rooms come from Landscape, the light from Lighting, the deck gun from Guns. `planes/#burst`, `planes/#defend` and `planes/#board` open the tests directly.
 
 **Units**: positions are pixels, 1 pixel of height is 2 m. Speeds in the code are the km/h on the dial. The plane is `plane` (`x y vx vy pitch dir ground gu`), its middle is `PW` pixels above the wheels.
 

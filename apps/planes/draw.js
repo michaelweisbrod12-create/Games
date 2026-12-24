@@ -46,6 +46,7 @@ const slits=(x,y,n)=>{for(let i=0;i<n;i++){Q(x+i*3,y,2,3,OL);Q(x+i*3,y+1,1,1,P.n
 const chev=(x,y,n)=>{for(let i=0;i<n;i++)for(let q=0;q<4;q++)Q(x+i*4+(q<2?q:3-q),y+q,2,1,i%2?OL:P.nc2)};
 if(o.hov)return paintHover(c,P,o,{Q,L,hull,blade,noz,cockpit,can,jnoz});
 if(o.gs)return paintGunship(c,P,o,{Q,L,hull,blade,can,intake,eye,slits});
+if(o.tr)return paintTransport(c,P,o,{Q,L,hull,blade});if(o.pod)return paintPod(c,P,o,{Q,hull});
 if(o.reb)return paintRebel(c,P,o,{Q,L,hull,blade,can,intake,jnoz,eye});
 const f=o.flap||0;
 if(o.bat){// stealth fighter: a flat arrowhead, two canted fins, rockets in the belly
