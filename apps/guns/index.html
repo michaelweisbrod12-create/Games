@@ -41,7 +41,7 @@ try {
   const lz = el('select'); lz.append(el('option', { value: '', textContent: 'none' }), ...LASK.filter(k => k !== 'off').map(k => el('option', { value: k, textContent: k[0].toUpperCase() + k.slice(1) }))); lz.onchange = () => { if (lz.value) att.laser = lz.value; else delete att.laser; use(); back() }; $('#parts').append(el('label', {}, 'Laser', lz));
   $('#away').onchange = e => { away = +e.target.value; use(); back() }; $('#boxes').onchange = e => { boxes = e.target.checked }; $('#jams').onchange = e => { jams = e.target.checked; use(); back() };
   const how = $('#how').textContent, OPEN = [
-    { id: 'fight', name: 'Airship gun fight', note: 'Shoot down four waves of rebel planes', how: 'The mouse aims, hold the button to fire. Short bursts keep the gun cool. Aim at the orange dots, a little ahead of the plane.' },
+    { id: 'fight', name: 'Airship gun fight', note: 'Shoot down four waves of rebel planes', how: 'Every gun has a soldier. Walk with A and D, press E at a gun to kick the soldier off, E again to leave it. The mouse aims, hold the button to fire. Short bursts keep the gun cool. Aim at the orange dots, a little ahead of the plane.' },
     { id: 'stray', name: 'Stray bullet', note: 'The shot that hits the falcon', how: 'The shot comes in again and again. The falcon itself is not in this app, so a mark shows where it flies.' }];
   const show = m => { // the range and its settings, or one of the opening scenes
     for (const n of ['#range', '#parts', '#partsname', '#facts']) $(n).hidden = !!m; $('#how').textContent = m ? OPEN.find(q => q.id === m).how : how;
