@@ -29,6 +29,8 @@ const OPENING = [
   ['high', 'High-level guards', 'Stand at attention around the captain', () => [0, 1].map(() => body(LKHIGH))],
   ['crew', 'Airship soldiers', 'The ordinary guards on board', () => [0, 1].map(() => body(LKCREW))],
   ['deck', 'Deckhand', 'Works on the airship', () => body(LKDECK, { civ: 1 })],
+  ['gundeck', 'Gun deck crew', 'Gunner, loader, mechanic, medic, deckhand', () => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => body(deckLook(i), { civ: 1 }))],
+  ['boarder', 'Rebel boarders', 'Come off the transport and storm the deck', () => [0, 1, 2, 3, 4, 5].map(i => body(boardLook(i)))],
   ['rebel', 'Rebel pilots', 'Attack the airship', () => [0, 1, 2, 3, 4, 5].map(i => body(rebelLook(i), { civ: 1 }))],
   ['friend', 'The friend', 'Who it is is not decided yet', () => body(LKFRND, { civ: 1 })],
 ];
