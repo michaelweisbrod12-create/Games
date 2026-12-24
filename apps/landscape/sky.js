@@ -51,8 +51,7 @@ function seaPrep(){if(!pl.plane||!skyHigh()||altOf(plane.y)<120)return;for(let i
 let CTY=null;
 //@ cityFar 1003ihe
 function cityFar(){if(CTY)return CTY;const c=document.createElement('canvas');c.width=250;c.height=74;const k=c.getContext('2d'),r=mkR(1602);for(let L=0;L<3;L++){const col=['#4a3f86','#352c68','#231d4a'][L];for(let x=2+L*4;x<196;){const w=4+r()*8|0,e=Math.sin(Math.PI*clamp(x/200,0,1)),h=(8+r()*16+(r()<.24?20:0))*(.35+.75*e)*(1-L*.17)|0;R(k,x,72-h,w,h,col);if(r()<.35)R(k,x+(w>>1),72-h-3-r()*4,1,7,col);R(k,x,72-h,w,1,['#ff4fd8','#38e8ff','#8f5cff','#5a50a0','#5a50a0'][r()*5|0]);for(let y=72-h+2;y<71;y+=2)for(let i=x+1;i<x+w-1;i+=2)if(r()<.36)R(k,i,y,1,1,['#ffd98a','#ffd98a','#8ff0ff','#ff8ad0'][r()*4|0]);x+=w+(r()<.3?1:0)}}
-// Saint-Pierre with its green spire
-R(k,92,34,5,38,'#6a6296');R(k,101,34,5,38,'#6a6296');R(k,90,46,18,26,'#5a5286');for(let i=0;i<15;i++)R(k,98-(i>>2),20+i,1+(i>>1),1,'#5ac0a0');R(k,98,14,1,7,'#8ff0d0');R(k,98,52,2,4,'#ffd98a');return CTY=c}
+miniNeedle(k,98,72,66);return CTY=c}
 //@ JETD oa1ce7
 const JETD=[];
 //@ farLake 1oihbmm

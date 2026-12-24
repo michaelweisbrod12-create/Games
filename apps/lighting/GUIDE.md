@@ -6,17 +6,17 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | --- | --- | --- |
 | The light canvas: opening it, cutting people, cars and houses out of it | `canvas.js` | 3 |
 | Light on the ground: rays that stop at cars, people and crates | `ground.js` | 3 |
-| Light in the air: rays that stop at people and crates | `air.js` | 3 |
+| Light in the air: rays that stop at people and crates; the police gunship's lamps and searchlight | `air.js` | 5 |
 | Street lamps, fire barrels, club lights, bulbs and beams, the flat, muzzle flashes | `lamps.js` | 3 |
 | Neon signs, holograms | `neon.js` | 2 |
 | Headlights, brake lights, police lights and traffic lights | `cars.js` | 6 |
 | Time of day, sky colors, sun and moon, storm, rain, lightning | `sky.js` | 4 |
 | Forest, hunting camp and highway tunnel | `wild.js` | 4 |
-| Lights of single places: airfield, airships, hoverjet, parking lot, garage, van, alleys, police zone, armor to pick up, jetpack, neon of the far city (not in the mini game) | `places.js` | 7 |
+| Lights of single places: airfield, police planes, hoverjet, parking lot, garage, van, alleys, police zone, armor to pick up, jetpack, neon of the far city (not in the mini game) | `places.js` | 7 |
 | Opening scene: sun above the clouds, white-out, gunfire, ship lamps, door and cell light | `opening.js` | 7 |
 | The 8 opening places on the page. Sky and rooms are loaded from `../landscape/opening.js`, the airship and rebels are pictures from Planes | `openstage.js` | 12 |
 | Old car lights that the demo no longer uses | `unused.js` | 3 |
-| The 15 places on the page, their walls, cars and people | `world.js` | 17 |
+| The 16 places on the page, their walls, cars and people | `world.js` | 17 |
 
 **How the light works**: the picture is drawn first, then darkened with the color of the hour (`ambNow`). All light goes onto a canvas of its own (`LIT`) and is added on top. Whatever stands in front is cut out of the light first (`cutOut`). The order is in `scene` in world.js, a copy of the order in the demo's `drawWorld` (Landscape).
 
@@ -29,6 +29,8 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 **A new place on the page**: add an entry to `PLACES` in world.js. "Lights on" switches the light canvas off, to see what it adds.
 
 **Where lamps and signs hang in the city** belongs to Landscape. Lights of single places (parking lot, garage, airfield) are in places.js and only run in the demo.
+
+**The police gunship**: `gunLights(z)` in air.js. Its points (`GNS`) and picture (`gunPic`) belong to Planes, so Planes must be pushed into the demo before Lighting, or together with it.
 
 **The opening scene** (in the demo since 2026-12-23, joined in Movement's `joined.js`; coordinates are those of the world unless noted)
 - `opLamps(list, strength, box)` lights a room from a list of its fixtures: `{k:'lamp',x,y,r}`, `strip` (x,y,w,h), `blink`, `door` (gap x,y,w,h; d = side the light falls to; b = distance of the light behind it), `bars` (window x,y,w,h, n gaps), `spot` (x,y, `to:{x,y}`). `fl:1` flickers, `c` and `e` are color and core. `box` keeps the light inside the room.

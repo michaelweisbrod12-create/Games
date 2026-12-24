@@ -30,8 +30,8 @@ fishsell:{small:['barrel'],n:'Sell your fish',t:'Sell fish',c:'#88e0cb',sell:1,w
 aero:{small:['crate','painting'],n:'Aviation',t:'Aviation',c:'#9ae8ff',wp:'#2a2b3a',props:['prop','engine'],items:[['P:hyd',1,65000],['P:bou',1,105000],['P:hir',1,160000],['P:lib',1,270000],['P:bat',1,480000],['kit',1,35]]}};
 //@ DESC 4hsle3
 const DESC={pistol:'Reliable 12-shot sidearm. Uses 9mm',revolver:'Six heavy .45 rounds. Hits hard',shotgun:'Six-pellet spread, brutal up close',tesla:'Rapid lightning bolts. Uses cells',rifle:'Long gun, 5 rounds of 7.5mm',
-a9:'For the Pulse Pistol',a45:'For the Magnum Revolver',shell:'For the Scattergun',cell:'For the Arc Rifle',a75:'For the Léman Rifle',
-apple:'Crisp Valais apple. +20 HP',tonic:'Bubbling green draught. +50 HP',bread:'Fresh baguette. +25 HP',gruyere:'Aged Gruyère wedge. +35 HP',choc:'Swiss milk chocolate. +15 HP',hotchoc:'Steaming hot chocolate. +30 HP',fondue:'A whole pot of fondue. +90 HP',
+a9:'For the Pulse Pistol',a45:'For the Magnum Revolver',shell:'For the Scattergun',cell:'For the Arc Rifle',a75:'For the Cascade Rifle',
+apple:'Crisp Washington apple. +20 HP',tonic:'Bubbling green draught. +50 HP',bread:'Fresh baguette. +25 HP',gruyere:'Aged Gruyère wedge. +35 HP',choc:'Smooth milk chocolate. +15 HP',hotchoc:'Steaming hot chocolate. +30 HP',fondue:'A whole pot of fondue. +90 HP',
 bandage:'Mends wounds, cures a limp. +30 HP',gtonic:'Golden elixir. Full health',kit:'Fully repairs your parked plane',rod:'Cast at water, hold to keep the fish in the zone',sand:'Ham, cheese and salad. +40 HP',chips:'Paprika chips. +15 HP',nrg:'Fizzy and very sweet. +30 HP',cafe:'Black coffee. +15 HP',gcan:'Fills up a car that ran dry'};
 //@ SHP 193wgw7
 const SHP={x:16,y:6,w:352,h:204},shopRows=()=>{const D=DEPT[shopOpen.tabs[shopOpen.tab]];return D.sell?CREEL.slice(0,6).map((f,i)=>['F:'+i,1,fishPrice(f)]):D.items},shopTX=()=>{const T0=shopOpen.tabs.map(d=>DEPT[d].t.length*8+14),n=T0.length,z=T0.reduce((a,b)=>a+b,0),k=Math.min(1,(SHP.w-16-(n-1)*3)/z);let x=SHP.x+8;return T0.map(w=>{const q=[x,w*k|0];x+=q[1]+3;return q})};
@@ -43,7 +43,7 @@ const fy=SHP.y+SHP.h-20;if(DEPT[S.tabs[S.tab]].sell&&CREEL.length&&x>=SHP.x+SHP.
 //@ shopClick 7johjk
 function shopClick(h){if(shopOpen.gp){gpClick();return}if(!h)return;if(h==='close'){shopOpen=null;return}if(shopOpen.desk){deskPick(h.row);return}if(h==='sellall'){let sum=0;for(const f of CREEL)sum+=fishPrice(f);const n=CREEL.length;CREEL.length=0;gold+=sum;msg='Sold '+n+' fish for '+sum+' gold';msgT=2;return}if(h.tab!==undefined){shopOpen.tab=h.tab;return}if(h.f){h.f();return}const S=shopOpen,v=S.kp,[id,n,price]=shopRows()[h.buy??h.steal];
 if(id.startsWith('F:')){const f=CREEL[+id.slice(2)];if(!f)return;CREEL.splice(+id.slice(2),1);gold+=price;msg='Sold the '+FSP[f.sp].n+' for '+price+' gold';msgT=1.6;return}
-if(id.startsWith('P:')){const pk=id.slice(2);if(OWNED.has(pk)){msg='Already in your hangar';msgT=1.2;return}if(gold<price){msg='Not enough gold';msgT=1.2;return}gold-=price;OWNED.add(pk);savePlanes();msg=PTYPES[pk].n+' is ready at Chillon and at the airport check-in';msgT=2.4;return}
+if(id.startsWith('P:')){const pk=id.slice(2);if(OWNED.has(pk)){msg='Already in your hangar';msgT=1.2;return}if(gold<price){msg='Not enough gold';msgT=1.2;return}gold-=price;OWNED.add(pk);savePlanes();msg=PTYPES[pk].n+' is ready at the fishing village and at the airport check-in';msgT=2.4;return}
 const it={id,n};if(!canAdd(it)){msg='Your bag is full';msgT=1.2;return}
 if(h.buy!==undefined){if(gold<price){msg='Not enough gold';msgT=1.2;return}gold-=price;addTo(HB,it);msg='Bought '+WEAP[id].name;msgT=1.2}
 else{addTo(HB,it);shopOpen=null;if(v){v.angry=90;TX.push({x:v.x,y:v.y-46,s:'THIEF!',l:1.2,c:'#ff5040'})}crime(12);alertPolice(800)}}
@@ -61,12 +61,12 @@ txt(P?PTYPES[pk].n:WEAP[id].name,SHP.x+44,ry+3,'#e6ecff');ptxt(g,P?PTYPES[pk].d+
 const bx=SHP.x+SHP.w-106,sx=SHP.x+SHP.w-56;if(own){R(g,bx,ry+3,46,16,'#1d2b28');txt('Owned',bx+23,ry+7,'#7abeaf','center')}else{R(g,bx,ry+3,46,16,hv&&hv.buy===i?'#4a3aa0':'#232050');txt(price+'g',bx+23,ry+7,gold>=price?'#ffd040':'#474a70','center')}
 if(!P){R(g,sx,ry+3,46,16,hv&&hv.steal===i?'#3e2d65':'#231a39');txt('Steal',sx+23,ry+7,'#faa5d2','center')}});
 const fy=SHP.y+SHP.h-20;if(DEPT[dk].sell&&CREEL.length){let sum=0;for(const f of CREEL)sum+=fishPrice(f);R(g,SHP.x+SHP.w-160,fy,78,16,hv==='sellall'?'#3a685e':'#243f39');txt('Sell all',SHP.x+SHP.w-121,fy+4,'#88e0cb','center');ptxt(g,'CREEL '+CREEL.length+'/'+CREELMAX+' · ALL FOR '+sum+'G',SHP.x+10,fy+6,'#9ae8ff');R(g,SHP.x+SHP.w-76,fy,68,16,hv==='close'?'#4a3aa0':'#232050');txt('Done',SHP.x+SHP.w-42,fy+4,'#fff','center');;return}
-const hint=dk==='aero'?'Bought planes: at Chillon, or check in at the airport':S.tabs.length>1?'A D or tabs switch department':'E or Esc to leave';
+const hint=dk==='aero'?'Bought planes: at the fishing village, or check in at the airport':S.tabs.length>1?'A D or tabs switch department':'E or Esc to leave';
 if(!DEPT[dk].armor)ptxt(g,hint,SHP.x+10,fy+6,'#8f96c8');R(g,SHP.x+SHP.w-76,fy,68,16,hv==='close'?'#4a3aa0':'#232050');txt('Done',SHP.x+SHP.w-42,fy+4,'#fff','center');
 }
 //@ goldTxt 1ago1cw
 const goldTxt=()=>SET.dev?'Infinite gold':num(gold)+' gold';
 //@ aptLights+2 618gel
-Object.assign(DESC,{grill:'Lake fish grilled over the stove. +45 HP',soup:'Hearty soupe de poisson. +80 HP',tart:'Warm Valais apple tart. +60 HP'});
+Object.assign(DESC,{grill:'Lake fish grilled over the stove. +45 HP',soup:'Hearty fish soup. +80 HP',tart:'Warm apple tart. +60 HP'});
 //@ crowdTick+2 13z9aeh
 Object.assign(DESC,{knife:'Silent. 40-80 damage, 0.75s. Other police won\'t hear it'});

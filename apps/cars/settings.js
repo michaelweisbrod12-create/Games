@@ -1,14 +1,14 @@
 // The numbers: cars, parts, prices, engine, limits, lanes, traffic colours. Keep the "//@" lines as they are.
 //@ CARM 12mof4b
 const CARM={
-grillon:{n:'Grillon 4',d:'SMALL, SLOW, YOURS',price:900,top:95,acc:124,dr:.5,gr:[.29,.53,.77,1],br:240,ga:134,gb:268,sh:.42,red:5600,idle:800,pk:.55,hp:400,st:{bd:'#22243c',hi:'#5a6090',nc:'#8f5cff',shape:0,me:1}},
-saleve:{n:'Salève Berline',d:'QUIET FAMILY SALOON',price:3500,top:125,acc:140,dr:.45,gr:[.25,.44,.64,.83,1],br:300,ga:152,gb:335,sh:.34,red:6200,idle:750,pk:.52,hp:460,st:{bd:'#1d3b46',hi:'#6fb6c4',nc:'#38e8ff',shape:4}},
-mulet:{n:'Mulet Cargo',d:'GUN RACK, CHEST, WORKBENCH',price:7500,top:112,acc:120,dr:.48,gr:[.26,.47,.7,.86,1],br:255,ga:140,gb:285,sh:.4,red:4800,idle:750,pk:.45,hp:640,cargo:1,st:{bd:'#3d4668',hi:'#8d9ad8',nc:'#ffb03a',shape:9}},
-taureau:{n:'Taureau V8',d:'LONG HOOD, BIG ENGINE',price:9000,top:158,acc:172,dr:.42,gr:[.3,.52,.76,1],br:335,ga:178,gb:372,sh:.32,red:5800,idle:850,pk:.42,hp:520,st:{bd:'#5a1420',hi:'#d8485a',nc:'#ff5a2a',shape:5,strp:'#f0e6d8'}},
-colosse:{n:'Colosse 6x4',d:'SEMI TRUCK, HEAVY AND THIRSTY',price:14000,top:92,acc:150,dr:.6,gr:[.13,.22,.33,.45,.58,.72,.86,1],br:190,ga:190,gb:225,sh:.3,red:2400,idle:600,pk:.4,hp:1100,mass:1,st:{bd:'#7a1f2c',hi:'#e8606a',nc:'#38e8ff',shape:10}},
-mistral:{n:'Mistral S',d:'LIGHT SPORTS COUPE',price:21000,top:185,acc:208,dr:.4,gr:[.22,.38,.55,.72,.87,1],br:420,ga:222,gb:462,sh:.22,red:8200,idle:950,pk:.68,hp:420,st:{bd:'#c8a01c',hi:'#ffe86a',nc:'#2affc0',shape:6,lip:1}},
-comete:{n:'Comète GT',d:'TWELVE CYLINDERS, ALL NIGHT',price:48000,top:212,acc:250,dr:.36,gr:[.21,.36,.52,.68,.84,1],br:505,ga:270,gb:548,sh:.17,red:7800,idle:850,pk:.6,hp:480,st:{bd:'#1a3f8a',hi:'#7ab0ff',nc:'#ff3fb4',shape:7,lip:1,lb:1}},
-zero:{n:'Zéro Absolu',d:'HYPERCAR. ONE OF THREE',price:120000,top:235,acc:330,dr:.3,gr:[.21,.35,.5,.65,.8,.91,1],br:640,ga:352,gb:690,sh:.1,red:9200,idle:1100,pk:.66,hp:520,st:{bd:'#f2f4ff',b2:'#4a2ad0',hi:'#ffffff',nc:'#19f0ff',shape:8,wing:1,lb:1}}};
+grillon:{n:'Cricket 4',d:'SMALL, SLOW, YOURS',price:900,top:95,acc:124,dr:.5,gr:[.29,.53,.77,1],br:240,ga:134,gb:268,sh:.42,red:5600,idle:800,pk:.55,hp:400,st:{bd:'#22243c',hi:'#5a6090',nc:'#8f5cff',shape:0,me:1}},
+saleve:{n:'Rainier Sedan',d:'QUIET FAMILY CAR',price:3500,top:125,acc:140,dr:.45,gr:[.25,.44,.64,.83,1],br:300,ga:152,gb:335,sh:.34,red:6200,idle:750,pk:.52,hp:460,st:{bd:'#1d3b46',hi:'#6fb6c4',nc:'#38e8ff',shape:4}},
+mulet:{n:'Mule Cargo',d:'GUN RACK, CHEST, WORKBENCH',price:7500,top:112,acc:120,dr:.48,gr:[.26,.47,.7,.86,1],br:255,ga:140,gb:285,sh:.4,red:4800,idle:750,pk:.45,hp:640,cargo:1,st:{bd:'#3d4668',hi:'#8d9ad8',nc:'#ffb03a',shape:9}},
+taureau:{n:'Sasquatch V8',d:'LONG HOOD, BIG ENGINE',price:9000,top:158,acc:172,dr:.42,gr:[.3,.52,.76,1],br:335,ga:178,gb:372,sh:.32,red:5800,idle:850,pk:.42,hp:520,st:{bd:'#5a1420',hi:'#d8485a',nc:'#ff5a2a',shape:5,strp:'#f0e6d8'}},
+colosse:{n:'Colossus 6x4',d:'SEMI TRUCK, HEAVY AND THIRSTY',price:14000,top:92,acc:150,dr:.6,gr:[.13,.22,.33,.45,.58,.72,.86,1],br:190,ga:190,gb:225,sh:.3,red:2400,idle:600,pk:.4,hp:1100,mass:1,st:{bd:'#7a1f2c',hi:'#e8606a',nc:'#38e8ff',shape:10}},
+mistral:{n:'Chinook S',d:'LIGHT SPORTS COUPE',price:21000,top:185,acc:208,dr:.4,gr:[.22,.38,.55,.72,.87,1],br:420,ga:222,gb:462,sh:.22,red:8200,idle:950,pk:.68,hp:420,st:{bd:'#c8a01c',hi:'#ffe86a',nc:'#2affc0',shape:6,lip:1}},
+comete:{n:'Aurora GT',d:'TWELVE CYLINDERS, ALL NIGHT',price:48000,top:212,acc:250,dr:.36,gr:[.21,.36,.52,.68,.84,1],br:505,ga:270,gb:548,sh:.17,red:7800,idle:850,pk:.6,hp:480,st:{bd:'#1a3f8a',hi:'#7ab0ff',nc:'#ff3fb4',shape:7,lip:1,lb:1}},
+zero:{n:'Absolute Zero',d:'HYPERCAR. ONE OF THREE',price:120000,top:235,acc:330,dr:.3,gr:[.21,.35,.5,.65,.8,.91,1],br:640,ga:352,gb:690,sh:.1,red:9200,idle:1100,pk:.66,hp:520,st:{bd:'#f2f4ff',b2:'#4a2ad0',hi:'#ffffff',nc:'#19f0ff',shape:8,wing:1,lb:1}}};
 //@ CKG zs3pj5
 const CKG={grillon:[780,35,.15],saleve:[1250,50,.17],taureau:[1650,60,.3],mistral:[1100,45,.26],comete:[1480,65,.36],zero:[1390,60,.45],mulet:[2100,60,.258],colosse:[7400,160,.704]};
 //@ CKG+1 357y7u

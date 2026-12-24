@@ -28,7 +28,7 @@ if(SC.k<.05||SC.cx===0){SC.cx=SC.x;SC.cy=SC.y}else{const e=1-Math.exp(-13*dt);SC
 const k=SC.k*SC.k*(3-2*SC.k),S=SEC[curSec],tx=clamp(SC.cx-VWz/2,S.x0*T,S.x1*T-VWz),ty=clamp(SC.cy-VHz/2-SC.rk,-SKYUP,MH*T-VHz);camX=Math.round(camX+(tx-camX)*k);camY=Math.round(camY+(ty-camY)*k);
 SC.hit={x:R0.ox+Math.cos(a)*r.d,y:R0.oy+Math.sin(a)*r.d+R0.D,k:r.k,d:r.d,o:r.o,blk:!!r.k&&r.d<dS-16,dS}}
 //@ scName 1wj3t8x
-const scName=h=>h.k==='game'?GMK[h.o.k].n:h.k==='who'?(h.o.hu?'HUNTER':h.o.civ?'CIVILIAN':h.o.cg?'CASTLE GUARD':'POLICE'):h.k==='car'?'CAR':h.k==='air'?'AIRCRAFT':'';
+const scName=h=>h.k==='game'?GMK[h.o.k].n:h.k==='who'?(h.o.hu?'HUNTER':h.o.civ?'CIVILIAN':h.o.cg?'GUARD':'POLICE'):h.k==='car'?'CAR':h.k==='air'?'AIRCRAFT':'';
 //@ scopeHud 1ngjays
 function scopeHud(W,H){if(SC.k<=.02)return false;const k=SC.k,S=W/VW,cx=W/2,cy=H/2,a=W*.41,b=H*.455,q=26*S,h=SC.hit||{},tg=h.k==='game'||h.k==='who'||h.k==='car'||h.k==='air',col=h.blk?'#ffb040':tg?'#ff5040':'#8ff0ff',it=HB[sel],Wp=it&&WEAP[it.id],P8=[[cx-a+q,cy-b],[cx+a-q,cy-b],[cx+a,cy-b+q],[cx+a,cy+b-q],[cx+a-q,cy+b],[cx-a+q,cy+b],[cx-a,cy+b-q],[cx-a,cy-b+q]];
 g.save();g.globalAlpha=k;g.fillStyle='#04050b';g.beginPath();g.rect(0,0,W,H);P8.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill('evenodd');

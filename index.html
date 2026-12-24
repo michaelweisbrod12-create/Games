@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Geneva</title>
+<title>Seattle</title>
 <link rel="stylesheet" href="apps/lib/app.css">
 </head>
 <body>
 <div class="wrap">
-<header><h1>Geneva</h1><a href="geneva/" id="full">Open full screen</a></header>
-<div class="demo"><button class="play" type="button"><svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16"><path d="M0 0L14 8L0 16Z" fill="currentColor"/></svg>Play Geneva</button></div>
+<header><h1>Seattle</h1><a href="geneva/" id="full">Open full screen</a></header>
+<div class="demo"><button class="play" type="button"><svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16"><path d="M0 0L14 8L0 16Z" fill="currentColor"/></svg>Play Seattle</button></div>
 <main class="apps">
 <a class="app" id="movement" href="apps/movement/"><span class="art"><img class="full" src="apps/img/movement.png" alt="" style="object-position:50% 80%"></span><span class="name">Movement</span></a>
 <a class="app" id="planes" href="apps/planes/"><span class="art"><img class="full" src="apps/img/planes.png" alt=""></span><span class="name">Planes</span></a>
@@ -41,7 +41,7 @@ if (mine) { const a = document.querySelector('#full'); a.href = 'apps/balance/pl
 const demo = document.querySelector('.demo'), play = document.querySelector('.play');
 play.onclick = async () => {
   play.disabled = true; play.lastChild.textContent = 'Starting';
-  const frame = Object.assign(document.createElement('iframe'), { title: 'Geneva', allow: 'fullscreen; gamepad; keyboard-lock' });
+  const frame = Object.assign(document.createElement('iframe'), { title: 'Seattle', allow: 'fullscreen; gamepad; keyboard-lock' });
   demo.append(frame);
   try { await mount(frame) } catch (e) { frame.src = 'geneva/' }
   play.remove(); frame.contentWindow.focus();

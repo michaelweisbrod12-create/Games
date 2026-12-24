@@ -13,7 +13,7 @@ const rayBox=(S,x,y)=>{for(const q of S.obs){const px=Math.floor(x)-q.x,py=Math.
 //@ rayWho dzazu2
 const rayWho=(S,x,y)=>{for(const c of S.who){if(S.ln&&offLine(S.D,c))continue;const h=y+S.D-(c.dz||0),ko=c.ko>0;if(Math.abs(x-c.x)<(ko?16:h<c.y-24?5:6.5)&&h>c.y-(ko?14:33)&&h<c.y)return c}return null};
 //@ rayAir ola0pt
-const rayAir=(S,x,y)=>{for(const a of S.air){const dx=x-a.x,dy=y-a.y;if(a.k==='plane'?Math.abs(dx)<20&&Math.abs(dy)<9:(dx/104)**2+(dy/17)**2<1||Math.abs(dx)<36&&dy>10&&dy<28||Math.abs(dx)<50&&dy<0&&dy>-31)return a}return null};
+const rayAir=(S,x,y)=>{for(const a of S.air){const dx=x-a.x,dy=y-a.y;if(a.k==='plane'?Math.abs(dx)<20&&Math.abs(dy)<9:typeof inGunship==='function'?inGunship(a,dx,dy):(dx/104)**2+(dy/17)**2<1||Math.abs(dx)<36&&dy>10&&dy<28||Math.abs(dx)<50&&dy<0&&dy>-31)return a}return null};
 //@ rayStop 1jbpppm
 function rayStop(S,x,y,c,s){let q;if(q=rayBox(S,x,y+S.D))return{k:'box',o:q};if(!inside&&(q=carAt(x,y+S.D,S.D,S.D>DZM?upShot(c,s):0)))return{k:'car',o:q};if(S.cov.length&&S.cov.some(v=>x>=v.x0&&x<=v.x1&&y>=v.by-v.h&&y<=v.by))return{k:'cover'};
 if(q=rayWho(S,x,y))return{k:'who',o:q};if(q=rayAir(S,x,y))return{k:'air',o:q};if(q=gameAt(x,y+S.D))return{k:'game',o:q};

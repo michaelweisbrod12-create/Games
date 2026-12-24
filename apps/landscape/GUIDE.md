@@ -12,7 +12,7 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | Fronts and rooms of car dealer, workshop, office, gas station, tow yard, body shop, hospital, insurance, garage | `shops.js` | 25 |
 | Rooms you can enter: club, casino, restaurant, station, villa | `rooms.js` | 7 |
 | Which house stands where in all newer streets and in the mountain towns, scene by scene | `newtown.js` | 10 |
-| The castle: rooms, front, lights | `castle.js` | 10 |
+| The Space Needle and its plaza (was the palace) | `castle.js` | 10 |
 | The harbour with its ship and cranes, the hangar hideout, the wooden towers, the inside of the old town houses | `harbour.js` | 19 |
 | Where crates, carts, benches and trash cans stand | `obstacles.js` | 3 |
 | Loaded late: dark gaps between houses, and taking away what stands in front of a drive | `gaps.js` | 1 |
@@ -21,11 +21,11 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | Alleys between the streets | `alleys.js` | 16 |
 | Empty lots, tents, the art park, gardens, pools, fountains | `parks.js` | 6 |
 | Building the streets, the road, the pavement, stairs, crossings | `streets.js` | 26 |
-| Background of the city: Alps, far shore, four rows of city, lake forest | `far.js` | 26 |
+| Background of the city: Rainier, the Cascades and the Olympics, far shore, four rows of city, lake forest | `far.js` | 26 |
 | The lake: surface, light, weeds, fish, ships | `water.js` | 18 |
 | Clouds, the high sky, the country seen from above | `sky.js` | 11 |
 | Crates, stalls, benches, trash cans, the turning circle, the parking lot | `things.js` | 18 |
-| The Alps behind the mountain towns | `alps.js` | 6 |
+| The mountains behind the highway towns | `alps.js` | 6 |
 | The highway and its signs | `highway.js` | 16 |
 | The mountain road: heights, waterfalls, walls, signs | `hills.js` | 9 |
 | The redwood forest: trees, bushes, ferns, creeks, light shafts | `forest.js` | 25 |
@@ -35,7 +35,15 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | The order in which everything is drawn | `draw.js` | 10 |
 | The camera, the layer picker, the picture list, what Landscape shares; empty stand-ins for people, cars and planes | `world.js` | 8 |
 
-**How a scene is made**: the houses, streets and ground are painted once, at the start, onto five long canvases (`wc` old town, lake and castle; `wc2` scenes 3 to 9; `wc3` 10 to 13; `wc4` 14 to 16; `wc5` 17 to 21). The rest is drawn fresh every frame: sky, background layers, water, highway, mountain road, forest. The order is in `drawWorld` (draw.js).
+**The map is cyber Seattle.** Three files hold what is new:
+
+- `seattle.js`: the fronts. `lookOf(b)` says which look a house gets: `grim` (run down: brick, rust, fire escapes, water tanks), `new` (nice areas: glass, light strips, green roofs) or `lodge` (mountain towns). `facadeX` draws the new ones, `facadeG` the grim ones.
+- `village.js`: the fishing village on Alki (clay huts, thatch, nets, wires; the shop is The Net Loft at tile 976) and the icebreaker in the port (`iceShip`).
+- `lab.js`: scene 25, the Empire's lab on Mount Olympus behind the redwood forest. `mkLab` paints the complex once, `labCols` the ground, `labFar` the background, `labLights` the light. The height of the ground is the list `PL` in hills.js (tiles from the right end, height in pixels). The gate is at tile 13748. All light is white or purple, as with everything of the Empire.
+
+Going into the full game: scene 25 needs `MW` of at least 13912 there, and the scene list of the Continuity app. Push both together.
+
+**How a scene is made**: the houses, streets and ground are painted once, at the start, onto five long canvases (`wc` old town, bay and fishing village; `wc2` scenes 3 to 9; `wc3` 10 to 13; `wc4` 14 to 16; `wc5` 17 to 21). The rest is drawn fresh every frame: sky, background layers, water, highway, mountain road, forest. The order is in `drawWorld` (draw.js).
 
 **Where things are**: x is counted in tiles of 16 pixels from the left end of the map. `SEC` holds where each scene begins and ends (Continuity). `GY` = 30 is the row of the street.
 

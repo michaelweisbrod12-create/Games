@@ -16,6 +16,11 @@ const cross = { s: 3, cx: START, p: 0, cars: [] }, xHere = () => place.cross ? c
 const shCol = () => DAYK < .35 ? 2 : DUSK > .35 ? 1 : 0, shA = () => (.24 + .76 * Math.min(1, DAYK * 1.25)) * (1 - STM.k * .6) * (1 - .9 * deep);
 const WLA = { S: ['255,226,160', '255,170,130', '150,180,255'].map(c => { const q = document.createElement('canvas'), k = q.getContext('2d'); q.width = 40; q.height = 200; for (let x = 0; x < 40; x++) { const G = k.createLinearGradient(0, 0, 0, 200), a = Math.sin(x / 39 * Math.PI); G.addColorStop(0, `rgba(${c},${.9 * a})`); G.addColorStop(1, `rgba(${c},0)`); k.fillStyle = G; k.fillRect(x, 0, 1, 200) } return q }) };
 
+// the police gunship of its place: picture and points from Planes, flown here by a simple swing
+let SHIP = null, GNS = null;
+const gunPic = () => GNS.image;
+function drawShip() { g.save(); g.translate(Math.round(SHIP.x - camX), Math.round(SHIP.y - camY)); g.rotate(clamp(SHIP.vx * .0022, -.14, .14)); g.scale(SHIP.f, 1); g.drawImage(GNS.image, 0, 0, GNS.w, GNS.h, -GNS.w / 2, -GNS.h / 2, GNS.w, GNS.h); g.restore() }
+
 // --- the places. sec = number of the scene, road = cars can drive here, wall = what stands behind ---
 const pl = { x: START, y: GY * T, vx: 0, vy: 0, dz: 9, face: 1, ground: true, me: 1 };
 const lamp = (x, c) => LAMPS.push({ x: START + x, y: GY * T - 62, ...(c ? { c } : {}) });
@@ -31,6 +36,7 @@ const PLACES = {
   'Casino front': { sec: 6, road: 1, note: 'Bulbs and searchlights', build() { for (let i = 0; i < 26; i++) BULB.push({ x: START - 104 + i * 8, y: GY * T - 90, p: i, c: '#ffe080', g: 6 }); for (const x of [-80, 80]) BEAM.push({ x: START + x, y: GY * T - 94, p: x }); sign('CASINO', -24, 78, '#ffcf5a'); lamp(-130); lamp(130); walker(-100, 100) } },
   'Traffic at night': { road: 1, note: 'Headlights, brakes, warning lights', build() { car('saleve', -260, 12, -1); car('comete', 60, 20, -1, { v: 95 }); car('mulet', -60, 33, 1); car('grillon', -330, 43, 1, { v: 80 }); car('taureau', 130, 43, 1, { v: 0, dead: 0, stop: 1e9 }); lamp(-180); lamp(180); walker(-60, 100) } },
   'Police car': { road: 1, note: 'Red and blue, thrown by the siren', build() { car('saleve', -60, 33, 1, { v: 0, pol: 1, nc: '#5080ff' }); car('grillon', 40, 33, 1, { v: 0, brk: 1 }); crate('barricade', -100); walker(-20, 60, 12); lamp(150) } },
+  'Police gunship': { road: 1, note: 'Searchlight that people and crates stop', build() { GNS = POOL.planes.gunship; SHIP = { x: START + 40, y: GY * T - 112, vx: 0, f: -1, la: 2, dead: 0 }; crate('crate', -40); crate('kiosk', 70); walker(-150, 130); lamp(-190); lamp(190); this.each = dt => { SHIP.vx = Math.cos(t * .4) * 40; SHIP.x += SHIP.vx * dt; SHIP.y += Math.sin(t * 1.7) * 5 * dt; if (Math.abs(SHIP.vx) > 4) SHIP.f = Math.sign(SHIP.vx); const v = CIV[0], l = GNS.lamp; SHIP.la += (Math.atan2(v.y - 16 - SHIP.y - l[1], v.x - SHIP.x - l[0] * SHIP.f) - SHIP.la) * Math.min(1, dt * 1.5) } } },
   'Traffic lights': { road: 1, cross: 1, note: 'Cars stop at red', build() { cross.p = 0; car('mistral', -300, 33, 1); car('saleve', -420, 43, 1); car('zero', 320, 20, -1); lamp(-150); lamp(150); walker(-140, -70) } },
   'Highway tunnel': { sec: HWS2, road: 1, wall: 'tunnel', note: 'Lamps in the ceiling', build() { car('colosse', -200, 43, 1, { v: 60 }); car('comete', 200, 12, -1, { v: 130 }); car('mistral', -100, 33, 1, { v: 110 }) } },
   'Muzzle flash': { note: 'Click to fire', build() { crate('crate', 60); crate('column', -70); walker(90, 130, 10); this.each = dt => { flashT -= dt; if (flashT < 0 || pressed('Fire')) { flashT = 1.1; LGT.push({ x: pl.x + pl.face * 18, y: pl.y - 18, dz: pl.dz, r: 90, c: '#ff9a40', l: .16, m: .16 }) } } } },
@@ -46,7 +52,7 @@ let place = PLACES['Street lamps'], hour = 21, storm = false, flashT = .5, held 
 function usePlace(name) {
   place = PLACES[name]; curSec = place.sec || 3; inside = null; deep = place.deep || 0; for (const L of [LAMPS, NL, SGN, BLK, HOLO, WINL, BULB, BEAM, FIREB, OBS, CIV, TRAF, MUSH, WSH, CMPL, P, LGT, held]) L.length = 0; LSP.clear(); lspN = -1;
   Object.assign(pl, { x: START - 20, y: GY * T, vx: 0, face: 1, dz: 9 }); if (zoom !== 1) zoom = zoomTo = 1; if (!place.wall) for (let i = 0; i < 18; i++) for (let k = 0; k < 2; k++) if ((i * 7 + k * 5) % 3) WINL.push({ x: START - 408 + i * 48 + 9, y: GY * T - 66 - k * 44, c: i % 4 ? '' : '#38e8ff' });
-  CUT = null; OPSH.length = 0; place.build(); ahead = 0; if (!place.op) look(pl.x, pl.y, 0, 1);
+  CUT = SHIP = null; OPSH.length = 0; place.build(); ahead = 0; if (!place.op) look(pl.x, pl.y, 0, 1);
 }
 cv.addEventListener('mousedown', () => { tapped.Fire = true });
 
@@ -87,12 +93,13 @@ function scene(W, H) {
   if (inside) for (const f of inside.fx) { const x = f.x - camX, y = f.y - camY; if (f.t === 'fire') for (let i = 0; i < 6; i++) { const h = 3 + Math.random() * 9 | 0; R(g, x - 6 + (Math.random() * 11 | 0), y - h, 2, h, ['#f8a030', '#f8d060', '#e05020'][i % 3]) } else R(g, x - 3, y - 4, 6, 4, '#f4f0ff') }
   streetLayer(W, H, () => { for (const o of OBS) drawObsN(o); for (const q of FIREB) { R(g, q.x - camX - 6, q.y - camY, 12, 18, '#3a3444'); R(g, q.x - camX - 5, q.y - camY - 4, 10, 4, '#ff9a30') } for (const o of [...CIV, pl].sort((a, b) => a.dz - b.dz)) person(o) });
   for (const c of [...TRAF].sort((a, b) => a.ly - b.ly)) rdItem(c, () => drawCar(c));
+  if (SHIP) drawShip();
   if (!inside && STM.k > .05 && place.wall !== 'tunnel') drawRain(W, H);
   g.globalCompositeOperation = 'multiply'; R(g, 0, 0, W, H, inside ? '#c4c0dc' : forAmb(ambNow())); g.globalCompositeOperation = 'source-over';
   const G = g; g = litOpen(litg, W, H); lightScene(); groundScene();
   if (!inside) {
     if (place.wall !== 'tunnel') skyLights(W, H); if (onRd()) { signalHeads(); polWash() } for (const w of WINL) glow(w.x - camX, w.y - camY, 18, w.c || '#ff9a3a', .42 * LF);
-    neonLights(); districtLights(); cutOut(OLS, 0, 0, W, H, .62); lampLights(); fireLights(); hwLights(); wildLights(); if (onRd()) roadCut(); roadLight(W, H); frontCut();
+    neonLights(); districtLights(); cutOut(OLS, 0, 0, W, H, .62); lampLights(); fireLights(); hwLights(); wildLights(); if (onRd()) roadCut(); roadLight(W, H); frontCut(); if (SHIP) gunLights(SHIP);
   } else {
     const b = inside; if (b === APT) aptLights(); if (b.party) partyLights(b); for (let k = 0; k < b.fl.length; k++) { const y = (b.top + b.sr[k + 1] + 1) * T - camY, x = b.x * T + b.w * T / 2 - camX; glow(x, y + 10, b.w * T * .45, '#9a8cff', .34 * Math.min(1, 14 / b.w)); glowE(x, y, b.w * T * .5, 12, '#38e8ff', .5); R(g, x - 8, y, 16, 2, '#e8faff') }
     cutOut(OLS, 0, 0, W, H, .4); for (const f of b.fx) if (f.t === 'lamp') { rayGlow(f.x, f.y, 52, '#a48cff', .62); glow(f.x - camX, f.y - camY, 6, '#f0f4ff', .9) } else { rayGlow(f.x, f.y - 8, 60, '#ff8030', .62 + .1 * Math.sin(t * 9)); glow(f.x - camX, f.y - camY - 6, 12, '#ffe0a0', .7) }

@@ -95,24 +95,8 @@ for(const r of RIP){if(r.x<w.x0||r.x>w.x1||Math.abs(r.y-w.y0)>4)continue;const e
 wq.restore();
 // the glowing surface line rides exactly on the pixel wave
 if(open){wq.save();wq.beginPath();wq.rect(X0,0,X1-X0,H);wq.clip();wq.globalCompositeOperation='lighter';wq.shadowColor='rgba(120,230,255,.9)';wq.shadowBlur=7*k;wq.strokeStyle='rgba(150,225,255,.55)';wq.lineWidth=1*k;wq.beginPath();for(let x=X0;x<=X1+2;x+=2){const y=surf(x)+.5*k;x===X0?wq.moveTo(x,y):wq.lineTo(x,y)}wq.stroke();wq.restore()}}}
-//@ shipArt 1c4pgqj
-function shipArt(W,H,o){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),wl=H-16,dk=wl-o.fb,L=[],S=[];
-for(let y=dk;y<H;y++){const u=(y-dk)/(H-dk),xl=Math.round(4+u*u*22),xr=Math.round(W-3-Math.pow(u,1.4)*o.rake);R(x,xl,y,xr-xl,1,y<wl-1?o.hull:y<wl+1?'#8a91bc':'#322552')}
-R(x,6,dk-2,W-12,2,'#7a5cff');for(let px=10;px<W-10;px+=6)R(x,px,dk-6,1,4,'#393f6c');R(x,8,dk-6,W-16,1,'#7a5cff');
-for(let px=12;px<W-o.rake;px+=7)R(x,px,dk+3,1,1,'#44465e');
-for(let px=24;px<W-o.rake-10;px+=16){disc(x,px,dk+10,2,'#141014');const lit=((px*7)%5)<3;if(lit){R(x,px-1,dk+9,2,2,'#9c74fb');L.push({x:px,y:dk+10,r:6})}}
-const hx0=Math.round(W*o.h0),hx1=Math.round(W*o.h1);R(x,hx0,dk-o.hh,hx1-hx0,o.hh,'#2e3154');R(x,hx0-3,dk-o.hh-3,hx1-hx0+6,3,'#1b132b');for(let px=hx0+4;px<hx1-6;px+=9){R(x,px,dk-o.hh+5,5,6,'#101121');if((px*3)%4<3){R(x,px+1,dk-o.hh+6,3,4,'#9c74fb');L.push({x:px+2,y:dk-o.hh+8,r:7})}}
-if(o.wh){const w0=Math.round(W*o.wh),wy=dk-o.hh-3;R(x,w0,wy-14,30,14,'#363a61');R(x,w0-2,wy-17,34,3,'#1b132b');R(x,w0+3,wy-11,24,6,'#93e7fc');L.push({x:w0+15,y:wy-8,r:10});for(let i=0;i<4;i++)R(x,w0+8+i*6,wy-11,1,6,'#242646')}
-for(const sx0 of o.stacks){const sx=Math.round(W*sx0),top=dk-o.hh-o.sh;R(x,sx,top,10,o.sh,'#3d2d64');R(x,sx,top,2,o.sh,'#b3216f');R(x,sx,top,10,3,'#110c1b');R(x,sx-1,top+5,12,2,'#7a5cff');R(x,sx-1,top+o.sh*.5|0,12,2,'#7a5cff');S.push({x:sx+5,y:top})}
-if(o.paddle){const px=Math.round(W*o.paddle),r=o.pr;for(let a=Math.PI;a<=2*Math.PI;a+=.02)for(let k=0;k<r;k++)R(x,Math.round(px+Math.cos(a)*k),Math.round(dk+6+Math.sin(a)*k),1,1,k>r-3?'#7a5cff':'#1f213a');for(let a=Math.PI;a<=2*Math.PI;a+=Math.PI/8)for(let k=4;k<r-3;k++)R(x,Math.round(px+Math.cos(a)*k),Math.round(dk+6+Math.sin(a)*k),1,1,'#393f6c');disc(x,px,dk+6,3,'#7a5cff')}
-for(const m0 of o.masts||[]){const mx2=Math.round(W*m0),top=dk-o.mh;R(x,mx2,top,2,o.mh,'#232050');R(x,mx2-14,top+12,30,2,'#232050');for(let i=0;i<8;i++)R(x,mx2+2+i,top+i%2,1,1,'#cc1e7b');
-const ln=(x0,y0,x1,y1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)R(x,Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),1,1,'#1b132b')};ln(mx2,top,10,dk-2);ln(mx2+1,top,W-o.rake*.3,dk-2)}
-if(o.sprit){for(let i=0;i<34;i++)R(x,W-8+i*.0,dk-2-i*.4,1,1,'#232050');R(x,W-10,dk-6,10,3,'#232050')}
-R(x,W-o.rake-24,dk+4,16,4,'#7a5cff');R(x,W-o.rake-23,dk+5,14,2,'#393f6c');return{c,L,S,wl}}
 //@ SHIPS 1715sjp
-const SHIPS=[{x:430*T,ph:0,a:shipArt(300,150,{fb:30,rake:46,hull:'#21222e',h0:.22,h1:.74,hh:22,wh:.55,stacks:[.38,.5],sh:54,paddle:.45,pr:34,masts:[.16,.84],mh:96})},
-{x:449*T+4,ph:2,a:shipArt(120,90,{fb:20,rake:22,hull:'#222330',h0:.25,h1:.62,hh:16,wh:.36,stacks:[.5],sh:30,masts:[],mh:0})},
-{x:458*T+8,ph:4,a:shipArt(300,170,{fb:28,rake:40,hull:'#24303a',h0:.3,h1:.66,hh:18,wh:.62,stacks:[.42],sh:42,masts:[.2,.5,.8],mh:120,sprit:1})}];
+const SHIPS=[{x:431*T,ph:0,a:iceShip()}];
 //@ shipY tkw73t
 function shipY(s){return LKS*T-26-s.a.wl+Math.round(Math.sin(t*.8+s.ph)*1.2)}
 //@ drawShips 1yq9l8q
