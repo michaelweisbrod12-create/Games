@@ -42,7 +42,7 @@ for(const e of C.G)if(e.st!=='on'&&!(e.o.ko>0)&&far(e.o)<CGN.throwR*k*.8)Object.
 // shells that come down on the ship. Most hit further away; every now and then one lands next to the player's gun
 //@ cgRain new
 function cgRain(C,dt){C.since+=dt;if(C.rain&&(C.next-=dt)<=0){C.next=2.2+Math.random()*2.6;const due=C.man>=0&&C.since>(C.n?C.lim||(C.lim=CGN.every[0]+Math.random()*(CGN.every[1]-CGN.every[0])):CGN.first),s=Math.random()<.5?-1:1;let l;
-if(due){C.lim=0;l=C.G[C.man].q.x-C.s.x+s*(24+Math.random()*14)}else do l=-500+Math.random()*1160;while(Math.abs(C.s.x+l-pl.x)<CGN.throwR*1.35);C.sh.push({l,a:Math.PI/2+(Math.random()-.5)*1.3,d:620,k:due?1:.7+Math.random()*.3})}
+if(due){C.lim=0;l=pl.x-C.s.x+s*(20+Math.random()*16)}else do l=-500+Math.random()*1160;while(Math.abs(C.s.x+l-pl.x)<CGN.throwR*1.35);C.sh.push({l,a:Math.PI/2+(Math.random()-.5)*1.3,d:620,k:due?1:.7+Math.random()*.3})}
 for(let i=C.sh.length;i--;){const b=C.sh[i],x=C.s.x+b.l;b.d-=dt*560;if(b.d<=0){C.sh.splice(i,1);cgBlast(C,x,b.k);continue}if(Math.random()<dt*50){const y=cgFloor(C.s,x);P.push({x:x-Math.cos(b.a)*b.d,y:y-Math.sin(b.a)*b.d,vx:0,vy:-6,g:0,l:.7,m:.7,s0:2,s1:5,c:'#5a5468',a:.5})}}}
 //@/
 // aims the Empire rifle of o at tx, ty and fires it; for soldiers and for the player on foot
