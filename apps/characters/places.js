@@ -4,7 +4,7 @@ const SUR=['Dufour','Favre','Rochat','Mercier','Bonnet','Girard','Perret','Picte
 //@ COPS aq76ah
 const COPS=[...TOW.map(tx=>({sn:1,ox:(tx+1)*T+14,x:(tx+1)*T+14,y:(GY-5)*T,oy:(GY-5)*T,face:tx<160?1:-1,walk:0,ang:0,kick:0,ground:true,climb:false,vx:0,vy:0,hp:60,hostile:false,cd:1,dir:1,pause:0,dead:false,dt:0,hurt:0,lost:0,aim:0})),
 ...[60,160,250].map(tx=>({oy:GY*T,ox:tx*T+8,x:tx*T+8,y:GY*T,face:1,walk:0,ang:.35,kick:0,ground:true,climb:false,vx:0,vy:0,hp:50,hostile:false,cd:1,dir:1,pause:0,dead:false,dt:0,hurt:0,lost:0}))];
-//@ COPS+1 et0cv0
+//@ COPS+1 1ec0e0q
 {const gd=(x,fy,rng)=>COPS.push({pg:1,rng,oy:fy*T,ox:x*T+8,x:x*T+8,y:fy*T,face:x<232?1:-1,walk:0,ang:.35,kick:0,ground:true,climb:false,vx:0,vy:0,hp:50,hostile:false,cd:1,dir:1,pause:0,dead:false,dt:0,hurt:0,lost:0});
 // the plaza of the Space Needle (street), then the deck at the top around the ladder
 for(const [x,fy,r] of [[215,30,2*T],[219,30,3*T],[224,30,3*T],[229,30,2*T],[235,30,2*T],[240,30,3*T],[245,30,3*T],[249,30,2*T],[229,3,2*T],[235,3,2*T]])gd(x,fy,r);
@@ -42,8 +42,7 @@ for(const s of [0,3,4,5,6,7,8,9,10,11,12,14,15,16,17,18,19,20,21]){const a=SEC[s
 const KEEP=[];
 //@ KEEP+1 11v7x6s
 for(const b of B)for(const f of b.ctr||[]){f.kp={civ:1,x:f.x,y:f.y,face:-1,walk:0,ang:0,kick:0,ground:true,climb:false,vx:0,vy:0,hp:30,dead:false,dt:0,hurt:0,ko:0,angry:0,keeper:1,b};KEEP.push(f.kp)}
-//@ KEEP+2 14zvmiz
-// the people of the fishing village: tile, how far they walk (the king stood in this place before)
+//@ KEEP+2 di2h36
 [[972,3],[975,4],[980,4],[984,3],[994,4],[1002,5],[1007,3]].forEach(([x,r],i)=>Object.assign(mkCiv(x*T+8,0),{sec:2,fl:i,minX:(x-r)*T,maxX:(x+r)*T,spd:14+i%3*5}));
 //@ resetCiv xnhvkc
 function resetCiv(v){for(let i=STN.length-1;i>=0;i--)if(STN[i].o===v)STN.splice(i,1);Object.assign(v,{x:v.ox,y:v.oy,hp:30,dead:false,dt:0,hurt:0,ko:0,panic:0,thud:0,slow:0,angry:0,flee:0,fgt:0,sc:null,cow:0,atk:null,kb:0})}
@@ -61,7 +60,7 @@ const HUS=[];
 {const mk=(x,o={})=>{const c=Object.assign({cg:1,hu:1,sec:23,ox:x,x,y:0,oy:0,face:-1,walk:0,ang:Math.PI-.35,kick:0,ground:true,climb:false,vx:0,vy:0,mh:210,hp:210,hostile:false,cd:1,dir:1,pause:Math.random()*3,dead:false,dt:0,hurt:0,lost:0,rng:30,dz:4+hsh(x,1,812)%11,mag:3,aim:0,minX:MT0*T+20,maxX:(MT0+121)*T,id:HUS.length},o);c.y=c.oy=GY*T-GH(x);CG.push(c);HUS.push(c)};
 mk(CMX+440,{role:'trade',rng:0,face:1,dz:3});mk(CMX+742,{role:'game',rng:0,face:1,dz:3});mk(CMX+552,{rng:4,face:1,dz:2});mk(CMX+636,{rng:4,face:-1,dz:2});mk(CMX+150,{rng:50});mk(CMX+980,{rng:60});mk(CMX+1210,{rng:50});mk(CMX+1520,{rng:70});mk(CMX+300,{rng:40});
 }
-//@ LKCOP+1 1lw1gt6
+//@ LKCOP+1 11m7m2j
 CIV.forEach((v,i)=>{v.L=v.fl!==undefined?fisherLook(v.fl):Object.assign(mkLook(i+3),v.lk||{});v.hat=null});
 //@ LKCOP+2 18zoykt
 KEEP.forEach((v,i)=>{v.L=Object.assign(mkLook(i+200),{coat:0,top:['vest','suit','neon'][i%3]});v.hat=null});
