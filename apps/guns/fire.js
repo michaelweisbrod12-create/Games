@@ -1,6 +1,6 @@
 // Pulling the trigger, every step: firing, reloading, spread, kick, muzzle flash, the shell. What tonics and repair kits do is in the Consumables app. A stretch of update in the demo. The function around it is only for this app. Keep the "//@" lines as they are.
 function fireStep(dt, fire, hx, hy) {
-//@ update:fire mq0xmv
+//@ update:fire 11wikl5
 if(!pl.plane){const cur=HB[sel],Wp=cur?WEAP[cur.id]:null,am=attMods(cur);pl.grid=Wp&&!Wp.isAmmo?gridFor(cur):HAND;
 if(pl.reloading>0){if(sel!==pl.relSlot||!cur||pl.dying>0)pl.reloading=0;else{pl.reloading-=dt;if(pl.reloading<=0){pl.reloading=0;finishReload()}}}
 if(wantReload){wantReload=false;startReload()}

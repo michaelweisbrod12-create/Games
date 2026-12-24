@@ -1,8 +1,8 @@
 // The big rebel transport of the opening scene: it brakes in, hovers over the deck, lets boarders slide down ropes, waits and leaves.
 // Points are measured from its middle with the nose to the right. Same scale as the people. Keep the "//@" lines as they are.
-//@ TRP new
+//@ TRP bdo82
 const TRP={w:400,h:200,floor:33,door:[-38,30],ropes:[-24,-4,16],pods:[[-104,-16],[84,-16]],lamps:[[-158,-84],[-168,-22],[170,14],[-40,42],[60,42]],slide:1.15,gap:.55};
-//@ paintTransport new
+//@ paintTransport ddv8t2
 function paintTransport(c,P,o,k){const {Q,L,hull,blade}=k,rp=P.ramp,OL='#07070f',st='#c8402c',m=['#7c8494','#5a6072','#40465a','#2a2e3e'];
 const plate=(x,y,w,h,q=1)=>{Q(x-1,y-1,w+2,h+2,OL);Q(x,y,w,h,m[q]);Q(x,y,w,1,m[Math.max(0,q-1)]);for(const [a,b] of [[1,1],[w-2,1],[1,h-2],[w-2,h-2]])Q(x+a,y+b,1,1,'#c8ccd8')},vent=(x,y,n)=>{for(let i=0;i<n;i++){Q(x,y+i*3,12,2,OL);Q(x,y+i*3+1,12,1,rp[1])}};
 const TOP=[[-168,-30],[-120,-42],[-60,-48],[78,-48],[108,-38],[132,-20],[158,2],[172,12]],BOT=[[-168,-16],[-132,14],[-92,37],[96,38],[136,32],[160,24],[172,15]];
@@ -27,18 +27,16 @@ const [d0,d1]=TRP.door,D=TRP.floor;Q(d0-4,-14,d1-d0+8,D+18,OL);Q(d0-3,-13,d1-d0+
 Q(-177,-29,10,14,OL);Q(-176,-28,8,12,rp[3]);Q(-176,-28,8,3,rp[1]);Q(-177,-26,2,9,'#e0f8ff');
 // skids under the belly
 for(const x of [-80,62]){L(x,36,x-5,43,m[2]);L(x+18,36,x+22,43,m[2]);Q(x-12,43,42,3,OL);Q(x-11,43,40,1,m[0])}}
-//@ paintPod new
-// an engine that turns: along the body in flight, upright when it hovers. Drawn with its nozzle to the left.
+//@ paintPod me7gm1
 function paintPod(c,P,o,k){const {Q,hull}=k,rp=P.ramp,OL='#07070f',m=['#7c8494','#5a6072','#40465a'];hull([[-30,-11],[-20,-15],[14,-15],[26,-12]],[[-30,11],[-20,15],[14,15],[26,12]],12);
 Q(22,-14,8,29,OL);Q(23,-13,5,27,m[1]);Q(23,-13,5,3,m[0]);Q(28,-10,3,21,'#05050b');for(let y=-9;y<10;y+=4)Q(28,y,2,1,m[1]);Q(-36,-10,8,21,OL);Q(-35,-9,6,19,m[2]);Q(-35,-9,6,4,m[0]);Q(-37,-7,2,15,'#e0f8ff');Q(-18,-4,30,8,OL);Q(-17,-3,28,6,m[2]);for(let i=0;i<5;i++)Q(-15+i*5,-2,3,4,i%2?P.nc:'#5a2a10');for(let i=0;i<5;i++)Q(8+i,-14,1,28,'#c8402c');Q(-6,-14,1,28,rp[4])}
-//@ trPic new
+//@ trPic 1r6a2qa
 const TRIM={},trPic=(n,w,h)=>TRIM[n]=TRIM[n]||(()=>{const c=document.createElement('canvas');c.width=w;c.height=h;paintPlane(c.getContext('2d'),REBP[1],{[n]:1,fly:1,pv:40});return c})();
-//@ newTransport new
-// to = where it hovers, f = 1 nose to the right, n = boarders, stay = seconds it waits after the last one (or set leave = 1; stay 0 = only then)
+//@ newTransport 1vg9v4h
 const newTransport=(x,y,q)=>({x,y,vx:0,vy:0,to:q.to,f:q.f||(q.to[0]>=x?1:-1),n:q.n||6,stay:q.stay??5,st:'in',t:0,cd:.8,sent:0,tilt:0,pod:0,rope:0,men:[],leave:0,pw:1});
-//@ trPt new
+//@ trPt 17fqkcn
 const trPt=(p,q)=>{const a=p.tilt*p.f,x=q[0]*p.f,c=Math.cos(a),s=Math.sin(a);return{x:p.x+x*c-q[1]*s,y:p.y+x*s+q[1]*c}};
-//@ updTransport new
+//@ updTransport 6y234m
 function updTransport(p,dt,deckY,land){p.t+=dt;const go=p.st==='out',ox=p.vx;
 if(p.st==='in'){const dx=p.to[0]-p.x,dy=p.to[1]-p.y,go2=(d,v,m,a)=>clamp((Math.sign(d)*Math.min(m,Math.sqrt(2*a*Math.abs(d)),Math.abs(d)*1.5)-v)*4,-a*1.7,a*1.7)*dt;p.vx+=go2(dx,p.vx,330,95);p.vy+=go2(dy,p.vy,90,60);if(Math.abs(dx)<7&&Math.abs(dy)<5&&Math.abs(p.vx)<14){p.st='drop';p.t=0}}
 else if(!go){p.vx+=((p.to[0]+Math.sin(p.t*.9)*5-p.x)*3-p.vx*3)*dt;p.vy+=((p.to[1]+Math.sin(p.t*1.4)*3-p.y)*4-p.vy*3)*dt}
@@ -52,10 +50,9 @@ if(p.st==='stay'&&(p.leave||p.stay&&p.t>p.stay)&&p.rope<=0){p.st='out';p.t=0}
 for(let i=p.men.length;i--;){const q=p.men[i];q.u+=dt/TRP.slide;if(q.u>=1){p.men.splice(i,1);puff(trPt(p,[TRP.ropes[q.r],0]).x,deckY-1,4,'#8a86a8',40);land(trPt(p,[TRP.ropes[q.r],0]).x,deckY,q.i,p.f)}}
 // the engines blow dust over the deck
 if(p.pod>.6&&deckY-p.y<230)for(const q of TRP.pods){const e=trPt(p,q);if(Math.random()<dt*34){const d=Math.random()<.5?-1:1;P.push({x:e.x+d*8,y:deckY-2,vx:d*(70+Math.random()*120),vy:-6-Math.random()*22,g:0,l:.7,m:.7,s0:2,s1:7,c:'#9a94b8',a:.32})}}}
-//@ trMen new
-// feet of the boarders on the ropes, for drawing and for shots
+//@ trMen 1anqe0v
 const trMen=(p,deckY)=>p.men.map(q=>{const a=trPt(p,[TRP.ropes[q.r],TRP.floor]),k=q.u*q.u*(1.6-.6*q.u);return{x:a.x,y:a.y+(deckY-a.y)*k,i:q.i,f:q.i%2?-p.f:p.f}});
-//@ drawTransport new
+//@ drawTransport 1y6ezrg
 function drawTransport(p,deckY,man){if(p.st==='gone'||!vis2(p.x,p.y,260))return;const f=p.f,X=Math.round(p.x-camX),Y=Math.round(p.y-camY),A=p.tilt*f,pod=trPic('pod',84,48),pa=-p.pod*Math.PI/2;
 const pods=far=>{for(const q of TRP.pods){const e=trPt(p,[q[0]+(far?12:0),q[1]-(far?7:0)]),a=A+pa*f,d=f>0?a+Math.PI:a,x=e.x-camX,y=e.y-camY;drawJet(x+Math.cos(d)*37,y+Math.sin(d)*37,d,far?30:44,far?10:15,.55+.4*(1-p.pod)+.15*Math.sin(p.t*3));g.save();g.translate(Math.round(x),Math.round(y));g.rotate(a);g.scale(f,1);if(far)g.scale(.86,.86);g.drawImage(pod,-42,-24);g.restore()}};
 pods(1);{const e=trPt(p,[-177,-22]);drawJet(e.x-camX,e.y-camY,f>0?A+Math.PI:A,34,9,1-p.pod*.8)}

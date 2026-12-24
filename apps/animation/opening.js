@@ -44,7 +44,7 @@ let i=0;while(i<K.length-1&&S.t>=K[i+1][0])i++;const n=Math.min(i+1,K.length-1),
 a.i=i;a.u=e;a.a=walk?null:A[2];a.b=B[2]==='walk'?A[2]:B[2];o.face=get(i,'face',1);o.x=S.x+A[1]+(B[1]-A[1])*e;o.bound=get(i,'bound',0);o.det=get(i,'det',0);o.pack=lp('pack',0);o.y=gAt(S.x)-lp('up',0);o.rotA=lp('rot',0);o.ground=lp('up',0)===0;
 const v=walk?(B[1]-A[1])/(B[0]-A[0]):0;o.vx=v;if(walk)o.walk=(o.walk||0)+dt*clamp(Math.abs(v)*.17,5,21);
 o.hk={};for(const q of ['F','B']){const w=get(i,'h'+q,0)||0,x=get(n,'h'+q,0)||0;if(w||x)o.hk[q]={at:w||x,k:w&&x?1:w?1-e:e}}}
-//@ actPose vmvboi
+//@ actPose 1kzkpky
 function actPose(o){const a=o.act;if(!a.a){const s=Math.sin(o.walk),c=Math.cos(o.walk);return[[0,.22,-.2,s*.55,.3+Math.max(0,c)*.9,-s*.55,.3+Math.max(0,-c)*.9,.5-s*.3,1,.5+s*.3,1],30]}
 const p=typeof a.a==='string'?ACTP[a.a]:a.a,q=typeof a.b==='string'?ACTP[a.b]:a.b;return[p.map((v,i)=>v+(q[i]-v)*a.u),40]}
 //@/

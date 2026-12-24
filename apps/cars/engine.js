@@ -1,5 +1,5 @@
 // Engine and gearbox: gears, turbo, brakes, fuel use, exhaust flames. Keep the "//@" lines as they are.
-//@ carFuel 154pbm9
+//@ carFuel 17rs6a1
 function carFuel(dt,gas){const c=MYC(),M=MYM(),cap=tankL(c),run=pl.car&&!carDry();WLV=carKg(c)/(carKg(c)-.75*(cap-clamp(c.gas,0,cap)));const v=carV(),kh=v*KPH,ac=dt>0?clamp((v-(ENG.lv??v))/dt,-400,900):0;ENG.lv=v;ENG.la=(ENG.la||0)+(ac-(ENG.la||0))*Math.min(1,dt*6);const f=gas?crzUse(kh)+Math.max(0,ENG.la)*Math.max(v,CSP.f0*.3)*CSP.w/(M.acc*CSP.f0):0;ENG.pw=0;
 const U=carUse(c),r=run?U*(.05+(CAR.brn||pl.trn&&(!pl.trn.gar||pl.trn.u>0)?.35:pl.trn?0:f)):0;ENG.use=(ENG.use||0)+(Math.min(1.05,r/.3)-(ENG.use||0))*Math.min(1,dt*6);if(!run||SET.dev)return;const a=c.gas/cap;c.gas=Math.max(0,c.gas-r*dt);const b=c.gas/cap;
 if(a>.15&&b<=.15){msg='Low fuel. Gas: Downtown, Georgetown, Rainier Avenue, Waterfront Parking';msgT=3.4}if(!(c.gas>0)){msg='Out of gas! Walk to a gas station and buy a gas can';msgT=4}}

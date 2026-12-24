@@ -15,7 +15,7 @@ if(k>.5)glow(x+c*2,y+s2*2,3+pw,f.trc?f.trc[2]:'#ffd0a0',.6*k)}
 function drawTracer(b){const C=b.trc||TRC,sp=Math.hypot(b.vx,b.vy)||1,ux=b.vx/sp,uy=b.vy/sp,L=b.uw?Math.max(2,Math.min(10,sp*BSP*.012)):Math.min(b.big?44:30,Math.max(12,sp*BSP*.016)),x=b.x-camX,y=b.y+(b.dz||0)-camY;
 if(!b.uw){glow(x,y,b.big?7:4,b.trc?C[3]:'#ff8a30',.6);glow(x-ux*6,y-uy*6,b.big?12:7,b.trc?C[4]:'#ff6a18',.22)}
 for(let s2=0;s2<L;s2++){const k=s2/L;g.globalAlpha=1-k*.85;R(g,Math.round(x-ux*s2),Math.round(y-uy*s2),b.big&&k<.6?2:1,b.big&&k<.6?2:1,C[Math.min(7,Math.floor(k*8))])}g.globalAlpha=1;R(g,Math.round(x)-1,Math.round(y),2,1,'#ffffff')}
-//@ startReload 1z60d0
+//@ startReload 17vs2m2
 function startReload(){const cur=HB[sel],Wp=cur&&WEAP[cur.id];if(!Wp||!Wp.mag||pl.reloading>0||pl.dying>0||cur.jam)return;if(magOf(cur)>=magCap(cur))return;
 if(reserveOf(Wp.ammo)<=0){msg='No '+WEAP[Wp.ammo].name;msgT=1.2;return}pl.reloading=pl.relMax=Wp.reload*attMods(cur).rel;pl.relSlot=sel}
 //@ finishReload 1boob00

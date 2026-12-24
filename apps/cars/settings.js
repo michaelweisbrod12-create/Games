@@ -1,5 +1,5 @@
 // The numbers: cars, parts, prices, engine, limits, lanes, traffic colours. Keep the "//@" lines as they are.
-//@ CARM 12mof4b
+//@ CARM gvw7o5
 const CARM={
 grillon:{n:'Cricket 4',d:'SMALL, SLOW, YOURS',price:900,top:95,acc:124,dr:.5,gr:[.29,.53,.77,1],br:240,ga:134,gb:268,sh:.42,red:5600,idle:800,pk:.55,hp:400,st:{bd:'#22243c',hi:'#5a6090',nc:'#8f5cff',shape:0,me:1}},
 saleve:{n:'Rainier Sedan',d:'QUIET FAMILY CAR',price:3500,top:125,acc:140,dr:.45,gr:[.25,.44,.64,.83,1],br:300,ga:152,gb:335,sh:.34,red:6200,idle:750,pk:.52,hp:460,st:{bd:'#1d3b46',hi:'#6fb6c4',nc:'#38e8ff',shape:4}},

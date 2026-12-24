@@ -1,5 +1,5 @@
 // The airport. Keep the "//@" lines as they are.
-//@ airFront 1yb5gqt
+//@ airFront hto31z
 function airFront(){const G=GY*T,X0=(SEC[12].x0+68)*T,W=61*T,H=87,cx=AEP,hw=42,D=150,vy=G-30,ph=74;
 // control tower behind it
 {const x=X0+W-150;R(m,x,G-250,26,130,'#23284a');R(m,x,G-250,4,130,'#39406c');R(m,x+20,G-250,6,130,'#191d38');for(let y=G-240;y<G-H;y+=14)R(m,x+11,y,4,7,y%28?'#38e8ff':'#16304a');R(m,x-16,G-258,58,8,'#39406c');R(m,x-16,G-258,58,1,'#6a74aa');for(let i=0;i<20;i++){const e=20+Math.round(i*.35);R(m,x+13-e,G-259-i,e*2,1,i<3?'#4a5288':'#1c4a66')}for(let i=0;i<7;i++)R(m,x-12+i*8,G-278,1,20,'#0e1c30');R(m,x-9,G-275,30,2,'#5ad8ff');R(m,x-16,G-284,58,6,'#2c3258');R(m,x-16,G-285,58,1,'#7a84ba');R(m,x+12,G-312,2,28,'#4a5288');R(m,x+4,G-300,18,1,'#4a5288');neonL(x+13,G-268,46,20,'#38e8ff',.5);LAMPS.push({x:x+13,y:G-313,c:'#ff3050',fy:-999})}
@@ -64,7 +64,7 @@ for(let x=RW+60;x<DE-40;x+=230){R(m,x,B-34,1,32,'#6a74aa');R(m,x-3,B-35,7,2,'#e8
 function airStand(x,G){{const X=x+232;for(let k=0;k<12;k++){R(m,X+k*3,G-4-k*3-4,34-k*3+2,3,'#aab4e6');R(m,X+k*3,G-4-k*3-4,34-k*3+2,1,'#eef2ff')}for(let k=0;k<37;k++)R(m,X+k,G-20-k,1,2,'#ffc83a');R(m,X+34,G-57,14,2,'#ffc83a');R(m,X+34,G-43,14,40,'#5a64a0');R(m,X+34,G-43,14,2,'#c8d0f0');for(const q of [4,38]){R(m,X+q,G-5,7,6,'#14141c');R(m,X+q+2,G-3,3,2,'#8a94ca')}}
 {const X=x+20;R(m,X,G-15,20,11,'#ffa83a');R(m,X+2,G-23,2,9,'#4a5288');R(m,X+2,G-24,14,2,'#d8def4');R(m,X+15,G-13,6,4,'#fff4d0');for(const q of [3,13]){disc(m,X+q+2,G-3,3,'#14141c')}for(let i=0;i<2;i++){const q=X-34-i*34;R(m,q,G-7,28,3,'#6a74aa');R(m,q+28,G-6,6,1,'#8a94ca');for(let k=0;k<4;k++){const h=6+hsh(k,i,351)%6;R(m,q+1+k*7,G-7-h,6,h,['#c03a7a','#3a6a8a','#ffa83a','#8045ff','#4a9a78'][hsh(k,i,352)%5]);R(m,q+3+k*7,G-8-h,2,1,'#14182e')}for(const w of [4,22])disc(m,q+w,G-3,2,'#14141c')}}
 for(const q of [-10,206,300])for(let k=0;k<8;k++)R(m,x+q+(k>>1),G-1-k,8-k,1,k===3||k===4?'#ffffff':'#ff7a2a')}
-//@ airWorld 18csqhe
+//@ airWorld 1o5lezq
 function airWorld(){const G=GY*T,X0=AE0*T,X1=SEC[13].x1*T,YB=(GY+10)*T,DE=(AE0+262)*T,C=AEC;
 const lamp=(x,y,c,o)=>LAMPS.push({x,y,c,...o});
 // == terminal ==
@@ -158,7 +158,7 @@ if(camX<AE0*T+400){g.save();g.beginPath();g.rect(0,G-90-camY,VWz+4,64);g.clip();
 {const x=Math.round(AED+922-camX),y=G-60-camY;if(x>-60&&x<VWz+60){const w=Math.round(Math.abs(Math.cos(t*1.4))*22)+2;R(g,x-w,y-8,w*2,9,'#8a94ca');R(g,x-w,y-8,w*2,1,'#e8ecff');R(g,x-1,y,3,5,'#5a64a0')}}
 // lit rim on the bay whose plane is waiting
 drawDeskSigns();if(inBay()){const x=aeBay(AESLOT[PTYPE]),X=Math.round(x-camX);R(g,X-80,G+17-camY,162,1,(t*2|0)%2?'#2affc0':'#1a8a6a')}}
-//@ airFacade 1pxqo7l
+//@ airFacade bvxtr7
 function airFacade(){if(AEF)return AEF;const X0=AE0*T,W=AED-X0,H=GY*T-AEC,c0=document.createElement('canvas');c0.width=W;c0.height=H;const c=c0.getContext('2d');R(c,0,0,W,H,'#2a3058');R(c,0,0,W,4,'#5a64a0');for(let x=0;x<W;x+=16){R(c,x,4,1,H,'#232848');R(c,x+1,4,1,H,'#333a66')}
 const hx=AEH-X0;for(let i=0;i*40<hx-20;i++){const v=hsh(i,2,312)%6,q=v<3?'#ffdca0':v<5?'#7ac8e8':'#2c5278';R(c,8+i*40,26,34,78,'#161a34');R(c,10+i*40,28,30,74,q);R(c,10+i*40,28,30,2,shade(q,30));R(c,10+i*40,64,30,2,'#161a34');for(let k=0;k<12;k++)R(c,14+i*40+k,56-k*2,3,2,shade(q,18))}
 {const x=hx+40,w=290;R(c,x,46,w,H-46,'#343b68');for(let k=0;k<18;k++)R(c,x+k*17,46,1,H-46,'#232848');R(c,x,46,w,2,'#8a94ca');for(let k=0;k<13;k++){R(c,x+10+k*21,58,15,12,'#161a34');R(c,x+11+k*21,59,13,10,hsh(1,k,313)%3?'#ffdca0':'#2c5278')}ptxt(c,'HANGAR',x+((w-pfw('HANGAR',6))>>1),88,'#5a64a0',6)}

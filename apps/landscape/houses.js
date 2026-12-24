@@ -14,12 +14,12 @@ R(c,x+5,y,1,h,'#0c0d18');R(c,x-2,y+h+1,14,1,'#4c5474');
 if(!arch&&(v>>>7)%4===0){R(c,x,y+h+2,10,6,'#10121e');R(c,x+1,y+h+3,8,4,'#3c4460');for(let i=0;i<3;i++)R(c,x+2+i*2,y+h+3,1,4,'#232940');R(c,x+8,y+h+3,1,1,'#2affc0')}}
 //@ face cm2s5i
 function face(c,x,y,r){disc(c,x,y,r+2,'#0c0d18');disc(c,x,y,r+1,'#38e8ff');disc(c,x,y,r,'#0e1428');for(let a=0;a<12;a++){const an=a/12*Math.PI*2;R(c,Math.round(x+Math.cos(an)*(r-1)),Math.round(y+Math.sin(an)*(r-1)),1,1,a%3?'#3a4a80':'#ff3fb4')}CLOCKS.push({x,y,r});neonL(x,y,r+12,r+12,'#38e8ff',.5)}
-//@ VSG 1wohzyo
+//@ VSG 1x92qd0
 const VSG=['HOTEL','BAR','NOIR','SYNTH','CAFE','CLUB','24H','LUX','CYBER','ARCADE','TECH','RAMEN','BIO','RADIO'];
 //@ vsign 1ys49io
 function vsign(c,x,y,s,col,fl){const h=s.length*7+5;R(c,x-1,y-1,10,h+2,'#07070f');R(c,x,y,8,h,'#12122a');R(c,x,y,8,1,col);R(c,x,y+h-1,8,1,col);R(c,x,y,1,h,dim(col,.55));R(c,x+7,y,1,h,dim(col,.55));
 for(let i=0;i<s.length;i++){const lx=x+(pfw(s[i])>3?2:3),ly=y+3+i*7;ptxt(c,s[i],lx,ly,shade(col,60));SGN.push({s:s[i],x:lx,y:ly,c:shade(col,50),sc:1,w:4,fl,sx:x})}neonL(x+4,y+h/2,20,h*.8,col,.6,fl,{rf:1})}
-//@ storeFront eu2ki3
+//@ storeFront q092hz
 function storeFront(c,b,X,Wp,G0,Y){const nc=b.nc,W=Math.min(Wp-6,b.k==='workshop'?120:190),X0=X+((Wp-W)>>1),y=G0-54;
 R(c,X0-2,y-2,W+4,17,'#07070f');R(c,X0-1,y-1,W+2,15,nc);R(c,X0,y,W,13,'#101022');R(c,X0,y,W,1,dim(nc,.35));for(let i=4;i<W;i+=9)R(c,X0+i,y+1,1,11,'#171734');
 const tw=pfw(b.sign);ptxt(c,b.sign,X0+((W-tw)>>1)+1,y+5,dim(nc,.4));ptxt(c,b.sign,X0+((W-tw)>>1),y+4,shade(nc,90));SGN.push({s:b.sign,x:X0+((W-tw)>>1),y:y+4,c:shade(nc,60),sc:1,w:tw});
@@ -27,7 +27,7 @@ R(c,X0-2,y+15,W+4,3,'#1c2036');R(c,X0-2,y+18,W+4,1,dim(nc,.7));for(let i=6;i<W-4
 for(let i=0;i<W;i+=60)neonL(X0+i+30-(i+60>W?(i+60-W)/2:0),y+8,42,20,nc,.55,0,{rf:1});neonL(X0+W/2,y+24,W*.5,16,nc,.3);}
 //@ HKIND 1cpwl9v
 const HKIND={food:'pear',choco:'choc',pharm:'cross',guns:'aim',ammo:'aim',eng:'cog',tavern:'cup',fishsell:'fish'};
-//@ facade fmogdl
+//@ facade 1m97215
 function facade(b){const l=lookOf(b);if(l==='new'){facadeX(b);return}if(l==='grim'){facadeG(b);return}
 const c=m,X=b.x*T,Y=b.top*T,Wp=b.w*T,G0=b.gy*T,k=b.k,cxp=X+(Wp>>1),h5=hsh(b.x,5),nc=b.nc=b.sign?({'PHARMACY':'#2affc0','CHOCOLAT':'#ffa83a','TAVERN':'#ff3fb4','GUNSMITH':'#ff4a5a','FISH MARKET':'#38e8ff'})[b.sign]||NEO[h5%4]:NEO[h5%5];
 // panelled walls, seams, grime streaks and cable runs
@@ -76,7 +76,7 @@ const ICONS={skull:['..#####..','.#######.','#########','#..###..#','#..###..#',
 function icon(k,cx,cy,sc,col){const G=ICONS[k],w=G[0].length;for(let r=0;r<G.length;r++)for(let i=0;i<w;i++)if(G[r][i]==='#'){const x=Math.round(cx+(i-w/2)*sc),y=Math.round(cy+(r-G.length/2)*sc);R(m,x,y,sc,sc,col);if(sc>1)R(m,x,y,sc,1,shade(col,60))}neonL(cx,cy,w*sc*.9,G.length*sc*.9,col,.6,0)}
 //@ unwin aa9fun
 const unwin=(x0,y0,x1,y1)=>{for(let i=WINL.length-1;i>=0;i--){const w=WINL[i];if(w.x>=x0&&w.x<x1&&w.y>=y0&&w.y<y1)WINL.splice(i,1)}};
-//@ TAGS 68uit7
+//@ TAGS sb7kjs
 const TAGS=['KAOS','ZONE 7','RATS','SODO','NO GODS','VOID','1984','GRUNGE','LOBO','XR-9','NO SIGNAL','NEON IS DEAD'];
 //@ graffiti 5wu3oc
 function graffiti(x,y,sd,big){const col=PAQC[hsh(sd,1,71)%6],c2=PAQC[hsh(sd,2,71)%6],s=TAGS[hsh(sd,3,71)%TAGS.length],sc=big?2:1,w=pfw(s,sc);m.globalAlpha=.3;for(let i=0;i<7;i++)disc(m,x+hsh(sd,i,72)%Math.max(4,w),y+2+hsh(sd,i,73)%(6*sc),3*sc,c2);m.globalAlpha=.85;ptxt(m,s,x+1,y+1,'#0a0a14',sc);ptxt(m,s,x,y,col,sc);for(let i=0;i<4;i++){const dx=x+hsh(sd,i,74)%Math.max(4,w);R(m,dx,y+5*sc,1,3+hsh(sd,i,75)%7,col)}m.globalAlpha=1}

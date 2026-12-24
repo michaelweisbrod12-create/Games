@@ -1,7 +1,7 @@
 // The HUD while playing: health, gold, place, clock, bag, police stars, highway signs. Keep the "//@" lines as they are.
 //@ drawIcon 1j3lavz
 function drawIcon(id,x,y,s){const gr=WEAP[id].grid;for(let gy=0;gy<gr.length;gy++)for(let gx=6;gx<gr[0].length;gx++){const ch=gr[gy][gx];if(ch!=='.')R(g,x+(gx-6)*s,y+gy*s,s,s,ACOL[ch])}}
-//@ drawHUD faoxyl
+//@ drawHUD c7p10t
 function drawHUD(VW,VH){if(!scopeHud(VW,VH))drawSights(VW,VH);drawBlood(VW,VH);cinHud(VW,VH);jamHud(VW,VH);const HSc=HUDC.width/384;
 // reticle
 let rx,ry;if(aimMode==='pad'){rx=((pl.x-camX)/zoom+Math.cos(pl.ang)*60)*HSc;ry=((pl.y-18-camY)/zoom+Math.sin(pl.ang)*60)*HSc}else{rx=mx*HSc;ry=my*HSc}if(pl.plane&&!paused){const p=plane,a=p.dir>0?-p.pitch:Math.PI+p.pitch;rx=((p.gx-camX+Math.cos(a)*110)/zoom)*HSc;ry=((p.gy-camY+Math.sin(a)*110)/zoom)*HSc}rx|=0;ry|=0;
@@ -22,9 +22,9 @@ if(HB[sel]){const cw=WEAP[HB[sel].id];txt(cw.name+(cw.mag?'   '+magOf(HB[sel])+'
 if(pl.reloading>0){const k=1-pl.reloading/pl.relMax,bx=Math.round((pl.x-camX)/zoom*HSc)-11,by=Math.round(((pl.y+dzOf(pl)-camY)/zoom-30)*HSc)-8;R(g,bx-1,by-1,24,5,'#141014');R(g,bx,by,Math.round(22*k),3,'#8ff0ff');}
 drawAirHUD(VW,VH);drawCarHUD(VW,VH);drawFill(VW,VH);drawTow(VW);g.save();g.scale(HSc,HSc);drawMenus();g.restore();if(paused)drawPause(VW,VH);
 if(fade>0){g.globalAlpha=fade;R(g,0,0,VW,VH,'#000');g.globalAlpha=1}drawPointer(HSc)}
-//@ SUBN 15acugt
+//@ SUBN 6unuc4
 const SUBN={13:[[65,'Sea-Tac Airport'],[88,'Hangar'],[128,'Apron'],[262,'Runway 04-22'],[999,'Elliott Bay']],12:[[50,'Lakeside Drive'],[999,'Waterfront Parking']],3:[[208,'Georgetown'],[999,'Fremont Bridge']],4:[[210,'Airport Way'],[999,'Airport Way Pier']],5:[[210,'Corson Alley'],[999,'Corson Pier']],6:[[56,'Casino Quarter'],[110,'Casino Square'],[999,'Casino Quarter']],7:[[82,'Jackson Street'],[250,'Queen Anne Wall'],[300,'Jackson Street'],[999,'Elliott Bay Quay']],8:[[44,'King Street'],[106,'Arts Park'],[152,'King Street Station'],[999,'Station Square']],9:[[999,'Queen Anne Villas']]};
-//@ placeName 1esrpbu
+//@ placeName umixb6
 function placeName(){if(inside){const b=inside;if(b.store&&b.store.filter(Boolean).length+(b===HWS?1:0)>1)for(let k=0;k<b.fl.length;k++){const fy=(b.top+b.sr[k])*T,cy=(b.top+b.sr[k+1])*T;if(pl.y<=fy+2&&pl.y>cy+2&&b.store[k])return b.n+' · '+DEPT[b.store[k].d[0]].t}return b.n}const tx=pl.x/T,ty=(pl.wk||pl.ej||pl.car?GY*T:pl.y)/T;
 if(curSec>2){const q=tx-SEC[curSec].x0;for(const [a,n] of SUBN[curSec]||[])if(q<a)return n;return SEC[curSec].n}if(tx<11.5)return ty>GY+1?'Ship Canal':'Fremont Bridge';if(tx>=LK0&&tx<LK1+1&&ty>GY)return tx<480?'Port of Seattle':tx>=930?'Alki Beach':'Elliott Bay';if(ty>GY+6.5)return 'Underground canal';if(ty>GY+.5)return 'Sewers';
 if(tx<91)return 'Belltown';if(tx<113)return 'Canal Island';if(tx<176)return 'Pioneer Square';if(tx<206)return 'Denny Park';if(tx>=213&&tx<=251)return pl.y<10.5*T?'Space Needle · Top':'Space Needle';if(tx<263)return 'Seattle Center';if(tx<299)return 'Waterfront Park';if(tx<393)return 'Beacon Hill';if(tx<480)return 'Port of Seattle';if(tx<960)return tx>=930?'Alki Beach':'Elliott Bay';if(tx<1014)return 'Fishing village';if(tx<1100)return 'Village airfield';return 'Alki Woods'}
@@ -32,7 +32,7 @@ if(tx<91)return 'Belltown';if(tx<113)return 'Canal Island';if(tx<176)return 'Pio
 function drawClock(W,H){const h=Math.floor(TOD),m=Math.floor((TOD-h)*6)*10,s='DAY '+DAY+'  '+('0'+h).slice(-2)+':'+('0'+m).slice(-2);g.font='8px "Press Start 2P", monospace';const w=g.measureText(s).width+26|0,x=W-w-4;
 panel(x,4,w,16);const night=DAYK<.35;if(night){disc(g,x+9,12,4,'#8f97bf');disc(g,x+11,11,3,'#0c0c1c')}else{disc(g,x+9,12,4,'#ffb84a');R(g,x+8,5,2,2,'#ffb84a');R(g,x+8,18,2,1,'#ffb84a');R(g,x+2,11,2,2,'#ffb84a');R(g,x+15,11,2,2,'#ffb84a')}txt(s,x+18,8,'#e6ecff');
 if(STM.k>.3){panel(W-62,22,58,14);txt('STORM',W-33,25,(t*2|0)%2?'#a8c4ff':'#e6ecff','center')}}
-//@ hwHud 1qze3tv
+//@ hwHud 15w0dnj
 function hwHud(W){if(curSec!==HWS2||!pl.car||pl.trn||LOAD)return;const d=CAR.dir,q=exLane(CAR.x,d);let s='',c='#d8ffe8';const key=d<0?'W':'S';
 if(q&&q.k==='x'){const inl=d<0?CAR.ly<4:CAR.ly>46;s=inl?'EXIT '+SEC[q.e.s].n+'  '+Math.ceil(q.left/80)*10+' M':'HOLD '+key+'  EXIT '+SEC[q.e.s].n+'  '+Math.ceil(q.left/80)*10+' M';c=inl?'#2affa0':'#ffd98a'}
 else if(q&&(d<0?CAR.ly<5:CAR.ly>45))s='LANE ENDS  '+Math.ceil(q.left/80)*10+' M  '+(d<0?'HOLD S':'HOLD W');

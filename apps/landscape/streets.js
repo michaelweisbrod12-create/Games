@@ -1,5 +1,5 @@
 // Building the streets, the road, the pavement, stairs, crossings. Keep the "//@" lines as they are.
-//@ buildStreets 4y2u32
+//@ buildStreets 1wrxws3
 function buildStreets(){const G=GY*T;
 // the old town side: the road runs out over the gorge, and one alley leads up past the garden
 R(m,0,(GY+3)*T,11*T,9,'#2a2e48');R(m,0,(GY+3)*T,11*T,1,'#5a6690');for(let x=0;x<176;x+=22){for(let i=0;i<11;i++){R(m,x+i,(GY+3)*T+9+i,2,1,'#3a4060');R(m,x+21-i,(GY+3)*T+9+i,2,1,'#3a4060')}}R(m,0,(GY+3)*T+20,176,3,'#2a2e48');R(m,0,G-13,160,2,'#38406a');for(let x=2;x<160;x+=8)R(m,x,G-12,1,12,'#2c3252');R(m,0,G-13,160,1,'#8f5cff');neonL(80,G-12,90,10,'#8f5cff',.4);

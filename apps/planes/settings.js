@@ -3,7 +3,7 @@
 const LAKEX=480*T,HANG=1024*T,PW=13;
 //@ PLP0 1zne1o
 const PLP0={};
-//@ PTYPES cdrnoi
+//@ PTYPES umztsq
 const PTYPES={
 moi:{n:'Sparrow Trainer',d:'Slow, patient, forgiving',hp:300,T0:42,max:340,vs:160,H0:1600,sp:2.2,turn:1.8,dmg:14,guns:1,price:12000,pal:PLP0,opt:{trn:1}},
 bat:{n:'Nightbat',d:'Stealth fighter, twin rockets',hp:400,T0:235,max:620,vs:168,H0:4800,sp:.7,turn:2.6,dmg:20,guns:1,price:480000,pal:'PLP',opt:{bat:1,rockets:1}},

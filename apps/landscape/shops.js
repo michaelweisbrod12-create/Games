@@ -1,20 +1,20 @@
 // Fronts and rooms of car dealer, workshop, office, gas station, tow yard, body shop, hospital, insurance, garage. Keep the "//@" lines as they are.
 //@ shopDoor o1pdam
 function shopDoor(X,b,G0,nc){const dX=X+b.d*T+1;R(m,dX-4,G0-34,22,34,'#0c0d18');R(m,dX-3,G0-33,20,33,nc);R(m,dX-2,G0-32,18,32,'#0c0d18');R(m,dX,G0-29,14,29,'#2a3250');R(m,dX,G0-29,14,1,'#5a6690');R(m,dX+7,G0-29,1,29,'#0c0d18');for(const q of [2,9]){R(m,dX+q,G0-24,3,9,'#9af0ff');R(m,dX+q,G0-24,3,2,'#ffffff')}R(m,dX+15,G0-17,2,4,'#2affc0');R(m,dX-4,G0-2,22,2,'#4c5474');neonL(dX+7,G0-18,22,26,nc,.5,0,{rf:1})}
-//@ fDealer 1b7735s
+//@ fDealer 1kas7iw
 function fDealer(b){const X=b.x*T,Y=b.top*T,Wp=b.w*T,G0=b.gy*T,cx=X+(Wp>>1),nc=b.nc='#38e8ff';R(m,X,Y,Wp,G0-Y,'#141629');for(let i=0;i<Wp;i+=32)R(m,X+i,Y,1,G0-Y,'#1e2140');
 b.gl=[];for(let k=0;k<b.fl.length;k++){const y1=(b.top+b.sr[k])*T,y0=(b.top+b.sr[k+1]+1)*T;const L=k?[[8,Wp-16]]:[[8,b.d*T-22],[b.d*T+26,Wp-b.d*T-26-82]];for(const [a,w] of L){const x=X+a,h=y1-y0-(k?14:8),y=y0+6;R(m,x-2,y-2,w+4,h+4,'#4a5078');R(m,x,y,w,h,'#1b2446');for(let q=0;q<h;q++)R(m,x,y+q,w,1,shade('#141c3a',Math.round(q/h*26)));R(m,x,y+h-5,w,5,'#39426e');R(m,x,y+h-5,w,1,'#7a86c0');for(let q=14;q<w-8;q+=30){R(m,x+q,y+2,12,2,'#eef6ff');neonL(x+q+6,y+8,20,14,'#cfe6ff',.35)}b.gl.push({x,y,w,h,k})}
 R(m,X-2,y0-10,Wp+4,8,'#0c0d18');R(m,X-2,y0-3,Wp+4,1,nc);neonL(cx,y0-2,Wp*.52,10,nc,.4)}
 const s='PUGET MOTORS',tw=pfw(s,3);R(m,cx-(tw>>1)-8,Y-30,tw+16,25,'#08080f');R(m,cx-(tw>>1)-8,Y-30,tw+16,1,'#8045ff');signW(s,cx-(tw>>1),Y-25,nc,3);neonL(cx,Y-17,tw*.6,24,nc,.65);for(const q of [-.4,.4])R(m,cx+tw*q|0,Y-5,2,5,'#3a3f58');
 shopDoor(X,b,G0,nc);ptxt(m,'OPEN',X+b.d*T+8-(pfw('OPEN')>>1),G0-42,'#2affc0');R(m,X+Wp-3,Y,3,G0-Y,'#0c0d18');R(m,X,Y,3,G0-Y,'#0c0d18');ptxt(m,'DELIVERY',DLX()-(pfw('DELIVERY')>>1),G0-54,'#ffb03a')}
-//@ fWork z8nndm
+//@ fWork jijp4q
 function fWork(b){facade(b);const X=b.x*T,Y=b.top*T,Wp=b.w*T,G0=b.gy*T,H=88,nc=b.nc='#ff9a2a';R(m,X,G0-H,Wp,H,'#262a3c');for(let x=X;x<X+Wp;x+=5)R(m,x,G0-H,1,H,x%10?'#1e2132':'#31364e');for(let y=G0-H;y<G0;y+=22)R(m,X,y,Wp,1,'#191b2a');
 R(m,X-2,G0-H-4,Wp+4,5,'#0c0d18');for(let x=0;x<Wp;x+=12){R(m,X+x,G0-H-3,6,3,'#ffb03a')}const s='VOLTA TUNING',tw=pfw(s,2),sx=X+Wp-tw-14;R(m,sx-6,G0-H+8,tw+12,18,'#08080f');signW(s,sx,G0-H+12,nc,2);neonL(sx+tw/2,G0-H+17,tw*.6,18,nc,.6);
 // window into the workshop, and what stands outside
 const wx=X+b.d*T+30,ww=X+Wp-10-wx;R(m,wx-2,G0-50,ww+4,38,'#4a5078');R(m,wx,G0-48,ww,34,'#4a3a2a');for(let q=0;q<34;q++)R(m,wx,G0-48+q,ww,1,shade('#3a2c22',Math.round(q*.9)));R(m,wx+4,G0-47,ww-8,2,'#fff0cc');for(let i=0;i<6;i++){R(m,wx+6+i*8,G0-42,2,6+(i%3)*3,'#c8cce8');R(m,wx+5+i*8,G0-43,4,2,'#8a90b8')}R(m,wx+ww-22,G0-28,18,14,'#c0342a');for(let i=0;i<3;i++)R(m,wx+ww-21,G0-25+i*4,16,1,'#6a1812');for(let q=16;q<ww;q+=18)R(m,wx+q,G0-48,1,34,'#4a5078');neonL(wx+ww/2,G0-30,ww*.6,24,'#ffb860',.4);
 for(const [x,n] of [[wx+4,3],[wx+18,2]])for(let i=0;i<n;i++){R(m,x,G0-5-i*5,13,5,'#0b0b12');R(m,x+1,G0-4-i*5,11,2,'#2a2a34');R(m,x+4,G0-4-i*5,5,1,'#5a5c70')}
 shopDoor(X,b,G0,nc);ptxt(m,'GARAGE',WKX()-(pfw('GARAGE')>>1),G0-54,'#ffb03a')}
-//@ fOffice kenfpi
+//@ fOffice geqc79
 function fOffice(b){facade(b);const X=b.x*T,Y=b.top*T,Wp=b.w*T,G0=b.gy*T,cx=X+(Wp>>1),nc=b.nc='#ffcc30',s='DAWSON',s2='CONSTRUCTION';R(m,X+4,G0-78,Wp-8,30,'#08080f');for(let x=0;x<Wp-8;x+=8)for(let i=0;i<4;i++)R(m,X+4+x+i,G0-50+i,4,1,'#ffcc30');signW(s,cx-(pfw(s,2)>>1),G0-74,nc,2);ptxt(m,s2,cx-(pfw(s2)>>1),G0-60,'#ffffff');neonL(cx,G0-66,Wp*.55,24,nc,.55);
 // tower crane on the roof
 const mx=X+Wp-34,top=Y-86;for(let y=top;y<Y;y+=6){R(m,mx,y,1,6,'#c8961c');R(m,mx+7,y,1,6,'#ffcc30');for(let i=0;i<6;i++)R(m,mx+1+((y/6|0)%2?i:5-i),y+i,1,1,'#8a6410')}R(m,mx-4,Y-4,16,4,'#5a5f80');R(m,mx-2,top-10,12,10,'#2e3450');R(m,mx+3,top-8,6,5,'#9af0ff');
@@ -23,11 +23,11 @@ for(let x=mx-86;x<mx+34;x++){R(m,x,top-14,1,1,'#ffcc30');if(x<mx+30)R(m,x,top-19
 const GST=[],PUMPS=[],GASP=2,AVP=8,AVP2=8;
 //@ inGas 1xxyqva
 const inGas=x=>GST.some(q=>x>=q.x0-10&&x<=q.x1+10)||x>=TOWQ.x0-6&&x<=TOWQ.x1+6;
-//@ gasSt zfikfe
+//@ gasSt 1byoj1u
 function gasSt(p,w){const s=secOf(p*T);const q={s,x0:(p+10)*T+4,x1:(p+w)*T-4};q.b=put(p,10,[5],'shop','Puget Fuel',{f:fGas,style:'flat',b:{room:[rGas]}});q.b.gst=q;const n=q.x1-q.x0;for(const [i,u] of [[1,.3],[2,.74]])PUMPS.push({s,k:'car',n:i,x:Math.round(q.x0+n*u),q});GST.push(q)}
 //@ pumpArt j87lc9
 function pumpArt(x,G,n,air){R(m,x-10,G-3,20,3,'#8a94ca');R(m,x-10,G-3,20,1,'#c8d0f8');R(m,x-8,G-32,16,29,'#0c0d18');R(m,x-7,G-31,14,28,air?'#3a4a7a':'#d8def4');R(m,x-7,G-31,2,28,air?'#5a6cae':'#ffffff');R(m,x+5,G-31,2,28,air?'#263258':'#9aa4cc');R(m,x-7,G-36,14,5,'#0c0d18');R(m,x-6,G-35,12,3,air?'#ffc83a':'#2affc0');R(m,x-5,G-28,10,8,'#07120f');R(m,x-7,G-17,14,3,air?'#ffc83a':'#ff3fb4');ptxt(m,''+n,x-1,G-13,air?'#ffffff':'#23284a');R(m,x+7,G-27,3,5,'#23253b');neonL(x,G-33,18,10,air?'#ffc83a':'#2affc0',.45)}
-//@ fGas iqt9fk
+//@ fGas 1pov6yo
 function fGas(b){const X=b.x*T,Y=b.top*T,Wp=b.w*T,G=b.gy*T,q=b.gst||{x0:X+Wp+4,x1:X+Wp+160},nc=b.nc='#2affc0';
 // the shop: white panels, a big lit window, a coffee sign
 R(m,X,Y,Wp,G-Y,'#2a3052');for(let x=0;x<Wp;x+=16)R(m,X+x,Y,1,G-Y,'#20264a');R(m,X-2,Y-6,Wp+4,20,'#e4e9fb');R(m,X-2,Y-6,Wp+4,1,'#ffffff');R(m,X-2,Y+11,Wp+4,3,nc);R(m,X-2,Y+14,Wp+4,1,'#0c0d18');{const s='PUGET FUEL',w=pfw(s,2);ptxt(m,s,X+((Wp-w)>>1),Y-2,'#1a2a6a',2)}neonL(X+Wp/2,Y+12,Wp*.55,14,nc,.5);
@@ -66,7 +66,7 @@ for(const x of [a+8,a+W-12]){R(m,x,G-92,3,92,'#5a5f80');R(m,x-6,G-94,15,4,'#e8f0
 function rTow(c,b,by,fx){const W=b.w*T,y0=fr(c,b,by,b.fl[0],'#26222e','#2c2836');R(c,T,by-3,W-2*T,3,'#4a4458');R(c,34,y0+3,26,2,'#fff0cc');fx.push({t:'lamp',x:47,y:y0+6});
 R(c,22,by-52,40,26,'#0b0b12');for(let i=0;i<8;i++)for(let k=0;k<4;k++){R(c,25+i*5,by-49+k*6,1,4,'#8a94c4');if(hsh(i,k,431)%2)R(c,25+i*5,by-46+k*6,2,3,['#ffd040','#ff5a4a','#38e8ff'][hsh(i,k,432)%3])}ptxt(c,'KEYS',34,by-60,'#ffb03a');
 R(c,22,by-15,24,12,'#4a3a4a');R(c,22,by-24,4,21,'#5a4a5c');R(c,42,by-15,4,12,'#3a2c3a');putCtr(c,82,by,fx,'tow','Checkout');for(let i=0;i<60;i+=8)R(c,74+i,by-44,4,2,'#ffb03a');ptxt(c,'PAY HERE',84,by-54,'#ffffff')}
-//@ fPro jm1zgu
+//@ fPro jqz4gm
 function fPro(b){const X=b.x*T,Y=b.top*T,Wp=b.w*T,G=b.gy*T,nc=b.nc='#ff3fb4';R(m,X,Y,Wp,G-Y,'#181a30');for(let i=0;i<Wp;i+=13)R(m,X+i,Y,1,G-Y,'#22253f');for(let y=Y+20;y<G;y+=26)R(m,X,y,Wp,1,'#22253f');R(m,X-2,Y-5,Wp+4,6,'#c8d0f0');R(m,X-2,Y+1,Wp+4,2,nc);
 const s='BODY SHOP',s2='PUGET PRO',cx=X+(Wp>>1);R(m,X+10,Y+12,Wp-20,36,'#0a0a14');R(m,X+10,Y+12,Wp-20,1,'#38e8ff');R(m,X+10,Y+47,Wp-20,1,nc);ptxt(m,s,cx-(pfw(s,2)>>1),Y+17,'#ffffff',2);ptxt(m,s2,cx-(pfw(s2,2)>>1),Y+32,nc,2);neonL(cx,Y+30,Wp*.6,30,nc,.55);
 // lit bay with a robot arm at work on a car
@@ -109,7 +109,7 @@ function WKX(){return (SEC[11].x0+47.6)*T}
 function DLX(){return (SEC[10].x0+104)*T+4}
 //@ putCtr 1y74kr6
 function putCtr(c,x,by,fx,d,n){fx.push({t:'ctr',x:x+16,y:by,d:[d],n})}
-//@ rShow a9jdky
+//@ rShow eut3iy
 function rShow(c,b,by,fx,furnish,k){const W=b.w*T,y0=fr(c,b,by,b.fl[k],'#1c1f38','#20243f');R(c,T,by-5,W-2*T,5,'#2c3258');R(c,T,by-5,W-2*T,1,'#6a76b8');for(let x=T+10;x<W-T;x+=22)R(c,x,by-4,9,1,'#4a5590');R(c,T,y0,W-2*T,3,'#0e0f1e');for(let x=T+14;x<W-T-20;x+=44){R(c,x,y0+3,20,2,'#eef6ff');fx.push({t:'lamp',x:x+10,y:y0+6})}R(c,T,by-44,W-2*T,1,'#38e8ff');
 if(!k){putCtr(c,132,by,fx,'cars','Sales');ptxt(c,'PUGET MOTORS',236,by-62,'#38e8ff',2)}else{ptxt(c,'NEW & USED',W/2-40|0,by-58,'#ff3fb4')}
 (b.shc=b.shc||[]).push(...(k?[['saleve',98],['taureau',190],['mistral',290]]:[['comete',72],['zero',286]]).map(([id,x],i)=>({id,x:b.x*T+x,y:b.top*T+by-3,yaw:i%2?200:340,spin:id==='zero'})));for(const [,x] of k?[[0,98],[0,190],[0,290]]:[[0,72],[0,286]]){R(c,x-36,by-3,72,3,'#3e4678');R(c,x-36,by-3,72,1,'#38e8ff')}}
@@ -125,7 +125,7 @@ R(c,W-54,by-12,32,3,'#8a6248');R(c,W-52,by-9,2,9,'#5a4030');R(c,W-26,by-9,2,9,'#
 //@ drawFronts tnaioo
 function drawFronts(){if(inside||curSec!==10&&curSec!==11)return;for(const b of B){if(!b.shc||!b.gl||b.x*T-camX>VWz||(b.x+b.w)*T<camX)continue;for(const w of b.gl){g.save();g.beginPath();g.rect(Math.round(w.x-camX),Math.round(w.y-camY),w.w,w.h);g.clip();for(const q of b.shc){const k=q.y>w.y&&q.y<w.y+w.h+26;if(!k||q.x<w.x-10||q.x>w.x+w.w+10)continue;const X=clamp(q.x,w.x+32,w.x+w.w-32)-camX,Y=w.y+w.h-3-camY;glowE(X,Y,40,9,CARM[q.id].st.nc,.5);drawCar3({st:CARM[q.id].st,brk:0},q.spin?(t*22)%360:q.yaw,X,Y)}
 g.globalAlpha=.1;for(let i=0;i<4;i++){const x=w.x+((i*97+30)%w.w)-camX;for(let q=0;q<w.h;q+=2)R(g,Math.round(x-q*.5),Math.round(w.y-camY+q),i%2?5:11,2,'#ffffff')}g.globalAlpha=1;g.restore()}}}
-//@ DRVD 6fj1nq
+//@ DRVD 1kx2ncu
 const DRVD=[{s:3,x:GRX,k:'home'},{s:11,x:WKX(),k:'tune',n:'Volta Tuning'},{s:10,x:DLX(),k:'deal',n:'Puget Motors'}];
 //@ gDoor 1hb34s5
 const gDoor=()=>DRVD.find(d=>d.s===curSec)||DRVD[0],gdX=()=>gDoor().x;
@@ -144,6 +144,6 @@ function drawGarage(){drawFronts();if(inside||!DRVD.some(d=>d.s===curSec)||Math.
 R(g,X+7,Y-GRH+4,GRW-14,GRH-11,'#232538');R(g,X+7,Y-GRH+4,GRW-14,1,'#34375a');R(g,X+14,Y-GRH+6,GRW-28,2,'#d8f4ff');for(let i=0;i<4;i++)R(g,X+12+i*11,Y-20,8,8,i%2?'#2c3050':'#1a1c2e');R(g,X+7,Y-7,GRW-14,7,'#1c1d2c');for(let i=0;i<7;i++){R(g,X+i,Y-i-1,1,1,'#34375a');R(g,X+GRW-1-i,Y-i-1,1,1,'#34375a')}
 const h=Math.round((GRH-3)*(1-GDO));for(let y=0;y<h;y++){const v=(y+Math.round(GDO*(GRH-3)))%5;R(g,X,Y-GRH+y,GRW,1,v===0?'#1b1c2c':v===1?'#565b84':'#3a3d5e')}if(h>4){R(g,X,Y-GRH+h-2,GRW,2,'#ffb03a');for(let i=0;i<GRW;i+=8)R(g,X+i,Y-GRH+h-2,4,2,'#16161c')}
 R(g,X-4,Y-GRH-1,4,GRH+1,'#4a3aa0');R(g,X+GRW,Y-GRH-1,4,GRH+1,'#4a3aa0');R(g,X-4,Y-GRH-4,GRW+8,4,'#7a5cff');const on=GDO>.03&&(t*3|0)%2;R(g,X+GRW+1,Y-GRH-8,3,3,on?'#ffb03a':'#5a4020')}
-//@ homeFront 1xj783w
+//@ homeFront 4v5131
 function homeFront(b){slum(b,1);const X=b.x*T,G=GY*T,W=b.w*T;R(m,X+2,G-58,W-4,58,'#1d1a2b');for(let y=G-56;y<G;y+=7)for(let x=X+2+((y/7|0)%2)*7;x<X+W-3;x+=14)R(m,x,y,Math.min(13,X+W-3-x),6,hsh(x,y,154)%4?'#242036':'#2b2640');R(m,X,G-61,W,3,'#4a3aa0');R(m,X,G-61,W,1,'#8045ff');neonL(X+W/2,G-60,W/2,14,'#8045ff',.4);
 ptxt(m,'GARAGE',GRX-12,G-53,'#ffb03a');ptxt(m,'AIRPORT WAY 13'.slice(12),AX+16,G-34,'#8ff0ff');R(m,X+W-16,G-40,9,14,'#141014');R(m,X+W-15,G-39,7,12,'#2e3150');for(let i=0;i<3;i++)R(m,X+W-14,G-37+i*3,5,1,'#8ff0ff')}

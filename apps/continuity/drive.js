@@ -1,7 +1,7 @@
 // Driving through: crossings, ramps, the parking lot, the highway. Keep the "//@" lines as they are.
 //@ lpEnter 1t0gs1d
 function lpEnter(){if(curSec!==0||CAR.dir<0||CAR.turn!==1||CAR.dead||CAR.exq||CAR.x<CDS.xs-4||CAR.x>CDS.cx-72||CAR.vx<8||CAR.vx>190)return false;const d=CAR.x-CDS.xs;pl.trn={lp:1,d,d0:Math.min(40,Math.max(0,d)),v:CAR.vx,yin:CAR.ly,out:1,q:{},yaw:0,k:1};CAR.vx=0;return true}
-//@ hwEnter zdwvkg
+//@ hwEnter 1ize9zg
 function hwEnter(e,d){const p=rampPos(e,d,'m',0);LOAD={t:0,to:HWS2,from:curSec,px:p.x,hd:'up the ramp, heading for '+(d<0?'Port Angeles':'Seattle'),fn(){carOn(d,p.ly,0);pl.trn={rp:{e,dir:d,k:'m'},u:0,v:150,q:{},yaw:p.yaw,k:p.k,ly0:0};hwOn();msg='Speed up and merge into the traffic';msgT=3}}}
 //@ hwLink 18ilccz
 function hwLink(c,x,v){const E=SEC[HWS2];

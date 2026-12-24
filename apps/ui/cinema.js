@@ -1,9 +1,9 @@
 // Screens of the opening scene: the SEATTLE title with the flight through the A, and the cuts to black. Keep the "//@" lines as they are.
 // Times and lengths are in seconds. How a scene uses this is in GUIDE.md under "Opening scene".
-//@ TIT 1j6jdhv
+//@ TIT 1pamobg
 const TIT={sweep:1.4,swept:3.1,push:5.4,through:8.1,end:8.6,far:1.3,thick:.07,ship:.35,wide:580,slot:[210,47],
 face:['#fbf8ff','#e6dcff','#cdbcff','#b19aff','#9478ee','#7a5cd8'],wall:['#2b1d5c','#8045ff','#120c2a']};
-//@ TITL fhwrbx
+//@ TITL 1e67u9l
 const TITL=(()=>{const S=[[16,0,72,0,66,20,26,20,20,26,20,36,24,40,58,40,72,54,72,84,56,100,0,100,6,80,46,80,52,74,52,64,48,60,14,60,0,46,0,16]],E=[[0,0,64,0,56,20,20,20,20,40,52,40,45,58,20,58,20,80,64,80,64,100,0,100]],
 A=[[28,0,64,0,92,100,70,100,65,82,27,82,22,100,0,100],[41,20,51,20,60,62,32,62]],T=[[0,0,72,0,66,20,46,20,46,100,26,100,26,20,6,20]],L=[[0,0,20,0,20,80,60,80,54,100,0,100]];
 let x=0;return[[S,72],[E,64],[A,92],[T,72],[T,72],[L,60],[E,64]].map(([ps,w])=>{const o=ps.map(p=>{const q=[];for(let i=0;i<p.length;i+=2)q.push([p[i]+x,p[i+1]]);return q});x+=w+14;return o})})();

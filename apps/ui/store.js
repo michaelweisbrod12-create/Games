@@ -28,7 +28,7 @@ used:{n:'Second hand',t:'Second hand',c:'#ff9a5a',wp:'#2a2b3a',props:['case'],it
 tackle:{small:['barrel','crate'],n:'Fishing tackle',t:'Tackle',c:'#7ad8ff',wp:'#2e4448',props:['basket','barrel','crate'],items:[['rod',1,25]]},
 fishsell:{small:['barrel'],n:'Sell your fish',t:'Sell fish',c:'#88e0cb',sell:1,wp:'#2e4448',props:['barrel'],items:[]},
 aero:{small:['crate','painting'],n:'Aviation',t:'Aviation',c:'#9ae8ff',wp:'#2a2b3a',props:['prop','engine'],items:[['P:hyd',1,65000],['P:bou',1,105000],['P:hir',1,160000],['P:lib',1,270000],['P:bat',1,480000],['kit',1,35]]}};
-//@ DESC 4hsle3
+//@ DESC 1yjggrt
 const DESC={pistol:'Reliable 12-shot sidearm. Uses 9mm',revolver:'Six heavy .45 rounds. Hits hard',shotgun:'Six-pellet spread, brutal up close',tesla:'Rapid lightning bolts. Uses cells',rifle:'Long gun, 5 rounds of 7.5mm',
 a9:'For the Pulse Pistol',a45:'For the Magnum Revolver',shell:'For the Scattergun',cell:'For the Arc Rifle',a75:'For the Cascade Rifle',
 apple:'Crisp Washington apple. +20 HP',tonic:'Bubbling green draught. +50 HP',bread:'Fresh baguette. +25 HP',gruyere:'Aged Gruyère wedge. +35 HP',choc:'Smooth milk chocolate. +15 HP',hotchoc:'Steaming hot chocolate. +30 HP',fondue:'A whole pot of fondue. +90 HP',
@@ -40,14 +40,14 @@ function shopHit(x,y){if(shopOpen.gp)return null;if(shopOpen.desk)return deskHit
 if(DEPT[S.tabs[S.tab]].armor)for(const b of UIB)if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)return{f:b.f};
 const rows=shopRows();for(let i=0;i<rows.length;i++){const ry=SHP.y+40+i*24;if(y>=ry+3&&y<ry+19){if(x>=SHP.x+SHP.w-106&&x<SHP.x+SHP.w-60)return{buy:i};if(x>=SHP.x+SHP.w-56&&x<SHP.x+SHP.w-10&&!rows[i][0].startsWith('P:')&&!rows[i][0].startsWith('F:'))return{steal:i}}}
 const fy=SHP.y+SHP.h-20;if(DEPT[S.tabs[S.tab]].sell&&CREEL.length&&x>=SHP.x+SHP.w-160&&x<SHP.x+SHP.w-82&&y>=fy&&y<fy+16)return 'sellall';if(x>=SHP.x+SHP.w-76&&x<SHP.x+SHP.w-8&&y>=fy&&y<fy+16)return 'close';return null}
-//@ shopClick 7johjk
+//@ shopClick rzvi76
 function shopClick(h){if(shopOpen.gp){gpClick();return}if(!h)return;if(h==='close'){shopOpen=null;return}if(shopOpen.desk){deskPick(h.row);return}if(h==='sellall'){let sum=0;for(const f of CREEL)sum+=fishPrice(f);const n=CREEL.length;CREEL.length=0;gold+=sum;msg='Sold '+n+' fish for '+sum+' gold';msgT=2;return}if(h.tab!==undefined){shopOpen.tab=h.tab;return}if(h.f){h.f();return}const S=shopOpen,v=S.kp,[id,n,price]=shopRows()[h.buy??h.steal];
 if(id.startsWith('F:')){const f=CREEL[+id.slice(2)];if(!f)return;CREEL.splice(+id.slice(2),1);gold+=price;msg='Sold the '+FSP[f.sp].n+' for '+price+' gold';msgT=1.6;return}
 if(id.startsWith('P:')){const pk=id.slice(2);if(OWNED.has(pk)){msg='Already in your hangar';msgT=1.2;return}if(gold<price){msg='Not enough gold';msgT=1.2;return}gold-=price;OWNED.add(pk);savePlanes();msg=PTYPES[pk].n+' is ready at the fishing village and at the airport check-in';msgT=2.4;return}
 const it={id,n};if(!canAdd(it)){msg='Your bag is full';msgT=1.2;return}
 if(h.buy!==undefined){if(gold<price){msg='Not enough gold';msgT=1.2;return}gold-=price;addTo(HB,it);msg='Bought '+WEAP[id].name;msgT=1.2}
 else{addTo(HB,it);shopOpen=null;if(v){v.angry=90;TX.push({x:v.x,y:v.y-46,s:'THIEF!',l:1.2,c:'#ff5040'})}crime(12);alertPolice(800)}}
-//@ drawShop 75croo
+//@ drawShop 64e6hm
 function drawShop(){if(shopOpen.gp){gpDraw();return}if(shopOpen.desk){drawDesk();return}const S=shopOpen,dk=S.tabs[S.tab];if(DEPT[dk].ws){shopOpen=null;openWS(S);drawWS();return}const rows=shopRows(),hv=shopHit(mx,my),TX0=shopTX();g.globalAlpha=.6;R(g,0,0,VW,VH,'#000');g.globalAlpha=1;panel(SHP.x,SHP.y,SHP.w,SHP.h);
 txt(b2n(S)&&S.f&&S.f.n?S.n.split(' ')[0]+' · '+S.f.n:S.n,SHP.x+10,SHP.y+7,'#8ff0ff');txt(goldTxt(),SHP.x+SHP.w-10,SHP.y+7,'#ffd040','right');
 S.tabs.forEach((d,i)=>{const [tx,tw]=TX0[i],ty=SHP.y+20,on=i===S.tab,ho=hv&&hv.tab===i;R(g,tx,ty,tw,14,on?'#3a2c8a':ho?'#2a2460':'#111126');R(g,tx,ty,tw,on?2:1,on?DEPT[d].c:'#2e3254');txt(DEPT[d].t,tx+(tw>>1),ty+4,on?'#a2ebfd':'#52577d','center')});
@@ -66,7 +66,7 @@ if(!DEPT[dk].armor)ptxt(g,hint,SHP.x+10,fy+6,'#8f96c8');R(g,SHP.x+SHP.w-76,fy,68
 }
 //@ goldTxt 1ago1cw
 const goldTxt=()=>SET.dev?'Infinite gold':num(gold)+' gold';
-//@ aptLights+2 618gel
+//@ aptLights+2 dfkvqi
 Object.assign(DESC,{grill:'Lake fish grilled over the stove. +45 HP',soup:'Hearty fish soup. +80 HP',tart:'Warm apple tart. +60 HP'});
 //@ crowdTick+2 13z9aeh
 Object.assign(DESC,{knife:'Silent. 40-80 damage, 0.75s. Other police won\'t hear it'});

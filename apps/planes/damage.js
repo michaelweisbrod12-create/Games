@@ -18,7 +18,7 @@ LGT.push({x:p.x,y:sy-10,r:120,c:'#c8f0ff',l:.35,m:.35});
 let bed=Math.floor(sy/T),tx=Math.floor(p.x/T);while(bed<MH-1&&O(tx,bed)===WATER)bed++;
 p.sink={t:0,bed:bed*T,sy,rest:0};p.vx*=.35;p.vy=Math.min(p.vy*.3,60);p.ground=false;p.loop=0;p.roll=0;p.sy=1;p.turn=p.dir;p.boost=false;p.stall=false;p.hit=0;
 if(pl.plane){pl.plane=false;pl.face=p.dir;pl.x=clamp(p.x-p.dir*10,plX()[0]-8,plX()[1]+8);pl.y=sy+20;pl.vx=p.vx*.6-p.dir*40;pl.vy=-40;pl.ground=false;pl.glide=false;pl.climb=false;msg='DITCHED!  Swim for it';msgT=2.4}else{msg='Your plane sank';msgT=2}}
-//@ sinkStep 1cq894z
+//@ sinkStep nwo12p
 function sinkStep(p,dt){const s=p.sink;s.t+=dt;p.pv*=Math.exp(-3*dt);p.prop+=p.pv*dt;
 if(!s.rest){p.vx*=Math.exp(-1.6*dt);p.vy+=(62-p.vy)*Math.min(1,dt*1.5);p.x+=p.vx*dt;p.y+=p.vy*dt;
 p.pitch+=clamp(-.55-p.pitch,-.6*dt,.6*dt)+Math.sin(s.t*1.7)*.15*dt;

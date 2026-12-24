@@ -93,7 +93,7 @@ const OPK={},opK=(k,f)=>OPK[k]=OPK[k]||f();
 const OPCOL={calm:['#fff6e4','#ffd9b8','#f0aeb0','#b98ab8','#7c70ae'],calmFar:['#ffe9cf','#fbcdb4','#e8adb4','#c79cbf','#a690c2'],war:['#8d84a8','#5f5880','#3f3a5e','#2a2744','#1a1930'],warFar:['#6d6590','#4f4872','#3a3458','#2d2948','#252240'],fire:['#b0707a','#74506e','#46385c','#2b2644','#1a1930']};
 //@/
 // calm: gold morning, sun, the real Alps standing out of a sea of clouds
-//@ opCalm 1e22y5e
+//@ opCalm 68r0z8
 function opCalm(L){const w=(a,b,s)=>x=>a+b*Math.sin(x/1024*Math.PI*2*s)+b*.6*Math.sin(x/1024*Math.PI*2*(s*2+1)+2);const top=x=>{const d=Math.abs(x-512)/300;return 26+330*Math.min(1,d*d*.9+Math.max(0,d-.45)*.55)+9*Math.sin(x*.07)};
 return[['Sky',(VW,VH)=>{opGrad(['#3f5fae','#6f8fd0','#a9b6e2','#ecc9d2','#ffdcae','#ffe9c4'],-150-camY,250-camY,VW,VH);const X=Math.round(VW*.72-camX*.02),Y=Math.round(176-camY);for(const [r,a] of [[150,.13],[96,.16],[58,.22],[34,.3]]){g.globalAlpha=a;disc(g,X,Y,r,'#fff1c8')}g.globalAlpha=1;disc(g,X,Y,17,'#fffdf0');for(let i=0;i<7;i++){const y=60+i*17,x=((hsh(i,1,811)%900-camX*.04+t*.6)%900+900)%900-160;g.globalAlpha=.5;for(let j=0;j<4;j++)R(g,Math.round(x+j*17),y+j*2-camY,70+hsh(i,j,812)%60,1,j%2?'#fff3e0':'#ffffff')}g.globalAlpha=1}],
 ['Mountains above the clouds',(VW,VH)=>{const y=Math.round(262-camY);g.globalAlpha=1;g.drawImage(opK('c0',()=>{const c=mkCv(PANO.width,PANO.height),k=c.getContext('2d');k.drawImage(PANO,0,0);k.globalCompositeOperation='source-atop';k.globalAlpha=.5;R(k,0,0,c.width,c.height,'#a987b4');return c}),Math.round(-60-camX*.05),y-PANO.height);g.globalAlpha=1;for(let i=0;i<20;i++){g.globalAlpha=.035*i*.5;R(g,0,y-40+i*2,VW,2,'#ffdcc0')}g.globalAlpha=1}],
@@ -103,7 +103,7 @@ return[['Sky',(VW,VH)=>{opGrad(['#3f5fae','#6f8fd0','#a9b6e2','#ecc9d2','#ffdcae
 ['Wisps in front',(VW,VH)=>{const c=opK('c5',()=>opBank(1024,120,35,OPCOL.calm,w(56,34,2),15));g.globalAlpha=.8;opTile(c,camX*1.5+t*14,350-camY,VW,'#7c70ae',VH);g.globalAlpha=1}]]}
 //@/
 // battle: the same height, but storm clouds and guns. Always five layers: 0 sky, 1 far, 2 behind the ship, 3 and 4 in front of it (Movement counts on that). only = 3: open sky for a long fight, all clouds drift. The ship comes out between the two big clouds
-//@ opWar m50ia9
+//@ opWar atoo0q
 function opWar(L,only){const w=(a,b,s)=>x=>a+b*Math.sin(x/1024*Math.PI*2*s+1)+b*.6*Math.sin(x/1024*Math.PI*2*(s*2+1)+2),back=x=>64+Math.max(0,Math.abs(x-640)-150)*1.15+14*Math.sin(x*.045),front=x=>{const d=Math.abs(x-640);return 185-Math.min(1,d/330)*75+Math.max(0,d-420)*1.3+9*Math.sin(x*.06)};
 const A=[['Sky',(VW,VH)=>{opGrad(['#0f0d20','#1a1634','#2c2148','#4a2c56','#7a3f5c','#b0604e'],-170-camY,280-camY,VW,VH);for(let i=0;i<5;i++){const y=40+i*31;g.globalAlpha=.35;for(let j=0;j<5;j++)R(g,Math.round(((hsh(i,2,821)%900-camX*.05+t*3)%1100+1100)%1100-200+j*23),y+j*3-camY,120,2,j%2?'#2a2040':'#3d2a50')}g.globalAlpha=1;bsSky(VW,VH);bsRoof(VW,VH)}],
 ['Far clouds, fleet and gunfire',(VW,VH)=>{opTile(opK('w0',()=>opBank(1400,200,46,['#7e4f62','#623f5a','#4c3350','#3c2a48','#302540'],w(66,34,3),12)),camX*.05+t*1.2,112-camY,VW,'#302540',VH);bsFleet(VW);bsFar(VW,VH);
@@ -140,7 +140,7 @@ X.floor=[[0,1060]]}
 function opHullLow(c,x0,x1){const E=EMP,F=OPF;opFloor(c,x0,x1);opPoly(c,[[x0,F+20],[x1,F+20],[x1-90,F+58],[x1-240,F+78],[x0,F+84]],E.c,E.a,E.k,E.e);for(let x=x0+16;x<x1-150;x+=84){opPoly(c,[[x,F+20],[x+12,F+20],[x+52,F+72],[x+40,F+72]],E.e,E.b,E.g);opLine(c,x+12,F+20,x+52,F+71,E.k);opSunk(c,x+50,F+30,24,14,5,E.k,E.a);R(c,x+56,F+36,12,2,E.p1)}}
 //@/
 // corridor and the captain's room. The door between them stands ajar: here you overhear them
-//@ opCabin 1cqiaol
+//@ opCabin kb3drg
 function opCabin(c,L,X){const E=EMP,F=OPF,W=1000,C=164,M=520;opHull(c,0,W,C);
 opWall(c,0,M,C,F,5);for(const x of [96,216,336,456])opRib(c,L,x,C,F);opPipes(c,0,M-8,C+34,3);
 opDoor(c,L,40,0,'Crew');opDoor(c,L,276,0,'Hold');X.doors.push([40,0],[276,0],[M+3,1]);
@@ -208,7 +208,7 @@ X.edge=[W-6,F];X.walk=[326,1000];X.floor=[[0,W-8]]}
 function opMapFx(x,y){g.globalAlpha=.75+.15*Math.sin(t*7);for(let i=0;i<9;i++){const w=6+i*3.4;R(g,Math.round(x-w),y-4-i*2,Math.round(w*2),1,i%2?'#2a1a50':'#3a2470')}const P=[[-26,-9],[-17,-15],[-4,-19],[10,-18],[22,-13],[14,-10],[0,-12],[-14,-8]];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];opLine(g,x+a[0],y+a[1],x+b[0],y+b[1],EMP.p2)}for(let i=0;i<8;i++)if((t*3|0)%8>=i)R(g,Math.round(x-22+i*6),Math.round(y-14-Math.sin(i*.5)*4),3,1,EMP.p3);if(t*2%1<.6)R(g,x+27,y-17,2,2,'#ffffff');g.globalAlpha=1}
 //@/
 // ---------- the list of places. sky: 0 = a sky of its own, 1 battle sky behind, 2 the same, seen from high up ----------
-//@ OPN rjfp2t
+//@ OPN 1wohqvs
 const OPN=[{id:'calm',n:'Opening · Above the clouds',w:1500,at:.15,L:[],layers:opCalm},{id:'battle',n:'Opening · Battle sky',w:1400,at:.5,L:[],layers:opWar},{id:'fight',n:'Opening · Gun fight outside',w:1600,at:.5,L:[],layers:L=>opWar(L,3)},
 {id:'guns',n:'Opening · Gun deck',w:1100,at:.45,sky:1,paint:opGunDeck},{id:'cabin',n:'Opening · Captain\'s room',w:1000,at:.62,sky:1,paint:opCabin},{id:'hold',n:'Opening · Cargo hold and cell',w:1000,at:.45,paint:opHold},{id:'top',n:'Opening · Top deck',w:1200,at:.1,sky:2,paint:opTop}];
 //@ opPlace i0oayk

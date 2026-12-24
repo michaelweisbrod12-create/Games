@@ -4,7 +4,7 @@ function armCard(a,s,x,y,w,h,shop){const k=a+':'+s,own=OWNA.has(k),on=GEAR[s]===
 if(hv)ARMH=[a,s];R(g,x+1,y+1,w-2,h-2,on?'#2c2470':hv?'#262454':'#17172e');const c0=on?'#38e8ff':own?ARMCOL[a]:'#34325e';R(g,x,y,w,1,c0);R(g,x,y+h-1,w,1,c0);R(g,x,y,1,h,c0);R(g,x+w-1,y,1,h,c0);
 const big=shop&&h>34,ix=big?x+(w>>1)-(ic.width>>1):x+3,iy=big?y+5:y+((h-ic.height)>>1);if(!own&&!shop){g.globalAlpha=.16;g.drawImage(ic.sil,ix+1,iy+1);g.globalAlpha=1;ptxt(g,'?',x+w-9,y+(h>>1)-2,'#6a68a8')}else g.drawImage(ic,ix,iy);
 const lab=on?'ON':own?(big?'OWNED':''):shop?armPrice(a,s)+'G':'';if(lab){const lw=pfw(lab);ptxt(g,lab,big?x+((w-lw)>>1):x+w-lw-3,big?y+h-9:y+h-8,on?'#38e8ff':own?'#8ad08a':gold>=armPrice(a,s)?'#ffd040':'#8a6a50')}}
-//@ armHint zv7puq
+//@ armHint 1bhvhn6
 function armHint(a,s){const p=PICK.find(q=>q.a===a&&q.s===s);return p?p.h:a==='carbon'?'Sold in the fishing village, Armor department':'Sold at Cascade Department Store, 3rd floor'}
 //@ armFoot de13us
 function armFoot(x,y){if(ARMH){const [a,s]=ARMH,own=OWNA.has(a+':'+s);txt(armName(a,s)+'  '+Math.round(ARMD[a]*ARMW[s]*100)+'%',x,y,ARMCOL[a]);if(!own)ptxt(g,armHint(a,s),x,y+11,'#a4a8d8')}else{txt('Armour '+Math.round(armorDef()*100)+'%',x,y,'#8ff0ff');ptxt(g,'A FULL MATCHING SET GIVES 4% EXTRA',x,y+11,'#a4a8d8')}}

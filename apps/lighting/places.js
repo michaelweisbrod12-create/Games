@@ -10,7 +10,7 @@ for(const n of LB[4]){const x=n.x+ox;if(x<-30||x>VW+30)continue;let a=lv===2?.7:
 //@ hovLights 17a4xne
 function hovLights(p){const l=p.lift||0;if(l<.03)return;for(const lx of [-21,11]){const e=loc(lx,12),sf=hovSurf(e.x),h=Math.max(0,sf-e.y),L=clamp(h*.8+6,6,26);drawJet(e.x-camX,e.y-camY,Math.PI/2+(p.pitch||0)*-p.dir,L,6,.62*l);const k=clamp(1.15-h/120,.25,1)*l,wt=waterAtX(e.x);glowE(e.x-camX,sf-camY+1,30+h*.35,wt?8:6,'#38c8ff',.75*k);glowE(e.x-camX,sf-camY+1,14+h*.12,3,'#e0fbff',.6*k)}
 {const sf=hovSurf(p.x);glowE(p.x-camX,sf-camY,74,waterAtX(p.x)?16:11,'#6a5cff',.5*l)}}
-//@ airLights 13gdr61
+//@ airLights 1i20491
 function airLights(){const p=plane;
 if(!p.dead&&vis2(p.x,p.y,90)){const ha=p.dir>0?-p.pitch:Math.PI+p.pitch,n=loc(22,1);glow(n.x-camX,n.y-camY,9,'#fff0c0',.7);if(pl.plane)for(let s=1;s<7;s++)glow(n.x-camX+Math.cos(ha)*s*15,n.y-camY+Math.sin(ha)*s*15,5+s*3,'#fff0c0',.11);
 const wt=loc(-34,-14),bn=loc(-6,2),pc=PT().pal==='PLP'?PLP:PT().pal;if((t*2|0)%2)glow(wt.x-camX,wt.y-camY,7,'#ff3050',.9);glow(bn.x-camX,bn.y-camY,44,pc.nc,.34);litPlane(()=>{planeBuf();blitPlane(p.x,p.y+(p.belly?5:0),p.dir>0?-p.pitch:p.pitch,p.turn,p.sy)});const ck=loc(4,-9);glow(ck.x-camX,ck.y-camY,9,'#ffb060',pl.plane?.45:.15);

@@ -14,7 +14,7 @@ falPoly(c,out.map(([a,b])=>[a,b-1]),C.K);falPoly(c,out.map(([a,b])=>[a,b+1]),C.K
 falPoly(c,[[ex+1,ey],[tx,ty],[ex-w*.75,ey+1.5]],feather);if(!far){falPoly(c,[[x+2,y],[ex+2,ey],[ex-1,ey+.6],[x-3,y+.8]],C.mid);for(let i=1;i<4;i++){const k=i/4,a=x-w+(ex-w*.75-x+w)*k,b=y+1+(ey+.5-y)*k;c.fillStyle=C.bar;c.fillRect(Math.round(a+1),Math.round(b-1),2,1)}}}
 //@/
 // q = {up, bend, fold, rot (turn of the whole body), tail (spread 0 to 1), head (turn), legs 0 or 1}, size = screen pixels per picture pixel
-//@ drawFalcon 1jvc6a5
+//@ drawFalcon jme25k
 function drawFalcon(x,y,q,size=1,to=g){const c=drawFalcon.c||(drawFalcon.c=document.createElement('canvas'));if(!c.width||c.width!==112){c.width=c.height=112}const k=c.getContext('2d'),C=FLCOL,O=56;k.clearRect(0,0,112,112);
 const up=q.up||0,be=q.bend||0,fo=q.fold||0,ta=q.tail??.4;
 falWing(k,O+9,O-4,up*.8+.12,be,fo,1);
@@ -42,14 +42,12 @@ const falMix=(a,b,k)=>{const q={};for(const i of ['up','bend','fold','tail','rot
 const falDive=(s,k)=>falMix(falGlide(s),{up:.16+.03*Math.sin(s*31),bend:-.05,fold:.95,tail:0,rot:.95,head:.1},k*k*(3-2*k));
 //@/
 // from the moment the bullet hits: thrown back with the wings up, feathers, then limp and turning over
-//@ falHit 1hbisgs
+//@ falHit vg51qw
 const falHit=(s,q0)=>{const j={up:1.35,bend:.5,fold:0,tail:1,rot:(q0.rot||0)-.75,head:-1};if(s<.1)return falMix(q0,j,s/.1);const k=Math.min(1,(s-.1)/.5),w=s*7,q=falMix(j,{up:1+.35*Math.sin(w),bend:.55+.45*Math.sin(w-1.1),fold:.2,tail:.7,rot:0,head:.6},k);q.rot=(q0.rot||0)-.75+Math.max(0,s-.1)*2.6;q.shut=s>.25;q.legs=1;q.wound=Math.min(1,s/1.1);return q};
 //@ falFeathers 4bbumr
 function falFeathers(x,y,n,size=1){for(let i=0;i<n;i++)P.push({x:x+(Math.random()-.5)*8*size,y:y+(Math.random()-.5)*6*size,vx:(-30+Math.random()*90)*size,vy:(-50+Math.random()*50)*size,g:26*size,l:1+Math.random()*1.1,m:2,s0:2*size,s1:size,c:[FLCOL.back,FLCOL.mid,FLCOL.belly][i%3],a:1})}
-//@ falBlood new
-// the bullet goes through: a spray out of the far side, a red mist and heavy drops. dir = which way the bullet flies (1 right, -1 left)
+//@ falBlood h3c3ps
 function falBlood(x,y,n=60,dir=-1,size=1){const C=['#a01420','#c01c2c','#7a0e18','#d8283a'];for(let i=0;i<n;i++){const far=i%4>0,v=(far?40+Math.random()*190:15+Math.random()*70)*size,a=(Math.random()+Math.random()-1)*.95,d=far?dir:-dir;P.push({x:x+(Math.random()-.5)*7*size,y:y+(Math.random()-.5)*5*size,vx:d*Math.cos(a)*v,vy:Math.sin(a)*v-35*size,g:170*size,l:.7+Math.random()*1.1,m:1.6,s0:(i%5?2:3)*size,s1:size,c:C[i%4],a:1})}
 for(let i=0;i<n/5;i++)P.push({x:x+dir*Math.random()*14*size,y:y+(Math.random()-.5)*12*size,vx:dir*(8+Math.random()*34)*size,vy:(Math.random()-.6)*22*size,g:8,l:.5+Math.random()*.7,m:1.2,s0:3*size,s1:8*size,c:'#8a1420',a:.34})}
-//@ falDrip new
-// call it every step after the hit: blood that trails behind the falling bird, a little less every second. s = seconds since the hit
+//@ falDrip 5d6nlr
 function falDrip(dt,x,y,vx,vy,s=0,size=1){const r=70*Math.exp(-s*.38)*dt,n=Math.floor(r)+(Math.random()<r%1?1:0);for(let i=0;i<n;i++)P.push({x:x+(Math.random()-.5)*7*size,y:y+(Math.random()-.5)*6*size,vx:vx*.45+(Math.random()-.5)*46*size,vy:vy*.35-10-Math.random()*36*size,g:120*size,l:.6+Math.random()*.9,m:1.4,s0:(Math.random()<.3?3:2)*size,s1:size,c:['#a01420','#c01c2c','#7a0e18'][i%3],a:1})}

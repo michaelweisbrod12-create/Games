@@ -1,16 +1,12 @@
 // A rebel thrown out of his burning plane: tumbles, smashes onto the deck, gets up and shoots. Keep the "//@" lines as they are.
-//@ RBQ new
-// poses, the same 11 numbers as POSE in poses.js
+//@ RBQ 15u85oj
 const RBQ={flail:[0,-.25,-.35,1.2,.9,-.7,1.1,2.7,.5,-1.9,-.4],flail2:[0,.15,-.5,-.5,1.3,1.3,.8,-1.6,-.5,2.5,.6],smash:[0,1.62,.3,-1.1,.9,-1.3,1.3,1.1,.2,-2.2,-.2],bounce:[5,1.35,-.5,-1.9,.5,-1.5,1,1.9,.3,-1.6,-.3],flat:[0,1.54,.02,-1.52,.08,-1.62,.35,.75,.1,-2.3,0],
 stir:[0,1.46,-.35,-1.45,.15,-1.3,.9,.1,1.7,-.3,1.7],push:[0,1.16,-.55,-1.05,.2,-.7,1.35,-.55,.25,-.75,.2],fours:[0,1.12,-.3,.15,1.72,-.1,1.6,-.6,.1,-.7,.1],knee:[0,.42,.2,1.35,1.5,-.12,1.62,.25,.7,.1,.3],shake:[0,.34,-.3,1.35,1.5,-.12,1.62,-.2,.5,.1,.3]};
-//@ RBK new
-// after the hit on the deck: [second, pose]
+//@ RBK 1fekj72
 const RBK=[[0,'smash'],[.1,'bounce'],[.27,'flat'],[1.25,'flat'],[1.6,'stir'],[2.05,'push'],[2.5,'fours'],[2.95,'knee'],[3.2,'shake'],[3.45,'knee']];
-//@ rebThrow new
-// o = a body (x, y, face, L = look), thrown from x, y; lands at "to" after "secs". floor = height of the ground, a number or x => height for a slope
+//@ rebThrow tpv8nu
 function rebThrow(o,x,y,to,floor,secs=1.1){const g0=430,f=Math.sign(to-x)||1,fl=typeof floor==='function'?floor:()=>floor;floor=fl(to);Object.assign(o,{x,y,face:f,dead:0,ko:0,vx:0,vy:0,rp:null,sf:null,hk:null,duck:false,ground:false,rotA:0,kick:0,bound:0,ang:f>0?.05:Math.PI-.05,fly:{t:0,T:secs,ph:'air',vx:(to-x)/secs,vy:(floor-y)/secs-g0*secs/2,g:g0,floor,fl,n:Math.max(1,Math.round(secs*1.1)),cd:.7,b:3},act:{a:RBQ.flail,b:RBQ.flail2,u:0}})}
-//@ rebTick new
-// f(name): 'thud' hits the deck, 'up' on his feet with the gun out, 'shot' (add the bullet at o.mzp, angle o.ang). tx, ty = what he aims at
+//@ rebTick 1twmk48
 function rebTick(o,dt,tx,ty,f=()=>{}){const q=o.fly;if(!q)return;if(o.dead){o.act=null;o.fly=null;o.rotA=0;return}q.t+=dt;if(q.ph!=='air')o.y=q.floor=q.fl(o.x);const blood=(n,v,up)=>{for(let i=0;i<n;i++)P.push({x:o.x+o.face*6+(Math.random()-.5)*16,y:q.floor-3,vx:o.face*(Math.random()*1.4-.4)*v,vy:-Math.random()*up,g:330,l:.4+Math.random()*.3,m:.7,s0:2,s1:1,c:i%2?'#a01818':'#7a1010',a:1})};
 if(q.ph==='air'){o.x+=q.vx*dt;q.vy+=q.g*dt;o.y=Math.min(q.floor,o.y+q.vy*dt);const u=Math.min(1,q.t/q.T);o.act.u=(1-Math.cos(q.t*15))/2;o.rotA=(u-1)*Math.PI*2*q.n+1.35*u*u;
 if(Math.random()<dt*34)P.push({x:o.x+(Math.random()-.5)*8,y:o.y-14,vx:q.vx*.2,vy:-10,g:-12,l:.5,m:.5,s0:2,s1:5,c:Math.random()<.4?'#ff8a2a':'#4a4458',a:.5});

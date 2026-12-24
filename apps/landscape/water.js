@@ -95,7 +95,7 @@ for(const r of RIP){if(r.x<w.x0||r.x>w.x1||Math.abs(r.y-w.y0)>4)continue;const e
 wq.restore();
 // the glowing surface line rides exactly on the pixel wave
 if(open){wq.save();wq.beginPath();wq.rect(X0,0,X1-X0,H);wq.clip();wq.globalCompositeOperation='lighter';wq.shadowColor='rgba(120,230,255,.9)';wq.shadowBlur=7*k;wq.strokeStyle='rgba(150,225,255,.55)';wq.lineWidth=1*k;wq.beginPath();for(let x=X0;x<=X1+2;x+=2){const y=surf(x)+.5*k;x===X0?wq.moveTo(x,y):wq.lineTo(x,y)}wq.stroke();wq.restore()}}}
-//@ SHIPS 1715sjp
+//@ SHIPS luoqm0
 const SHIPS=[{x:431*T,ph:0,a:iceShip()}];
 //@ shipY tkw73t
 function shipY(s){return LKS*T-26-s.a.wl+Math.round(Math.sin(t*.8+s.ph)*1.2)}

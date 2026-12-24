@@ -46,9 +46,9 @@ const knocked = () => { SHK = .3; pl.detained = null; tieTo('lock'); pl.vx = 0; 
 // --- the scenes ---
 function* titleScene() {
   mood = 0; fade = 1; tieTo('lock'); F = { x: X(-700), y: 250, vx: 62, vy: 0, a: 0, hit: 0 }; hatch = 0;
-  const bank = X(-700) + 62 * 7.2; S = { x: bank + 40, y: 150, on: 0, bank };
+  const bank = X(-700) + 62 * 10.6; S = { x: bank + 40, y: 150, on: 0, bank };
   panTo([{ x: () => F.x + 26, y: () => F.y - 4, z: .42, d: 0, hold: 3 }, { x: () => F.x + 34, y: () => F.y + 2, z: .62, d: 4, hold: 99, line: 1 }]);
-  yield fadeTo(0, 1.6); yield 3.6; F.vy = 9;
+  yield fadeTo(0, 1.6); yield 7; F.vy = 9;
   yield until(1.1, k => { veil = k * k; F.a = .25 * k }); mood = 1; F.vy = -4; yield .7; SHK = .25;
   yield until(.3, k => { veil = 1 - k; F.a = -.1 });
   for (let i = 0; i < 9; i++) { shots.push({ x: F.x + 230, y: F.y - 70 + i * 13, vx: -620, vy: 90 + i * 8, l: .7, c: '#ffb050' }); yield .09 }

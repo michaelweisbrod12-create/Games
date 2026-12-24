@@ -3,7 +3,7 @@
 const WID={jars:18,cheese:22,basket:20,chocs:24,bottles:18,rack:30,manikin:14,gunrack:30,ammo:20,prop:22,engine:22,bed:30,table:30,shelf:18,fire:24,bar:44,counter:32,barrel:12,crate:14,boiler:22,clock:10,bench:30,case:24,pew:30,altar:26,organ:30,desk:22,gears:20,plant:10,safe:20,painting:14,flags:12,bell:16,coal:20,pipes:12};
 //@ BOOK ie7iei
 const BOOK=['#412f6a','#2a5a8a','#2c5a50','#323965','#5a2a6a'];
-//@ F vg1pub
+//@ F 12s8fa3
 function F(c,it,x,by,b,fx){const cx=x+(WID[it]>>1);switch(it){
 case 'bed':R(c,x,by-16,3,16,'#1b1d37');R(c,x+27,by-11,3,11,'#1b1d37');R(c,x,by-8,30,4,'#212442');R(c,x+3,by-11,24,3,'#878eb8');R(c,x+10,by-12,17,4,'#3b2b60');R(c,x+3,by-13,7,3,'#f0f1fb');R(c,x+2,by-4,2,4,'#16172c');R(c,x+26,by-4,2,4,'#16172c');break;
 case 'table':R(c,x,by-16,2,16,'#1b1d37');R(c,x,by-8,7,2,'#212442');R(c,x+6,by-8,1,8,'#16172c');R(c,x+8,by-12,14,2,'#343869');R(c,x+9,by-10,1,10,'#212442');R(c,x+20,by-10,1,10,'#212442');R(c,x+14,by-16,2,4,'#828bbe');R(c,x+14,by-18,2,2,'#43ddf5');R(c,x+23,by-8,7,2,'#212442');R(c,x+28,by-16,2,16,'#1b1d37');R(c,x+23,by-8,1,8,'#16172c');break;
@@ -61,7 +61,7 @@ for(let r=0;r<18;r++)R(m,x0-6+r*2,b-34-r,76-r*4,1,r%3?'#1d1e2f':'#24263c');R(m,x
 for(let i=0;i<60;i++){const x=1110+hsh(i,51)%325;FFL.push({x:x*T+hsh(i,52)%16,y:gy(x)-8-hsh(i,53)%60,ph:hsh(i,54)%628/100})}}
 //@ FIRE caibn0
 const FIRE={x:1001*T+8,y:GY*T-16},RWL=[];
-//@ FIRE+1 vzlbxl
+//@ FIRE+1 1lattlq
 {const G0=GY*T;
 // hangar
 {const X0=1014*T,X1=1034*T,w=X1-X0,cx=(X0+X1)/2,top=G0-84;R(m,X0,top,w,84,'#1c1d27');for(let xx=X0;xx<X1;xx+=8)R(m,xx,top,1,84,'#171720');for(let yy=top+20;yy<G0;yy+=21)R(m,X0,yy,w,1,'#232430');
