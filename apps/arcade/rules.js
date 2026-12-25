@@ -1,9 +1,10 @@
 // Every number of the arcade mode. Change the game here first.
 const RULE = {
   hp: 80, zones: { head: 2, body: 1, legs: .6 }, // damage counts this many times
-  jump: 312, gravity: 640, walk: 84, run: 146, aimWalk: 50, duck: 40, knifeRun: 176, // pixels a second, 8 pixels = 1 metre
+  jump: 372, gravity: 725, walk: 84, run: 146, aimWalk: 50, duck: 40, knifeRun: 176, // pixels a second, 8 pixels = 1 metre
   hurry: 75, hurryLoss: 4, // after this many seconds everybody loses health, so that no match lasts for ever
   countdown: 2.4, after: 4.2, knife: 45, knifeCd: .34,
+  line: 8, lineKnife: 12, // a shot stays in the lane of the shooter and hits whoever is this close to it, in pixels
 };
 // The five levels of the gun ladder: whoever wins a match goes up one. The last one is the knife, a win with it wins the game.
 // The numbers replace those of the Guns app for this mode only. range in pixels.

@@ -1,5 +1,5 @@
 // Controllers, and the keyboard with the mouse as one more. Every device becomes the same small set of controls:
-// mx my = left stick, ax ay = right stick, and jump fire aim duck reload start back x y up down left right, each true while held.
+// mx mz = left stick (mz: to the wall or to the camera), ax ay = right stick, and jump fire aim duck reload start back x y up down left right, each true while held.
 const DEV = new Map(), KB = {}, MS = { x: 0, y: 0, l: false, r: false }; let lastPads = 0;
 addEventListener('keydown', e => { if (/^(Space|Arrow|Tab|Escape)/.test(e.code) || document.fullscreenElement && e.code === 'KeyF') e.preventDefault(); if (e.code === 'KeyF' && !e.repeat) fullScreen(); KB[e.code] = 1 });
 addEventListener('keyup', e => { KB[e.code] = 0 });
@@ -14,11 +14,11 @@ const dead = (x, y, d = .2) => { const l = Math.hypot(x, y); if (l < d) return [
 // a controller whose layout the browser does not know: the button it joined with counts as A
 function readPad(p, first) {
   const b = i => { if (first > 0) i = i === 0 ? first : i === first ? 0 : i; return down(i) }, down = i => { const q = p.buttons[i]; return !!q && (q.pressed || q.value > .4) }, [mx, my] = dead(p.axes[0] || 0, p.axes[1] || 0), [ax, ay] = dead(p.axes[2] || 0, p.axes[3] || 0, .3);
-  return { mx: b(14) ? -1 : b(15) ? 1 : mx, my, ax, ay, jump: b(0), duck: b(1) || b(13) || my > .75, reload: b(2) || b(3), fire: b(7) || b(5), aim: b(6) || b(4), a: b(0), b: b(1), x: b(2), y: b(3), start: b(9), back: b(8), up: b(12) || my < -.6, down: b(13) || my > .6, left: b(14) || mx < -.6, right: b(15) || mx > .6, any: p.buttons.findIndex((q, i) => i !== 16 && down(i)) + 1 };
+  return { mx: b(14) ? -1 : b(15) ? 1 : mx, mz: b(12) ? -1 : b(13) ? 1 : my, ax, ay, jump: b(0), duck: b(1), reload: b(2) || b(3), fire: b(7) || b(5), aim: b(6) || b(4), a: b(0), b: b(1), x: b(2), y: b(3), start: b(9), back: b(8), up: b(12) || my < -.6, down: b(13) || my > .6, left: b(14) || mx < -.6, right: b(15) || mx > .6, any: p.buttons.findIndex((q, i) => i !== 16 && down(i)) + 1 };
 }
 function readKeys() {
   const k = c => !!KB[c], mx = (k('KeyD') || k('ArrowRight') ? 1 : 0) - (k('KeyA') || k('ArrowLeft') ? 1 : 0);
-  return { mx: mx * (k('ShiftLeft') ? .5 : 1), my: k('KeyS') ? 1 : 0, ax: 0, ay: 0, mouse: 1, jump: k('Space') || k('KeyW'), duck: k('KeyC') || k('KeyS'), reload: k('KeyR'), fire: MS.l, aim: MS.r, a: k('Enter') || k('Space'), b: k('Backspace') || k('Escape'), x: k('KeyX'), y: k('KeyY'), start: k('Enter'), back: false, up: k('KeyW') || k('ArrowUp'), down: k('KeyS') || k('ArrowDown'), left: k('KeyA') || k('ArrowLeft'), right: k('KeyD') || k('ArrowRight'), esc: k('Escape') };
+  return { mx: mx * (k('ShiftLeft') ? .5 : 1), mz: (k('KeyS') || k('ArrowDown') ? 1 : 0) - (k('KeyW') || k('ArrowUp') ? 1 : 0), ax: 0, ay: 0, mouse: 1, jump: k('Space'), duck: k('KeyC') || k('ControlLeft'), reload: k('KeyR'), fire: MS.l, aim: MS.r, a: k('Enter') || k('Space'), b: k('Backspace') || k('Escape'), x: k('KeyX'), y: k('KeyY'), start: k('Enter'), back: false, up: k('KeyW') || k('ArrowUp'), down: k('KeyS') || k('ArrowDown'), left: k('KeyA') || k('ArrowLeft'), right: k('KeyD') || k('ArrowRight'), esc: k('Escape') };
 }
 // hit(name) = pressed just now. Held directions repeat, for the menus
 class Device {

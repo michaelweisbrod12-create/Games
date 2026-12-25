@@ -22,7 +22,9 @@ Local versus game for 1 to 4 players on one screen, each with a controller. Pres
 - Every fighter has a thin edge in the color of the player, and so has the tracer.
 - Aiming never darkens the picture (Michael's wish). The tracer is as wide as the shot can miss right now: wider while running, jumping and firing, narrow while standing still.
 
-**Maps** are 2048 by 1152 pixels and mirrored: things and floors are given for the left half, `both(...)` or `mkThings` adds the right half. A jump is 76 pixels high at most. After moving floors, let bots play the map to the end, because they need a way to every place.
+**Depth**, as on the street of the full game: every floor is 32 pixels deep (`DM`). `f.dz` is the lane, 0 at the wall, 32 at the camera, and everything is drawn that much lower. `ZO` is the lane of whoever acts right now: `solid`, `objAt` and `inBody` look at it, and every spark or shot remembers it. A shot stays in its lane and hits within `RULE.line` pixels of it. Obstacles stand at the wall (`w`), near the camera (`k`) or across the whole depth (`f`), and the lane 16 stays free.
+
+**Maps** are 2048 by 1152 pixels and mirrored: things and floors are given for the left half, `both(...)` or `mkThings` adds the right half. `M.floor` can be jumped up through and dropped down from, `M.slab` cannot, and neither lets a shot through. A storey is 88 pixels, a jump 95. Rooms and tunnels need 88 pixels, because the floor above covers 32 of them. `houses` are buildings whose front opens while somebody is inside. Michael wants the maps uncluttered: few obstacles, room to run. After moving floors, let bots play the map to the end, because they need a way to every place.
 
 **Pictures** in `img/` come from the Landscape app. After Landscape has changed its look: `node apps/arcade/bake.mjs`.
 
