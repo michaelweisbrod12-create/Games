@@ -73,4 +73,4 @@ function paint() {
   const s = GAME.screen; if (s === 'join' || s === 'map') { g.globalAlpha = .55; R(g, 0, 0, UW, UH, '#0b0918'); g.globalAlpha = 1 } if (s === 'join') drawJoin(); else if (s === 'map') drawPick(); else if (s === 'champ') drawChamp(); else { GAME.state === 'won' ? drawResult() : drawHud(); if (GAME.paused) drawPause() }
 }
 let frames = 0, last = 0;
-function run() { rollPath(); loadMap(MAPS[0]); requestAnimationFrame(function f(now) { const ms = now - last, dt = Math.min(.034, ms / 1000); last = now; slow = mix(slow, ms, .03); if (slow > 26 && fine > 1) { fine = 1; slow = 16 } readDevices(dt); step(dt); paint(); frames++; requestAnimationFrame(f) }) }
+function run() { rollPath(); loadMap(MAPS[0]); thumbs(); last = performance.now(); requestAnimationFrame(function f(now) { const ms = now - last, dt = Math.min(.034, ms / 1000); last = now; slow = mix(slow, Math.min(ms, 60), .03); if (slow > 26 && fine > 1) { fine = 1; slow = 16 } readDevices(dt); step(dt); paint(); frames++; requestAnimationFrame(f) }) }
