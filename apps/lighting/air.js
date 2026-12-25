@@ -30,5 +30,5 @@ for(const [u,v] of GNS.pods){const [px,py]=at(u,v+20);glow(px,py,24,'#8adfff',.5
 const [sx,sy]=at(...GNS.lamp),wx=sx+camX,wy=sy+camY,D=340,L=airList(wx,wy,D);
 const G=g.createRadialGradient(sx,sy,2,sx,sy,D);G.addColorStop(0,'rgba(255,242,192,.1)');G.addColorStop(.5,'rgba(255,242,192,.05)');G.addColorStop(1,'rgba(255,242,192,0)');g.fillStyle=G;
 for(let k=0;k<7;k++){const w=.17-k*.018;g.beginPath();g.moveTo(sx,sy);for(let i=0;i<=16;i++){const a=z.la+(i/8-1)*w,ca=Math.cos(a),sa=Math.sin(a);let d=aRay(wx,wy,ca,sa,D,L);if(sa>.05)d=Math.min(d,Math.max(0,(gAt(wx+ca*d)+14-wy)/sa));g.lineTo(sx+ca*d,sy+sa*d)}g.closePath();g.fill()}
-const sa=Math.sin(z.la),gd=sa>.2?(gAt(wx)+9-wy)/sa:D;if(gd<D&&aRay(wx,wy,Math.cos(z.la),sa,gd,L)>=gd)glowE(sx+Math.cos(z.la)*gd,sy+sa*gd,gd*.2,9,'#fff2c0',.6*(1-gd/D));
+const sa=Math.sin(z.la),gd=sa>.2?(gAt(wx)+9-wy)/sa:D;if(gd<D&&aRay(wx,wy,Math.cos(z.la),sa,gd,L)>=gd){const x=sx+Math.cos(z.la)*gd,y=sy+sa*gd;onFloor(x,y,gd*.2,9,()=>glowE(x,y,gd*.2,9,'#fff2c0',.6*(1-gd/D)))}
 glow(sx,sy,10,'#fffbe0',.95)}

@@ -20,6 +20,6 @@ const e=EVT;if(e&&!e.dead&&vis2(e.x,e.y,40)&&(e.st==='omen'||e.st==='stalk')&&(t
 if(e&&e.k==='hollow'&&!e.dead&&vis2(e.x,e.y,60)){const h=headOf(e);glow(h.x-camX,h.y-18-camY,20,'#58f0ff',.3)}}
 if(DK0<.6)for(let i=Math.floor(camX/70);i<(camX+VWz)/70;i++){const x=i*70+hsh(i,1,899)%60+Math.sin(t*.6+i)*14,y=GY*T-GH(x)-14-hsh(i,2,899)%50+Math.sin(t*.9+i*2)*7,f=Math.max(0,Math.sin(t*2+i*3));if(f>.2){glow(x-camX,y-camY,6,'#d8ff70',.7*f*(1-DK0));R(g,Math.round(x-camX),Math.round(y-camY),1,1,'#f4ffc0')}}
 for(const q of WCH.keys());}
-else{const G0=GY*T-GH(CMX+600)+3;if(camX<CMX+CMW)for(const l of CMPL){const x=CMX+l.x-camX,y=G0+l.y-camY;if(x<-80||x>VWz+80)continue;if(l.e)glowE(x,y,l.r,14,l.c,l.a*LF);else glow(x,y,l.r,l.c,l.a*LF);if(l.p)gPool(CMX+l.x,-DZM+6,54,l.c,.5*LF)}
+else{const G0=GY*T-GH(CMX+600)+3;if(camX<CMX+CMW)for(const l of CMPL){const x=CMX+l.x-camX,y=G0+l.y-camY;if(x<-80||x>VWz+80)continue;if(l.e)onFloor(x,y,l.r,14,()=>glowE(x,y,l.r,14,l.c,l.a*LF));else glow(x,y,l.r,l.c,l.a*LF);if(l.p)onFloor(x,RY(CMX+l.x)-DZM+6-camY,56,24,()=>gPool(CMX+l.x,-DZM+6,54,l.c,.5*LF))}
 for(let x=Math.ceil(camX/192)*192;x<camX+VWz;x+=192)if(x>CMX+CMW)glow(x-camX,GY*T-GH(x)+65-camY,4,'#ff7a3a',.5*LF)}
 for(const c of HUS)if(c.hostile&&!c.dead&&c.aim>.15&&c.sec===curSec&&c.mzp){const k=c.aim/1.05;glow(c.mzp.x-camX,c.mzp.y+c.dz-camY,3+7*k,'#ff5020',.4+.6*k)}}
