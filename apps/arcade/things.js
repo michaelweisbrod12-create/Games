@@ -5,11 +5,11 @@ const KIND = { // hp, colors of the pieces when it bursts. art: a picture of Lan
   mailbox: [80, '#24d8f4', '#61e3f7'], trunks: [80, '#363a61', '#7a5cff'], barricade: [90, '#0ed4f2', '#3b4177'], booth: [110, '#473473', '#9cc4dc'], coalcart: [130, '#d2d8f0', '#ff8a2a'], planter: [80, '#5f6284', '#3a7466'], hay: [70, '#1b8fae', '#5ae1f6'], gears: [160, '#2c3152', '#c8cee8'],
   panel: [100, '#8ae8ff', '#5a6cae'], panel2: [130, '#8ae8ff', '#5a6cae'], palis: [110, '#8f5a45', '#c48a64'], palis2: [100, '#8f5a45', '#c48a64'], palis3: [110, '#8f5a45', '#c48a64'], logs: [120, '#9a5c46', '#d69a70'], stump: [150, '#7f4a3c', '#79ab5a'], rock: [170, '#646480', '#8f8fae'], ice: [110, '#b8f0ff', '#8fd8ff'], iceb: [70, '#b8f0ff', '#ffffff'],
 };
-// Every obstacle stands in some lanes: 'w' at the wall, 'k' near the camera, 'f' across the whole depth. The lane 16 between w and k stays free.
-const LANES = { w: [1, 13], k: [19, 31], f: [0, DM] }, THINGS = [], BINS = Array.from({ length: (W >> 6) + 1 }, () => []);
+// Every obstacle stands in some lanes: 'w' at the wall, 'k' near the camera, 'f' across the whole depth. The lanes 7 to 11 between w and k stay free.
+const LANES = { w: [0, 6], k: [12, 18], f: [0, DM] }, THINGS = [], BINS = Array.from({ length: (W >> 6) + 1 }, () => []);
 const objIn = (o, x, y) => { const i = x - o.x, j = y - o.y; return i >= 0 && j >= 0 && i < o.a.w && j < o.a.h && o.a.on[j * o.a.w + i] > 0 };
 // the obstacle at a point in the lane ZO, as its number, or 0
-const objAt = (x, y, skip) => { x |= 0; y |= 0; const L = BINS[x >> 6]; if (L) for (const o of L) if (ZO > o.z0 - 2 && ZO < o.z1 + 2 && o !== skip && objIn(o, x, y)) return o.i; return 0 };
+const objAt = (x, y, skip) => { x |= 0; y |= 0; const L = BINS[x >> 6]; if (L) for (const o of L) if (ZO > o.z0 - 1 && ZO < o.z1 + 1 && o !== skip && objIn(o, x, y)) return o.i; return 0 };
 const binIt = () => { for (const L of BINS) L.length = 0; for (const o of THINGS) if (!o.gone) for (let b = Math.max(0, o.x >> 6); b <= Math.min(W >> 6, o.x + o.a.w >> 6); b++) BINS[b].push(o) };
 const palisade = h => () => canvas(16, h, c => { for (let i = 0; i < 3; i++) { const x = i * 5 + (i ? 0 : 0), y = i === 1 ? 0 : 3; R(c, x, y + 2, 6, h - y - 2, '#170e12'); R(c, x + 1, y + 3, 4, h - y - 3, i === 1 ? '#8f5a45' : '#7f4a3c'); R(c, x + 1, y + 3, 1, h - y - 3, '#c48a64'); R(c, x + 2, y, 2, 3, '#d69a70') } for (const y of [12, h - 12]) { R(c, 0, y, 16, 4, '#170e12'); R(c, 0, y + 1, 16, 2, '#d8b480') } });
 const glass = h => () => canvas(10, h, c => { R(c, 0, 0, 10, h, '#0c0a1a'); R(c, 1, 1, 8, h - 2, '#2a3f78'); R(c, 1, 1, 3, h - 2, '#4a6cb8'); for (let y = 4; y < h - 4; y += 11) { R(c, 2, y, 6, 1, '#8ae8ff'); R(c, 6, y + 4, 2, 3, '#c8f4ff') } R(c, 0, (h >> 1) - 1, 10, 2, '#8ae8ff') });
@@ -36,20 +36,21 @@ function mkThings(m) {
   THINGS.length = 0; binIt();
   for (const [k, x, y, lane] of m.things) for (const s of Math.abs(x - W / 2) < 14 ? [1] : [1, -1]) { const a = artOf(k), hp = KIND[k][0], X = Math.round((s > 0 ? x : W - x) - a.w / 2); THINGS.push({ k, a, x: X, y: y - a.h, vy: 0, hp, max: hp, i: THINGS.length + 1, hit: 0, z0: LANES[lane][0], z1: LANES[lane][1] }) }
   // from the lowest up: each sinks or rises until it stands on something
-  for (const o of [...THINGS].sort((p, q) => q.y - p.y)) { let n = 0; while (blockedAt(o, o.y) && n++ < 90) o.y--; while (!standsAt(o) && n++ < 260) o.y++; binIt() } ZO = 0;
+  for (const o of [...THINGS].sort((p, q) => q.y - p.y)) { let n = 0; while (blockedAt(o, o.y) && n++ < 90) o.y--; while (!standsAt(o) && n++ < 260) o.y++; o.y0 = o.y; binIt() } ZO = 0;
 }
 const footOf = o => { const L = []; for (let x = 2; x < o.a.w - 1; x += 3) L.push(o.x + x); return L };
 const free = (o, x, y) => { ZO = (o.z0 + o.z1) / 2; return !matAt(x, y) && !objAt(x, y, o) };
 const blockedAt = (o, y) => footOf(o).some(x => !free(o, x, y + o.a.h - 1));
 const standsAt = o => { const y = o.y + o.a.h; return y >= H || footOf(o).some(x => !free(o, x, y) || pltAt(x, y)) };
 function thingsTick(dt) {
-  for (const o of THINGS) { if (o.gone) continue; o.hit = Math.max(0, o.hit - dt); if (standsAt(o)) { o.vy = 0; continue }
+  const again = mode().rebuild; // in the continuous game what was broken stands again after a while, once nobody is there
+  for (const o of THINGS) { if (o.gone) { if (again && (o.away += dt) > again && !F.some(f => Math.abs(f.x - o.x - o.a.w / 2) < o.a.w / 2 + 14 && f.y > o.y0 - 6 && f.y - 40 < o.y0 + o.a.h)) { Object.assign(o, { gone: 0, hp: o.max, y: o.y0, vy: 0, hit: 0 }); binIt() } continue } o.hit = Math.max(0, o.hit - dt); if (standsAt(o)) { o.vy = 0; continue }
     o.vy = Math.min(420, o.vy + 640 * dt); let n = Math.max(1, Math.round(o.vy * dt)), v = o.vy; while (n-- > 0 && !standsAt(o)) o.y++; ZO = o.z1; if (standsAt(o) && v > 90) puff(o.x + o.a.w / 2, o.y + o.a.h, 6, '#8a86a8', 50) } ZO = 0;
 }
 function hurtThing(o, dmg, x, y) {
   if (o.gone) return; o.hp -= dmg; o.hit = .08; const C = KIND[o.k];
   for (let i = 0; i < 4; i++) P.push({ x, y, vx: rnd(-60, 60), vy: rnd(-90, 0), g: 380, l: .5, m: .5, s0: 2, s1: 1, c: C[1 + i % 2], a: 1 });
-  if (o.hp > 0) return; o.gone = 1; binIt();
+  if (o.hp > 0) return; o.gone = 1; o.away = 0; binIt();
   for (let i = 0; i < 26; i++) P.push({ x: o.x + Math.random() * o.a.w, y: o.y + Math.random() * o.a.h, vx: rnd(-130, 130), vy: rnd(-190, 20), g: 460, l: rnd(.5, 1.1), m: 1, s0: 3 + i % 3, s1: 2, c: C[1 + i % 2], a: 1 });
   puff(o.x + o.a.w / 2, o.y + o.a.h / 2, 9, '#a8a4c0', 70);
 }

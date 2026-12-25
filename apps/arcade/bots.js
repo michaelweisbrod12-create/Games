@@ -26,13 +26,13 @@ function botThink(f, dt) {
   if (b.next <= 0 || !b.foe || b.foe.dead) { b.next = rnd(.35, .6); b.foe = foes.map(v => [v, Math.hypot(v.x - f.x, (v.y - f.y) * 1.4) + (sees(f, v) === 1 ? 0 : 260)]).sort((p, q) => p[1] - q[1])[0][0]; const goal = nodeAt(b.foe.x, b.foe.y); if (goal) b.way = wayTo(goal); b.side = Math.random() < .5 ? -1 : 1 }
   const v = b.foe, dist = Math.hypot(v.x - f.x, v.y - f.y), eye = sees(f, v), reach = w.knife ? 34 : w.range * .85, near = dist < reach && (eye === 1 || eye === 2 && dist < 260); b.see = near ? b.see + dt : 0;
   if (near) { // aim a little ahead, with a hand that is never quite still
-    b.wob += dt * 2.3; const lead = w.knife ? 0 : dist / (w.speed * BSP), ty = v.y - (v.duck ? 11 : 19), a = Math.atan2(ty - (f.y - (f.duck ? 14 : 24)), v.x + v.vx * lead * .7 - f.x) + Math.sin(b.wob) * S.err + Math.sin(b.wob * 2.7 + f.slot) * S.err * .5; b.ang += wrapA(a - b.ang) * Math.min(1, dt * S.turn); out.ang = b.ang; out.aim = !w.knife && dist > 130;
+    b.wob += dt * 2.3; const lead = w.knife ? 0 : dist / (w.speed * BSP), ty = v.y - (v.duck ? 11 : 19), a = Math.atan2(ty - (f.y - (f.duck ? 14 : 24)), v.x + v.vx * lead * .7 - f.x) - (w.drop ? Math.sign(v.x - f.x) * dist * w.drop / 2 / w.speed ** 2 : 0) + Math.sin(b.wob) * S.err + Math.sin(b.wob * 2.7 + f.slot) * S.err * .5; b.ang += wrapA(a - b.ang) * Math.min(1, dt * S.turn); out.ang = b.ang; out.aim = !w.knife && dist > 130;
     out.fire = b.see > S.react && Math.abs(wrapA(a - f.ang)) < .22 && ((t * 1.3 + f.slot * .4) % 1 > S.rest);
   }
   // into the lane of the other one to hit, now and then out of it again; around an obstacle whichever way is free
-  b.dodge = (b.dodge ?? 0) - dt; if (b.dodge < -rnd(1, 4)) { b.dodge = rnd(.25, .6); b.dz = Math.random() * DM } const wish = dist < 420 && !(b.dodge > 0) ? v.dz : b.dz ?? 16, off = wish - f.dz; if (Math.abs(off) > (w.knife ? 5 : 3)) out.mz = Math.sign(off) * (.5 + .25 * GAME.skill);
+  b.dodge = (b.dodge ?? 0) - dt; if (b.dodge < -rnd(1, 4)) { b.dodge = rnd(.25, .6); b.dz = Math.random() * DM } const wish = dist < 420 && !(b.dodge > 0) ? v.dz : b.dz ?? DM / 2, off = wish - f.dz; if (Math.abs(off) > 3) out.mz = Math.sign(off) * (.5 + .25 * GAME.skill);
   if (b.round > 0) { b.round -= dt; out.mz = b.way2 }
-  if (w.knife ? near : near && dist < Math.min(300, reach * .7) && Math.abs(v.y - f.y) < 90) { // close enough: keep moving, take cover while reloading
+  if (w.knife ? near : near && !(w.boom && dist < 70) && dist < Math.min(300, reach * .7) && Math.abs(v.y - f.y) < 90) { // close enough: keep moving, take cover while reloading
     out.mx = w.knife ? Math.sign(v.x - f.x) : b.side * (dist < 90 ? -Math.sign(v.x - f.x) * b.side : 1) * .8; if (f.reloading > 0 && !w.knife) { out.duck = objAt(f.x + 16, f.y - 8) > 0 || objAt(f.x - 16, f.y - 8) > 0; if (out.duck) out.mx = 0 } if (f.blocked) b.side *= -1; if (b.hop < -1.4 && Math.random() < dt * 1.2) b.hop = .3;
     const ex = f.x + Math.sign(out.mx) * 18; if (out.mx && f.ground && !floorNear(ex, f.y)) out.mx = 0;
   } else if (b.way) {

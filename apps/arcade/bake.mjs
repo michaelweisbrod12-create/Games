@@ -17,10 +17,15 @@ const out = await page.evaluate(() => {
   const front = name => { const b = B.find(b => b.n === name || b.sg === name), X = b.x, k = X >= OX5 ? [wc5, OX5] : X >= OX4 ? [wc4, OX4] : X >= OX3 ? [wc3, OX3] : X >= OW ? [wc2, OW] : [wc, 0], y = Math.max(0, b.top * T - 30); return cut(k[0], (X - k[1]) * T, y, b.w * T, GY * T - y) };
   const thing = k => { const [w, h, hp] = OK[k], W = w + 16, c = document.createElement('canvas'); c.width = W; c.height = 60; const G = g, x = camX, y = camY; g = c.getContext('2d'); camX = 100 - 8; camY = GY * T - 58; drawObsN({ k, x0: 100, x1: 100 + w, h, hp, max: hp, dz: 0, sd: 3 }); g = G; camX = x; camY = y;
     const D = c.getContext('2d').getImageData(0, 0, W, 60).data; let x0 = W, x1 = 0, y0 = 60, y1 = 0; for (let j = 0; j < 60; j++) for (let i = 0; i < W; i++) if (D[(j * W + i) * 4 + 3] > 40) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j) } return cut(c, x0, y0, x1 - x0 + 1, y1 - y0 + 1) };
+  const scenery = (id, w, h) => { const c = document.createElement('canvas'), G = g, x = camX, y = camY; c.width = w; c.height = h; g = c.getContext('2d'); camX = camY = 0; opDraw(OPN.find(o => o.id === id), w, h); g = G; camX = x; camY = y; return c };
   const SHEETS = {
     city: { pano: PANO, c2: strip(CITY2, 200), c1: strip(CITY, 200), c3: strip(CITY3, 200), c4: strip(CITY4, 300), ...Object.fromEntries(['MOLOCH', 'VOLT', 'KARAOKE', 'Seattle City Hospital', 'King Street Station', 'Rainier Hotel', 'Sushi Zero', 'Yesler Gunsmith', 'The Hole'].map((n, i) => ['h' + i, front(n)])) },
     forest: { l1: WLA.L1, l2: WLA.L2, l3: WLA.L3, t0: WLA.T[0], t1: WLA.T[1], t3: WLA.T[3], t4: WLA.T[4], ...Object.fromEntries(GSP.b.map((c, i) => ['b' + i, c])), ...Object.fromEntries(GSP.s.map((c, i) => ['s' + i, c])) },
     mountain: { a: ALP.A, b: ALP.B, c: ALP.C, d: ALP.D },
+    // places of the opening scene: rooms aboard the Empire airship and the sky around it; the opaque edges are cut away
+    air: { sky: scenery('battle', 1400, 432), ...Object.fromEntries(['hold', 'cabin', 'top'].map(id => [id, opPlace(OPN.find(o => o.id === id)).c])) },
+    harbor: { huts: cut(wc, 960 * T, GY * T - 210, 42 * T, 210), ship: Object.values(SHIPS[0].a).find(v => v.getContext) },
+    casino: { casino: front('Emerald Bay Casino'), hotel: front('Grand Royal Hotel'), inn: front('Cascade Hotel'), food: front('Truffle & Gold') },
     things: Object.fromEntries(['crate', 'barrels', 'crates2', 'sandbag', 'kiosk', 'column', 'boiler', 'pipes', 'mailbox', 'trunks', 'barricade', 'booth', 'coalcart', 'planter', 'hay', 'gears'].map(k => [k, thing(k)])),
   };
   const res = {}; for (const s in SHEETS) { let x = 0, y = 0, row = 0, W = 0; const at = {}, W0 = s === 'things' ? 256 : 2200; for (const [k, c] of Object.entries(SHEETS[s]).sort((a, b) => b[1].height - a[1].height)) { if (x + c.width > W0) { x = 0; y += row + 1; row = 0 } at[k] = [x, y, c.width, c.height]; x += c.width + 1; W = Math.max(W, x); row = Math.max(row, c.height) }
