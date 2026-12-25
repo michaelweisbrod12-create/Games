@@ -1,0 +1,58 @@
+// The course of the game: join and choose a look, choose the map, matches until somebody wins one with the knife. And the main loop.
+const SLOT = [null, null, null, null]; // who plays: { slot, dev, cfg, L, row, ready }
+const GAME = { screen: 'join', state: '', row: 0, set: { map: 0, bots: 3, skill: 1 }, skill: 1, players: [], match: 0, time: 0, clock: 0, winner: null, paused: false, lost: '' };
+
+function join(dev) {
+  const i = SLOT.findIndex(s => !s); if (i < 0) return; const kept = store.get('look' + i), cfg = okLook(kept) ? kept : anyLook();
+  SLOT[i] = { slot: i, dev, cfg, L: lookOf(cfg), row: 0, ready: false, name: 'P' + (i + 1), col: PCOL[i] }; dev.shake(.4, 90);
+}
+function joinTick() {
+  for (const d of DEV.values()) {
+    const p = SLOT.find(s => s && s.dev === d); if (!p) { if (d.hit('a') || d.hit('start')) join(d); continue }
+    if (p.ready) { if (d.hit('b')) p.ready = false; else if ((d.hit('a') || d.hit('start')) && SLOT.every(s => !s || s.ready)) { GAME.screen = 'map'; GAME.row = 0; const n = SLOT.filter(Boolean).length; GAME.set.bots = n === 1 ? 3 : 0; return } continue }
+    if (d.nudge('up')) p.row = (p.row + ROWS.length - 1) % ROWS.length; if (d.nudge('down')) p.row = (p.row + 1) % ROWS.length; const [, k, n] = ROWS[p.row], v = d.nudge('right') ? 1 : d.nudge('left') ? -1 : 0;
+    if (v) p.cfg[k] = (p.cfg[k] + v + n) % n; if (d.hit('y')) p.cfg = anyLook(); if (v || d.hit('y')) { p.L = lookOf(p.cfg); store.set('look' + p.slot, p.cfg) }
+    if (d.hit('a') || d.hit('start')) { p.ready = true; store.set('look' + p.slot, p.cfg); d.shake(.3, 70) } else if (d.hit('b')) SLOT[p.slot] = null;
+  }
+}
+function mapTick() {
+  const S = GAME.set, n = SLOT.filter(Boolean).length, lo = n === 1 ? 1 : 0, hi = 4 - n;
+  for (const p of SLOT) { if (!p) continue; const d = p.dev; if (d.nudge('up')) GAME.row = (GAME.row + 2) % 3; if (d.nudge('down')) GAME.row = (GAME.row + 1) % 3; const v = d.nudge('right') ? 1 : d.nudge('left') ? -1 : 0;
+    if (v) { if (GAME.row === 0) S.map = (S.map + v + 4) % 4; else if (GAME.row === 1) S.bots = clamp(S.bots + v, lo, hi); else S.skill = (S.skill + v + 3) % 3 }
+    if (d.hit('b')) { GAME.screen = 'join'; for (const q of SLOT) if (q) q.ready = false; return } if (d.hit('a') || d.hit('start')) return newGame() }
+  S.bots = clamp(S.bots, lo, hi);
+}
+function newGame() {
+  GAME.skill = GAME.set.skill; const L = SLOT.filter(Boolean).map(s => ({ slot: s.slot, dev: s.dev, name: s.name, col: s.col, L: s.L, level: 0, kills: 0, wins: 0 }));
+  const free = [0, 1, 2, 3].filter(i => !SLOT[i]); for (let i = 0; i < GAME.set.bots && free.length; i++) { const s = free.shift(); L.push({ slot: s, bot: 1, name: 'BOT ' + (i + 1), col: PCOL[s], L: lookOf(anyLook()), level: 0, kills: 0, wins: 0 }) }
+  GAME.players = L.sort((a, b) => a.slot - b.slot); GAME.match = 0; GAME.screen = 'play'; GAME.order = [0, 1, 2].sort(() => Math.random() - .5); nextMatch();
+}
+function nextMatch() {
+  const s = GAME.set.map; GAME.match++; loadMap(MAPS[s < 3 ? s : GAME.order[(GAME.match - 1) % 3]]); for (const L of [P, BUL, FL, LGT, TX, SHL, DEB, RIB, F]) L.length = 0;
+  // two start far apart; the places are dealt out anew every match
+  const at = MAP.spawn.slice(0, Math.max(2, GAME.players.length)).sort(() => Math.random() - .5); GAME.players.forEach((p, i) => F.push(newFighter(p, at[i]))); Object.assign(GAME, { state: 'ready', time: RULE.countdown, clock: 0, winner: null }); cameraTick(0, true);
+}
+function playTick(dt) {
+  const S = GAME;
+  for (const p of S.players) if (p.dev) { if (!p.dev.on && !S.paused) { S.paused = true; S.lost = p.name } if (p.dev.hit('start') && p.dev.id !== 'keys' || p.dev.hit('esc')) { S.paused = !S.paused; S.lost = ''; return } if (S.paused && p.dev.hit('y')) { S.paused = false; S.lost = ''; S.screen = 'map'; return } } if (S.paused) return;
+  if (S.state === 'ready') { S.time -= dt; if (S.time <= 0) S.state = 'fight' }
+  else if (S.state === 'fight') { S.clock += dt; if (S.clock > RULE.hurry) for (const f of F) if (!f.dead) { f.hp -= RULE.hurryLoss * dt; if (f.hp <= 0) { f.hb = null; die(f, null) } }
+    const L = F.filter(f => !f.dead); if (L.length < 2) { S.state = 'won'; S.time = RULE.after; S.winner = L[0]?.p || null; S.won = false; if (S.winner) { S.winner.wins++; if (S.winner.level === 4) S.won = true; else S.winner.level++ } } }
+  else if (S.state === 'won') { S.time -= dt; const skip = S.time < RULE.after - 1.6 && S.players.some(p => p.dev && p.dev.hit('a')); if (S.time <= 0 || skip) { if (S.won) { S.screen = 'champ'; S.time = 1; return } return nextMatch() } }
+  fightersTick(dt); bulletsTick(dt); ribStep(dt); thingsTick(dt); fxTick(dt); cameraTick(dt);
+}
+function champTick(dt) { GAME.time -= dt; if (GAME.time > 0) return; for (const p of GAME.players) if (p.dev) { if (p.dev.hit('a') || p.dev.hit('start')) return newGame(); if (p.dev.hit('b')) { GAME.screen = 'join'; for (const q of SLOT) if (q) q.ready = false; return } } }
+function step(dt) { if (!GAME.paused) t += dt; const s = GAME.screen; if (s === 'join') joinTick(); else if (s === 'map') mapTick(); else if (s === 'play') playTick(dt); else champTick(dt); if (s === 'join' || s === 'map') { CAM.x = W / 2 + Math.sin(t * .1) * 500; CAM.y = 760; CAM.z = 2.4; placeCamera() } }
+
+// --- picture: the world into its own canvas in whole pixels, then fitted to the window ---
+const BUF = canvas(16, 16), bg = BUF.getContext('2d'); let slow = 0, fine = 2;
+function paintWorld(w, h) { paintSky(w, h); g.drawImage(WORLD, camX, camY, w, h, 0, 0, w, h); drawThings(); if (GAME.screen !== 'play' && GAME.screen !== 'champ') return; for (const f of F) if (f.dead) drawFighter(f); for (const f of F) if (!f.dead) drawFighter(f); if (GAME.state === 'fight') for (const f of F) drawAim(f); fxPaint(); const k = zoom * .8; for (const q of TX) say(q.s, q.x - camX, q.y - camY - (1 - q.l / .8) * 14, q.c, Math.max(1, Math.round(k)), 1) }
+function paint() {
+  const box = cv.getBoundingClientRect(), w = clamp(Math.round(box.width * devicePixelRatio), 480, 1920), h = Math.round(w * 9 / 16); if (cv.width !== w) { cv.width = w; cv.height = h } camX = Math.round(camX); camY = Math.round(camY);
+  const bw = Math.min(W - camX, Math.ceil(VWz)), bh = Math.min(H - camY, Math.ceil(VHz)), k = Math.min(fine, Math.max(1, Math.ceil(w / bw))); if (BUF.width < bw * k || BUF.height < bh * k || BUF.width > bw * k * 2.2) { BUF.width = Math.ceil(bw * k * 1.15); BUF.height = Math.ceil(bh * k * 1.15) }
+  const G = cv.getContext('2d'); g = bg; g.setTransform(k, 0, 0, k, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; paintWorld(bw, bh);
+  g = G; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = w / (bw * k) < 2.5; g.drawImage(BUF, 0, 0, bw * k, bh * k, 0, 0, w, h); g.setTransform(w / UW, 0, 0, w / UW, 0, 0); g.imageSmoothingEnabled = false;
+  const s = GAME.screen; if (s === 'join' || s === 'map') { g.globalAlpha = .55; R(g, 0, 0, UW, UH, '#0b0918'); g.globalAlpha = 1 } if (s === 'join') drawJoin(); else if (s === 'map') drawPick(); else if (s === 'champ') drawChamp(); else { GAME.state === 'won' ? drawResult() : drawHud(); if (GAME.paused) drawPause() }
+}
+let frames = 0, last = 0;
+function run() { loadMap(MAPS[0]); requestAnimationFrame(function f(now) { const ms = now - last, dt = Math.min(.034, ms / 1000); last = now; slow = mix(slow, ms, .03); if (slow > 26 && fine > 1) { fine = 1; slow = 16 } readDevices(dt); step(dt); paint(); frames++; requestAnimationFrame(f) }) }

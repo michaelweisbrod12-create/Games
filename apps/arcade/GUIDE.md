@@ -1,0 +1,33 @@
+# Arcade
+
+Read this page, then open only the file you need. Never open `geneva/index.html` or `borrowed.js` for a change here.
+
+Local versus game for 1 to 4 players on one screen, each with a controller. Press A to join, choose a look, choose the map. The last one standing wins the match and goes up one gun. Five levels, the last is the knife: whoever wins a match with it wins the game.
+
+| What | Open |
+| --- | --- |
+| **Numbers**: health, speeds, jump, sudden death, the five guns and their damage | `rules.js` |
+| The three maps: ground, tunnels, floors, forts, where obstacles and players start | `maps.js` |
+| Breakable obstacles: pictures, how much they take, breaking | `things.js` |
+| Walking, jumping, sliding, aiming, shooting, knife, damage, drawing a fighter | `fighters.js` |
+| Camera that zooms for everybody, the spread tracer | `camera.js` |
+| Computer opponents and how they find their way | `bots.js` |
+| Buttons of the controllers, keyboard and mouse | `pads.js` |
+| Join and look, map choice, health bars, results, podium, pause | `screens.js` |
+| Order of the game, rounds, main loop | `game.js` |
+| Pictures, sparks, small helpers, stand-ins for the borrowed code | `engine.js` |
+
+**Rules of the look**
+- An amber edge means breakable. Dark steel with purple light is a fort and never breaks.
+- Every fighter has a thin edge in the color of the player, and so has the tracer.
+- Aiming never darkens the picture (Michael's wish). The tracer is as wide as the shot can miss right now: wider while running, jumping and firing, narrow while standing still.
+
+**Maps** are 2048 by 1152 pixels and mirrored: things and floors are given for the left half, `both(...)` or `mkThings` adds the right half. A jump is 76 pixels high at most. After moving floors, let bots play the map to the end, because they need a way to every place.
+
+**Pictures** in `img/` come from the Landscape app. After Landscape has changed its look: `node apps/arcade/bake.mjs`.
+
+**Rules**
+- `borrowed.js` holds copies of code of other apps. One more needed? `node apps/sync.mjs borrow arcade <name>`. To renew them: `node apps/sync.mjs pull`.
+- After a change: `node apps/check.mjs arcade`.
+- One file to play without the internet: `node apps/arcade/single.mjs <file.html>`.
+- Nothing here goes into the demo; the arcade is a game of its own.

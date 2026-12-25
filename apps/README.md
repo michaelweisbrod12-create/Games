@@ -21,6 +21,7 @@ Every app is a small game of its own and never loads the demo. Start with the ap
 | User Interface | `ui/` | HUD, menus, shops |
 | Balance | `balance/` | all numbers of the game in one list, sent to the game from there |
 | Upgrades | `upgrades/` | skill upgrades, empty for now |
+| Arcade | `arcade/` | versus game for 1 to 4 players on one screen, never goes into the demo |
 
 ## Shared data
 
