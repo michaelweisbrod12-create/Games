@@ -47,14 +47,14 @@ function playTick(dt) {
   else if (S.state === 'fight') { S.clock += dt; if (S.clock > RULE.hurry) for (const f of F) if (!f.dead) { f.hp -= RULE.hurryLoss * dt; if (f.hp <= 0) { f.hb = null; die(f, null) } }
     const L = F.filter(f => !f.dead); if (L.length < 2) { S.state = 'won'; S.time = RULE.after; S.winner = L[0]?.p || null; S.won = false; if (S.winner) { S.winner.wins++; if (S.winner.level === 4) S.won = true; else S.winner.level++ } } }
   else if (S.state === 'won') { S.time -= dt; const skip = S.time < RULE.after - 1.6 && S.players.some(p => p.dev && p.dev.hit('a')); if (S.time <= 0 || skip) { if (S.won) { S.screen = 'champ'; S.time = 1; return } return nextMatch() } }
-  fightersTick(dt); bulletsTick(dt); ribStep(dt); thingsTick(dt); fxTick(dt); cameraTick(dt);
+  fightersTick(dt); bulletsTick(dt); ribStep(dt); thingsTick(dt); housesTick(dt); fxTick(dt); cameraTick(dt);
 }
 function champTick(dt) { GAME.time -= dt; GAME.carry = null; if (GAME.time > 0) return; for (const p of GAME.players) if (p.dev) { if (p.dev.hit('a') || p.dev.hit('start')) return newGame(); if (p.dev.hit('b')) { GAME.screen = 'join'; for (const q of SLOT) if (q) q.ready = false; return } } }
 function step(dt) { if (!GAME.paused) t += dt; if (lateTick()) return; const s = GAME.screen; if (s === 'join') joinTick(); else if (s === 'map') mapTick(); else if (s === 'play') playTick(dt); else champTick(dt); if (s === 'join' || s === 'map') { CAM.x = W / 2 + Math.sin(t * .1) * 500; CAM.y = 760; CAM.z = 2.4; placeCamera() } }
 
 // --- picture: the world into its own canvas in whole pixels, then fitted to the window ---
 const BUF = canvas(16, 16), bg = BUF.getContext('2d'); let slow = 0, fine = 2;
-function paintWorld(w, h) { paintSky(w, h); g.drawImage(WORLD, camX, camY, w, h, 0, 0, w, h); drawThings(); if (GAME.screen !== 'play' && GAME.screen !== 'champ') return; for (const f of F) if (f.dead) drawFighter(f); for (const f of F) if (!f.dead) drawFighter(f); if (GAME.state === 'fight') for (const f of F) drawAim(f); fxPaint(); const k = zoom * .8; for (const q of TX) say(q.s, q.x - camX, q.y - camY - (1 - q.l / .8) * 14, q.c, Math.max(1, Math.round(k)), 1) }
+function paintWorld(w, h) { paintSky(w, h); const live = GAME.screen === 'play' || GAME.screen === 'champ'; paintPlace(w, h, live ? [...thingEnts(), ...fighterEnts()] : thingEnts(), live && (() => { if (GAME.state === 'fight') for (const f of F) drawAim(f); ZO = 0; fxPaint() })); if (!live) return; const k = zoom * .8; for (const q of TX) say(q.s, q.x - camX, q.y + q.dz - camY - (1 - q.l / .8) * 14, q.c, Math.max(1, Math.round(k)), 1) }
 function paint() {
   const box = cv.getBoundingClientRect(), w = clamp(Math.round(box.width * devicePixelRatio), 480, 1920), h = Math.round(w * 9 / 16); if (cv.width !== w) { cv.width = w; cv.height = h } camX = Math.round(camX); camY = Math.round(camY);
   const bw = Math.min(W - camX, Math.ceil(VWz)), bh = Math.min(H - camY, Math.ceil(VHz)), k = Math.min(fine, Math.max(1, Math.ceil(w / bw))); if (BUF.width < bw * k || BUF.height < bh * k || BUF.width > bw * k * 2.2) { BUF.width = Math.ceil(bw * k * 1.15); BUF.height = Math.ceil(bh * k * 1.15) }
