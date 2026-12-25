@@ -233,7 +233,7 @@ const CASINO_MAP = {
   front(c) { both((X) => { for (const x of [470]) { R(c, X(x, 2), ST - 62, 2, 72, '#8c8ebc'); R(c, X(x, 2) - 5, ST - 64, 12, 3, '#c8ccec'); shine(c, X(x, 2), ST - 58, 64, '#ffd890', .5) } }) }, frontAt: 8,
   things: [['panel', 758, ST, 'f'], ['planter', 600, ST, 'w'], ['coalcart', 400, ST, 'k'], ['trunks', 180, ST, 'w'], ['crate', 200, ST - 88, 'k'], ['sandbag', 340, ST - 176, 'k'], ['crates2', 900, ST, 'k'], ['trunks', 860, ST - 88, 'k'], ['sandbag', 850, ST - 176, 'w'], ['barrels', 760, SY, 'k'], ['panel2', 880, SY, 'f']],
 };
-const MAPS = [CITY_MAP, FOREST_MAP, MOUNTAIN_MAP, AIRSHIP_MAP, HARBOR_MAP, CASINO_MAP], PAINTED = new Map(); // a map is painted once and kept
+const MAPS = [CITY_MAP, FOREST_MAP, MOUNTAIN_MAP, AIRSHIP_MAP, HARBOR_MAP, CASINO_MAP], PAINTED = new Map(); // the last three painted maps are kept, each takes a lot of memory
 function loadMap(m) {
   let q = PAINTED.get(m); MAP = m;
   if (!q) {
@@ -241,8 +241,8 @@ function loadMap(m) {
     const front = canvas(W, H, c => m.front(c)); (m.frontAt < DM ? back.getContext('2d') : f).drawImage(front, 0, m.frontAt || 0);
     const slabs = FLOORS.map(s => ({ x: s[0], y: s[1], w: s[2], pic: slabPic(s, m.floors) })).sort((p, r) => r.y - p.y);
     // the front of a building: closed while nobody is in it
-const houses = (m.houses || []).map(h => { const top = h.base - h.y - 10; return { ...h, top, open: 0, pic: canvas(h.w, top, c => { R(c, 0, 8, h.w, top, '#191735'); for (const [n, x] of h.pics) { const p = IMG[h.set][n]; c.drawImage(p, x, top - p.height) } }) } });
-    PAINTED.set(m, q = { back, face, slabs, houses, mat: MAT.slice(), plt: PLT.slice() });
+    const houses = (m.houses || []).map(h => { const top = h.base - h.y - 10; return { ...h, top, open: 0, pic: canvas(h.w, top, c => { R(c, 0, 8, h.w, top, '#191735'); for (const [n, x] of h.pics) { const p = IMG[h.set][n]; c.drawImage(p, x, top - p.height) } }) } });
+    if (PAINTED.size > 2) PAINTED.delete(PAINTED.keys().next().value); PAINTED.set(m, q = { back, face, slabs, houses, mat: MAT.slice(), plt: PLT.slice() });
   } else { MAT.set(q.mat); PLT.set(q.plt) }
   BACK = q.back; FACE = q.face; SLABS = q.slabs; HOUSES = q.houses; for (const h of HOUSES) h.open = 0; mkThings(m); q.nav ??= mkNav(); NAV = q.nav;
 }
