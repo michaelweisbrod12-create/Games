@@ -15,9 +15,11 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem('arcade_' 
 
 // --- pictures, taken from the Landscape app by bake.mjs: IMG.city.h0 and so on ---
 const IMG = {};
+// always asks the server whether a file is still the newest: browsers keep files for ten minutes, and old pictures do not fit new maps
+const newest = async f => { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error('No file ' + f); return r };
 async function loadPictures() {
-  const file = f => self.ARCADE_FILES?.[f] || 'img/' + f, at = self.ARCADE_SHEETS || await (await fetch(file('sheets.json'))).json();
-  await Promise.all(Object.keys(at).map(s => new Promise((ok, bad) => { const i = new Image(); i.onload = () => { IMG[s] = {}; for (const k in at[s]) { const [x, y, w, h] = at[s][k]; IMG[s][k] = canvas(w, h, c => c.drawImage(i, x, y, w, h, 0, 0, w, h)) } ok() }; i.onerror = () => bad(new Error('No picture ' + s)); i.src = file(s + '.png') })));
+  const file = f => self.ARCADE_FILES?.[f] || 'img/' + f, at = self.ARCADE_SHEETS || await (await newest(file('sheets.json'))).json();
+  await Promise.all(Object.keys(at).map(async s => { const src = self.ARCADE_FILES ? file(s + '.png') : URL.createObjectURL(await (await newest(file(s + '.png'))).blob()); await new Promise((ok, bad) => { const i = new Image(); i.onload = () => { IMG[s] = {}; for (const k in at[s]) { const [x, y, w, h] = at[s][k]; IMG[s][k] = canvas(w, h, c => c.drawImage(i, x, y, w, h, 0, 0, w, h)) } if (src.startsWith('blob:')) URL.revokeObjectURL(src); ok() }; i.onerror = () => bad(new Error('No picture ' + s)); i.src = src }) }));
 }
 
 // --- sparks, smoke, flashes, numbers, empty shells ---

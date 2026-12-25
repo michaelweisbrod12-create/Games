@@ -39,4 +39,5 @@ The guns are drawn by lot for every game and are the same for everybody (`rollPa
 - `borrowed.js` holds copies of code of other apps. One more needed? `node apps/sync.mjs borrow arcade <name>`. To renew them: `node apps/sync.mjs pull`.
 - After a change: `node apps/check.mjs arcade`.
 - One file to play without the internet: `node apps/arcade/single.mjs <file.html>`.
+- Load data and pictures with `newest()` only. GitHub Pages lets browsers keep files for ten minutes, and an old `sheets.json` with new maps stops the game from starting.
 - Nothing here goes into the demo; the arcade is a game of its own.
