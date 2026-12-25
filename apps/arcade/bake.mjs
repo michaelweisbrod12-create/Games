@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+// Takes the pictures the arcade maps are made of from the Landscape app: background layers, house fronts, trees, crates.
+//   node apps/arcade/bake.mjs      from the repository root. Only needed again when Landscape has changed its look.
+// Writes img/<sheet>.png and img/sheets.json, which says where on the sheet each picture is: [x, y, width, height].
+import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { createRequire } from 'node:module'; import { execSync } from 'node:child_process';
+const HERE = import.meta.dirname, ROOT = path.resolve(HERE, '../..'), { chromium } = createRequire(import.meta.url)(execSync('npm root -g').toString().trim() + '/playwright');
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const server = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'text/plain' }); fs.createReadStream(f).pipe(r) });
+await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
+await page.goto(`http://127.0.0.1:${server.address().port}/apps/landscape/`);
+await page.waitForFunction(() => document.querySelector('.load').hidden, null, { timeout: 60000 }); await page.waitForTimeout(3000);
+const out = await page.evaluate(() => {
+  mkWild(); mkAlps(); mkGreen(); const cut = (c, x, y, w, h) => { const q = document.createElement('canvas'); q.width = w; q.height = h; q.getContext('2d').drawImage(c, x, y, w, h, 0, 0, w, h); return q };
+  const strip = (c, x = 0, w = 2200) => cut(c, x, 0, Math.min(w, c.width - x), c.height);
+  // the front of a house, from its roof with what stands on it down to the pavement
+  const front = name => { const b = B.find(b => b.n === name || b.sg === name), X = b.x, k = X >= OX5 ? [wc5, OX5] : X >= OX4 ? [wc4, OX4] : X >= OX3 ? [wc3, OX3] : X >= OW ? [wc2, OW] : [wc, 0], y = Math.max(0, b.top * T - 30); return cut(k[0], (X - k[1]) * T, y, b.w * T, GY * T - y) };
+  const thing = k => { const [w, h, hp] = OK[k], W = w + 16, c = document.createElement('canvas'); c.width = W; c.height = 60; const G = g, x = camX, y = camY; g = c.getContext('2d'); camX = 100 - 8; camY = GY * T - 58; drawObsN({ k, x0: 100, x1: 100 + w, h, hp, max: hp, dz: 0, sd: 3 }); g = G; camX = x; camY = y;
+    const D = c.getContext('2d').getImageData(0, 0, W, 60).data; let x0 = W, x1 = 0, y0 = 60, y1 = 0; for (let j = 0; j < 60; j++) for (let i = 0; i < W; i++) if (D[(j * W + i) * 4 + 3] > 40) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j) } return cut(c, x0, y0, x1 - x0 + 1, y1 - y0 + 1) };
+  const SHEETS = {
+    city: { pano: PANO, c2: strip(CITY2, 200), c1: strip(CITY, 200), c3: strip(CITY3, 200), c4: strip(CITY4, 300), ...Object.fromEntries(['MOLOCH', 'VOLT', 'KARAOKE', 'Seattle City Hospital', 'King Street Station', 'Rainier Hotel', 'Sushi Zero', 'Yesler Gunsmith', 'The Hole'].map((n, i) => ['h' + i, front(n)])) },
+    forest: { l1: WLA.L1, l2: WLA.L2, l3: WLA.L3, t0: WLA.T[0], t1: WLA.T[1], t3: WLA.T[3], t4: WLA.T[4], ...Object.fromEntries(GSP.b.map((c, i) => ['b' + i, c])), ...Object.fromEntries(GSP.s.map((c, i) => ['s' + i, c])) },
+    mountain: { a: ALP.A, b: ALP.B, c: ALP.C, d: ALP.D },
+    things: Object.fromEntries(['crate', 'barrels', 'crates2', 'sandbag', 'kiosk', 'column', 'boiler', 'pipes', 'mailbox', 'trunks', 'barricade', 'booth', 'coalcart', 'planter', 'hay', 'gears'].map(k => [k, thing(k)])),
+  };
+  const res = {}; for (const s in SHEETS) { let x = 0, y = 0, row = 0, W = 0; const at = {}, W0 = s === 'things' ? 256 : 2200; for (const [k, c] of Object.entries(SHEETS[s]).sort((a, b) => b[1].height - a[1].height)) { if (x + c.width > W0) { x = 0; y += row + 1; row = 0 } at[k] = [x, y, c.width, c.height]; x += c.width + 1; W = Math.max(W, x); row = Math.max(row, c.height) }
+    const C = document.createElement('canvas'); C.width = W; C.height = y + row; const q = C.getContext('2d'); for (const k in at) q.drawImage(SHEETS[s][k], at[k][0], at[k][1]); res[s] = { at, png: C.toDataURL() } }
+  return res;
+});
+fs.mkdirSync(path.join(HERE, 'img'), { recursive: true }); const at = {};
+for (const s in out) { at[s] = out[s].at; fs.writeFileSync(path.join(HERE, 'img', s + '.png'), Buffer.from(out[s].png.split(',')[1], 'base64')) }
+fs.writeFileSync(path.join(HERE, 'img/sheets.json'), JSON.stringify(at)); console.log(Object.keys(at).map(s => `${s}: ${Object.keys(at[s]).length} pictures`).join(', '));
+await browser.close(); server.close();

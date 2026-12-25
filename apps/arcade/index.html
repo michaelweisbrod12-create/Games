@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcade · Seattle</title>
+<link rel="stylesheet" href="../lib/app.css">
+<style>.stage:fullscreen{max-height:none;width:100vw;height:100vh;border-radius:0;display:grid;place-items:center}.stage canvas{display:block;width:100%;aspect-ratio:16/9;outline:none}.stage:fullscreen canvas{width:min(100vw,calc(100vh*16/9))}</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Arcade</h1><a href="../../">Back to all apps</a></header>
+<div class="stage"><canvas id="c" tabindex="0" aria-label="Arcade game for one to four players"></canvas><div class="load" role="status">Building the maps</div></div>
+<div class="bar"><button type="button" class="plain" id="full">Full screen</button><p>1 to 4 players on one screen, each with a controller. Press A to join. F also switches to full screen.</p></div>
+</div>
+<script type="module">
+import { boot, $ } from '../base/boot.js';
+try { await boot(); await loadPictures(); run(); $('.load').hidden = true; $('#full').onclick = () => { fullScreen(); $('#c').focus() } } catch (e) { $('.load').textContent = 'The game could not start. ' + e.message; throw e }
+</script>
+</body>
+</html>
