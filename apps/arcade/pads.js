@@ -11,9 +11,10 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 const fullScreen = () => { const b = document.querySelector('.stage'); document.fullscreenElement ? document.exitFullscreen() : b.requestFullscreen?.().catch(none) };
 
 const dead = (x, y, d = .2) => { const l = Math.hypot(x, y); if (l < d) return [0, 0]; const k = Math.min(1, (l - d) / (.95 - d)) / l; return [x * k, y * k] };
-function readPad(p) {
-  const b = i => { const q = p.buttons[i]; return !!q && (q.pressed || q.value > .4) }, [mx, my] = dead(p.axes[0] || 0, p.axes[1] || 0), [ax, ay] = dead(p.axes[2] || 0, p.axes[3] || 0, .3);
-  return { mx: b(14) ? -1 : b(15) ? 1 : mx, my, ax, ay, jump: b(0), duck: b(1) || b(13) || my > .75, reload: b(2) || b(3), fire: b(7) || b(5), aim: b(6) || b(4), a: b(0), b: b(1), x: b(2), y: b(3), start: b(9), back: b(8), up: b(12) || my < -.6, down: b(13) || my > .6, left: b(14) || mx < -.6, right: b(15) || mx > .6 };
+// a controller whose layout the browser does not know: the button it joined with counts as A
+function readPad(p, first) {
+  const b = i => { if (first > 0) i = i === 0 ? first : i === first ? 0 : i; return down(i) }, down = i => { const q = p.buttons[i]; return !!q && (q.pressed || q.value > .4) }, [mx, my] = dead(p.axes[0] || 0, p.axes[1] || 0), [ax, ay] = dead(p.axes[2] || 0, p.axes[3] || 0, .3);
+  return { mx: b(14) ? -1 : b(15) ? 1 : mx, my, ax, ay, jump: b(0), duck: b(1) || b(13) || my > .75, reload: b(2) || b(3), fire: b(7) || b(5), aim: b(6) || b(4), a: b(0), b: b(1), x: b(2), y: b(3), start: b(9), back: b(8), up: b(12) || my < -.6, down: b(13) || my > .6, left: b(14) || mx < -.6, right: b(15) || mx > .6, any: p.buttons.findIndex((q, i) => i !== 16 && down(i)) + 1 };
 }
 function readKeys() {
   const k = c => !!KB[c], mx = (k('KeyD') || k('ArrowRight') ? 1 : 0) - (k('KeyA') || k('ArrowLeft') ? 1 : 0);
@@ -23,6 +24,8 @@ function readKeys() {
 class Device {
   constructor(id) { this.id = id; this.now = {}; this.was = {}; this.rep = {}; this.on = true }
   set(s, dt) { this.was = this.now; this.now = s; for (const k of ['up', 'down', 'left', 'right']) { this.rep[k] = s[k] ? (this.rep[k] ?? 0) + dt : undefined } }
+  // any button at all, for a controller that is not in the game yet
+  knock() { return this.id === 'keys' ? this.hit('start') || this.hit('a') : this.on && this.hit('any') && (this.tap = this.now.any, true) }
   hit(k) { return !!this.now[k] && !this.was[k] }
   nudge(k) { const r = this.rep[k]; if (this.hit(k)) return true; if (r > .4) { this.rep[k] = .29; return true } return false }
   shake(a, ms) { const v = this.pad?.vibrationActuator; if (v?.playEffect) v.playEffect('dual-rumble', { duration: ms, strongMagnitude: a, weakMagnitude: a * .7 }).catch(none) }
@@ -30,6 +33,6 @@ class Device {
 function readDevices(dt) {
   const get = id => { if (!DEV.has(id)) DEV.set(id, new Device(id)); return DEV.get(id) }, seen = new Set(['keys']); get('keys').set(readKeys(), dt);
   let pads = []; try { pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(p => p && p.connected) : [] } catch { /* not allowed on this page */ }
-  for (const p of pads) { const id = 'pad' + p.index, d = get(id); d.pad = p; d.on = true; d.set(readPad(p), dt); seen.add(id) } lastPads = pads.length;
+  for (const p of pads) { const id = 'pad' + p.index, d = get(id); d.pad = p; d.on = true; d.set(readPad(p, d.first), dt); seen.add(id) } lastPads = pads.length;
   for (const d of DEV.values()) if (!seen.has(d.id)) { d.on = false; d.set({}, dt) }
 }
