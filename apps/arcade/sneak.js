@@ -128,7 +128,9 @@ function sneakTick(dt) {
     m.x = Math.min(m.x, camX + w - 9);
     if (m.x < camX - 6 && S.state === 'fight') { m.dead = true; m.lost = true; m.dt = 0; m.p.dev?.shake(1, 260); news(`${m.p.name} WAS LEFT BEHIND`, m.p.col) } }
   ZO = 0; flyShots(dt); fxTick(dt); for (const q of STR.feed) q.l -= dt; STR.feed = STR.feed.filter(q => q.l > 0);
-  if (S.state === 'fight') { const A = CROWD.filter(m => m.p && !m.dead); if (A.length < 2 || STR.first) { S.state = 'won'; S.after = S.time = SNEAK.after; S.winner = STR.first || A[0]?.p || null; if (S.winner) S.won = ++S.winner.points >= mode().goal } }
+  if (S.state === 'fight') { const A = CROWD.filter(m => m.p && !m.dead); // nobody left with a bullet: one for each, as soon as the last shot has landed
+    if (A.length > 1 && A.every(m => m.mag < 1) && !BUL.length) { for (const m of A) { m.mag = 1; m.more = 0 } news('ALL EMPTY: ONE BULLET EACH', '#ffc02e') }
+    if (A.length < 2 || STR.first) { S.state = 'won'; S.after = S.time = SNEAK.after; S.winner = STR.first || A[0]?.p || null; if (S.winner) S.won = ++S.winner.points >= mode().goal } }
   else if (S.state === 'won') { S.time -= dt; const skip = S.time < S.after - 1.6 && S.players.some(p => p.dev && p.dev.hit('a')); if (S.time <= 0 || skip) { if (S.won) { S.screen = 'champ'; S.time = 1 } else nextMatch() } }
 }
 
