@@ -61,7 +61,7 @@ txt(P?PTYPES[pk].n:WEAP[id].name,SHP.x+44,ry+3,'#e6ecff');ptxt(g,P?PTYPES[pk].d+
 const bx=SHP.x+SHP.w-106,sx=SHP.x+SHP.w-56;if(own){R(g,bx,ry+3,46,16,'#1d2b28');txt('Owned',bx+23,ry+7,'#7abeaf','center')}else{R(g,bx,ry+3,46,16,hv&&hv.buy===i?'#4a3aa0':'#232050');txt(price+'g',bx+23,ry+7,gold>=price?'#ffd040':'#474a70','center')}
 if(!P){R(g,sx,ry+3,46,16,hv&&hv.steal===i?'#3e2d65':'#231a39');txt('Steal',sx+23,ry+7,'#faa5d2','center')}});
 const fy=SHP.y+SHP.h-20;if(DEPT[dk].sell&&CREEL.length){let sum=0;for(const f of CREEL)sum+=fishPrice(f);R(g,SHP.x+SHP.w-160,fy,78,16,hv==='sellall'?'#3a685e':'#243f39');txt('Sell all',SHP.x+SHP.w-121,fy+4,'#88e0cb','center');ptxt(g,'CREEL '+CREEL.length+'/'+CREELMAX+' · ALL FOR '+sum+'G',SHP.x+10,fy+6,'#9ae8ff');R(g,SHP.x+SHP.w-76,fy,68,16,hv==='close'?'#4a3aa0':'#232050');txt('Done',SHP.x+SHP.w-42,fy+4,'#fff','center');;return}
-const hint=dk==='aero'?'Bought planes: at the fishing village, or check in at the airport':S.tabs.length>1?'A D or tabs switch department':'E or Esc to leave';
+const hint=dk==='aero'?'Bought planes: at the fishing village, or check in at the airport':S.tabs.length>1?padTxt('A D or tabs switch department'):padTxt('E or Esc to leave');
 if(!DEPT[dk].armor)ptxt(g,hint,SHP.x+10,fy+6,'#8f96c8');R(g,SHP.x+SHP.w-76,fy,68,16,hv==='close'?'#4a3aa0':'#232050');txt('Done',SHP.x+SHP.w-42,fy+4,'#fff','center');
 }
 //@ goldTxt 1ago1cw

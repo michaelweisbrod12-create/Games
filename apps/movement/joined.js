@@ -339,9 +339,9 @@ const p=dgPivot(G),n=live.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x
 if(!q.busy&&!pl.dead){const X=mx*hudS,Y=my*hudS;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])R(g,Math.round(X+a*6-(a<0?4:0)),Math.round(Y+b*6-(b<0?4:0)),a?5:1,b?5:1,G&&G.hot?'#ff5040':'#d9c4ff')}
 const bar=(n,v,c,s)=>{R(g,x-1,17,w+2,7,'#05050c');R(g,x,18,w,5,'#1c1e34');R(g,x,18,Math.round(w*clamp(v/100,0,1)),5,v<30?'#ff5040':c);ptxt(g,n,x,9,'#d9c4ff');if(s)ptxt(g,s,x+w-pfw(s),9,'#d9c4ff')};
 if(q.fight){const n=q.A.filter(a=>a.reb&&!a.dead).length;bar('YOU',q.hp,'#50d890','BOARDERS '+n)}else if(q.num)bar('AIRSHIP',q.hull,'#9a62ff','PLANES '+q.num)}
-const back=(s,y,h)=>{const w=Math.ceil(g.measureText(s).width)+14;R(g,Math.round((W-w)/2),y,w,h,'#05050cb0')};if(q.say){back(q.say.s,H-63,30);txt(q.say.n,W/2,H-52,'#b98cff','center');txt(q.say.s,W/2,H-38,'#ffffff','center')}else if(q.hint&&!(CUT&&CUT.t<CUT.shut+CUT.hold)){back(q.hint,H-45,16);txt(q.hint,W/2,H-34,'#ffffff','center')};
+const back=(s,y,h)=>{const w=Math.ceil(g.measureText(s).width)+14;R(g,Math.round((W-w)/2),y,w,h,'#05050cb0')};if(q.say){back(q.say.s,H-63,30);txt(q.say.n,W/2,H-52,'#b98cff','center');txt(q.say.s,W/2,H-38,'#ffffff','center')}else if(q.hint&&!(CUT&&CUT.t<CUT.shut+CUT.hold)){const h=padTxt(q.hint);back(h,H-45,16);txt(h,W/2,H-34,'#ffffff','center')};
 drawCut(W,H);if(q.end){txt('The fall is not built yet',W/2,H/2-10,'#d9c4ff','center');txt('On to Seattle',W/2,H/2+6,'#ffffff','center')}
-if(q.nr>=0&&q.T<4&&q.nr<4&&!CUT)ptxt(g,'Enter skips this part',W-pfw('Enter skips this part')-8,H-12,'#a4a8d8');if(paused)drawPause(W,H)}
+if(q.nr>=0&&q.T<4&&q.nr<4&&!CUT)ptxt(g,padTxt('Enter skips this part'),W-pfw(padTxt('Enter skips this part'))-8,H-12,'#a4a8d8');if(paused)drawPause(W,H)}
 //@ osArrow 1kk9qzg
 function osArrow(){const x=Math.round(mx*hudS),y=Math.round(my*hudS);PNTR.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')R(g,x+i,y+j,1,1,r[i]==='#'?'#0a0a16':'#ffffff')})}
 //@/
