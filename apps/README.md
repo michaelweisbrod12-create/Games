@@ -22,6 +22,7 @@ Every app is a small game of its own and never loads the demo. Start with the ap
 | Balance | `balance/` | all numbers of the game in one list, sent to the game from there |
 | Upgrades | `upgrades/` | upgrades to choose from, 1 of 5, as in the Rounds mode of the arcade |
 | Arcade | `arcade/` | versus game for 1 to 4 players on one screen, never goes into the demo |
+| Sounds | `sounds/` | list of all sounds, drop files onto them, never plays in the game by itself |
 
 ## Shared data
 

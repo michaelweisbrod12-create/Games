@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sounds · Seattle</title>
+<link rel="stylesheet" href="../lib/app.css">
+<style>
+.drop{padding:18px;border:2px dashed #6a62b0;border-radius:10px;background:var(--card);text-align:center}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools input,.tools select{min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:6px;background:var(--card)}.tools input{flex:1 1 200px}
+.b{min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer}.b:hover{border-color:#6a5cff}.b.go{background:var(--go);border-color:var(--go)}.b:disabled{opacity:.45;cursor:default}
+section{display:grid;gap:6px}section h2{margin-top:14px}
+.s{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:10px 14px;border:2px solid var(--line);border-radius:8px;background:var(--card)}
+.s.has{border-color:#2f8a5c}.over{border-color:#c9c4ff!important;background:#2a2360!important}
+.s b{font-weight:600}.s p{font-size:14px}.s code{color:#c9c4ff;overflow-wrap:anywhere}
+.s ul{grid-column:1/-1;margin:0;padding:0;list-style:none;display:grid;gap:6px}.s li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}.s li span{flex:1 1 160px;overflow-wrap:anywhere}
+#msg:empty{display:none}#msg{white-space:pre-line;color:#ffd98a}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Sounds</h1><a href="../../">Back to all apps</a></header>
+<p id="sum"></p>
+<div class="drop" id="drop"><b>Drop a file onto its sound below.</b><p>Or drop many files here at once: each goes to the sound it is named after, like jump.mp3 or jump-2.mp3.</p></div>
+<div class="tools"><input id="find" type="search" placeholder="Search" aria-label="Search the sounds"><select id="show" aria-label="Which sounds to show"><option value="">All sounds</option><option value="1">Most needed</option><option value="none">Without a file</option><option value="has">With a file</option></select><button class="b go" id="save" disabled>Save for the game</button></div>
+<p>Files you drop stay in this browser until you press "Save for the game". That gives you one zip with the right names. Send it to Claude in the project chat, and the files go into the game's folder.</p>
+<p id="msg" role="status"></p>
+<main id="list"></main>
+<input type="file" id="pick" accept="audio/*,.mp3,.wav,.ogg,.m4a,.webm,.flac" multiple hidden>
+</div>
+<script src="list.js"></script>
+<script src="match.js"></script>
+<script>
+const $ = id => document.getElementById(id), REPO = 'https://api.github.com/repos/michaelweisbrod12-create/Games/contents/apps/sounds/files';
+const el = (tag, o = {}, ...kids) => { const e = Object.assign(document.createElement(tag), o); e.append(...kids); return e };
+let MINE = [], GAME = [], db = null, target = null, playing = null; // MINE: { key, id, ext, blob, from }, GAME: { id, name, url }
+const say = s => { $('msg').textContent = s };
+
+// --- kept in this browser ---
+const openDb = () => new Promise((ok, no) => { const r = indexedDB.open('seattle_sounds', 1); r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath: 'key', autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) });
+const store = (mode, f) => new Promise((ok, no) => { const tx = db.transaction('files', mode), r = f(tx.objectStore('files')); tx.oncomplete = () => ok(r.result); tx.onerror = tx.onabort = () => no(tx.error) });
+async function add(files, sound) {
+  const lost = [], got = new Set(); let bad = '';
+  for (const f of files) {
+    const s = AUDIO.test(f.name) && (sound || matchFile(f.name)); if (!s) { lost.push(f.name); continue }
+    const q = { id: s.id, ext: f.name.match(AUDIO)[1].toLowerCase(), blob: f, from: f.name };
+    try { if (!db) throw 0; q.key = await store('readwrite', o => o.add(q)) } catch { bad = '\nThis browser cannot keep files. Press "Save for the game" before you close the page.'; q.key = 'x' + Math.random() }
+    MINE.push(q); got.add(s.name);
+  }
+  say((got.size ? 'Added to: ' + [...got].join(', ') + '.' : '') + (lost.length ? `\nNo sound found for: ${lost.join(', ')}. ${lost.every(n => !AUDIO.test(n)) ? 'These are not sound files.' : 'Drop them right onto a sound below.'}` : '') + bad); draw();
+}
+async function drop(q) { if (playing?.q === q) stop(); if (db && typeof q.key === 'number') await store('readwrite', o => o.delete(q.key)); MINE = MINE.filter(m => m !== q); draw() }
+
+// --- listening ---
+function stop() { if (!playing) return; playing.a.pause(); if (playing.u) URL.revokeObjectURL(playing.u); playing.b.textContent = 'Play'; playing = null }
+function play(q, b, loop) { const same = playing?.q === q; stop(); if (same) return; const u = q.blob && URL.createObjectURL(q.blob), a = new Audio(u || q.url); a.loop = loop; playing = { q, a, u, b }; b.textContent = 'Stop'; a.onended = stop; const p = playing; a.play().catch(() => { if (playing === p) { stop(); say('This file cannot be played here.') } }) }
+
+// --- the names in the game: the first free number after what is already there ---
+function named() { const used = new Set(GAME.map(f => f.name.replace(AUDIO, '').toLowerCase())); return MINE.map(q => { let n = 1, name = q.id; while (used.has(name)) name = q.id + '-' + ++n; used.add(name); return { name: name + '.' + q.ext, blob: q.blob } }) }
+const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? n >>> 1 ^ 0xedb88320 : n >>> 1; return n });
+const crc = b => { let c = -1; for (const v of b) c = CRC[(c ^ v) & 255] ^ c >>> 8; return ~c >>> 0 };
+async function zip(files) { // stored, not packed: sound files hardly get smaller
+  const out = [], dir = []; let at = 0;
+  for (const f of files) {
+    const data = new Uint8Array(await f.blob.arrayBuffer()), name = new TextEncoder().encode(f.name), h = new DataView(new ArrayBuffer(26)), c = crc(data);
+    h.setUint16(0, 20, true); h.setUint16(8, 33, true); h.setUint32(10, c, true); h.setUint32(14, data.length, true); h.setUint32(18, data.length, true); h.setUint16(22, name.length, true);
+    const tail = new DataView(new ArrayBuffer(14)); tail.setUint32(10, at, true);
+    out.push(Uint8Array.of(80, 75, 3, 4), h, name, data); dir.push(Uint8Array.of(80, 75, 1, 2, 20, 0), h, tail, name); at += 30 + name.length + data.length;
+  }
+  const size = dir.reduce((n, p) => n + p.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, at, true);
+  return new Blob([...out, ...dir, end], { type: 'application/zip' });
+}
+$('save').onclick = async () => { const a = el('a', { href: URL.createObjectURL(await zip(named())), download: 'seattle-sounds.zip' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); say('Saved seattle-sounds.zip. Send it to Claude in the project chat.') };
+
+// --- the page ---
+function row(s) {
+  const mine = MINE.filter(q => q.id === s.id), game = GAME.filter(q => q.id === s.id), e = el('div', { className: 's' + (mine.length || game.length ? ' has' : '') }); e.dataset.id = s.id;
+  const add = el('button', { className: 'b', textContent: 'Add file', onclick() { target = s; $('pick').click() } }); add.setAttribute('aria-label', 'Add file: ' + s.name);
+  e.append(el('div', {}, el('b', { textContent: s.name }), el('p', { textContent: s.when }), el('p', {}, el('code', { textContent: s.id }), ` · ${s.type} · Need ${s.need} · ${s.where}`)), add);
+  if (mine.length || game.length) { const ul = el('ul');
+    for (const q of [...game, ...mine]) { const b = el('button', { className: 'b', textContent: playing?.q === q ? 'Stop' : 'Play', onclick() { play(q, b, s.type === 'Loop') } }); if (playing?.q === q) playing.b = b;
+      const li = el('li', {}, b, el('span', { textContent: q.blob ? q.from + ' (only in this browser)' : q.name + ' (in the game folder)' })); if (q.blob) li.append(el('button', { className: 'b', textContent: 'Remove', onclick() { drop(q) } })); ul.append(li) }
+    e.append(ul) }
+  return e;
+}
+function draw() {
+  const has = new Set([...MINE, ...GAME].map(q => q.id)), w = $('find').value.trim().toLowerCase(), k = $('show').value, L = $('list'); L.textContent = '';
+  for (const a of SOUNDS) { const rows = ALL.filter(s => s.area === a.area && (!w || (s.name + ' ' + s.when + ' ' + s.id).toLowerCase().includes(w)) && (!k || (k === '1' ? s.need === 1 : has.has(s.id) === (k === 'has')))); if (rows.length) L.append(el('section', {}, el('h2', { textContent: a.area }), ...(a.note ? [el('p', { textContent: a.note })] : []), ...rows.map(row))) }
+  if (!L.children.length) L.append(el('p', { textContent: 'No sound fits.' }));
+  $('sum').textContent = `${ALL.length} sounds, ${has.size} with a file. The game does not play them yet.`; $('save').disabled = !MINE.length;
+}
+$('find').oninput = $('show').onchange = draw;
+$('pick').onchange = async () => { const f = [...$('pick').files]; $('pick').value = ''; await add(f, target) };
+const lineOf = e => e.target.closest?.('.s'), light = e => { for (const q of document.querySelectorAll('.over')) q.classList.remove('over'); e?.classList.add('over') };
+addEventListener('dragover', e => { e.preventDefault(); light(lineOf(e) || $('drop')) });
+addEventListener('dragleave', e => { if (!e.relatedTarget) light() });
+addEventListener('drop', e => { e.preventDefault(); light(); const s = lineOf(e); add([...e.dataTransfer.files], s && BYID.get(s.dataset.id)) });
+draw();
+const ready = openDb().then(async d => { db = d; MINE = [...await store('readonly', o => o.getAll()), ...MINE]; draw() }).catch(() => {});
+fetch(REPO).then(r => r.ok ? r.json() : []).then(L => { GAME = L.flatMap(f => { const s = matchFile(f.name); return s ? [{ id: s.id, name: f.name, url: f.download_url, size: f.size }] : [] }); return ready }).then(async () => { for (const q of [...MINE]) if (GAME.some(f => f.id === q.id && f.size === q.blob.size)) await drop(q); draw() }).catch(() => {}); // what has arrived in the game folder does not have to stay here
+</script>
+</body>
+</html>
