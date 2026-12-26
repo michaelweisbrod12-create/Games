@@ -1,6 +1,6 @@
 // What the player starts with, and health. Keep the "//@" lines as they are.
 //@ pl h308zp
-const pl={inst:1,hp:150,armor:0,hurt:0,x:SPAWNX,y:GY*T,vx:0,vy:0,ground:false,climb:false,face:1,walk:0,ang:0};
+let pl={inst:1,hp:150,armor:0,hurt:0,x:SPAWNX,y:GY*T,vx:0,vy:0,ground:false,climb:false,face:1,walk:0,ang:0};
 //@ regen lfc361
 function regen(dt){if(pl.dying>0||pl.hp<=0||pl.hp>=MAXHP)return;pl.hp=Math.min(MAXHP,pl.hp+REGEN*dt)}
 //@ hurtPlayer 19ibplj

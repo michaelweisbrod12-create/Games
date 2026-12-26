@@ -44,10 +44,10 @@ for(const c of DEB){if(!vis(c.x,c.y))continue;g.globalAlpha=Math.min(1,c.l/2);g.
 drawGnd();for(const c of SHL){if(!vis(c.x,c.y))continue;const a=c.l<1?c.l:1;g.globalAlpha=a;const len=c.t===3?3:2,cx=Math.round(c.x-camX),cy=Math.round(c.y+(c.dz||0)-camY),dx=Math.round(Math.cos(c.r)),dy=Math.round(Math.sin(c.r));
 const body=c.t===2?'#c02a2a':'#d8a84a',head=c.t===2?'#e0b050':'#ffe08a';for(let k=0;k<=len;k++)R(g,cx+dx*k,cy+dy*k,1,1,k===len?head:body);if(c.t===3)R(g,cx+dx,cy+dy-(dy?0:1),1,1,'#b88a30');g.globalAlpha=1}
 if(!inside){drawShips();drawHideoutFX();drawAA();drawAirport();drawParked();cloudSea(VW,VH);drawPalFacade(VW);if(curSec===HWS2&&camY<GY*T-DKB)drawMts(DKB+70);skyClouds(0,VW,VH);drawTrails();drawPlaneW();skyClouds(1,VW,VH);seaVeil(VW,VH)}
-streetLayer(VW,VH,()=>{drawPick();drawStreet();drawFishLine();if(!inside)drawSwans();
+streetLayer(VW,VH,()=>{drawPick();drawStreet();coBoth(drawFishLine);if(!inside)drawSwans();
 if(!inside)for(const c of CG)if(!c.hu&&vis(c.x,c.y,40))drawCop(c);
 if(!inside)for(const a of AIRC)if(vis(a.x,a.y,160))drawAirc(a)});
-if(!inside){drawCars();drawPumps();hwFront();wildFront()}drawAirFront();drawDnAlleys();if(plFront())drawPl();drawUpHints();drawDnFX();drawZone();
+if(!inside){drawCars();drawPumps();hwFront();wildFront()}drawAirFront();drawDnAlleys();coBoth(()=>{if(plFront())drawPl()});drawUpHints();drawDnFX();drawZone();
 
 for(const q of P){if(q.add)continue;const k=1-q.l/q.m,s=Math.round(q.s0+(q.s1-q.s0)*k);g.globalAlpha=q.a*Math.min(1,q.l/q.m*1.5);R(g,Math.round(q.x-camX-s/2),Math.round(q.y+(q.dz||0)-camY-s/2),s,s,q.c)}g.globalAlpha=1;
 if(!inside&&!inPal&&STM.k>.05&&covA>.5)drawRain(VW,VH);// lighting: ambient by time of day, then additive glow
@@ -62,10 +62,10 @@ cutOut(OLS,0,0,VW,VH,.62);lampLights();fireLights();hwLights();wildLights();labL
 else{const b=inside;if(b===APT)aptLights();if(b.van)vanLights();if(b.party)partyLights(b);for(let k=0;k<b.fl.length;k++){const y0=(b.top+b.sr[k+1]+1)*T-camY;glow(b.x*T+b.w*T/2-camX,y0+10,b.w*T*.45,'#9a8cff',.34*Math.min(1,14/b.w));glowE(b.x*T+b.w*T/2-camX,y0,b.w*T*.5,12,'#38e8ff',.5);R(g,b.x*T+b.w*T/2-camX-8,y0,16,2,'#e8faff')}
 cutOut(OLS,0,0,VW,VH,.4);for(const f of b.fx)if(f.t==='lamp'){rayGlow(f.x,f.y,52,'#a48cff',.62);glow(f.x-camX,f.y-camY,6,'#f0f4ff',.9)}else if(f.t==='fire'){rayGlow(f.x,f.y-8,60,'#ff8030',.62+.1*Math.sin(t*9));glow(f.x-camX,f.y-camY-6,12,'#ffe0a0',.7)}}
 for(const q of P)if(q.add&&vis(q.x,q.y)){if(q.sk){drawSpark(q);continue}const k=Math.min(1,q.l/q.m);g.globalAlpha=Math.min(1,k*1.6);R(g,Math.round(q.x-camX),Math.round(q.y+(q.dz||0)-camY),1,1,q.c);if(q.gr){R(g,Math.round(q.x-camX)-1,Math.round(q.y+(q.dz||0)-camY),3,1,q.c);R(g,Math.round(q.x-camX),Math.round(q.y+(q.dz||0)-camY)-1,1,3,q.c);R(g,Math.round(q.x-camX),Math.round(q.y+(q.dz||0)-camY),1,1,'#ffffff')}g.globalAlpha=1;if(q.gr){glow(q.x-camX,q.y+(q.dz||0)-camY,q.gr+3,q.c,k);glow(q.x-camX,q.y+(q.dz||0)-camY,3,'#ffffff',.6*k);if((q.id=q.id||(Math.random()*4|0)+1)===1)glow(q.x-camX,q.y+(q.dz||0)-camY,30,q.c,.16*k)}else glow(q.x-camX,q.y+(q.dz||0)-camY,3,'#ff9a40',.5*k)}
-jetpackLights();pickLights();
+coBoth(jetpackLights);pickLights();
 if(!inside)airLights();
 flashLights();
-slashLights();if(!AT)laserLights();for(const b of RIB)drawRib(b);for(const b of BUL)drawTracer(b);for(const b of FB)drawTracer(b);for(const b of EB)drawTracer(b);
+slashLights();if(!AT){laserLights();if(CO.on&&coWith())coAs(myLaser)}for(const b of RIB)drawRib(b);for(const b of BUL)drawTracer(b);for(const b of FB)drawTracer(b);for(const b of EB)drawTracer(b);
 for(const f of FL){const k=f.l/(f.hit?.05:.07),x=f.x-camX,y=f.y+(f.dz||0)-camY;
 if(f.hit){glow(x,y,11,'#ff6a18',.55*k);glow(x,y,3,'#ffd8b0',.9*k)}
 else drawFlash(f,x,y)}

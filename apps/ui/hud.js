@@ -2,26 +2,26 @@
 //@ drawIcon 1j3lavz
 function drawIcon(id,x,y,s){const gr=WEAP[id].grid;for(let gy=0;gy<gr.length;gy++)for(let gx=6;gx<gr[0].length;gx++){const ch=gr[gy][gx];if(ch!=='.')R(g,x+(gx-6)*s,y+gy*s,s,s,ACOL[ch])}}
 //@ drawHUD c7p10t
-function drawHUD(VW,VH){if(!scopeHud(VW,VH))drawSights(VW,VH);drawBlood(VW,VH);cinHud(VW,VH);jamHud(VW,VH);const HSc=HUDC.width/384;
+function drawHUD(VW,VH){if(!scopeHud(VW,VH))drawSights(VW,VH);coPanel();drawBlood(VW,VH);cinHud(VW,VH);jamHud(VW,VH);const HSc=HUDC.width/384;
 // reticle
 let rx,ry;if(aimMode==='pad'){rx=((pl.x-camX)/zoom+Math.cos(pl.ang)*60)*HSc;ry=((pl.y-18-camY)/zoom+Math.sin(pl.ang)*60)*HSc}else{rx=mx*HSc;ry=my*HSc}if(pl.plane&&!paused){const p=plane,a=p.dir>0?-p.pitch:Math.PI+p.pitch;rx=((p.gx-camX+Math.cos(a)*110)/zoom)*HSc;ry=((p.gy-camY+Math.sin(a)*110)/zoom)*HSc}rx|=0;ry|=0;
 if(!paused&&!chestOpen&&!shopOpen&&!wsOpen&&!aptUI&&SC.k<.4){for(const [c,o] of[['#000',1],['#75e6f8',0]]){R(g,rx-3+o,ry+o,2,1,c);R(g,rx+2+o,ry+o,2,1,c);R(g,rx+o,ry-3+o,1,2,c);R(g,rx+o,ry+2+o,1,2,c)}R(g,rx,ry,1,1,'#fff')}
 // HUD
-const name=placeName();g.font='8px "Press Start 2P", monospace';panel(4,4,g.measureText(name).width+14|0,16);txt(name,11,8,'#8ff0ff');drawClock(VW,VH);hwHud(VW);huTalk(VW,VH,HSc);
-for(const p of TX){g.globalAlpha=Math.min(1,p.l*2);txt(p.s,Math.round((p.x-camX)/zoom*HSc),Math.round((p.y+(p.dz||0)-camY)/zoom*HSc),p.c,'center');g.globalAlpha=1}drawHid(HSc);
+const name=placeName();g.font='8px "Press Start 2P", monospace';panel(4,4,g.measureText(name).width+14|0,16);txt(name,11,8,'#8ff0ff');if(coHalf(1))drawClock(VW,VH);hwHud(VW);huTalk(VW,VH,HSc);
+for(const p of CO.tx?[]:TX){g.globalAlpha=Math.min(1,p.l*2);txt(p.s,Math.round((p.x-camX)/zoom*HSc),Math.round((p.y+(p.dz||0)-camY)/zoom*HSc),p.c,'center');g.globalAlpha=1}drawHid(HSc);
 {const w=90,fr=pl.hp/MAXHP;panel(4,22,w+6,10);R(g,7,25,w,4,'#1b132b');R(g,7,25,Math.round(w*fr),4,fr>.35?'#dc1e83':'#f53a9e');R(g,7,25,Math.round(w*fr),1,'#f986c3');{const ad=armorDef();if(ad>0){R(g,7,29,w,2,'#16222e');R(g,7,29,Math.round(w*ad),2,'#8ac0f0')}}{const hs='HP '+Math.ceil(pl.hp)+'/'+MAXHP;txt(hs,104,23,'#e6ecff');if(armorDef()>0)txt('ARMOR '+Math.round(armorDef()*100)+'%',112+g.measureText(hs).width,23,'#8ac0f0')}txt(goldTxt()+(SET.dev?'  DEV MODE':''),104,35,'#ffd040');if(CREEL.length)txt('Creel '+CREEL.length+'/'+CREELMAX,104,47,'#9ae8ff');if((pl.fuel??FUEL)<FUEL||pl.glide){R(g,6,45,64,5,'#141014');R(g,7,46,Math.round(62*(pl.fuel??FUEL)/FUEL),3,pl.glide&&pl.fuel>0?'#7b45fa':'#5007f9')}if(pl.slow>0)txt('LEG HIT '+Math.ceil(pl.slow)+'s',6,35,'#7c46fa');if(pl.limp>0)txt('LIMPING '+Math.ceil(pl.limp)+'s',6,pl.slow>0?44:35,'#7c46fa')}
 if(pl.hurt>0){g.globalAlpha=pl.hurt*.45;R(g,0,0,VW,VH,'#8a0616');g.globalAlpha=1}
-if(msgT>0){const s=padTxt(msg);g.globalAlpha=Math.min(1,msgT);g.font='8px "Press Start 2P", monospace';const w3=g.measureText(s).width+16|0;panel((VW-w3)/2|0,90,w3,18);txt(s,VW/2|0,95,'#8ff0ff','center');g.globalAlpha=1}
-if(prompt){const s=padTxt(prompt),w2=g.measureText(s).width+16|0;const rd=pl.car||pl.plane,pc=rd?Math.min(VW/2,VW-236-w2/2)|0:VW/2|0,py=VH-(rd?58:50);panel(pc-(w2>>1),py,w2,16);txt(s,pc,py+4,'#e6ecff','center')}
-drawDev(VW,VH);if(toast>0&&!paused){g.globalAlpha=Math.min(1,toast);panel(VW/2-110,48,220,30);txt('SEATTLE',VW/2,53,'#8ff0ff','center');txt(padTxt('Esc: menu and controls'),VW/2,65,'#e6ecff','center');g.globalAlpha=1}
+if(msgT>0){const s=padTxt(msg);g.globalAlpha=Math.min(1,msgT);g.font='8px "Press Start 2P", monospace';const w3=g.measureText(s).width+16|0;const f=coFit(w3,VW,99);panel((VW-w3)/2|0,90,w3,18);txt(s,VW/2|0,95,'#8ff0ff','center');if(f)g.restore();g.globalAlpha=1}
+if(prompt){const s=padTxt(prompt),w2=g.measureText(s).width+16|0;const rd=pl.car||pl.plane,pc=rd&&!CO.on?Math.min(VW/2,VW-236-w2/2)|0:VW/2|0,py=CO.on?VH-(rd?128:62):VH-(rd?58:50);const f=coFit(w2,VW,py+8);panel(pc-(w2>>1),py,w2,16);txt(s,pc,py+4,'#e6ecff','center');if(f)g.restore()}
+if(!CO.on)drawDev(VW,VH);if(toast>0&&!paused){g.globalAlpha=Math.min(1,toast);panel(VW/2-110,48,220,30);txt('SEATTLE',VW/2,53,'#8ff0ff','center');txt(padTxt('Esc: menu and controls'),VW/2,65,'#e6ecff','center');g.globalAlpha=1}
 if(pl.detained){const w=120,x0=VW/2-60,y0=40;R(g,x0-2,y0-2,w+4,10,'#141014');R(g,x0,y0,Math.round(w*clamp(pl.arrest,0,1)),6,'#0cc7e4');R(g,x0,y0,Math.round(w*clamp(pl.arrest,0,1)),1,'#83e4fc');txt(padTxt('MASH  A / D'),VW/2,y0+12,(t*6|0)%2?'#ffffff':'#8ff0ff','center')}
-drawHeatHUD(VW);
+if(CO.on){g.save();g.translate(56-VW/2|0,54);drawHeatHUD(VW);g.restore()}else drawHeatHUD(VW);
 for(let i=0;i<HB.length;i++){const hx2=6+i*24,hy2=VH-26;panel(hx2,hy2,22,22);if(i===sel){R(g,hx2,hy2,22,2,'#38e8ff');R(g,hx2,hy2+20,22,2,'#38e8ff');R(g,hx2,hy2,2,22,'#38e8ff');R(g,hx2+20,hy2,2,22,'#38e8ff')}
 const it=HB[i];if(it){const w=WEAP[it.id].grid[0].length-6;drawIcon(it.id,hx2+11-(w>>1),hy2+9,1);if(it.n>1)txt(String(it.n),hx2+13,hy2+13,'#fff')}}
 if(HB[sel]){const cw=WEAP[HB[sel].id];txt(cw.name+(cw.mag?'   '+magOf(HB[sel])+'/'+magCap(HB[sel])+'  |  '+(SET.dev?'Infinite':reserveOf(cw.ammo)):''),6,VH-36,cw.mag&&magOf(HB[sel])===0?'#f768b4':'#8ff0ff')}
 if(pl.reloading>0){const k=1-pl.reloading/pl.relMax,bx=Math.round((pl.x-camX)/zoom*HSc)-11,by=Math.round(((pl.y+dzOf(pl)-camY)/zoom-30)*HSc)-8;R(g,bx-1,by-1,24,5,'#141014');R(g,bx,by,Math.round(22*k),3,'#8ff0ff');}
-drawAirHUD(VW,VH);drawCarHUD(VW,VH);drawFill(VW,VH);drawTow(VW);g.save();g.scale(HSc,HSc);drawMenus();g.restore();if(paused)drawPause(VW,VH);
-if(fade>0){g.globalAlpha=fade;R(g,0,0,VW,VH,'#000');g.globalAlpha=1}drawPointer(HSc)}
+drawAirHUD(VW,VH);drawCarHUD(VW,VH);drawFill(VW,VH);if(coHalf(1))drawTow(VW);if(!CO.on){g.save();g.scale(HSc,HSc);drawMenus();g.restore();if(paused)drawPause(VW,VH)}
+if(fade>0){g.globalAlpha=fade;R(g,0,0,VW,VH,'#000');g.globalAlpha=1}if(!CO.on)drawPointer(HSc)}
 //@ SUBN 6unuc4
 const SUBN={13:[[65,'Sea-Tac Airport'],[88,'Hangar'],[128,'Apron'],[262,'Runway 04-22'],[999,'Elliott Bay']],12:[[50,'Lakeside Drive'],[999,'Waterfront Parking']],3:[[208,'Georgetown'],[999,'Fremont Bridge']],4:[[210,'Airport Way'],[999,'Airport Way Pier']],5:[[210,'Corson Alley'],[999,'Corson Pier']],6:[[56,'Casino Quarter'],[110,'Casino Square'],[999,'Casino Quarter']],7:[[82,'Jackson Street'],[250,'Queen Anne Wall'],[300,'Jackson Street'],[999,'Elliott Bay Quay']],8:[[44,'King Street'],[106,'Arts Park'],[152,'King Street Station'],[999,'Station Square']],9:[[999,'Queen Anne Villas']]};
 //@ placeName umixb6

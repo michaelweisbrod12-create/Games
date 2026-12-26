@@ -25,7 +25,7 @@ if(Math.abs(off)>.05){const st=Math.sign(off)*Math.min(Math.abs(off),(v>4||A.gap
 //@ t0Car 93cnve
 let t0Car=0;
 //@ offCam j8b1gm
-const offCam=x=>inside||!hasRoad(curSec)||x<camX-90||x>camX+VWz+90;
+const offCam=x=>(inside||!hasRoad(curSec)||x<camX-90||x>camX+VWz+90)&&coFar(x,90);
 //@ carsTick o40d8k
 function carsTick(dt){if(dt<=0)return;const far=rdI(CAR.x)!==roadSec()||!hasRoad(curSec);if(far&&CAR.dead){CAR.dead=Math.max(.01,CAR.dead-dt);if(CAR.dead<=.01&&!pl.car)resetCar(CAR)}if(!hasRoad(curSec))return;t0Car+=dt;if(xHere())xTick(xHere(),dt);for(const c of RTR[roadSec()])npcTick(c,dt);
 if(!pl.car&&!pl.trn&&!far){const v0=Math.abs(CAR.vx);CAR.vx-=Math.sign(CAR.vx)*Math.min(v0,300*dt);CAR.slow=v0>3?.12:0;moveCar(CAR,dt)}

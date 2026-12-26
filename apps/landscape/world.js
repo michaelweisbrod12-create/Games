@@ -81,3 +81,6 @@ function SHARE() {
   const opening = OPN.map(o => { const p = snap(o, 384, 216, o.at), { gun, cell, edge, map } = o.X || {}; return { id: 'opening-' + o.id, name: o.n.slice(10), w: o.w, floor: o.paint ? OPF : 0, gun, cell, edge, map, doors: o.X && o.X.doors.map(d => d[0]), picture: p } });
   t = t0; setHour(h); Math.random = dice; return { scenes, opening };
 }
+
+// one player only here: stand-ins for the two-player code of Movement (coop.js, coopdraw.js)
+const CO = { on: 0, x: 0, w: 384 }, coBoth = f => f(), coWith = () => false, coAs = () => {}, myLaser = () => {};

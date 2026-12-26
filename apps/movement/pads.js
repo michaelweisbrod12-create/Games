@@ -2,8 +2,12 @@
 // What a button does depends on where you are: see padPlay (on foot, car, plane, opening scene) and padMenu. Keep the "//@" lines as they are.
 //@/
 // ix = how far you walk, -1 to 1 (0 = the keys decide). ax ay = right stick. ptr = the arrow shows in a menu. now, was = buttons this step and the one before, mute = held since before the place changed
+//@ mkPad new
+const mkPad=()=>({id:-1,ctx:'',first:{},now:{},was:{},rep:{},mute:{},held:{},lx:0,ly:0,ax:0,ay:0,ix:0,ptr:0,snap:0,idle:9,hp:0,shk:0,kick:0});
+//@/
+// each of two players has one
 //@ PAD new
-const PAD={id:-1,ctx:'',first:{},now:{},was:{},rep:{},mute:{},held:{},lx:0,ly:0,ax:0,ay:0,ix:0,ptr:0,snap:0,idle:9,hp:0,shk:0,kick:0};
+let PAD=mkPad();
 //@/
 // a key or a mouse move by hand takes the game back from the controller
 //@ PAD+1 new
@@ -47,6 +51,7 @@ const padMenus=['pause','title','apt','bench','gp','desk','shop','chest'],padNav
 // every step, before anything reads the keys
 //@ padTick new
 function padTick(dt){let L=[];try{L=navigator.getGamepads?[...navigator.getGamepads()].filter(p=>p&&p.connected!==false):[]}catch(e){}
+L=coPads(L,dt);
 const wild=p=>p.buttons.findIndex(q=>q.pressed||q.value>.4);
 for(const p of L){const b=wild(p);if(b<0)continue;if(p.mapping!=='standard'&&PAD.first[p.index]===undefined)PAD.first[p.index]=b;PAD.id=p.index}
 let p=L.find(q=>q.index===PAD.id);if(!p){p=L.find(q=>Math.hypot(q.axes[0]||0,q.axes[1]||0)>.35||Math.hypot(q.axes[2]||0,q.axes[3]||0)>.35);if(p)PAD.id=p.index}
