@@ -32,7 +32,7 @@ const SKIND = {
   trigger: { guns: 6, pause: [5, 13], wait: .8, err: .13 }, // how many strangers carry a gun, between their shots, how long they aim, how far they miss
   glitch: .7, // how much of the time something is wrong with somebody
   raid: { pause: 2.3, fast: 1, fall: 1.6, wide: 36, deep: 22 }, // between two bombs at the start and after a minute, how long one falls, how far it reaches
-  race: { far: 900 }, // where the finish line is
+  race: { far: 680, start: 170, bullets: 5 }, // where the finish line is, how wide the strip on the left is where everybody starts, bullets for the whole race
 };
 // Every gun of the arcade. Each game draws as many as it has levels by lot. The numbers replace those of the Guns app for this mode only.
 // range in pixels, burst = shots in one pull, boom = radius of the explosion, drop = how fast it falls, slow = how fast you walk with it

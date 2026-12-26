@@ -13,7 +13,7 @@ Looked up on 2026-12-26 through search results. The pages themselves and the for
 | Trigger Happy | Unspottable (Arena: the robots hit back) |
 | Glitch | Unspottable (Factory: faulty robots) |
 | Air Raid | Unspottable (Battlefield: falling bombs) |
-| One Bullet Race | Hidden in Plain Sight (Death Race) |
+| Race | Hidden in Plain Sight (Death Race); start on the left and five bullets: Michael |
 
 - Unspottable: https://store.steampowered.com/app/1243960/Unspottable/, https://www.moddb.com/games/unspottable/news, https://screenrant.com/unspottable-game-review/, https://psnprofiles.com/guide/22069-unspottable-trophy-guide
 - Hidden in Plain Sight: https://store.steampowered.com/app/303590/Hidden_in_Plain_Sight/, its manual on Steam, https://thegamehoard.com/2020/04/04/hidden-in-plain-sight-pc/, https://indiegamerchick.com/2012/04/20/hidden-in-plain-sight/
