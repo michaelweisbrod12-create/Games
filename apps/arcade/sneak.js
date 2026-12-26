@@ -108,11 +108,13 @@ function botWalk(m, dt) {
 // --- a round ---
 function startSneak() {
   MAP = STREET; THINGS.length = 0; binIt(); for (const L of [P, BUL, FL, LGT, TX, SHL, DEB, RIB, F, CROWD, STUFF]) L.length = 0; HOUSES = []; streetView(rnd(0, 4000) | 0); Object.assign(STR, { gates: null, first: null, how: '', age: rnd(0, 50) }); rollKind(); kind().start?.(); STR.feed = []; STR.crowd = SNEAK.crowd; STR.panic = 0; STR.made = camX; furnish(camX, camX + viewW() + 300); for (const k of [...PCACHE.keys()]) if (!/^(thing|own)/.test(k)) PCACHE.delete(k); RCACHE.clear(); // the bodies of the last round, or they would pile up
-  const spots = []; for (const p of GAME.players) { let s; for (let i = 0; i < 40; i++) { s = freeSpot(camX + 90, camX + viewW() - 90); if (spots.every(q => Math.hypot(q[0] - s[0], q[1] - s[1]) > 90)) break } spots.push(s); CROWD.push(person(nextFace(), s[0], s[1], p)) }
-  while (CROWD.length < SNEAK.crowd) CROWD.push(person(nextFace(), ...freeSpot(camX + 10, camX + viewW() + 20))); for (const m of CROWD) if (!m.p || m.p.bot) nextPlan(m);
+  const spots = []; for (const p of GAME.players) { let s; for (let i = 0; i < 40; i++) { s = kind().from ? freeSpot(camX + 70, camX + kind().from) : freeSpot(camX + 90, camX + viewW() - 90); if (spots.every(q => Math.hypot(q[0] - s[0], q[1] - s[1]) > (kind().from ? 34 : 90))) break } spots.push(s); CROWD.push(person(nextFace(), s[0], s[1], p)) }
+  while (CROWD.length < SNEAK.crowd) CROWD.push(person(nextFace(), ...freeSpot(camX + (kind().from ? 24 : 10), camX + (kind().from || viewW() + 20)))); for (const m of CROWD) if (!m.p || m.p.bot) nextPlan(m);
   Object.assign(GAME, { state: 'ready', time: SNEAK.find, clock: 0, winner: null, won: false, took: false }); GAME.round = GAME.match;
 }
 function streetView(x) { camX = x; camY = 0; zoom = SNEAK.zoom; VWz = viewW(); VHz = VH * SNEAK.zoom; STR.x = x }
+// nobody gets over the start line of a race before it begins
+const holdStart = m => { const x = camX + kind().from + 10; if (kind().from && GAME.state === 'ready' && m.x > x) { m.x = x; m.vx = 0; m.block = true } };
 function sneakTick(dt) {
   const S = GAME, w = viewW(); if (S.state === 'ready' && (S.time -= dt) <= 0) S.state = 'fight'; if (S.state === 'fight') S.clock += dt;
   if (S.state !== 'ready') STR.x += SNEAK.scroll * dt; streetView(STR.x); STR.panic = CROWD.some(m => m.fear > 0) ? 1 : Math.max(0, STR.panic - dt);
@@ -121,8 +123,8 @@ function sneakTick(dt) {
   STR.crowd = mix(SNEAK.crowd, SNEAK.few, clamp((S.clock - SNEAK.late) / 40, 0, 1)); if (S.clock > SNEAK.late * 2) STR.crowd = mix(SNEAK.few, 5, clamp((S.clock - SNEAK.late * 2) / 30, 0, 1)); for (let i = CROWD.length; i--;) { const m = CROWD[i]; if (!m.p && (m.x < camX - 24 || m.x > camX + w + 140) || m.dead && m.x < camX - 40) CROWD.splice(i, 1) }
   const L = walkers(), n = CROWD.filter(m => !m.dead).length; if (n < STR.crowd) { const [x, z] = freeSpot(camX + w + 14, camX + w + 60), m = person(nextFace(), x, z); nextPlan(m); CROWD.push(m) } else if (n > STR.crowd + 2 && L.filter(m => m.home).length < 4) pickOf(L).home = 1;
   STR.age += dt; kind().tick?.(dt); for (const m of CROWD) { pl = m; ZO = m.dz; if (m.dead) { m.dt += dt; continue } watch(m, dt);
-    if (!m.p) { ZO = 0; const busy = m.armed && gunman(m, dt), q = busy ? HALT : wish(m, dt); walkOn(m, q.ix, q.iz, q.run, !!q.duck, dt); if (!m.out) m.ang = m.face > 0 ? 0 : Math.PI; continue }
-    const c = m.p.bot ? botWalk(m, dt) : m.p.dev.now, slow = m.out > 0 && c.aim; ZO = 0; gunTick(m, c, dt); walkOn(m, slow ? 0 : c.mx || 0, slow ? 0 : c.mz || 0, c.jump, !!c.duck, dt); m.was = { ...c };
+    if (!m.p) { ZO = 0; const busy = m.armed && gunman(m, dt), q = busy ? HALT : wish(m, dt); walkOn(m, q.ix, q.iz, q.run, !!q.duck, dt); holdStart(m); if (!m.out) m.ang = m.face > 0 ? 0 : Math.PI; continue }
+    const c = m.p.bot ? botWalk(m, dt) : m.p.dev.now, slow = m.out > 0 && c.aim; ZO = 0; gunTick(m, c, dt); walkOn(m, slow ? 0 : c.mx || 0, slow ? 0 : c.mz || 0, c.jump, !!c.duck, dt); holdStart(m); m.was = { ...c };
     m.x = Math.min(m.x, camX + w - 9);
     if (m.x < camX - 6 && S.state === 'fight') { m.dead = true; m.lost = true; m.dt = 0; m.p.dev?.shake(1, 260); news(`${m.p.name} WAS LEFT BEHIND`, m.p.col) } }
   ZO = 0; flyShots(dt); fxTick(dt); for (const q of STR.feed) q.l -= dt; STR.feed = STR.feed.filter(q => q.l > 0);
