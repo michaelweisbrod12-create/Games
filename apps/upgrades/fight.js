@@ -8,7 +8,7 @@ let gun = 'pistol', shooting = true, beaten = 0, wait = 0, cox = 0, seed = 0;
 // --- hooks ---
 const fire0 = fireStep; self.fireStep = (dt, fire, hx, hy) => { const n = BUL.length; fire0(dt, upFire(fire), hx, hy); upShots(n) }; // hook: Guns, fire.js
 const cop0 = hitCop; self.hitCop = (c, b, crr) => { const h = c.hp, was = c.dead; cop0(c, b, crr); upHit(c, b, h - c.hp); if (c.dead && !was) upKill(c) }; // hook: Guns, hits.js
-const hurt0 = hurtPlayer; self.hurtPlayer = (z, base = 10) => hurt0(z, base * UPS.take); // hook: Movement, player.js
+const hurtNow = hurtPlayer; self.hurtPlayer = (z, base) => upHurt(z, base); // hook: Movement, player.js
 let drawing = false; // hook: Animation, the player drawn bigger or smaller
 const gun0 = gunAt; self.gunAt = o => { const q = gun0(o); return o === pl && !drawing ? [q[0] * UPS.size, q[1] * UPS.size] : q };
 function drawMe() {
@@ -18,7 +18,7 @@ function drawMe() {
 
 function useGun(id) { gun = id; HB[0] = { id, n: 1, mag: WEAP[id].mag, att: {} }; HB.fill(null, 1); HB[1] = { id: WEAP[id].ammo, n: 999 }; sel = 0; pl.reloading = 0; pl.upB = 0; cd = 0; pl.spread = 0 }
 function refit() { upFit(); pl.hp = upMax(); useGun(gun) } // after a change on the page
-function fresh() { for (const L of [BUL, EB, UPB, SHL, RIB, DEB, FL, LGT, TX, P, GND, COPS]) L.length = 0; Object.assign(pl, { x: START, y: gAt(START), vx: 0, vy: 0, ko: 0, dying: 0, slow: 0, hurt: 0, slide: 0, ads: 0 }); refit() }
+function fresh() { for (const L of [BUL, EB, UPB, SHL, RIB, DEB, FL, LGT, TX, P, GND, COPS]) L.length = 0; Object.assign(pl, { x: START, y: gAt(START), vx: 0, vy: 0, ko: 0, dying: 0, slow: 0, hurt: 0, slide: 0, ads: 0, upLate: 0, upHot: 0, upLife: 0 }); refit() }
 function foe() {
   const side = Math.random() < .7 ? 1 : -1, x = pl.x + side * (230 + Math.random() * 60);
   COPS.push({ x, y: gAt(x), L: mkLook(LOOKS[seed++ % LOOKS.length]), face: -side, side, walk: 0, ang: 0, kick: 0, ground: true, vx: 0, vy: 0, dz: 0, hp: FOE.hp, hostile: true, cd: 1 + Math.random(), hurt: 0, ko: 0, stop: FOE.reach * (.55 + Math.random() * .45) });
@@ -41,7 +41,7 @@ function shotsTick(dt) { // a short copy of Movement's update.js
     for (let i = BUL.length; i--;) { const b = BUL[i]; b.x += b.vx * d * BSP; b.y += b.vy * d * BSP; b.l -= d * BSP; const c = COPS.find(c => !c.dead && inBody(c, b)); if (c) { hitCop(c, b); sparks(b.x, b.y, b); BUL.splice(i, 1) } else if (b.l <= 0 || tAt(b.x, b.y) === 1) { if (b.l > 0) ricochet(b); BUL.splice(i, 1) } }
     // hook: Balance, police.js: the player is as easy to hit as they look
     for (let i = EB.length; i--;) { const b = EB[i]; b.x += b.vx * d * BSP; b.y += b.vy * d * BSP; b.l -= d * BSP; if (!(pl.dying > 0) && inBody(pl, b, UPS.size, pl.slide > 0 ? 16 : pl.duck ? 22 : 33)) { pl.hb = { h: pl.y - b.y, vx: b.vx, vy: b.vy, t }; hurtPlayer(zoneOf(pl, b.x, pl.y + (b.y - pl.y) / UPS.size), b.dmg); sparks(b.x, b.y, b); EB.splice(i, 1) } else if (b.l <= 0 || tAt(b.x, b.y) === 1) { if (b.l > 0) ricochet(b); EB.splice(i, 1) } } }
-  upTick(); ribStep(dt);
+  upTick(dt); ribStep(dt);
   for (const c of [...SHL, ...DEB]) { c.l -= dt; if (c.rest) continue; c.vy += 520 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += c.vr * dt; if (c.y > gAt(c.x) - 1) { c.y = gAt(c.x) - 1; c.vy *= -.38; c.vx *= .55; c.vr *= .5; if (Math.abs(c.vy) < 25) { c.rest = 1; c.r = Math.round(c.r / (Math.PI / 2)) * Math.PI / 2 } } }
   for (const L of [SHL, DEB]) for (let i = L.length; i--;) if (L[i].l <= 0) L.splice(i, 1);
 }
@@ -50,9 +50,9 @@ function tick(dt) {
   if (dt <= 0) return; if (UPC) { for (const L of [P, FL, LGT, TX]) for (const q of L) q.l += dt; for (const p of P) { p.x -= p.vx * dt; p.y -= p.vy * dt; p.vy -= (p.g || 0) * dt } return } // the game stands still
   const cur = HB[sel], W = WEAP[cur.id]; if (pressed('KeyR')) wantReload = true; pressed('KeyU');
   if (pl.dying > 0) { pl.dying -= dt; pl.ko = .2; still = true; if (pl.dying <= 0) { still = false; fresh(); return } }
-  pl.hurt = Math.max(0, pl.hurt - dt); pl.slow = Math.max(0, (pl.slow || 0) - dt); if (pl.hp > 0 && !(pl.dying > 0)) pl.hp = Math.min(upMax(), pl.hp + 2.5 * dt);
+  pl.hurt = Math.max(0, pl.hurt - dt); pl.slow = Math.max(0, (pl.slow || 0) - dt); if (pl.hp > 0 && !(pl.dying > 0) && !(pl.upLate > 0)) pl.hp = Math.min(upMax(), pl.hp + 2.5 * dt);
   pl.adsOn = rdown && !(pl.reloading > 0) && !(pl.dying > 0); pl.ads = clamp(pl.ads + (pl.adsOn ? dt : -dt) * 6, 0, 1);
-  const x0 = pl.x; walkTick(dt); if (!(pl.slide > 0)) { pl.x += (pl.x - x0) * (UPS.run - 1); if (pl.ground) pl.y = gAt(pl.x) } // hook: Movement, foot.js
+  const x0 = pl.x; walkTick(dt); if (!(pl.slide > 0)) { pl.x += (pl.x - x0) * (upRun() - 1); if (pl.ground) pl.y = gAt(pl.x) } // hook: Movement, foot.js
   const G = gunAt(pl), hx = pl.x + pl.face * G[0], hy = pl.y + G[1]; pl.ang = Math.atan2(my * zoom + camY - hy, mx * zoom + camX - hx); pl.face = Math.cos(pl.ang) >= 0 ? 1 : -1;
   pl.inst = clamp(pl.inst + (Math.abs(pl.vx) > 10 || !pl.ground ? dt * 3 : 0) - dt * .85, 0, 1); pl.sinceShot = (pl.sinceShot || 0) + dt; if (pl.sinceShot > .18) pl.spread = Math.max(0, pl.spread - dt * .9);
   JMO = 0; HB[1].n = 999; cd -= dt; fireStep(dt, mdown && !(pl.dying > 0) && !(pl.ko > 0), hx, hy); prevFire = mdown; const d0 = COPS.filter(c => c.dead).length; shotsTick(dt); beaten += Math.max(0, COPS.filter(c => c.dead).length - d0); foesTick(dt); GND.length = 0;
@@ -77,4 +77,4 @@ function paintHud(W, H) {
   const r = 3 + aimErr(w) * 60; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) R(g, x + a * r - (b ? .5 : a < 0 ? 4 : 0), y + b * r - (a ? .5 : b < 0 ? 4 : 0), a ? 4 : 1, b ? 4 : 1, '#8ff0ff');
 }
 // what Upgrades shares with the other apps (apps/pool/upgrades.json)
-const SHARE = () => ({ upgrades: UPG.map(u => ({ id: u.id, name: u.n, good: u.good, bad: u.bad || '', max: u.max || 3 })), earning: UPR });
+const SHARE = () => ({ upgrades: UPG.map(u => ({ id: u.id, name: u.n, good: u.good, bad: u.bad, max: u.max || 3 })), earning: UPR });

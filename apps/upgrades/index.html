@@ -14,9 +14,12 @@
 <p>Click fires, right click aims, R reloads, A and D walk, Shift runs, Space jumps, C crouches. Beaten guards fill the yellow bar. When it is full, press U and choose one of three upgrades.</p>
 <div class="bar"><label>Gun <select id="gun"></select></label><label><input type="checkbox" id="shoot" checked> Guards shoot back</label><button type="button" class="plain" id="draw">Choose 1 of 3 now</button><button type="button" class="plain" id="off">Take all upgrades off</button></div>
 <dl class="facts" id="facts"></dl>
-<h2>All upgrades</h2>
+<h2>Upgrades of the arcade</h2>
 <p>Click one to put it on right away. Click again to stack it.</p>
 <div class="list" id="ups"></div>
+<h2>Extra upgrades</h2>
+<p>Modeled on cards of the Steam game ROUNDS. The name of the card is in brackets.</p>
+<div class="list" id="extra"></div>
 </div>
 <script type="module">
 import { boot, $, el } from '../base/boot.js';
@@ -25,7 +28,7 @@ try {
   const back = () => $('#c').focus({ preventScroll: true }), low = s => s[0] + s.slice(1).toLowerCase();
   $('#gun').append(...Object.keys(WEAP).filter(k => WEAP[k].mag).map(k => new Option(WEAP[k].name, k))); $('#gun').onchange = e => { useGun(e.target.value); shown = ''; back() };
   $('#shoot').onchange = e => { shooting = e.target.checked; back() }; $('#draw').onclick = () => { if (!UPC) { UPP++; upOpen(); if (!UPC) UPP-- } back() }; $('#off').onclick = () => { UPL = []; UPX = UPP = 0; UPC = null; upWait = []; refit(); back() };
-  const cards = UPG.map(u => { const b = el('button', { type: 'button' }, u.n.split(' ').map(low).join(' '), el('small', { textContent: '+ ' + low(u.good) }), u.bad ? el('small', { textContent: '− ' + low(u.bad) }) : '', el('small')); b.onclick = () => { if (upCount(u.id) < (u.max || 3)) { UPL.push(u.id); refit() } back() }; $('#ups').append(b); return b });
+  const cards = UPG.map(u => { const b = el('button', { type: 'button' }, u.n.split(' ').map(low).join(' ') + (u.from ? ` (${u.from})` : ''), el('small', { textContent: '+ ' + low(u.good) }), u.bad ? el('small', { textContent: '− ' + low(u.bad) }) : '', el('small')); b.onclick = () => { if (upCount(u.id) < (u.max || 3)) { UPL.push(u.id); refit() } back() }; $(u.from ? '#extra' : '#ups').append(b); return b });
   let shown = '';
   const show = () => { // the page follows the game, because upgrades are also taken there
     const key = UPL + gun; if (key === shown) return; shown = key; const w = WEAP[gun], pc = v => Math.round(v * 100) + '%';
