@@ -1,10 +1,11 @@
 // Every number of the arcade mode. Change the game here first.
 const RULE = {
-  hp: 80, zones: { head: 2, body: 1, legs: .6 }, // damage counts this many times
+  hp: 80, zones: { head: 1.35, body: 1, legs: .6 }, // damage counts this many times
   jump: 372, gravity: 725, walk: 84, run: 146, aimWalk: 50, duck: 40, knifeRun: 176, // pixels a second, 8 pixels = 1 metre
   hurry: 75, hurryLoss: 4, // after this many seconds everybody loses health, so that no match lasts for ever
   countdown: 2.4, after: 4.2, knife: 45, knifeCd: .34,
-  line: 9, lineKnife: 14, // a shot stays in the lane of the shooter and hits whoever is this close to it, in pixels
+  line: 14, lineKnife: 16, // a shot stays in the lane of the shooter and hits whoever is this close to it, in pixels (the floor is 18 deep; it was 9 until Michael wanted people wider up and down)
+  tallHit: 4, // a shot this far over somebody's head still hits them
 };
 // The four ways to play. The last level is always the knife, and what takes a level up there wins the game.
 // MATCHES: the last one standing goes up. CONTINUOUS: everybody comes back all the time, `up` kills go one level up, `down` deaths in a row without a kill one level down.
@@ -47,45 +48,45 @@ const HIDDEN = { ...ARSENAL[0], name: 'HIDDEN PISTOL' }; // the gun of SNEAK: on
 // The other names are the special ones, see perks.js. A 1 at the end: it can be had only once, because a second one would do nothing. All others stack.
 // The last 17 are modeled on cards of the Steam game ROUNDS, sources in ../upgrades/SOURCES.md. ../upgrades/ has the same upgrades with the numbers of the main game
 const UPGRADES = [
-  ['STEADY HANDS', '35% LESS SPREAD', '', s => { s.err *= .65 }],
-  ['SNIPER BARREL', '60% LESS SPREAD', '20% SLOWER FIRE', s => { s.err *= .4; s.rate *= .8 }],
-  ['HOLLOW POINTS', '25% MORE DAMAGE', '', s => { s.dmg *= 1.25 }],
-  ['HEAVY ROUNDS', '50% MORE DAMAGE', '20% SLOWER FIRE', s => { s.dmg *= 1.5; s.rate *= .8 }],
-  ['GLASS CANNON', '80% MORE DAMAGE', '25 LESS HEALTH', s => { s.dmg *= 1.8; s.hp -= 25 }],
-  ['LIGHT TRIGGER', '20% FASTER FIRE', '', s => { s.rate *= 1.2 }],
-  ['HAIR TRIGGER', '45% FASTER FIRE', '30% MORE SPREAD', s => { s.rate *= 1.45; s.err *= 1.3 }],
-  ['BULLET HOSE', '80% FASTER FIRE', '25% LESS DAMAGE', s => { s.rate *= 1.8; s.dmg *= .75 }],
-  ['BIG MAGAZINE', '3 MORE ROUNDS', '', s => { s.rounds += 3 }],
-  ['DRUM MAGAZINE', 'TWICE THE ROUNDS', '35% SLOWER RELOAD', s => { s.mag *= 2; s.load *= 1.35 }],
-  ['QUICK HANDS', '30% FASTER RELOAD', '', s => { s.load *= .7 }],
-  ['SPEED LOADER', '55% FASTER RELOAD', '1 FEWER ROUND', s => { s.load *= .45; s.rounds -= 1 }],
-  ['PADDED VEST', '20 ARMOR', '', s => { s.armor += 20 }],
-  ['PLATE ARMOR', '45 ARMOR', '12% SLOWER WALK', s => { s.armor += 45; s.run *= .88 }],
-  ['JUGGERNAUT', '35 ARMOR, 30 HEALTH', '15% BIGGER', s => { s.armor += 35; s.hp += 30; s.size *= 1.15 }],
-  ['SMALL FRAME', '12% SMALLER', '', s => { s.size *= .88 }],
-  ['POCKET SIZE', '28% SMALLER', '15 LESS HEALTH', s => { s.size *= .72; s.hp -= 15 }],
-  ['TWIN BARREL', 'ONE MORE BULLET A SHOT', '35% LESS DAMAGE EACH', s => { s.shots++; s.dmg *= .65 }],
-  ['BURST KIT', 'THREE SHOTS A PULL', 'LONG PAUSE AFTER IT', s => { s.burst = 3 }, 1],
-  ['EXPLOSIVE TIPS', 'SHOTS EXPLODE', '30% SLOWER FIRE', s => { s.boom += 26; s.rate *= .7 }],
-  ['LIFE DRAIN', 'HEALS 25% OF YOUR DAMAGE', '10% LESS DAMAGE', s => { s.heal += .25; s.dmg *= .9 }],
-  ['RUNNING SHOES', '15% FASTER ON FOOT', '', s => { s.run *= 1.15 }],
-  ['VENOM ROUNDS', 'POISON: 60% MORE OVER 3 SECONDS', '1 FEWER ROUND', s => { s.poison += .6; s.rounds-- }],
-  ['COLD ROUNDS', 'HITS SLOW FOR 3 SECONDS', '20% SLOWER RELOAD', s => { s.cold = 3; s.load *= 1.2 }, 1],
-  ['STUN ROUNDS', '1 HIT IN 6 STUNS', '15% SLOWER RELOAD', s => { s.stun += 1 / 6; s.load *= 1.15 }],
-  ['SCAVENGER', 'A HIT GIVES THE ROUND BACK', '25% SLOWER RELOAD', s => { s.refill = 1; s.load *= 1.25 }, 1],
-  ['GROWING SHOTS', 'UP TO TWICE THE DAMAGE FAR AWAY', '20% SLOWER RELOAD', s => { s.grow++; s.load *= 1.2 }],
-  ['SMART ROUNDS', 'SHOTS TURN TOWARD ENEMIES', '25% LESS DAMAGE, 20% SLOWER FIRE', s => { s.home = 1; s.dmg *= .75; s.rate *= .8 }, 1],
-  ['RUBBER ROUNDS', '2 BOUNCES, 25% MORE DAMAGE', '20% SLOWER RELOAD', s => { s.bounce += 2; s.dmg *= 1.25; s.load *= 1.2 }],
-  ['TRICK SHOT', '2 BOUNCES, EACH ADDS 80% DAMAGE', '20% LESS DAMAGE', s => { s.bounce += 2; s.trick += .8; s.dmg *= .8 }],
-  ['BANK SHOT', '1 BOUNCE, THEN AT AN ENEMY', '20% LESS DAMAGE', s => { s.bounce++; s.bank = 1; s.dmg *= .8 }, 1],
-  ['HIGH VELOCITY', 'SHOTS FLY 60% FASTER AND FURTHER', '15% SLOWER FIRE', s => { s.fast = 1.6; s.rate *= .85 }, 1],
-  ['BIG CALIBER', 'TWICE THE DAMAGE', '2 FEWER ROUNDS, 30% SLOWER RELOAD', s => { s.dmg *= 2; s.rounds -= 2; s.load *= 1.3 }],
-  ['SECOND LIFE', 'GET UP AGAIN, ONCE A FIGHT', '20 LESS HEALTH', s => { s.again = 1; s.hp -= 20 }, 1],
-  ['SLOW BLEED', 'DAMAGE REACHES YOU OVER 4 SECONDS', '', s => { s.late = 4 }, 1],
-  ['ADRENALINE', 'A HIT: 35% LESS DAMAGE TAKEN, 3 S', '8 LESS HEALTH', s => { s.nerve = .35; s.hp -= 8 }, 1],
-  ['BLOOD RUSH', 'A HIT: 40% FASTER ON FOOT, 3 S', '', s => { s.rush = .4 }, 1],
-  ['UNTOUCHED', 'HALF DAMAGE ABOVE 90% HEALTH', '', s => { s.clean = .5 }, 1],
-  ['LIFE LEECH', 'DRAINS ENEMIES WITHIN 8 M', '', s => { s.leech += 5 }],
+  ['STEADY HANDS', '60% LESS SPREAD', '', s => { s.err *= .4 }],
+  ['SNIPER BARREL', '85% LESS SPREAD, 40% MORE DAMAGE', '10% SLOWER FIRE', s => { s.err *= .15; s.dmg *= 1.4; s.rate *= .9 }],
+  ['HOLLOW POINTS', '60% MORE DAMAGE', '', s => { s.dmg *= 1.6 }],
+  ['HEAVY ROUNDS', 'TWICE THE DAMAGE', '15% SLOWER FIRE', s => { s.dmg *= 2; s.rate *= .85 }],
+  ['GLASS CANNON', 'THREE TIMES THE DAMAGE', '20 LESS HEALTH', s => { s.dmg *= 3; s.hp -= 20 }],
+  ['LIGHT TRIGGER', '50% FASTER FIRE', '', s => { s.rate *= 1.5 }],
+  ['HAIR TRIGGER', 'TWICE AS FAST FIRE', '15% MORE SPREAD', s => { s.rate *= 2; s.err *= 1.15 }],
+  ['BULLET HOSE', '3 TIMES AS FAST FIRE, 5 MORE ROUNDS', '25% LESS DAMAGE', s => { s.rate *= 3; s.rounds += 5; s.dmg *= .75 }],
+  ['BIG MAGAZINE', '8 MORE ROUNDS', '', s => { s.rounds += 8 }],
+  ['DRUM MAGAZINE', '3 TIMES THE ROUNDS', '15% SLOWER RELOAD', s => { s.mag *= 3; s.load *= 1.15 }],
+  ['QUICK HANDS', '55% FASTER RELOAD', '', s => { s.load *= .45 }],
+  ['SPEED LOADER', '75% FASTER RELOAD, 25% FASTER FIRE', '1 FEWER ROUND', s => { s.load *= .25; s.rate *= 1.25; s.rounds -= 1 }],
+  ['PADDED VEST', '45 ARMOR', '', s => { s.armor += 45 }],
+  ['PLATE ARMOR', '90 ARMOR', '8% SLOWER WALK', s => { s.armor += 90; s.run *= .92 }],
+  ['JUGGERNAUT', '60 ARMOR, 60 HEALTH', '12% BIGGER', s => { s.armor += 60; s.hp += 60; s.size *= 1.12 }],
+  ['SMALL FRAME', '22% SMALLER, 10% FASTER WALK', '', s => { s.size *= .78; s.run *= 1.1 }],
+  ['POCKET SIZE', '40% SMALLER, 15% FASTER WALK', '10 LESS HEALTH', s => { s.size *= .6; s.run *= 1.15; s.hp -= 10 }],
+  ['TWIN BARREL', '2 MORE BULLETS A SHOT', '25% LESS DAMAGE EACH', s => { s.shots += 2; s.dmg *= .75 }],
+  ['BURST KIT', 'THREE SHOTS A PULL, 4 MORE ROUNDS', 'SHORT PAUSE AFTER IT', s => { s.burst = 3; s.rounds += 4 }, 1],
+  ['EXPLOSIVE TIPS', 'BIG EXPLOSIONS, 30% MORE DAMAGE', '15% SLOWER FIRE', s => { s.boom += 44; s.dmg *= 1.3; s.rate *= .85 }],
+  ['LIFE DRAIN', 'HEALS 60% OF YOUR DAMAGE', '', s => { s.heal += .6 }],
+  ['RUNNING SHOES', '35% FASTER ON FOOT', '', s => { s.run *= 1.35 }],
+  ['VENOM ROUNDS', 'POISON: 120% MORE OVER 3 SECONDS', '', s => { s.poison += 1.2 }],
+  ['COLD ROUNDS', 'HITS SLOW BY 60% FOR 3 SECONDS', '', s => { s.cold = 3 }, 1],
+  ['STUN ROUNDS', '1 HIT IN 3 STUNS', '', s => { s.stun += 1 / 3 }],
+  ['SCAVENGER', 'A HIT GIVES 2 ROUNDS BACK', '', s => { s.refill = 2 }, 1],
+  ['GROWING SHOTS', 'UP TO 3 TIMES THE DAMAGE FAR AWAY', '', s => { s.grow += 2 }],
+  ['SMART ROUNDS', 'SHOTS TURN SHARPLY TOWARD ENEMIES', '10% SLOWER FIRE', s => { s.home = 1; s.rate *= .9 }, 1],
+  ['RUBBER ROUNDS', '3 BOUNCES, 60% MORE DAMAGE', '10% SLOWER RELOAD', s => { s.bounce += 3; s.dmg *= 1.6; s.load *= 1.1 }],
+  ['TRICK SHOT', '3 BOUNCES, EACH DOUBLES THE DAMAGE', '', s => { s.bounce += 3; s.trick += 1 }],
+  ['BANK SHOT', '2 BOUNCES, EACH FLIES AT AN ENEMY', '', s => { s.bounce += 2; s.bank = 1 }, 1],
+  ['HIGH VELOCITY', 'SHOTS 2X AS FAST, 40% MORE DAMAGE', '', s => { s.fast = 2; s.dmg *= 1.4 }, 1],
+  ['BIG CALIBER', '3 TIMES THE DAMAGE', '1 FEWER ROUND, 20% SLOWER RELOAD', s => { s.dmg *= 3; s.rounds -= 1; s.load *= 1.2 }],
+  ['SECOND LIFE', 'GET UP AGAIN WITH FULL HEALTH, ONCE', '', s => { s.again = 1 }, 1],
+  ['SLOW BLEED', '40 HEALTH, DAMAGE TAKES 4 SECONDS', '', s => { s.late = 4; s.hp += 40 }, 1],
+  ['ADRENALINE', 'A HIT: 60% LESS DAMAGE TAKEN, 3 S', '', s => { s.nerve = .6 }, 1],
+  ['BLOOD RUSH', 'A HIT: 70% FASTER ON FOOT, 3 S', '', s => { s.rush = .7 }, 1],
+  ['UNTOUCHED', 'HALF DAMAGE ABOVE HALF HEALTH', '', s => { s.clean = .5 }, 1],
+  ['LIFE LEECH', 'DRAINS ENEMIES WITHIN 12 M', '', s => { s.leech += 12 }],
 ];
 const PCOL = ['#38e8ff', '#ff4fa8', '#ffb02e', '#5cf07a'];
 // what can be chosen before the game starts. The clothes, hair and colors are those of the Characters app
