@@ -6,8 +6,9 @@ Local versus game for 1 to 4 players on one screen, each with a controller. Pres
 - **Matches**: the last one standing wins the match and goes up one gun. Five levels.
 - **Continuous**: everybody comes back after two seconds. Three kills go one gun up, three deaths in a row without a kill one gun back. Ten levels, the rocket launcher is always among them. Broken obstacles stand again after a while, and new players drop straight in.
 - **Rounds**: everybody has the same inaccurate rifle (`STARTER`). The last one standing gets a point, two points win a round, five rounds win the game. After each round all who did not win it choose one of three upgrades (`UPGRADES` in `rules.js`, put together by `fit` in `arsenal.js`: `p.gun` and `p.body`). No knife here.
+- **Sneak**: everybody is hidden in a crowd (see below). The last one not found wins the round, five rounds win the game.
 
-In the other two the guns are drawn by lot for every game and are the same for everybody (`rollPath`). The last one is always the knife, and going up from it wins the game.
+In Matches and Continuous the guns are drawn by lot for every game and are the same for everybody (`rollPath`). The last one is always the knife, and going up from it wins the game.
 
 | What | Open |
 | --- | --- |
@@ -20,6 +21,7 @@ In the other two the guns are drawn by lot for every game and are the same for e
 | Computer opponents and how they find their way | `bots.js` |
 | Buttons of the controllers, keyboard and mouse | `pads.js` |
 | Join and look, map choice, health bars, results, podium, pause | `screens.js` |
+| Sneak: the street, the crowd, hidden guns, its bots and its screens | `sneak.js` |
 | Order of the game, rounds, main loop | `game.js` |
 | Pictures, sparks, small helpers, stand-ins for the borrowed code | `engine.js` |
 
@@ -35,6 +37,13 @@ In the other two the guns are drawn by lot for every game and are the same for e
 The gun of a fighter is always `gunOf(f)`, never `GUN[f.lv]`, and heights of a body are multiplied by `f.sz`.
 
 **Maps** are 2048 by 1152 pixels and mirrored: things and floors are given for the left half, `both(...)` or `mkThings` adds the right half. `M.floor` can be jumped up through and dropped down from, `M.slab` cannot, and neither lets a shot through. A storey is 88 pixels, a jump 95. Rooms and tunnels need 88 pixels, because the floor above covers 18 of them. `houses` are buildings whose front opens while somebody is inside. Michael wants the maps uncluttered: few obstacles, room to run. After moving floors, let bots play the map to the end, because they need a way to every place.
+
+**Sneak** (`sneak.js`) has a world of its own: an endless street (`STREET`, `MAP.flat`), always at the same zoom, that moves to the right by itself. None of the six maps and nothing of `fighters.js` is used there.
+- Players and strangers walk through the same `walkOn` and are drawn by the same `drawPerson`. Keep it that way: any difference gives a player away. No edge, name or color in the picture until somebody aims, is found, or the round is over. Only the player's own controller shakes, near the left edge.
+- Every player has `SNEAK.doubles` strangers with exactly the same look. Players see everybody's look at the top of the screen.
+- One hit is enough. There are few bullets, a shot scares the people around it, and whoever drops out of the picture on the left is out. Late in a round the crowd gets smaller, so that every round ends.
+- `furnish` places stands, parked cars and other things in five rows with ways between them. They stop shots and never break, so they have no amber edge. The computer opponents judge only by what can be seen (`watch`).
+- The parked cars come from the Cars app: `node apps/arcade/bake.mjs cars`.
 
 **A new gun** needs its numbers in `ARSENAL`, and a drawing and handling in `arsenal.js` unless the Guns app has it. `../guns/empire.js` is loaded as it is.
 

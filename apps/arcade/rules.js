@@ -6,11 +6,21 @@ const RULE = {
   countdown: 2.4, after: 4.2, knife: 45, knifeCd: .34,
   line: 9, lineKnife: 14, // a shot stays in the lane of the shooter and hits whoever is this close to it, in pixels
 };
-// The three ways to play. The last level is always the knife, and what takes a level up there wins the game.
+// The four ways to play. The last level is always the knife, and what takes a level up there wins the game.
 // MATCHES: the last one standing goes up. CONTINUOUS: everybody comes back all the time, `up` kills go one level up, `down` deaths in a row without a kill one level down.
 // ROUNDS: everybody has the STARTER. The last one standing gets a point, `points` points win a round, `rounds` rounds win the game. After a round all others choose one of `cards` upgrades, within `think` seconds
 const MODES = [{ name: 'MATCHES', levels: 5 }, { name: 'CONTINUOUS', levels: 10, on: 1, up: 3, down: 3, respawn: 2, safe: 1.6, rebuild: 25, always: 'rocket', newMap: 180 },
-  { name: 'ROUNDS', levels: 1, rounds: 5, points: 2, cards: 3, think: 25 }]; // seconds: until coming back, safe after that, until a broken obstacle stands again, until ALL MAPS changes the map
+  { name: 'ROUNDS', levels: 1, rounds: 5, points: 2, cards: 3, think: 25 },
+  { name: 'SNEAK', levels: 1, sneak: 1, goal: 5 }]; // seconds: until coming back, safe after that, until a broken obstacle stands again, until ALL MAPS changes the map
+// SNEAK: hidden in a crowd that walks along a street, while the picture keeps moving to the right. The last one who was not found wins the round, `goal` rounds win the game.
+const SNEAK = {
+  zoom: 1.5, scroll: 17, // the picture always shows 384 * zoom pixels of the street and moves this many pixels a second
+  crowd: 42, doubles: 5, // people in the picture, players too, and how many strangers look exactly like each player
+  walk: 40, run: 92, duck: 20, // pixels a second, for players and strangers alike
+  bullets: 6, refill: 7, cd: .45, err: .07, // bullets, seconds until one comes back (finding a player gives all of them back), pause between shots, how far a shot misses without aiming
+  draw: .22, hide: 1.1, fear: 190, // seconds to draw the gun, how long it stays in the hand afterwards, how far around a shot people are frightened
+  find: 6, late: 75, few: 12, after: 4.5, // seconds to find yourself, until the crowd gets smaller, how many stay in the end, seconds the result is shown
+};
 // Every gun of the arcade. Each game draws as many as it has levels by lot. The numbers replace those of the Guns app for this mode only.
 // range in pixels, burst = shots in one pull, boom = radius of the explosion, drop = how fast it falls, slow = how fast you walk with it
 const ARSENAL = [
@@ -31,6 +41,7 @@ const ARSENAL = [
   { id: 'rocket', name: 'ROCKET LAUNCHER', dmg: 100, cd: .5, mag: 1, reload: 1.7, range: 1500, spr: 1, boom: 68, trail: 1, slow: .85 },
 ], BLADE = { id: 'knife', name: 'KNIFE', dmg: 45, cd: .34, mag: 0, reload: 0, range: 38, spr: 0 },
   STARTER = { id: 'ranger', name: 'RANGER RIFLE', dmg: 13, cd: .2, mag: 12, reload: 1, range: 760, spr: 1 }; // the Pulse Pistol as a rifle, only less accurate (see arsenal.js)
+const HIDDEN = { ...ARSENAL[0], name: 'HIDDEN PISTOL' }; // the gun of SNEAK: one hit is enough there, its other numbers are in SNEAK
 // The upgrades of ROUNDS: name, what is good, what is bad about it, what it changes. s starts as 1 for everything that is multiplied:
 // dmg, rate (shots a second), mag, load (time to reload), err (how far shots miss), size, run. Added: rounds, armor, hp, shots, boom, heal
 const UPGRADES = [

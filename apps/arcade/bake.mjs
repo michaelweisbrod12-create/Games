@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Takes the pictures the arcade maps are made of from the Landscape app: background layers, house fronts, trees, crates.
 //   node apps/arcade/bake.mjs      from the repository root. Only needed again when Landscape has changed its look.
+//   node apps/arcade/bake.mjs cars     only the parked cars, from what the Cars app shares (apps/pool/cars)
 // Writes img/<sheet>.png and img/sheets.json, which says where on the sheet each picture is: [x, y, width, height].
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { createRequire } from 'node:module'; import { execSync } from 'node:child_process';
 const HERE = import.meta.dirname, ROOT = path.resolve(HERE, '../..'), { chromium } = createRequire(import.meta.url)(execSync('npm root -g').toString().trim() + '/playwright');
@@ -8,6 +9,12 @@ const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const server = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'text/plain' }); fs.createReadStream(f).pipe(r) });
 await new Promise(ok => server.listen(0, '127.0.0.1', ok));
 const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
+const join = async () => { // all cars side by side on one sheet
+  const dir = path.join(ROOT, 'apps/pool/cars'), L = fs.readdirSync(dir).filter(f => f.endsWith('.png')).sort().map(f => [f.slice(0, -4), 'data:image/png;base64,' + fs.readFileSync(path.join(dir, f), 'base64')]);
+  return page.evaluate(async L => { const at = {}, C = document.createElement('canvas'), I = []; let x = 0, h = 0; for (const [k, src] of L) { const i = new Image(); i.src = src; await i.decode(); at[k] = [x, 0, i.width, i.height]; x += i.width + 1; h = Math.max(h, i.height); I.push([i, at[k][0]]) } C.width = x; C.height = h; for (const [i, X] of I) C.getContext('2d').drawImage(i, X, 0); return { at, png: C.toDataURL() } }, L);
+};
+const save = (s, q, at) => { at[s] = q.at; fs.writeFileSync(path.join(HERE, 'img', s + '.png'), Buffer.from(q.png.split(',')[1], 'base64')) }, cars = await join();
+if (process.argv[2] === 'cars') { const f = path.join(HERE, 'img/sheets.json'), at = JSON.parse(fs.readFileSync(f)); save('cars', cars, at); fs.writeFileSync(f, JSON.stringify(at)); console.log('cars: ' + Object.keys(cars.at).length + ' pictures'); await browser.close(); server.close(); process.exit() }
 await page.goto(`http://127.0.0.1:${server.address().port}/apps/landscape/`);
 await page.waitForFunction(() => document.querySelector('.load').hidden, null, { timeout: 60000 }); await page.waitForTimeout(3000);
 const out = await page.evaluate(() => {
@@ -33,6 +40,6 @@ const out = await page.evaluate(() => {
   return res;
 });
 fs.mkdirSync(path.join(HERE, 'img'), { recursive: true }); const at = {};
-for (const s in out) { at[s] = out[s].at; fs.writeFileSync(path.join(HERE, 'img', s + '.png'), Buffer.from(out[s].png.split(',')[1], 'base64')) }
+out.cars = cars; for (const s in out) save(s, out[s], at);
 fs.writeFileSync(path.join(HERE, 'img/sheets.json'), JSON.stringify(at)); console.log(Object.keys(at).map(s => `${s}: ${Object.keys(at[s]).length} pictures`).join(', '));
 await browser.close(); server.close();
