@@ -5,6 +5,8 @@ x0m = MID;
 const SET = { dev: false }, SEC = Array.from({ length: 25 }, () => ({ x0: 0, x1: MW, n: '' })), om = new Uint8Array(MW * MH), PLAT = [], STAIRS = [], ALE = [], QUAYS = [], B = [], COPS = [], CIV = [], CG = [], HUS = [], KEEP = [], NOOK = [], STN = [], SHL = [], RIB = [], BUL = [];
 const CAR = { x: -1e9, ly: 0, gar: 1, cam: 0, vx: 0 }, plane = { x: -1e9, dead: 1 }, SC = { k: 0, on: false }, CIN = { k: 0, on: false }, none = () => {}, no = () => false;
 let curSec = 3, inside = null, inPal = false, wanted = false, arrestW = false, chestOpen = false, shopOpen = null, aimMode = 'mouse', padAim = 0, prevJump = false, fade = 0, cd = 0, zoomBy = 1, hill = false;
+// what the controller asks about: no menus, cars or jams here
+const OSC = { on: 0 }, paused = false, aptUI = null, wsOpen = false, LOAD = null, AT = null, JAM = null, openMenu = () => { msg = 'The menu is in the User Interface app'; msgT = 2 }, dropHeld = none, scopeWheel = none; let menuPg = '';
 const SM = () => hill && !inside, hillX = no, hasRoad = () => !!place.road, roadAt = x => !!place.road, roadBounds = none, nearEdge = () => 62, nearAlley = () => null, alSwitch = none, kerbBlock = no, airWalk = none, shipDeck = () => null, PT = () => ({ opt: {} }), waterAtX = () => null;
 const onWalk = () => !inside && !pl.climb && !pl.swim && !!place.walk, onPave = () => onWalk() && Math.abs(pl.y - gAt(pl.x)) < 3, onRoad = () => onWalk() && !!place.road && pl.dz > 19, rdHere = () => !!place.road, dzOf = o => o.dz || 0, visDz = () => 0, onLines = no;
 const xCam = none, alleyCam = none, garDoorTick = none, cinCam = none, scopeTick = none, cdsCam = () => 0, polView = no, xNear = no, palVis = () => true, canSee = no, bleed = none, dropDebris = none, crime = none, tAt = (x, y) => hill ? y >= gAt(x) ? 1 : 0 : tileAt(Math.floor(x / T), Math.floor(y / T)), O = (x, y) => y < 0 ? 0 : x < 0 || x >= MW || y >= MH ? 7 : om[y * MW + x];
@@ -44,14 +46,15 @@ function tick(dt) {
   if (dt <= 0) return; const zt = inside ? .5 : zoomBy; zoom += (zt - zoom) * Math.min(1, dt * 4); if (Math.abs(zt - zoom) < .003) zoom = zt; VWz = Math.ceil(VW * zoom); VHz = Math.ceil(VH * zoom);
   if (pl.dying > 0) { pl.dying -= dt; if (pl.dying <= 0) useScene(Object.keys(SCENES).find(k => SCENES[k] === place)); }
   for (const k of ['land', 'slow', 'limp', 'hurt', 'ko']) pl[k] = Math.max(0, (pl[k] || 0) - dt); if (place.each) place.each(dt);
+  padTick(dt); // a controller presses the same keys
   // the keys, as update reads them in the demo
-  let ix = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0), up = !!(K.KeyW || K.ArrowUp), down = !!(K.KeyS || K.ArrowDown), hop = !!K.Space, duck = !!(K.ControlLeft || K.ControlRight || K.KeyC); let run = !!(K.ShiftLeft || K.ShiftRight);
+  let ix = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0), up = !!(K.KeyW || K.ArrowUp), down = !!(K.KeyS || K.ArrowDown), hop = !!K.Space, duck = !!(K.ControlLeft || K.ControlRight || K.KeyC); let run = !!(K.ShiftLeft || K.ShiftRight); if (PAD.ix) ix = PAD.ix;
   if (pl.climb) pl.jk = 0; else if (pl.glide) pl.jk = 1; else if (pl.jk) { if (!up && !down) pl.jk = 0; else if (pl.ground) up = down = false }
   if (pl.ko > 0 || pl.dying > 0) { ix = 0; hop = up = down = duck = false; pl.climb = false } if (TIED.k) ({ ix, up, down, hop, run, duck } = tieCtl(dt, { ix, up, down, hop, run, duck })); const dnP = down && !prevDn; prevDn = down; pl.near = pl.cover = null;
   const y0 = pl.y, g0 = pl.ground; footStep(dt, ix, up, down, hop, run, duck, dnP);
   if (g0 && !pl.ground && !pl.climb && !pl.swim) jump = { x: pl.x, y: y0, top: y0 }; if (jump) { jump.top = Math.min(jump.top, pl.y); if (pl.climb || pl.swim || pl.glide) jump = null; else if (pl.ground) { lastJump = `Last jump ${((jump.y - jump.top) / 8).toFixed(1)} m high, ${(Math.abs(pl.x - jump.x) / 8).toFixed(1)} m far`; jump = null } }
   if (inside) { pl.dz = 0; pl.u = 0 } updSwimFX(dt); cameraStep(dt);
-  const G = gunAt(pl); pl.ang = Math.atan2(my * zoom + camY - (pl.y + G[1]) - dzOf(pl), mx * zoom + camX - (pl.x + pl.face * G[0])); pl.face = TIED.k && TIED.face || (Math.cos(pl.ang) >= 0 ? 1 : -1);
+  const G = gunAt(pl); pl.ang = aimMode === 'pad' ? padAim : Math.atan2(my * zoom + camY - (pl.y + G[1]) - dzOf(pl), mx * zoom + camX - (pl.x + pl.face * G[0])); pl.face = TIED.k && TIED.face || (Math.cos(pl.ang) >= 0 ? 1 : -1);
   if (pl.x < 40 || pl.x > MW * T - 40) useScene(Object.keys(SCENES).find(k => SCENES[k] === place));
 }
 function paintTiles() {

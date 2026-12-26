@@ -9,8 +9,7 @@ const jamOdds=W=>W.scope?(CIN.on?.16:.055):W.shell?.022:.012;
 function jamSet(it){it.jam=[0,1,2].map((_,i)=>JKS[hsh(t*1000|0,i,1041)%4]);for(let i=1;i<3;i++)if(it.jam[i]===it.jam[i-1])it.jam[i]=JKS[(JKS.indexOf(it.jam[i])+1+i)%4]}
 //@ jamTick 1m4njwx
 function jamTick(dt){const it=HB[sel],ok=it&&it.jam&&!paused&&!chestOpen&&!shopOpen&&!wsOpen&&!aptUI&&!pl.plane&&!pl.dr&&!(pl.dying>0)&&!(pl.ko>0)&&!LOAD&&!AT;if(!ok){JAM=null;return}
-if(!JAM||JAM.it!==it)JAM={it,i:0,l:1.7,m:1.7,bad:0,t:0};const J=JAM;J.t+=dt;J.l-=dt;J.bad=Math.max(0,J.bad-dt);J.ok=Math.max(0,(J.ok||0)-dt);if(J.l<=0)jamMiss();
-if(aimMode==='pad'){const gp=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(q=>q);if(gp)for(const k of JKS){const b=JPD[k][0],d=gp.buttons[b]&&gp.buttons[b].pressed;if(d&&!jmP[b])jamKey(k);jmP[b]=d}}}
+if(!JAM||JAM.it!==it)JAM={it,i:0,l:1.7,m:1.7,bad:0,t:0};const J=JAM;J.t+=dt;J.l-=dt;J.bad=Math.max(0,J.bad-dt);J.ok=Math.max(0,(J.ok||0)-dt);if(J.l<=0)jamMiss()}
 //@ jamMiss 1i6fy4a
 function jamMiss(){const J=JAM;J.bad=.35;J.l=J.m;SHK=Math.max(SHK,.06);J.it.jam[J.i]=JKS[(JKS.indexOf(J.it.jam[J.i])+1+(J.t*7|0)%3)%4]}
 //@ jamKey 1f217hc

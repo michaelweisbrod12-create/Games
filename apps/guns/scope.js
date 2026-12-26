@@ -16,7 +16,7 @@ function scopeTick(dt){const it=HB[sel],W=it&&WEAP[it.id],on=!!(W&&W.scope&&!SC.
 if(on&&!SC.on){SC.mx=mx;SC.my=my;if(!(t-SC.last<9&&SC.sec===curSec&&Math.sign(SC.x-pl.x)===pl.face)){const S=rayScene(),r=castRay(S,pl.ang),c=Math.cos(pl.ang),d=clamp(r.d,440,1100);SC.x=S.ox+c*d;SC.y=Math.min(S.oy+Math.sin(pl.ang)*d,gAt(SC.x)-10);if(SM())SC.y=clamp(SC.y,gAt(SC.x)-40,gAt(SC.x)-10);SC.y+=dzOf(pl)}}
 SC.on=on;SC.k=clamp(SC.k+(on?dt/.3:-dt/.2),0,1);if(on){SC.last=t;SC.sec=curSec}
 if(!SC.k){SC.hit=null;return}
-if(on){const x0=SC.x,Sx=SEC[curSec];let dx=0,dy=0,u=0,v=0;if(aimMode==='pad'){const gp=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(q=>q);if(gp){u=gp.axes[2]||0;v=gp.axes[3]||0;u=Math.abs(u)<.15?0:u;v=Math.abs(v)<.15?0:v}}
+if(on){const x0=SC.x,Sx=SEC[curSec];let dx=0,dy=0,u=0,v=0;if(aimMode==='pad'){u=PAD.ax;v=PAD.ay}
 else{dx=(mx-SC.mx)*zoom;dy=(my-SC.my)*zoom;SC.mx=mx;SC.my=my;const e=(q,n)=>{const w=q/n*2-1;return Math.sign(w)*clamp((Math.abs(w)-.8)/.18,0,1)};u=e(mx,VW);v=e(my,VH)}
 const sp=780*Math.sqrt(zoom)*dt;SC.x=clamp(SC.x+dx+u*sp,Math.max(Sx.x0*T+20,pl.x-3000),Math.min(Sx.x1*T-20,pl.x+3000));
 if(SM())SC.y+=gAt(SC.x)-gAt(x0);const g0=gAt(SC.x);SC.y=clamp(SC.y+dy+v*sp*.7,Math.max(-SKYUP+20,g0-620),Math.min(MH*T-20,g0+(SM()?FDZ:DZM+RH)+30))}

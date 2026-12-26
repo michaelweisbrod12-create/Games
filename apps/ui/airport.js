@@ -17,7 +17,7 @@ ptxt(g,(S.say||'Good day! Choose the plane you want to take out.'),D.x+10,D.y+22
 S.ids.forEach((k,i)=>{const y=dkRow(i),q=PTYPES[k],own=OWNED.has(k),on=S.sel===i,up=k===PTYPE&&inBay();R(g,D.x+8,y,D.w-16,21,on?'#262058':'#15152c');if(on){R(g,D.x+8,y,2,21,'#38e8ff');R(g,D.x+8,y+20,D.w-16,1,'#8045ff')}
 g.globalAlpha=own?1:.35;drawPlaneIcon(k,D.x+30,y+10);txt(q.n,D.x+52,y+3,'#e6ecff');ptxt(g,(own?Math.round(PFU[k])+'/'+planeTank(k)+' L · ':'')+(q.opt.hov?'HOVERS LOW':(q.opt.boat?'FLOATS · ':'')+Math.round(planeSim(k).top)+' KM/H · UP TO '+num(Math.round(planeSim(k).ceil/100)*100)+' M'),D.x+52,y+14,'#8f96c8');g.globalAlpha=1;
 const bx=D.x+D.w-76;R(g,bx,y+3,64,15,up?'#1d2b28':!own?'#181828':on?'#4a3aa0':'#232050');txt(up?'Ready':own?'Check in':'Locked',bx+32,y+7,up?'#7abeaf':own?'#ffffff':'#52577d','center')});
-ptxt(g,'W S CHOOSE · E CHECK IN · ESC LEAVE',D.x+10,D.y+D.h-12,'#8f96c8');R(g,D.x+D.w-76,D.y+D.h-19,68,15,h==='close'?'#4a3aa0':'#232050');txt('Leave',D.x+D.w-42,D.y+D.h-15,'#fff','center');}
+ptxt(g,padTxt('W S CHOOSE · E CHECK IN · ESC LEAVE'),D.x+10,D.y+D.h-12,'#8f96c8');R(g,D.x+D.w-76,D.y+D.h-19,68,15,h==='close'?'#4a3aa0':'#232050');txt('Leave',D.x+D.w-42,D.y+D.h-15,'#fff','center');}
 //@ dkPad 18v5yes
 let dkPad=0;
 //@ deskPad m7ztp6
