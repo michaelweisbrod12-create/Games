@@ -77,10 +77,9 @@ function drawResult() {
 }
 // ROUNDS: everybody who did not win the round takes one of the cards
 function drawUpgrades() {
-  g.globalAlpha = .72; R(g, 0, 0, UW, UH, '#0b0918'); g.globalAlpha = 1; const L = GAME.pick, cw = 144, x0 = UW / 2 - (L.length * (cw + 8) - 8) / 2; titleBar('CHOOSE AN UPGRADE', `${GAME.winner.name} WON THE ROUND AND KEEPS WHAT THEY HAVE`);
+  g.globalAlpha = .72; R(g, 0, 0, UW, UH, '#0b0918'); g.globalAlpha = 1; const L = GAME.pick, cw = 152, x0 = UW / 2 - (L.length * (cw + 8) - 8) / 2; titleBar('CHOOSE AN UPGRADE', `${GAME.winner.name} WON THE ROUND AND KEEPS WHAT THEY HAVE`);
   L.forEach((q, i) => { const x = x0 + i * (cw + 8), c = q.p.col; R(g, x, 42, cw, 12, c); ptxt(g, q.p.name, x + 5, 45, '#0b0918'); const r = q.p.rounds + (q.p.rounds === 1 ? ' ROUND' : ' ROUNDS'); ptxt(g, r, x + cw - pfw1(r) - 5, 45, '#0b0918');
-    q.cards.forEach((k, j) => { const [n, good, bad] = UPGRADES[k], y = 58 + j * 44, on = q.at === j; if (q.done && !on) g.globalAlpha = .3; pane(x, y, cw, 40, on ? c : '#3a3568', .92 * g.globalAlpha); if (q.done && !on) g.globalAlpha = .3; if (on) R(g, x + 1, y + 1, 3, 38, c); if (on && q.done) { R(g, x + 1, y + 1, cw - 2, 11, c) } if (on && q.done) ptxt(g, n, x + 9, y + 4, '#0b0918'); else say(n, x + 9, y + 5, on ? '#ffffff' : '#c8d0f8'); say(good, x + 9, y + 17, '#5cf07a'); if (bad) say(bad, x + 9, y + 28, '#ff6a70'); g.globalAlpha = 1 });
-    const had = q.p.ups.slice(0, q.done ? -1 : undefined).map(k => UPGRADES[k][0]); had.slice(-6).forEach((n, j) => say(n, x + 5, 194 + j * 8, '#7d78a8')) });
+    q.cards.forEach((k, j) => { const [n, good, bad] = UPGRADES[k], y = 57 + j * 38, had = q.p.ups.filter(i => i === k).length - (q.done && q.at === j ? 1 : 0), on = q.at === j; if (q.done && !on) g.globalAlpha = .3; pane(x, y, cw, 35, on ? c : '#3a3568', .92 * g.globalAlpha); if (q.done && !on) g.globalAlpha = .3; if (on) R(g, x + 1, y + 1, 3, 33, c); if (on && q.done) { R(g, x + 1, y + 1, cw - 2, 11, c) } if (on && q.done) ptxt(g, n, x + 9, y + 4, '#0b0918'); else say(n, x + 9, y + 5, on ? '#ffffff' : '#c8d0f8'); if (had) say('YOU HAVE ' + had, x + cw - 5, y + 5, on && q.done ? '#0b0918' : '#ffc02e', 1, 2); say(good, x + 9, y + 16, '#5cf07a'); if (bad) say(bad, x + 9, y + 26, '#ff6a70'); g.globalAlpha = 1 }); });
   const left = Math.ceil(GAME.time); keyRow([['A', 'TAKE IT']], 252); if (left <= 10) say(left, UW - 24, 250, '#ffc02e', 2);
 }
 function drawChamp() {
