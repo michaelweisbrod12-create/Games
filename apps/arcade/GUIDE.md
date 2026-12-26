@@ -46,6 +46,7 @@ The gun of a fighter is always `gunOf(f)`, never `GUN[f.lv]`, and heights of a b
 - One hit is enough. There are few bullets (when all players still in the round have none, each gets one, in every kind), a shot scares the people around it, and whoever drops out of the picture on the left is out. Late in a round the crowd gets smaller, so that every round ends.
 - `furnish` places stands, parked cars and other things in five rows with ways between them. They stop shots and never break, so they have no amber edge. The computer opponents judge only by what can be seen (`watch`).
 - The kinds of Sneak are in `sneakmodes.js`, one entry of `SNEAKS` each, chosen on the map screen; the last choice there is MIXED. Its first lines say what an entry can have. Numbers are `SKIND` in `rules.js`, where the ideas come from is in `SOURCES.md`.
+- The settings screen (Y on the screen where the kind is chosen) has one slider for each line of `TUNE` in `rules.js`. A slider writes into `SNEAK` or `SKIND`, so read those numbers while playing and never copy them at the start. The values are kept in the browser (`arcade_sneak`), `SNEAK0` holds the original ones.
 - A kind may change how the crowd behaves (`mind`), never mark a player.
 - The parked cars come from the Cars app: `node apps/arcade/bake.mjs cars`.
 

@@ -67,7 +67,7 @@ function stroll(m, dt) { // returns where to, for strangers and for calm bots
 }
 // where somebody of the crowd goes: their own plan, changed by the kind of game
 const wish = (m, dt) => { const q = stroll(m, dt), k = kind(); return k.mind ? k.mind(m, q, dt) : q };
-function scare(x, z) { for (const m of CROWD) if (!m.dead && Math.hypot(m.x - x, m.dz - z) < SNEAK.fear && Math.random() < (kind().calm ?? .85)) { m.wait = rnd(.08, .6); m.from = [x, z] } }
+function scare(x, z) { for (const m of CROWD) if (!m.dead && Math.hypot(m.x - x, m.dz - z) < SNEAK.fear && Math.random() < (kind().calm ?? .85) * SNEAK.react) { m.wait = rnd(.08, .6) / SNEAK.react; m.from = [x, z] } }
 
 // --- the guns: hidden until somebody aims or fires ---
 const chest = m => (m.duck ? 11 : 20);
@@ -79,7 +79,7 @@ function gunTick(m, c, dt) {
 }
 function fireAt(m, w) {
   const e = SNEAK.err * (1 - .75 * m.ads) + (Math.hypot(m.vx, m.vz) > 10 ? .03 : 0), a = m.ang + rnd(-e, e), G = gunAt(m), x = m.x + m.face * G[0] + Math.cos(m.ang) * (w.muzzle || 8), y = WY + G[1] + Math.sin(m.ang) * (w.muzzle || 8); m.mag--; m.cd = SNEAK.cd; m.kick = 1; m.seen = 4;
-  BUL.push({ by: m, x: m.x + Math.cos(a) * 8, y: WY + m.dz - chest(m) + Math.sin(a) * 8, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, l: 1.2, h: chest(m), dz: 0, trc: w.trc }); ZO = m.dz;
+  BUL.push({ by: m, x: m.x + Math.cos(a) * 8, y: WY + m.dz - chest(m) + Math.sin(a) * 8, vx: Math.cos(a) * w.speed * SNEAK.shot, vy: Math.sin(a) * w.speed * SNEAK.shot, l: SNEAK.range / w.speed / SNEAK.shot, h: chest(m), dz: 0, trc: w.trc }); ZO = m.dz;
   FL.push({ x, y, a, as: [a], sp: w.speed, pw: 1, l: .07 }); LGT.push({ x, y, r: 40, c: '#ffb050', l: .1, m: .1 }); SHL.push({ x: m.x, y: WY - 21, vx: -m.face * rnd(40, 80), vy: -rnd(90, 140), r: 0, vr: rnd(-20, 20), t: 1, l: 4 }); m.p?.dev?.shake(.4, 80); scare(m.x, m.dz); ZO = 0;
 }
 const bodyHit = (m, x, z) => Math.abs(m.x - x) < 7 && Math.abs(m.dz - z) < (m.duck ? 6 : 9); // z = the lane under the shot
@@ -100,16 +100,16 @@ function watch(m, dt) { // the same for everybody, stranger or player
 }
 function botWalk(m, dt) {
   const S = SKILL[GAME.skill], b = m.ai ??= { calm: rnd(10, 22), look: rnd(5, 13), foe: null, t: 0 }, out = { mx: 0, mz: 0, ax: 0, ay: 0, ang: null, fire: false, aim: false, jump: false, duck: false };
-  if (GAME.state === 'fight') { b.calm -= dt; b.look -= dt; if (!b.foe && b.look <= 0 && m.mag > 0) { b.look = rnd(.3, .7); let best = null, most = 0; for (const v of CROWD) { if (v === m || v.dead || v.x < camX || v.x > camX + viewW()) continue; const q = v.odd + (v.seen > 0 ? 5 : 0) + rnd(0, .5) - Math.hypot(v.x - m.x, v.dz - m.dz) / 500; if (q > most) { most = q; best = v } } if (best && (most > 3 + S.err * 6 || b.calm < 0)) { b.foe = best; b.t = -S.react - rnd(0, .4); b.calm = rnd(11, 24); b.err = rnd(-1, 1) * S.err } }
+  if (GAME.state === 'fight') { b.calm -= dt; b.look -= dt; if (!b.foe && b.look <= 0 && m.mag > 0) { b.look = rnd(.3, .7); let best = null, most = 0; for (const v of CROWD) { if (v === m || v.dead || v.x < camX || v.x > camX + viewW() || Math.hypot(v.x - m.x, v.dz - m.dz) > SNEAK.range) continue; const q = v.odd + (v.seen > 0 ? 5 : 0) + rnd(0, .5) - Math.hypot(v.x - m.x, v.dz - m.dz) / 500; if (q > most) { most = q; best = v } } if (best && (most > 3 + S.err * 6 || b.calm < 0)) { b.foe = best; b.t = -S.react - rnd(0, .4); b.calm = rnd(11, 24); b.err = rnd(-1, 1) * S.err } }
     if (b.foe) { const v = b.foe, a = Math.atan2(v.dz - m.dz, v.x - m.x) + b.err * .7; b.t += dt; if (v.dead || b.t > 1.4 || v.x < camX) { b.foe = null; b.look = 1.2; m.wait = .01; m.from = [m.x - 20, m.dz + rnd(-20, 20)] } else if (b.t > 0) { out.ang = a; out.aim = true; if (b.t > .55 && !b.shot) { out.fire = true; b.shot = true } return out } else b.shot = false } }
   const q = wish(m, dt); out.mx = q.ix; out.mz = q.iz; out.jump = !!q.run; out.duck = !!q.duck; if (m.x < camX + 50) { b.round = (b.round || 0) - dt; if (m.block && b.round <= 0) { b.round = .7; const o = stuffAt(m.x + 8, m.dz, 6); b.side = o && (o.z0 < 12 || o.z1 < SD - 12 && m.dz > (o.z0 + o.z1) / 2) ? 1 : -1 } out.mx = b.round > 0 ? .3 : 1; out.mz = b.round > 0 ? b.side : 0; out.jump = m.x < camX + 24; out.duck = false } else if (m.x > camX + viewW() - 40 && out.mx > 0) out.mx = -.5; if (STR.gates) out.mz = throughGate(m, { ix: out.mx, iz: out.mz }).iz, out.mx = throughGate(m, { ix: out.mx, iz: 0 }).ix; return out;
 }
 
 // --- a round ---
 function startSneak() {
-  MAP = STREET; THINGS.length = 0; binIt(); for (const L of [P, BUL, FL, LGT, TX, SHL, DEB, RIB, F, CROWD, STUFF]) L.length = 0; HOUSES = []; streetView(rnd(0, 4000) | 0); Object.assign(STR, { gates: null, first: null, how: '', age: rnd(0, 50) }); rollKind(); kind().start?.(); STR.feed = []; STR.crowd = SNEAK.crowd; STR.panic = 0; STR.made = camX; furnish(camX, camX + viewW() + 300); for (const k of [...PCACHE.keys()]) if (!/^(thing|own)/.test(k)) PCACHE.delete(k); RCACHE.clear(); // the bodies of the last round, or they would pile up
+  MAP = STREET; THINGS.length = 0; binIt(); for (const L of [P, BUL, FL, LGT, TX, SHL, DEB, RIB, F, CROWD, STUFF]) L.length = 0; HOUSES = []; streetView(rnd(0, 4000) | 0); Object.assign(STR, { gates: null, first: null, how: '', age: rnd(0, 50) }); rollKind(); kind().start?.(); STR.feed = []; STR.crowd = SNEAK.people + GAME.players.length; STR.panic = 0; STR.made = camX; furnish(camX, camX + viewW() + 300); for (const k of [...PCACHE.keys()]) if (!/^(thing|own)/.test(k)) PCACHE.delete(k); RCACHE.clear(); // the bodies of the last round, or they would pile up
   const spots = []; for (const p of GAME.players) { let s; for (let i = 0; i < 40; i++) { s = kind().from ? freeSpot(camX + 70, camX + kind().from) : freeSpot(camX + 90, camX + viewW() - 90); if (spots.every(q => Math.hypot(q[0] - s[0], q[1] - s[1]) > (kind().from ? 34 : 90))) break } spots.push(s); CROWD.push(person(nextFace(), s[0], s[1], p)) }
-  while (CROWD.length < SNEAK.crowd) CROWD.push(person(nextFace(), ...freeSpot(camX + (kind().from ? 24 : 10), camX + (kind().from || viewW() + 20)))); for (const m of CROWD) if (!m.p || m.p.bot) nextPlan(m);
+  while (CROWD.length < STR.crowd) CROWD.push(person(nextFace(), ...freeSpot(camX + (kind().from ? 24 : 10), camX + (kind().from || viewW() + 20)))); for (const m of CROWD) if (!m.p || m.p.bot) nextPlan(m);
   Object.assign(GAME, { state: 'ready', time: SNEAK.find, clock: 0, winner: null, won: false, took: false }); GAME.round = GAME.match;
 }
 function streetView(x) { camX = x; camY = 0; zoom = SNEAK.zoom; VWz = viewW(); VHz = VH * SNEAK.zoom; STR.x = x }
@@ -120,7 +120,7 @@ function sneakTick(dt) {
   if (S.state !== 'ready') STR.x += SNEAK.scroll * dt; streetView(STR.x); STR.panic = CROWD.some(m => m.fear > 0) ? 1 : Math.max(0, STR.panic - dt);
   if (STR.made < camX + w + 200) furnish(STR.made, STR.made + 400); for (let i = STUFF.length; i--;) if (STUFF[i].x1 < camX - 60) STUFF.splice(i, 1);
   // the crowd: whoever drops out on the left or lies on the ground is replaced from the right. Late in a round it thins out
-  STR.crowd = mix(SNEAK.crowd, SNEAK.few, clamp((S.clock - SNEAK.late) / 40, 0, 1)); if (S.clock > SNEAK.late * 2) STR.crowd = mix(SNEAK.few, 5, clamp((S.clock - SNEAK.late * 2) / 30, 0, 1)); for (let i = CROWD.length; i--;) { const m = CROWD[i]; if (!m.p && (m.x < camX - 24 || m.x > camX + w + 140) || m.dead && m.x < camX - 40) CROWD.splice(i, 1) }
+  const all = SNEAK.people + S.players.length, few = Math.min(SNEAK.few, all); STR.crowd = mix(all, few, clamp((S.clock - SNEAK.late) / 40, 0, 1)); if (S.clock > SNEAK.late * 2) STR.crowd = mix(few, 5, clamp((S.clock - SNEAK.late * 2) / 30, 0, 1)); for (let i = CROWD.length; i--;) { const m = CROWD[i]; if (!m.p && (m.x < camX - 24 || m.x > camX + w + 140) || m.dead && m.x < camX - 40) CROWD.splice(i, 1) }
   const L = walkers(), n = CROWD.filter(m => !m.dead).length; if (n < STR.crowd) { const [x, z] = freeSpot(camX + w + 14, camX + w + 60), m = person(nextFace(), x, z); nextPlan(m); CROWD.push(m) } else if (n > STR.crowd + 2 && L.filter(m => m.home).length < 4) pickOf(L).home = 1;
   STR.age += dt; kind().tick?.(dt); for (const m of CROWD) { pl = m; ZO = m.dz; if (m.dead) { m.dt += dt; continue } watch(m, dt);
     if (!m.p) { ZO = 0; const busy = m.armed && gunman(m, dt), q = busy ? HALT : wish(m, dt); walkOn(m, q.ix, q.iz, q.run, !!q.duck, dt); holdStart(m); if (!m.out) m.ang = m.face > 0 ? 0 : Math.PI; continue }
@@ -174,7 +174,7 @@ function drawPerson(m) { // no edge, no name: a player looks exactly like the ot
   drawRig(m, m.L, { ...(gun ? { gun: gunSpec(gunGrid(0)) } : m.dead ? { noArm: 1 } : {}), a: 0, noShadow: 1 }); g.save(); g.translate(sx, sy); g.scale(m.face, 1); g.drawImage(RB, -ROX, -ROY); g.restore(); ZO = 0;
 }
 function drawSight(m) { // the aiming line of whoever aims closely, in the color of the player: it gives them away anyway
-  if (m.dead || m.ads < .05) return; const col = kind().white ? '#e8ecff' : m.col, e = SNEAK.err * (1 - .75 * m.ads), y0 = WY + m.dz - chest(m), k = m.ads, cast = a => { const c = Math.cos(a), s = Math.sin(a); for (let d = 12; d < 520; d += 3) { const x = m.x + c * d, z = m.dz + s * d; if (z < 0 || z > SD || stuffAt(x, z)) return [d, 1]; if (CROWD.some(v => v !== m && !v.dead && bodyHit(v, x, z))) return [d, 2] } return [520, 0] };
+  if (m.dead || m.ads < .05) return; const col = kind().white ? '#e8ecff' : m.col, e = SNEAK.err * (1 - .75 * m.ads), y0 = WY + m.dz - chest(m), k = m.ads, far = Math.min(600, SNEAK.range + 8), cast = a => { const c = Math.cos(a), s = Math.sin(a); for (let d = 12; d < far; d += 3) { const x = m.x + c * d, z = m.dz + s * d; if (z < 0 || z > SD || stuffAt(x, z)) return [d, 1]; if (CROWD.some(v => v !== m && !v.dead && bodyHit(v, x, z))) return [d, 2] } return [far, 0] };
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineWidth = 1; const at = (a, d) => [m.x + Math.cos(a) * d - camX, y0 + Math.sin(a) * d - camY]; g.fillStyle = col; g.globalAlpha = .16 * k; g.beginPath(); g.moveTo(...at(m.ang, 14)); for (let i = 0; i <= 6; i++) { const a = m.ang - e + e * i / 3; g.lineTo(...at(a, cast(a)[0])) } g.closePath(); g.fill();
   const [d, hit] = cast(m.ang), [x, y] = at(m.ang, d); g.strokeStyle = col; g.globalAlpha = .75 * k; g.beginPath(); g.moveTo(...at(m.ang, 14)); g.lineTo(x, y); g.stroke(); if (hit) { g.globalAlpha = k; R(g, Math.round(x) - 1, Math.round(y) - 1, 3, 3, hit > 1 ? '#ffffff' : col) } g.restore();
 }
@@ -191,7 +191,7 @@ function paintStreet(w, h, live) {
 function drawSneakHud() {
   const S = GAME, L = S.players, w = 84, x0 = UW / 2 - (L.length * (w + 6) - 6) / 2, k = UW / VWz, M = mode();
   L.forEach((p, i) => { const m = CROWD.find(m => m.p === p), out = !m || m.dead, x = Math.round(x0 + i * (w + 6)), y = 4; pane(x, y, w, 27, out ? '#3a3568' : p.col, .82); if (out) g.globalAlpha = .4; R(g, x + 1, y + 1, 17, 9, p.col); ptxt(g, p.name.replace('BOT ', 'B'), x + 5, y + 3, '#0b0918');
-    for (let j = 0; j < maxMag(); j++) { const on = m && !m.dead && j < m.mag; R(g, x + 24 + j * 6, y + 5, 3, 6, on ? '#ffe08a' : '#2d2856'); if (on) R(g, x + 24 + j * 6, y + 5, 3, 2, '#ff9640') } if (kind().stalls && m && !out) listOf(m).forEach((q, j) => { const on = q.told > SKIND.errands.told; R(g, x + 61 + j * 6, y + 4, 4, 8, on ? ['#ff6a4a', '#8ad0ff', '#ffd23e', '#ff4fa8'][j] : '#2d2856') }); if (out) say(m?.lost ? 'LEFT BEHIND' : 'OUT', x + w - 4, y + 5, '#ffffff', 1, 2);
+    const gap = Math.min(6, (kind().stalls ? 36 : 56) / maxMag() | 0), bw = Math.min(3, gap - 1); for (let j = 0; j < maxMag(); j++) { const on = m && !m.dead && j < m.mag; R(g, x + 24 + j * gap, y + 5, bw, 6, on ? '#ffe08a' : '#2d2856'); if (on) R(g, x + 24 + j * gap, y + 5, bw, 2, '#ff9640') } if (kind().stalls && m && !out) listOf(m).forEach((q, j) => { const on = q.told > SKIND.errands.told; R(g, x + 61 + j * 6, y + 4, 4, 8, on ? ['#ff6a4a', '#8ad0ff', '#ffd23e', '#ff4fa8'][j] : '#2d2856') }); if (out) say(m?.lost ? 'LEFT BEHIND' : 'OUT', x + w - 4, y + 5, '#ffffff', 1, 2);
     for (let j = 0; j < M.goal; j++) { R(g, x + 24 + j * 11, y + 17, 9, 5, j < p.points ? p.col : '#2d2856') } g.globalAlpha = 1 });
   for (const m of CROWD) if (m.p && !m.lost && (m.dead || S.state === 'won')) { const x = (m.x - camX) * k, y = (WY + m.dz) * k - (m.dead ? 18 : 40); if (x < 4 || x > UW - 4) continue; say(m.p.name, x, y, m.p.col, 1, 1); for (let i = 0; i < 3; i++) R(g, x - 2 + i, y + 7 + i, 5 - i * 2, 1, m.p.col) }
   STR.feed.forEach((q, i) => say(q.s, UW / 2, 38 + i * 13, q.c, 2, 1)); if (S.paused) return;
@@ -201,6 +201,20 @@ function drawSneakHud() {
 }
 function drawSneakResult() {
   drawSneakHud(); const S = GAME, p = S.winner; if (S.after - S.time < .7) return; pane(90, 52, 300, 34, p ? p.col : '#4a4585', .92); say(p ? p.name + (S.won ? ' WINS THE GAME' : ' WINS THE ROUND') : 'NOBODY IS LEFT', UW / 2, 59, p ? p.col : '#ffffff', 2, 1); say(p ? S.won ? `FIRST TO ${mode().goal} ROUNDS` : `${STR.first ? STR.how : 'NOT FOUND'}. ${p.points} OF ${mode().goal} ROUNDS` : 'NO POINT THIS ROUND', UW / 2, 74, '#ffffff', 1, 1);
+}
+// --- the settings of SNEAK: one slider for each line of TUNE in rules.js, kept in the browser ---
+const TKEYS = Object.keys(TUNE), TSET = {}, tuneChanged = () => TKEYS.some(k => TSET[k] !== TUNE[k][5]);
+function setTune(q) { for (const k of TKEYS) { const [, , lo, hi, st, start, , f] = TUNE[k], v = q?.[k]; TSET[k] = Number.isFinite(v) && v >= lo && v <= hi && (v - lo) % st === 0 ? v : start; f(TSET[k]) } }
+setTune(store.get('sneak'));
+function tuneTick() {
+  for (const p of SLOT) { if (!p) continue; const d = p.dev, n = TKEYS.length, k = TKEYS[GAME.line], [, , lo, hi, st] = TUNE[k]; if (d.nudge('up')) GAME.line = (GAME.line + n - 1) % n; else if (d.nudge('down')) GAME.line = (GAME.line + 1) % n;
+    else { const v = d.nudge('right') ? st : d.nudge('left') ? -st : 0; if (v) setTune({ ...TSET, [k]: clamp(TSET[k] + v, lo, hi) }) } if (d.hit('x')) setTune(); if (d.hit('a') || d.hit('b') || d.hit('start')) { store.set('sneak', TSET); GAME.screen = 'map'; return } }
+}
+function drawTune() {
+  titleBar('SNEAK SETTINGS', 'FOR EVERY KIND OF SNEAK AND FOR ALL PLAYERS'); pane(50, 42, 380, 178, '#3a3568', .9);
+  TKEYS.forEach((k, i) => { const [name, , lo, hi, , start, f] = TUNE[k], y = 50 + i * 17, on = GAME.line === i, x = 176, w = 170, at = v => Math.round(x + (v - lo) / (hi - lo) * w), v = TSET[k], c = on ? '#38e8ff' : '#7d78a8'; if (on) R(g, 53, y - 5, 374, 15, '#2a2656');
+    say(name, 62, y, on ? '#ffffff' : '#9a95c8'); R(g, x, y + 1, w, 3, '#07060f'); R(g, x, y + 1, at(v) - x, 3, c); R(g, at(start), y - 3, 1, 11, '#9a95c8'); R(g, at(v) - 3, y - 3, 6, 11, '#07060f'); R(g, at(v) - 2, y - 2, 4, 9, on ? '#ffffff' : '#c8d0f8'); if (on) { arrow(x - 10, y - 1, -1, c); arrow(x + w + 7, y - 1, 1, c) } say(f(v), 416, y, v === start ? '#c8d0f8' : '#ffc02e', 1, 2) });
+  say(TUNE[TKEYS[GAME.line]][1], UW / 2, 227, '#ffffff', 1, 1); say('THE THIN LINE IS THE NORMAL VALUE', UW / 2, 238, '#7d78a8', 1, 1); keyRow([['A', 'DONE'], ['X', 'ALL BACK TO NORMAL']], 254);
 }
 // the card on the screen where the map is chosen: this game has one place of its own
 let STREETPIC = null;
