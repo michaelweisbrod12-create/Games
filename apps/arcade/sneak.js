@@ -47,10 +47,12 @@ const walkers = () => CROWD.filter(m => !m.p && !m.dead);
 
 // Everybody walks like this. ix iz = where to, run and duck as for the players
 function walkOn(m, ix, iz, run, duck, dt) {
-  const l = Math.hypot(ix, iz), v = l < .3 ? 0 : duck ? SNEAK.duck : run ? SNEAK.run : SNEAK.walk, k = Math.min(1, dt * 11), tx = v ? ix / l * v : 0, tz = v ? iz / l * v * .8 : 0; m.vx += (tx - m.vx) * k; m.vz += (tz - m.vz) * k; m.duck = duck; m.block = false;
-  let x = m.x + m.vx * dt; if (stuffAt(x, m.dz, 4) && !stuffAt(m.x, m.dz, 4)) { x = m.x; m.vx = 0; if (Math.abs(ix) > .3) m.block = true } m.x = x;
-  let z = clamp(m.dz + m.vz * dt, 7, SD - 5); if (stuffAt(m.x, z, 4) && !stuffAt(m.x, m.dz, 4)) { z = m.dz; m.vz = 0; if (Math.abs(iz) > .3) m.block = true } m.dz = z; m.dv = Math.abs(m.vz);
-  const s = Math.hypot(m.vx, m.vz); if (s > 6) m.walk += dt * clamp(s * .17, 5, 23) * (Math.abs(m.vx) > 4 ? Math.sign(m.vx) * m.face || 1 : 1); if (!m.out && Math.abs(tx) > 4) m.face = Math.sign(tx);
+  const l = Math.hypot(ix, iz), v = l < .3 ? 0 : duck ? SNEAK.duck : run ? SNEAK.run : SNEAK.walk, k = Math.min(1, dt * 11), tx = v ? ix / l * v : 0, tz = v ? iz / l * v * .8 : 0; now = Math.hypot(m.vx, m.vz); m.slideCd = Math.max(0, (m.slideCd || 0) - dt); m.slide = Math.max(0, (m.slide || 0) - dt);
+  if (duck && !m.wasDuck && !m.slideCd && now > SNEAK.run * .65) { m.slide = SNEAK.slide; m.slideCd = SNEAK.slideCd; m.sdir = [m.vx / now, m.vz / now]; ZO = m.dz; puff(m.x, WY - 2, 6, '#8a86a8', 40); ZO = 0 } m.wasDuck = duck;
+  if (m.slide > 0) { const v = SNEAK.run * (.45 + 1.3 * Math.pow(m.slide / SNEAK.slide, 1.3)); m.vx = m.sdir[0] * v; m.vz = m.sdir[1] * v } else { m.vx += (tx - m.vx) * k; m.vz += (tz - m.vz) * k } m.duck = duck || m.slide > 0; m.block = false;
+  let x = m.x + m.vx * dt; if (stuffAt(x, m.dz, 4) && !stuffAt(m.x, m.dz, 4)) { x = m.x; m.vx = m.slide = 0; if (Math.abs(ix) > .3) m.block = true } m.x = x;
+  let z = clamp(m.dz + m.vz * dt, 7, SD - 5); if (stuffAt(m.x, z, 4) && !stuffAt(m.x, m.dz, 4)) { z = m.dz; m.vz = m.slide = 0; if (Math.abs(iz) > .3) m.block = true } m.dz = z; m.dv = Math.abs(m.vz);
+  const s = Math.hypot(m.vx, m.vz); if (s > 6) m.walk += dt * clamp(s * .17, 5, 23) * (Math.abs(m.vx) > 4 ? Math.sign(m.vx) * m.face || 1 : 1); if (!m.out && Math.abs(tx) > 4 && !(m.slide > 0)) m.face = Math.sign(tx);
 }
 // What a stranger does next: mostly to the right, but also a stop, a few steps back, across the street, or a look at a stand
 function nextPlan(m) {
@@ -66,7 +68,7 @@ function stroll(m, dt) { // returns where to, for strangers and for calm bots
   if (q.to) { const dx = q.to[0] - m.x, dz = q.to[1] - m.dz; if (Math.hypot(dx, dz) < 4) { m.plan = { ix: 0, iz: 0 }; m.left = rnd(1.5, 4); return m.plan } return { ix: dx, iz: dz } } return q;
 }
 // where somebody of the crowd goes: their own plan, changed by the kind of game
-const wish = (m, dt) => { const q = stroll(m, dt), k = kind(); return k.mind ? k.mind(m, q, dt) : q };
+const wish = (m, dt) => { const s = stroll(m, dt), k = kind(), q = k.mind ? k.mind(m, s, dt) : s; if (!q.run) { m.dive = null; return q } m.dive ??= Math.random() < SNEAK.slideHit ? rnd(.4, 2) : 99; if ((m.dive -= dt) > 0) return q; m.dive = null; return { ...q, duck: true } }; // some of those who run slide, so that a slide is no proof
 function scare(x, z, far = 1) { for (const m of CROWD) if (!m.dead && Math.hypot(m.x - x, m.dz - z) < SNEAK.fear * far && Math.random() < (kind().calm ?? .85) * SNEAK.react) { m.wait = rnd(.08, .6) / SNEAK.react; m.from = [x, z] } }
 
 // --- the guns: hidden until somebody aims or fires ---
@@ -94,7 +96,7 @@ function fireAt(m, w, more) {
   const n = w.pellets || 1, v = w.speed * SNEAK.shot; for (let i = 0; i < n; i++) { const q = n > 1 ? a + (i / (n - 1) - .5) * 2 * w.fan : a, c = Math.cos(q), s = Math.sin(q); BUL.push({ by: m, x: m.x + c * 8, y: WY + m.dz - chest(m) + s * 8, vx: c * v, vy: s * v, l: Math.min(SNEAK.range, w.range) / v, through: w.through || 0, jump: w.jump, boom: w.boom, h: chest(m), dz: 0, trc: w.trc }) } ZO = m.dz;
   FL.push({ x, y, a, as: [a], sp: w.speed, pw: 1, l: .07 }); LGT.push({ x, y, r: 40, c: '#ffb050', l: .1, m: .1 }); SHL.push({ x: m.x, y: WY - 21, vx: -m.face * rnd(40, 80), vy: -rnd(90, 140), r: 0, vr: rnd(-20, 20), t: 1, l: 4 }); m.p?.dev?.shake(.4, 80); if (!more) scare(m.x, m.dz, w.loud); ZO = 0;
 }
-const bodyHit = (m, x, z) => Math.abs(m.x - x) < 7 && Math.abs(m.dz - z) < (m.duck ? 6 : 9); // z = the lane under the shot
+const bodyHit = (m, x, z) => Math.abs(m.x - x) < 7 && Math.abs(m.dz - z) < (m.slide > 0 ? 4 : m.duck ? 6 : 9); // z = the lane under the shot
 function flyShots(dt) {
   for (let i = BUL.length; i--;) { const b = BUL[i], n = 8, d = dt / n * BSP; let gone = false; ZO = 0;
     for (let s = 0; s < n && !gone; s++) { b.x += b.vx * d; b.y += b.vy * d; b.l -= d; const z = b.y + b.h - WY, o = stuffAt(b.x, z); if (b.l <= 0 || b.x < camX - 40 || b.x > camX + viewW() + 40 || z > SD + 20) gone = true; else if (z < -2 || o) { sparks(b.x, b.y, b); gone = true } else { const v = CROWD.find(m => m !== b.by && !m.dead && bodyHit(m, b.x, z)); if (v && b.boom) gone = true; else if (v) { fall(v, b.by, b); if (b.jump) leap(v, b); if (b.through-- <= 0) gone = true } } if (b.boom && !gone && s % 4 === 0) P.push({ x: b.x, y: b.y, vx: rnd(-8, 8), vy: rnd(-14, 2), g: 0, l: rnd(.3, .6), m: .6, s0: 2, s1: 4, c: Math.random() < .3 ? '#ffb040' : '#8a86a0', a: .8 }) }
@@ -104,7 +106,7 @@ function leap(v, b) { // the ARC RIFLE: from whoever was hit to one more person 
   const [q] = near(v, b.jump, q => q !== b.by); if (!q) return; fall(q, b.by, { ...b, vx: Math.sign(q.x - v.x || 1) * 200, vy: 0 }); for (let i = 0; i < 16; i++) { const k = i / 15; P.push({ x: mix(v.x, q.x, k) + rnd(-2, 2), y: WY - 20 + mix(v.dz, q.dz, k) + rnd(-3, 3), vx: 0, vy: 0, g: 0, l: .25, m: .25, s0: 3, s1: 1, c: i % 2 ? '#ffffff' : '#8ad0ff', a: 1 }) }
 }
 function fall(v, by, b) {
-  dropGun(v); Object.assign(v, { dead: true, dt: 0, thud: 0, hb: { h: clamp(WY + v.dz - b.y, 6, 28), vx: b.vx, vy: b.vy, t }, ads: 0, out: 0, duck: false, atk: null, ko1: b.fist }); ZO = v.dz; if (!b.fist) for (let k = 0; k < 9; k++) P.push({ x: v.x, y: WY - 20, vx: rnd(-40, 40) + Math.sign(b.vx) * 24, vy: rnd(-80, -20), g: 320, l: .5, m: .5, s0: 2, s1: 2, c: '#a01818', a: 1 }); ZO = 0;
+  dropGun(v); Object.assign(v, { dead: true, dt: 0, thud: 0, hb: { h: clamp(WY + v.dz - b.y, 6, 28), vx: b.vx, vy: b.vy, t }, ads: 0, out: 0, duck: false, slide: 0, atk: null, ko1: b.fist }); ZO = v.dz; if (!b.fist) for (let k = 0; k < 9; k++) P.push({ x: v.x, y: WY - 20, vx: rnd(-40, 40) + Math.sign(b.vx) * 24, vy: rnd(-80, -20), g: 320, l: .5, m: .5, s0: 2, s1: 2, c: '#a01818', a: 1 }); ZO = 0;
   if (!v.p) { if (by?.p && !kind().white) { ZO = v.dz; TX.push({ x: v.x, y: WY - 44, s: 'WRONG ONE', l: 1.1, c: '#c8d0f8' }); ZO = 0 } return } v.p.dev?.shake(1, 260); if (!by?.p || by === v) return news(`${v.p.name} ${by === v ? 'WAS TOO CLOSE TO THE EXPLOSION' : b.why || 'WAS SHOT BY A STRANGER'}`, v.p.col); by.p.kills++; if (!kind().once) by.mag = maxMag(); by.p.dev?.shake(.6, 160); news(`${by.p.name} ${b.fist ? 'KNOCKED OUT' : 'FOUND'} ${v.p.name}`, by.p.col); LGT.push({ x: v.x, y: WY + v.dz - 20, r: 60, c: v.p.col, l: .4, m: .4 });
 }
 const news = (s, c) => STR.feed.push({ s, c, l: 4 });
@@ -129,7 +131,7 @@ function startSneak() {
 }
 function streetView(x) { camX = x; camY = 0; zoom = SNEAK.zoom; VWz = viewW(); VHz = VH * SNEAK.zoom; STR.x = x }
 // nobody gets over the start line of a race before it begins
-const holdStart = m => { const x = camX + kind().from + 10; if (kind().from && GAME.state === 'ready' && m.x > x) { m.x = x; m.vx = 0; m.block = true } };
+const holdStart = m => { const x = camX + kind().from + 10; if (kind().from && GAME.state === 'ready' && m.x > x) { m.x = x; m.vx = m.slide = 0; m.block = true } };
 function sneakTick(dt) {
   const S = GAME, w = viewW(); if (S.state === 'ready' && (S.time -= dt) <= 0) S.state = 'fight'; if (S.state === 'fight') S.clock += dt;
   if (S.state !== 'ready') STR.x += SNEAK.scroll * dt; streetView(STR.x); STR.panic = CROWD.some(m => m.fear > 0) ? 1 : Math.max(0, STR.panic - dt);
@@ -211,7 +213,7 @@ function drawSneakHud() {
     for (let j = 0; j < M.goal; j++) { R(g, x + 24 + j * 11, y + 17, 9, 5, j < p.points ? p.col : '#2d2856') } g.globalAlpha = 1 });
   for (const m of CROWD) if (m.p && !m.lost && (m.dead || S.state === 'won')) { const x = (m.x - camX) * k, y = (WY + m.dz) * k - (m.dead ? 18 : 40); if (x < 4 || x > UW - 4) continue; say(m.p.name, x, y, m.p.col, 1, 1); for (let i = 0; i < 3; i++) R(g, x - 2 + i, y + 7 + i, 5 - i * 2, 1, m.p.col) }
   STR.feed.forEach((q, i) => say(q.s, UW / 2, 38 + i * 13, q.c, 2, 1)); if (S.paused) return;
-  if (S.state === 'ready') { pane(76, 35, 328, 60, '#4a4585', .84); say(`ROUND ${S.match}: ${kind().name}`, UW / 2, 40, '#8ff0ff', 2, 1); kind().text.forEach((s, i) => say(s, UW / 2, 55 + i * 9, '#ffffff', 1, 1)); say('WALK A LITTLE AND FIND YOURSELF', UW / 2 - 14, 78, '#ffc02e', 2, 1); say(Math.ceil(S.time), 386, 76, '#ffc02e', 3, 1); if (S.match < 4) { g.globalAlpha = .8; R(g, 60, 236, 360, 25, '#0b0918'); g.globalAlpha = 1; say('LOOK LIKE ONE OF THE CROWD. SHOOT THE OTHER PLAYERS. STAY IN THE PICTURE', UW / 2, 240, '#ffffff', 1, 1); say(`${kind().guns ? 'X: SWAP GUNS   ' : ''}${kind().guns ? 'RT: FIRE OR PUNCH' : 'RT: DRAW AND FIRE'}   LT: AIM   RIGHT STICK: WHERE TO   A: RUN   B: DUCK`, UW / 2, 251, '#8ff0ff', 1, 1) } } else if (S.state === 'fight' && S.clock < 1) say(kind().go || 'FIND THEM', UW / 2, 52, '#ffffff', 4, 1);
+  if (S.state === 'ready') { pane(76, 35, 328, 60, '#4a4585', .84); say(`ROUND ${S.match}: ${kind().name}`, UW / 2, 40, '#8ff0ff', 2, 1); kind().text.forEach((s, i) => say(s, UW / 2, 55 + i * 9, '#ffffff', 1, 1)); say('WALK A LITTLE AND FIND YOURSELF', UW / 2 - 14, 78, '#ffc02e', 2, 1); say(Math.ceil(S.time), 386, 76, '#ffc02e', 3, 1); if (S.match < 4) { g.globalAlpha = .8; R(g, 60, 236, 360, 25, '#0b0918'); g.globalAlpha = 1; say('LOOK LIKE ONE OF THE CROWD. SHOOT THE OTHER PLAYERS. STAY IN THE PICTURE', UW / 2, 240, '#ffffff', 1, 1); say(`${kind().guns ? 'X: SWAP GUNS   ' : ''}${kind().guns ? 'RT: FIRE OR PUNCH' : 'RT: DRAW AND FIRE'}   LT: AIM   RIGHT STICK: WHERE TO   A: RUN   B: DUCK, SLIDE`, UW / 2, 251, '#8ff0ff', 1, 1) } } else if (S.state === 'fight' && S.clock < 1) say(kind().go || 'FIND THEM', UW / 2, 52, '#ffffff', 4, 1);
   if (STR.order && S.state === 'fight') { say(STR.order.k, UW / 2, 58, '#ffc02e', 4, 1); say('LOUDSPEAKER', UW / 2, 49, '#ffffff', 1, 1) }
   if (S.state === 'fight' && S.clock > SNEAK.late && S.clock < SNEAK.late + 5) say('THE CROWD IS GOING HOME', UW / 2, 66, '#ffc02e', 1, 1); if (S.late) say('NEW PLAYER COMES IN AFTER THIS ROUND', UW / 2, 262, (t * 3 | 0) % 2 ? '#8ff0ff' : '#ffffff', 1, 1);
 }
