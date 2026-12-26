@@ -1,0 +1,27 @@
+{
+  "upgrades": [
+    {"id":"steady","name":"STEADY HANDS","good":"35% LESS SPREAD","bad":"","max":3},
+    {"id":"barrel","name":"SNIPER BARREL","good":"60% LESS SPREAD","bad":"20% SLOWER FIRE","max":3},
+    {"id":"hollow","name":"HOLLOW POINTS","good":"25% MORE DAMAGE","bad":"","max":3},
+    {"id":"heavy","name":"HEAVY ROUNDS","good":"50% MORE DAMAGE","bad":"20% SLOWER FIRE","max":3},
+    {"id":"glass","name":"GLASS CANNON","good":"80% MORE DAMAGE","bad":"30% LESS HEALTH","max":2},
+    {"id":"light","name":"LIGHT TRIGGER","good":"20% FASTER FIRE","bad":"","max":3},
+    {"id":"hair","name":"HAIR TRIGGER","good":"45% FASTER FIRE","bad":"30% MORE SPREAD","max":3},
+    {"id":"hose","name":"BULLET HOSE","good":"80% FASTER FIRE","bad":"25% LESS DAMAGE","max":2},
+    {"id":"bigmag","name":"BIG MAGAZINE","good":"50% MORE ROUNDS","bad":"","max":3},
+    {"id":"drum","name":"DRUM MAGAZINE","good":"TWICE THE ROUNDS","bad":"35% SLOWER RELOAD","max":2},
+    {"id":"quick","name":"QUICK HANDS","good":"30% FASTER RELOAD","bad":"","max":3},
+    {"id":"loader","name":"SPEED LOADER","good":"55% FASTER RELOAD","bad":"20% FEWER ROUNDS","max":2},
+    {"id":"vest","name":"PADDED VEST","good":"20% LESS DAMAGE TAKEN","bad":"","max":3},
+    {"id":"plate","name":"PLATE ARMOR","good":"35% LESS DAMAGE TAKEN","bad":"12% SLOWER ON FOOT","max":2},
+    {"id":"jugger","name":"JUGGERNAUT","good":"30% LESS DAMAGE TAKEN, 35% MORE HEALTH","bad":"15% BIGGER","max":2},
+    {"id":"small","name":"SMALL FRAME","good":"12% SMALLER","bad":"","max":2},
+    {"id":"pocket","name":"POCKET SIZE","good":"28% SMALLER","bad":"20% LESS HEALTH","max":1},
+    {"id":"twin","name":"TWIN BARREL","good":"ONE MORE BULLET A SHOT","bad":"35% LESS DAMAGE EACH","max":2},
+    {"id":"burst","name":"BURST KIT","good":"THREE SHOTS A PULL","bad":"LONG PAUSE AFTER IT","max":1},
+    {"id":"boom","name":"EXPLOSIVE TIPS","good":"SHOTS EXPLODE","bad":"30% SLOWER FIRE","max":2},
+    {"id":"drain","name":"LIFE DRAIN","good":"HEALS 25% OF YOUR DAMAGE","bad":"10% LESS DAMAGE","max":2},
+    {"id":"shoes","name":"RUNNING SHOES","good":"15% FASTER ON FOOT","bad":"","max":3}
+  ],
+  "earning": {"first":3,"more":1,"cards":3}
+}

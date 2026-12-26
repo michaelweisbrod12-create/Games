@@ -1,0 +1,5 @@
+{
+  "files": ["../base/engine.js", "../base/walker.js", "world.js", "../guns/weapons.js", "../guns/borrowed.js", "borrowed.js", "../guns/art.js", "../guns/empire.js", "../guns/shoot.js", "../guns/fire.js", "../guns/hits.js", "../guns/tiers.js", "../guns/debris.js", "../guns/ground.js", "../guns/sights.js", "../guns/scope.js", "../guns/jam.js", "upgrades.js", "effects.js", "cards.js", "fight.js"],
+  "borrowed": ["borrowed.js"],
+  "uses": {}
+}

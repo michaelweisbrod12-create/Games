@@ -25,7 +25,7 @@
 <a class="app" id="characters" href="apps/characters/"><span class="art" style="background:#e0388f"><img class="mid" src="apps/img/characters.png" alt="" style="width:48%;left:54%;top:56%"></span><span class="name">Characters</span></a>
 <a class="app" id="ui" href="apps/ui/"><span class="art"><img class="full" src="apps/img/ui.png" alt=""></span><span class="name">User Interface</span></a>
 <a class="app" id="balance" href="apps/balance/"><span class="art" style="background:#e0a02c"><svg aria-hidden="true" viewBox="0 0 400 340"><g fill="none" stroke="#1a1430" stroke-width="12" stroke-linecap="round"><path d="M70 100h260M70 170h260M70 240h260"/></g><g fill="#fff" stroke="#1a1430" stroke-width="12"><path d="M116 78h44v44h-44zM246 148h44v44h-44zM166 218h44v44h-44z"/></g></svg></span><span class="name">Balance</span></a>
-<a class="app" id="upgrades" href="apps/upgrades/"><span class="art"><svg aria-hidden="true" viewBox="0 0 400 340"><path d="M130 160l70-70 70 70M130 225l70-70 70 70" fill="none" stroke="#7d78a8" stroke-width="5" stroke-linejoin="round"/></svg></span><span class="name">Upgrades<small>No upgrades yet</small></span></a>
+<a class="app" id="upgrades" href="apps/upgrades/"><span class="art"><svg aria-hidden="true" viewBox="0 0 400 340"><path d="M130 160l70-70 70 70M130 225l70-70 70 70" fill="none" stroke="#7d78a8" stroke-width="5" stroke-linejoin="round"/></svg></span><span class="name">Upgrades</span></a>
 <a class="app" id="arcade" href="apps/arcade/"><span class="art"><img class="full" src="apps/img/arcade.png" alt=""></span><span class="name">Arcade</span></a>
 <div class="wait" hidden><p></p></div>
 </main>
@@ -49,7 +49,7 @@ play.onclick = async () => {
 };
 // a red dot on every app whose code has been changed and is not in the demo yet
 const wait = document.querySelector('.wait'), note = wait.firstElementChild, tiles = [...document.querySelectorAll('.app')];
-const empty = ['story', 'upgrades', 'arcade']; // no code of the demo in these
+const empty = ['story', 'arcade']; // no code of the demo in these
 const found = await Promise.allSettled(tiles.filter(t => !empty.includes(t.id)).map(async t => [t, await changedIn(t.id)]));
 const changed = found.filter(f => f.status === 'fulfilled' && f.value[1].length).map(f => f.value[0]);
 for (const t of changed) {
