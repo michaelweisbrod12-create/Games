@@ -6,7 +6,7 @@ All menus of the game on one page, with no game behind them. Read this page, the
 | --- | --- | --- |
 | Text, panels, colors of the frames, bars, mouse pointer | `text.js` | 3 |
 | Health, gold, clock, place name, item bar, police display | `hud.js` | 8 |
-| Pause menu, settings, list of controls | `pause.js` | 5 |
+| Pause menu, settings, list of controls for keyboard and controller | `pause.js` | 7 |
 | Loading screen | `loading.js` | 1 |
 | Chest, bag slots, item pictures in them | `bag.js` | 3 |
 | Workbench (gun attachments) | `workbench.js` | 3 |
@@ -27,6 +27,8 @@ All menus of the game on one page, with no game behind them. Read this page, the
 - Title: count seconds `q` from 0. Draw the battle, then `drawTitle(W, H, q)` on top. `titleCam(q, W, H)` gives the point `x, y` the camera flies to and the size `z` of the ship behind (1 = resting): put the opening of the ship on that point and scale around it, then the flight goes through the A straight into it. All black by `TIT.end`: then `cutTo(() => { inside of the ship }, { shut: 0, hold: 0 })` opens on the ship.
 - Cuts: `cutTo(() => { change the scene }, { hit: true })` knocks the player out, stays black for 3 seconds (`hold`) and opens slowly. Without `hit` it is a plain fade. Call `cutTick(dt)` every step (true = the player cannot move) and `drawCut(W, H)` last.
 - The battle on this page is a stand-in in `world.js`.
+
+**Controllers** work in every menu here. The code is `../movement/pads.js`. A hint that names a key goes through `padTxt(...)`, so that it names the button instead when a controller is used. `CTRLP` in pause.js is the list of buttons.
 
 **Place names** (top left): `placeName` in `hud.js`. Scenes 0 to 2 are written out there by tile, parts of scenes 3 to 9, 12 and 13 are in `SUBN`, and every other scene shows its name from Continuity (`SEC`). Names must match Continuity's; names of shops must match the signs, which Landscape draws.
 

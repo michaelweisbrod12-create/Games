@@ -11,10 +11,10 @@ const name=placeName();g.font='8px "Press Start 2P", monospace';panel(4,4,g.meas
 for(const p of TX){g.globalAlpha=Math.min(1,p.l*2);txt(p.s,Math.round((p.x-camX)/zoom*HSc),Math.round((p.y+(p.dz||0)-camY)/zoom*HSc),p.c,'center');g.globalAlpha=1}drawHid(HSc);
 {const w=90,fr=pl.hp/MAXHP;panel(4,22,w+6,10);R(g,7,25,w,4,'#1b132b');R(g,7,25,Math.round(w*fr),4,fr>.35?'#dc1e83':'#f53a9e');R(g,7,25,Math.round(w*fr),1,'#f986c3');{const ad=armorDef();if(ad>0){R(g,7,29,w,2,'#16222e');R(g,7,29,Math.round(w*ad),2,'#8ac0f0')}}{const hs='HP '+Math.ceil(pl.hp)+'/'+MAXHP;txt(hs,104,23,'#e6ecff');if(armorDef()>0)txt('ARMOR '+Math.round(armorDef()*100)+'%',112+g.measureText(hs).width,23,'#8ac0f0')}txt(goldTxt()+(SET.dev?'  DEV MODE':''),104,35,'#ffd040');if(CREEL.length)txt('Creel '+CREEL.length+'/'+CREELMAX,104,47,'#9ae8ff');if((pl.fuel??FUEL)<FUEL||pl.glide){R(g,6,45,64,5,'#141014');R(g,7,46,Math.round(62*(pl.fuel??FUEL)/FUEL),3,pl.glide&&pl.fuel>0?'#7b45fa':'#5007f9')}if(pl.slow>0)txt('LEG HIT '+Math.ceil(pl.slow)+'s',6,35,'#7c46fa');if(pl.limp>0)txt('LIMPING '+Math.ceil(pl.limp)+'s',6,pl.slow>0?44:35,'#7c46fa')}
 if(pl.hurt>0){g.globalAlpha=pl.hurt*.45;R(g,0,0,VW,VH,'#8a0616');g.globalAlpha=1}
-if(msgT>0){g.globalAlpha=Math.min(1,msgT);g.font='8px "Press Start 2P", monospace';const w3=g.measureText(msg).width+16|0;panel((VW-w3)/2|0,90,w3,18);txt(msg,VW/2|0,95,'#8ff0ff','center');g.globalAlpha=1}
-if(prompt){const w2=g.measureText(prompt).width+16|0;const rd=pl.car||pl.plane,pc=rd?Math.min(VW/2,VW-236-w2/2)|0:VW/2|0,py=VH-(rd?58:50);panel(pc-(w2>>1),py,w2,16);txt(prompt,pc,py+4,'#e6ecff','center')}
-drawDev(VW,VH);if(toast>0&&!paused){g.globalAlpha=Math.min(1,toast);panel(VW/2-110,48,220,30);txt('SEATTLE',VW/2,53,'#8ff0ff','center');txt('Esc: menu and controls',VW/2,65,'#e6ecff','center');g.globalAlpha=1}
-if(pl.detained){const w=120,x0=VW/2-60,y0=40;R(g,x0-2,y0-2,w+4,10,'#141014');R(g,x0,y0,Math.round(w*clamp(pl.arrest,0,1)),6,'#0cc7e4');R(g,x0,y0,Math.round(w*clamp(pl.arrest,0,1)),1,'#83e4fc');txt('MASH  A / D',VW/2,y0+12,(t*6|0)%2?'#ffffff':'#8ff0ff','center')}
+if(msgT>0){const s=padTxt(msg);g.globalAlpha=Math.min(1,msgT);g.font='8px "Press Start 2P", monospace';const w3=g.measureText(s).width+16|0;panel((VW-w3)/2|0,90,w3,18);txt(s,VW/2|0,95,'#8ff0ff','center');g.globalAlpha=1}
+if(prompt){const s=padTxt(prompt),w2=g.measureText(s).width+16|0;const rd=pl.car||pl.plane,pc=rd?Math.min(VW/2,VW-236-w2/2)|0:VW/2|0,py=VH-(rd?58:50);panel(pc-(w2>>1),py,w2,16);txt(s,pc,py+4,'#e6ecff','center')}
+drawDev(VW,VH);if(toast>0&&!paused){g.globalAlpha=Math.min(1,toast);panel(VW/2-110,48,220,30);txt('SEATTLE',VW/2,53,'#8ff0ff','center');txt(padTxt('Esc: menu and controls'),VW/2,65,'#e6ecff','center');g.globalAlpha=1}
+if(pl.detained){const w=120,x0=VW/2-60,y0=40;R(g,x0-2,y0-2,w+4,10,'#141014');R(g,x0,y0,Math.round(w*clamp(pl.arrest,0,1)),6,'#0cc7e4');R(g,x0,y0,Math.round(w*clamp(pl.arrest,0,1)),1,'#83e4fc');txt(padTxt('MASH  A / D'),VW/2,y0+12,(t*6|0)%2?'#ffffff':'#8ff0ff','center')}
 drawHeatHUD(VW);
 for(let i=0;i<HB.length;i++){const hx2=6+i*24,hy2=VH-26;panel(hx2,hy2,22,22);if(i===sel){R(g,hx2,hy2,22,2,'#38e8ff');R(g,hx2,hy2+20,22,2,'#38e8ff');R(g,hx2,hy2,2,22,'#38e8ff');R(g,hx2+20,hy2,2,22,'#38e8ff')}
 const it=HB[i];if(it){const w=WEAP[it.id].grid[0].length-6;drawIcon(it.id,hx2+11-(w>>1),hy2+9,1);if(it.n>1)txt(String(it.n),hx2+13,hy2+13,'#fff')}}
@@ -37,7 +37,7 @@ function hwHud(W){if(curSec!==HWS2||!pl.car||pl.trn||LOAD)return;const d=CAR.dir
 if(q&&q.k==='x'){const inl=d<0?CAR.ly<4:CAR.ly>46;s=inl?'EXIT '+SEC[q.e.s].n+'  '+Math.ceil(q.left/80)*10+' M':'HOLD '+key+'  EXIT '+SEC[q.e.s].n+'  '+Math.ceil(q.left/80)*10+' M';c=inl?'#2affa0':'#ffd98a'}
 else if(q&&(d<0?CAR.ly<5:CAR.ly>45))s='LANE ENDS  '+Math.ceil(q.left/80)*10+' M  '+(d<0?'HOLD S':'HOLD W');
 else{let b=null;for(const e of HEX){const a=(goreX(e,d)-CAR.x)*d;if(a>0&&(!b||a<b[1]))b=[SEC[e.s].n,a]}const a=d<0?CAR.x-HX0:HX1-CAR.x;if(!b)b=[d<0?'Port Angeles':'Seattle',a];s=b[0]+'  '+(b[1]>8000?(b[1]/8000).toFixed(1)+' KM':Math.ceil(b[1]/800)*100+' M')}
-const w=pfw(s,2)+18,x=Math.round(W/2-w/2);R(g,x,24,w,18,'#dfe8ff');R(g,x+1,25,w-2,16,'#0f6a46');ptxt(g,s,x+9,28,c,2)}
+s=padTxt(s);const w=pfw(s,2)+18,x=Math.round(W/2-w/2);R(g,x,24,w,18,'#dfe8ff');R(g,x+1,25,w-2,16,'#0f6a46');ptxt(g,s,x+9,28,c,2)}
 //@ drawHeatHUD mkowlp
 function drawHeatHUD(VW){if(PH<=0)return;const l=heatLv(),hid=unseen>.4,x0=VW/2-42,bl=(t*3|0)%2;panel(x0-6,2,96,hid?31:22);for(let i=0;i<5;i++){const on=i<l,x=x0+i*17+2,c=on?(hid&&bl&&i===l-1?'#5a2430':i>=3?'#ff3030':i>=1?'#ff6a2a':'#ffb03a'):'#2c2444';
 R(g,x+4,5,2,2,c);R(g,x+3,7,4,2,c);R(g,x+1,9,8,4,c);R(g,x+2,13,6,2,c);if(on){R(g,x+4,10,2,4,'#ffe6a0')}}

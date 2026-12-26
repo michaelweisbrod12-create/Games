@@ -1,24 +1,15 @@
 // The big step function of the demo, without the stretches that have files of their own. Not run in the mini game.
 //@ update fajvyy
-function update(dt){devTick();if(paused){prevUse=true;prevJump=true;return}if(OSC.on){osStep(dt);prevUse=prevJump=prevFire=true;return}
+function update(dt){padTick(dt);devTick();if(paused){prevUse=true;prevJump=true;return}if(OSC.on){osStep(dt);prevUse=prevJump=prevFire=true;return}
 jamTick(dt);dt=cinDt(dt);if(AT){atTick(dt);return}
 if(LOAD){LOAD.t+=dt;prevUse=true;if(LOAD.t>=.5&&!LOAD.sw){LOAD.sw=1;curSec=LOAD.to;const S=SEC[curSec];if(LOAD.px!=null){pl.x=LOAD.px;if(pl.car){CAR.x=pl.x;CAR.w=null}else pl.y=GY*T}if(LOAD.fn)LOAD.fn();if(pl.plane){plane.x=clamp(plane.x,S.x0*T+48,S.x1*T-48);plane.grace=.8}const px=pl.plane?plane.x:pl.x;camX=Math.round(clamp(px-VWz/2,S.x0*T,S.x1*T-VWz))}if(LOAD.t>1.7)LOAD=null;else return}
 {const px=pl.plane?plane.x:pl.x,ns=secOf(px);if(airLink()){}else if(ns!==curSec&&!(pl.dying>0)){LOAD={t:0,to:ns,from:curSec};if(!pl.plane){pl.x+=(ns>curSec?1:-1)*10}}}
 t+=dt;tickSky(dt);carSaveTick(dt);fillTick(dt);wearTick();towTick(dt);{const it=HB[sel],a=attOf(it);const zt=CIN.on||CIN.hit>0?cinZoom():pl.plane?PT().opt.hov?1.75:2.18:(inside||inPal)?.5:SC.on?scZoom():(it&&WEAP[it.id].mag&&a.optic)?ATT[a.optic].zoom:curSec===HWS2?(pl.car||pl.ej||pl.wk?1.9:1.25):curSec===23&&pl.car?Math.max(1.4,1+.42*clamp((carV()*KPH-85)/150,0,1)):pl.car&&!pl.trn?1+.42*clamp((carV()*KPH-85)/150,0,1):1;zoom+=(zt-zoom)*Math.min(1,CIN.on||CIN.hit>0?RDT*5:dt*(SC.k>0?9:pl.car?1.6:4));if(Math.abs(zt-zoom)<.003)zoom=zt;VWz=Math.ceil(VW*zoom);VHz=Math.ceil(VH*zoom)}fade=Math.max(0,fade-dt*3);pl.land=Math.max(0,(pl.land||0)-dt);fightTick(dt);pl.slow=Math.max(0,(pl.slow||0)-dt);pl.limp=Math.max(0,(pl.limp||0)-dt);toast-=dt;cd-=dt;
-if(aptUI){let gp2=null;try{for(const q of navigator.getGamepads?navigator.getGamepads():[])if(q){gp2=q;break}}catch(e){}if(gp2&&gp2.buttons[1]&&gp2.buttons[1].pressed)aptUI=null;prevUse=true;prevJump=true;return}if(wsOpen){let gp2=null;try{for(const q of navigator.getGamepads?navigator.getGamepads():[])if(q){gp2=q;break}}catch(e){}if(gp2&&gp2.buttons[1]&&gp2.buttons[1].pressed)wsOpen=false;prevUse=true;prevJump=true;return}
-if(shopOpen){let gp2=null;try{for(const q of navigator.getGamepads?navigator.getGamepads():[])if(q){gp2=q;break}}catch(e){}deskPad(gp2);gpPad(gp2);if(gp2&&gp2.buttons[1]&&gp2.buttons[1].pressed)shopOpen=null;prevUse=true;prevJump=true;return}
-if(chestOpen){let gp2=null;try{for(const q of navigator.getGamepads?navigator.getGamepads():[])if(q){gp2=q;break}}catch(e){}
-const a=!!(gp2&&gp2.buttons[0]&&gp2.buttons[0].pressed),bb=!!(gp2&&gp2.buttons[1]&&gp2.buttons[1].pressed);
-if(a&&!prevPA){const C=CB.a;for(let i=0;i<C.length;i++)if(C[i]){const it={...C[i]};addTo(HB,it);C[i]=it.n>0?it:null}}if(bb&&!prevPB)closeChest();prevPA=a;prevPB=bb;prevUse=true;prevJump=true;return}
-let ix=((K.KeyD||K.ArrowRight)?1:0)-((K.KeyA||K.ArrowLeft)?1:0);let up=!!(K.KeyW||K.ArrowUp),down=!!(K.KeyS||K.ArrowDown),jump=!!K.Space,run=!!(K.ShiftLeft||K.ShiftRight),duck=!!(K.ControlLeft||K.ControlRight||K.KeyC&&!scpHeld()),fire=mdown,use=!!K.KeyE,mapB=false;
-let gp=null;try{for(const q of navigator.getGamepads?navigator.getGamepads():[])if(q){gp=q;break}}catch(e){}
-if(gp){const bt=i=>gp.buttons[i]&&(gp.buttons[i].pressed||gp.buttons[i].value>.4);const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
-if(Math.abs(ax)>.25)ix=ax;if(ay<-.5||bt(12))up=true;if(ay>.5||bt(13))down=true;if(bt(14))ix=-1;if(bt(15))ix=1;
-const rx=gp.axes[2]||0,ry=gp.axes[3]||0;if(Math.hypot(rx,ry)>.3){aimMode='pad';padAim=Math.atan2(ry,rx)}
-jump=jump||bt(0);fire=fire||bt(7);const lb=bt(4),rb=bt(5);if(lb&&!prevLB){if(pl.car)setCarSpeed(CSET-5);else if(SC.on)scopeWheel(1);else sel=(sel+8)%9}if(rb&&!prevRB){if(pl.car)setCarSpeed(CSET+5);else if(SC.on)scopeWheel(-1);else sel=(sel+1)%9}prevLB=lb;prevRB=rb;run=run||bt(10);duck=duck||bt(1);use=use||bt(2);mapB=bt(8);if(bt(3))wantReload=true}
-if(mapB&&!prevMap)showMap=!showMap;prevMap=mapB;
+if(aptUI||wsOpen||shopOpen||chestOpen){prevUse=true;prevJump=true;return}
+let ix=((K.KeyD||K.ArrowRight)?1:0)-((K.KeyA||K.ArrowLeft)?1:0);let up=!!(K.KeyW||K.ArrowUp),down=!!(K.KeyS||K.ArrowDown),jump=!!K.Space,run=!!(K.ShiftLeft||K.ShiftRight),duck=!!(K.ControlLeft||K.ControlRight||K.KeyC&&!scpHeld()),fire=mdown,use=!!K.KeyE;
+if(PAD.ix)ix=PAD.ix;
 if(pl.plane||pl.car||pl.climb)pl.jk=0;else if(pl.glide)pl.jk=1;else if(pl.jk){if(!up&&!down)pl.jk=0;else if(pl.ground)up=down=false}
-const eK=!!K.KeyE||!!(gp&&gp.buttons[2]&&gp.buttons[2].pressed),eP=eK&&!prevE;prevE=eK;
+const eK=!!K.KeyE,eP=eK&&!prevE;prevE=eK;
 if(pl.ej){ejTick(dt,ix,(down?1:0)-(up?1:0));prevUse=use;prevJump=jump;fire=false;pl.near=null;pl.cover=null;pl.ads=0}else if(pl.wk){plWalk(dt);prevUse=use;prevJump=jump;fire=false;pl.near=null;pl.cover=null;pl.ads=0}else if(pl.car){driveCar(dt,ix,eP,up,down,jump);prevUse=use;prevJump=jump;pl.near=null;pl.cover=null;pl.ads=0}else if(pl.plane){if(eP)exitPlane();prevUse=use;prevJump=jump;pl.near=null;pl.cover=null;pl.ads=0}else{ZO=dzOf(pl);
 if(pl.dying>0){pl.dying-=dt;if(pl.dying<1.7&&Math.random()<dt*16)bleed(pl);fire=false;if(pl.dying<.7)fade=Math.max(fade,1-pl.dying/.7);if(pl.dying<=0)wakeHosp()}
 if(pl.ko>0||pl.dying>0){if(pl.ko>0)pl.ko-=dt;ix=0;jump=false;up=false;down=false;use=false;duck=false;pl.climb=false}
@@ -26,16 +17,15 @@ pl.grace=Math.max(0,(pl.grace||0)-dt);if(pl.dr){if(pl.ko>0||pl.dying>0||pl.detai
 if(TIED.k)({ix,up,down,jump,run,duck,fire,use}=tieCtl(dt,{ix,up,down,jump,run,duck,fire,use}));
 if(pl.detained&&!TIED.k){const c=pl.detained;if(c.dead||c.ko>0||wanted||inside||pl.dying>0)pl.detained=null;else{const a=!!(K.KeyA||K.ArrowLeft),d=!!(K.KeyD||K.ArrowRight);let tap=false;
 if(a&&!pl.pa&&pl.last!=='a'){tap=true;pl.last='a'}if(d&&!pl.pd&&pl.last!=='d'){tap=true;pl.last='d'}pl.pa=a;pl.pd=d;
-if(gp){const ax=gp.axes[0]||0,sg=ax>.5?1:ax<-.5?-1:0;if(sg&&sg!==pl.lsg){tap=true;pl.lsg=sg}}
 if(tap){pl.arrest-=.075;pl.tug=pl.last==='d'?1:-1}pl.arrest+=dt*.2*(1+.5*arrestCount);c.face=pl.x>=c.x?1:-1;c.x=pl.x-c.face*(13.5+Math.sin(t*6.3)*2.2);c.dz=pl.dz;
 if(pl.arrest>=1)arrested();else if(pl.arrest<=0)breakFree();ix=0;jump=false;fire=false;use=false;up=false;down=false;duck=false;pl.vx=0}}
 pl.near=null;pl.cover=null;
-{const it=HB[sel],Wq=it&&WEAP[it.id],on=(rdown||!!(gp&&gp.buttons[6]&&gp.buttons[6].value>.4))&&Wq&&Wq.mag&&!pl.detained&&!(pl.ko>0)&&!(pl.dying>0)&&!(pl.reloading>0)&&!(pl.slide>0)&&!pl.climb&&!pl.swim;pl.adsOn=on;pl.ads=clamp((pl.ads||0)+(on?dt/.17:-dt/.13),0,1);if(pl.ads>.2)run=false}
+{const it=HB[sel],Wq=it&&WEAP[it.id],on=rdown&&Wq&&Wq.mag&&!pl.detained&&!(pl.ko>0)&&!(pl.dying>0)&&!(pl.reloading>0)&&!(pl.slide>0)&&!pl.climb&&!pl.swim;pl.adsOn=on;pl.ads=clamp((pl.ads||0)+(on?dt/.17:-dt/.13),0,1);if(pl.ads>.2)run=false}
 // doors (press, not hold)
 let usedDoor=false;if(use&&!prevUse){const nv=nearVendor(),nc=nearCounter(),ph=pumpHere();if(FILL||ph&&(ph.ok||!nearPlane())){pumpUse(ph);usedDoor=true}else if(gndNear()){takeGnd(gndNear());usedDoor=true}else if(atDrv()){dropPay();usedDoor=true}else if(nearDesk()){if(nearDesk()===AECL[2])openGP('air');else openDesk(nearDesk());usedDoor=true}else if(nearPlane()){boardPlane();usedDoor=true}else if(nearParked()){takeParked(nearParked());usedDoor=true}else if(nc){usedDoor=true;mdown=false;if(nc.kp&&nc.kp.angry>0){msg='Get out, thief!';msgT=1.5}else openShop(nc)}else if(vanUse()){usedDoor=true;mdown=false}else if(nearCar()&&!/^E  (Enter|Go down)/.test(prompt)){startEnter();usedDoor=true}else if(nearHelp()){useHelp(nearHelp());usedDoor=true}else if(alleyFirst()&&alleyUse()){usedDoor=true}else if(aptUse()){usedDoor=true;mdown=false}else if(nearBench()){openWS();usedDoor=true}else if(nearChest()){openBox(CBH);usedDoor=true;mdown=false}else if(nv){usedDoor=true;mdown=false;if(nv.angry>0){msg='Get out, thief!';msgT=1.5}else shopOpen=nv}else usedDoor=!(pl.u>0)&&useDoor()||alleyUse()}prevUse=use;const dnP=down&&!prevDn;prevDn=down;if(noGun())fire=false;
 /*@ update:foot */}
 if(pl.plane||pl.car||inside){pl.dz=0;pl.u=0;pl.hid=false}ZO=0;
-updPlane(dt,pl.plane?ix:0,pl.plane&&up,pl.plane&&down,pl.plane&&(run||duck),pl.plane&&(fire||jump),pl.plane&&(rdown||!!(gp&&gp.buttons[6]&&gp.buttons[6].value>.4)));
+updPlane(dt,pl.plane?ix:0,pl.plane&&up,pl.plane&&down,pl.plane&&(run||duck),pl.plane&&(fire||jump),pl.plane&&rdown);
 linkTick();
 // camera
 /*@ update:camera */

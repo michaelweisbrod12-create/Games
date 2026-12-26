@@ -18,6 +18,7 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | The opening scene up to the fall: timing, camera, and simple stand-ins for people, ship and sky (only for testing) | `opening.js` | 27 |
 | The rest of the big step function: reading keys, doors, menus, shooting, bullets, hints (not in the mini game) | `update.js` | 21 |
 | The camera at crossings, alleys and the turning circle. Health and jetpack fuel at the start (not in the mini game) | `places.js` | 1 |
+| Game controllers, for the whole game: what each button does, the arrow in the menus, the words of the hints | `pads.js` | 16 |
 | The first 12 scenarios on the page, the tile map, the keys | `world.js` | 10 |
 
 **A new scenario**: add an entry to `SCENES` in world.js. Either `hill(x)` gives the height of the ground in pixels, or `build()` sets tiles, platforms and boxes. A tile is 16 pixels, 8 pixels are 1 metre, a storey is 5 tiles.
@@ -29,6 +30,8 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 **Speeds and jump** are in foot.js. In the line with `sp=`: 34 crouched, 78 walking, 128 running, in pixels per second. The jump is `-238`, gravity `640`, the slide `70+190`. The page shows how high and how far the last jump went.
 
 **A stretch of a long function**: the demo does everything in one function, `update`. foot.js and camera.js each hold a stretch of it, between `//@ update:foot` and `//@/`. Edit there. `push` puts the stretch back into its place. The rest of `update` is in update.js, with a mark where each stretch belongs. Leave the marks alone, and only read update.js for the order of things or for shooting, doors and hints.
+
+**Controllers** (pads.js) press the keys and mouse buttons the game already knows (`padKey`), so a new feature that listens to a key works at once if a button is mapped to that key. `padPlay` holds the buttons on foot, in the car, in the plane and in the opening scene, `padMenu` those in menus. The arrow finds the buttons of a menu by itself (`padSpots`). A new kind of menu needs its name in `padWhere` and `padMenus`. Hints are written for the keyboard, `padTxt('E  Exit')` turns them into the controller's words. `aimMode` is `pad` or `mouse`, whichever was used last. The list of buttons in the pause menu is `CTRLP` in User Interface (pause.js): change it together with pads.js.
 
 **Poses** (how the legs move) belong to Animation. Falling damage is `fallLand` in solid.js.
 

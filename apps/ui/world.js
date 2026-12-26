@@ -1,6 +1,7 @@
 // Sample contents for the menus, stand-ins for everything a menu would ask the game, and the list of menus on the page.
 // Only used here. Nothing in this file goes into the demo.
-const inside = null, inPal = false, fade = 0, toast = 0, aimMode = 'mouse', padAim = 0, prompt = '', curSec = 3, DAY = 1, DAYK = 0, MAXHP = 150, FUEL = 100, CREELMAX = 24;
+const inside = null, inPal = false, fade = 0, toast = 0, prompt = '', curSec = 3, DAY = 1, DAYK = 0, MAXHP = 150, FUEL = 100, CREELMAX = 24;
+let aimMode = 'mouse', padAim = 0;
 let gold = 4200, realGold = 4200, TOD = 21.2, PH = 0, unseen = 0, LOAD = null, FS = null, MYL, shopOpen = null, aptUI = null, prevUse = false, prevJump = false;
 const HX0 = 0, HX1 = 0, HEX = [], goreX = () => 0;
 const pl = { x: 5000, y: 480, dz: 0, hp: 118, fuel: 100, hurt: 0, car: false, plane: false, ground: true, reloading: 0, face: 1, ang: 0 }, plane = {}, CAR = { x: 0, dir: 1, hp: 400, max: 400 };
@@ -58,7 +59,9 @@ function show(name) {
 }
 buildLook();
 
+const AT = null, JAM = null; let SHK = 0; // a controller works in every menu here
 function tick(dt) {
+  if (dt) padTick(dt);
   if (cine) {
     if (dt === undefined) { cineT = 4; if (cine === 'cut') { cutTo(null, { hit: true }); CUT.t = .33 } } // for the picture in the list
     else if (cine === 'title') cineT = cineT + dt > TIT.end + .6 ? 0 : cineT + dt;
