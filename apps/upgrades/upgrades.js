@@ -46,7 +46,7 @@ const UPG=[{id:'steady',n:'STEADY HANDS',good:'35% LESS SPREAD',f:s=>{s.err*=.65
 {id:'leech',from:'Lifestealer',n:'LIFE LEECH',good:'TAKES HEALTH FROM ENEMIES WITHIN 8 M',max:2,f:s=>{s.leech+=5}}];
 // Earning them. Beaten enemies fill a bar: 3 for the first upgrade, one more for each after that. Then U opens `cards` of them to choose from.
 //@ UPR new
-const UPR={first:3,more:1,cards:3};
+const UPR={first:3,more:1,cards:5};
 // What you have: ids of the upgrades taken, enemies beaten since the last one, choices waiting
 //@ UPL new
 let UPL=[],UPX=0,UPP=0;

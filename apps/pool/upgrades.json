@@ -40,5 +40,5 @@
     {"id":"clean","name":"UNTOUCHED","good":"HALF DAMAGE TAKEN ABOVE 90% HEALTH","max":1},
     {"id":"leech","name":"LIFE LEECH","good":"TAKES HEALTH FROM ENEMIES WITHIN 8 M","max":2}
   ],
-  "earning": {"first":3,"more":1,"cards":3}
+  "earning": {"first":3,"more":1,"cards":5}
 }
