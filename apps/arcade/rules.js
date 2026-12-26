@@ -19,6 +19,7 @@ const SNEAK = {
   people: 40, // strangers in the picture, the players come on top
   react: 1, // how readily the crowd reacts to shots, bombs, light, orders and players
   walk: 40, run: 92, duck: 20, // pixels a second, for players and strangers alike
+  slide: .6, slideCd: .9, slideHit: .2, // seconds of a slide out of a run, until the next one, how many of the running strangers slide
   bullets: 6, refill: 7, cd: .45, err: .07, // bullets, seconds until one comes back (finding a player gives all of them back), pause between shots, how far a shot misses without aiming
   guns: 1, // how quickly guns appear in FINDERS KEEPERS
   range: Infinity, shot: 1, // how far a shot flies in pixels, how fast (1 = as in the other games)
