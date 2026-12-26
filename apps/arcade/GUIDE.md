@@ -5,7 +5,7 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 Local versus game for 1 to 4 players on one screen, each with a controller. Press A to join, choose a look, choose the map and the kind of game (`MODES` in `rules.js`):
 - **Matches**: the last one standing wins the match and goes up one gun. Five levels.
 - **Continuous**: everybody comes back after two seconds. Three kills go one gun up, three deaths in a row without a kill one gun back. Ten levels, the rocket launcher is always among them. Broken obstacles stand again after a while, and new players drop straight in.
-- **Rounds**: everybody has the same inaccurate rifle (`STARTER`). The last one standing gets a point, two points win a round, five rounds win the game. After each round all who did not win it choose one of three upgrades (`UPGRADES` in `rules.js`, put together by `fit` in `arsenal.js`: `p.gun` and `p.body`). No knife here.
+- **Rounds**: everybody has the same inaccurate rifle (`STARTER`). The last one standing gets a point, two points win a round, five rounds win the game. After each round all who did not win it choose one of five upgrades (39 `UPGRADES` in `rules.js`, put together by `fit` in `arsenal.js`: `p.gun` and `p.body`). No knife here.
 - **Sneak**: everybody is hidden in a crowd (see below). The last one not found wins the round, five rounds win the game.
 
 In Matches and Continuous the guns are drawn by lot for every game and are the same for everybody (`rollPath`). The last one is always the knife, and going up from it wins the game.
@@ -15,6 +15,7 @@ In Matches and Continuous the guns are drawn by lot for every game and are the s
 | **Numbers**: health, speeds, jump, sudden death, the three kinds of game, the upgrades, all guns and their damage | `rules.js` |
 | Looks of the guns that exist only here, drawing the gun path | `arsenal.js` |
 | The six maps: ground, tunnels, floors, forts, where obstacles and players start | `maps.js` |
+| What the special upgrades of Rounds do: poison, bounces, homing, second life and so on | `perks.js` |
 | Breakable obstacles: pictures, how much they take, breaking | `things.js` |
 | Walking, jumping, sliding, aiming, shooting, knife, explosions, damage, coming back, going up and down, drawing a fighter | `fighters.js` |
 | Camera that zooms for everybody, the spread tracer | `camera.js` |

@@ -10,7 +10,7 @@ const RULE = {
 // MATCHES: the last one standing goes up. CONTINUOUS: everybody comes back all the time, `up` kills go one level up, `down` deaths in a row without a kill one level down.
 // ROUNDS: everybody has the STARTER. The last one standing gets a point, `points` points win a round, `rounds` rounds win the game. After a round all others choose one of `cards` upgrades, within `think` seconds
 const MODES = [{ name: 'MATCHES', levels: 5 }, { name: 'CONTINUOUS', levels: 10, on: 1, up: 3, down: 3, respawn: 2, safe: 1.6, rebuild: 25, always: 'rocket', newMap: 180 },
-  { name: 'ROUNDS', levels: 1, rounds: 5, points: 2, cards: 3, think: 25 },
+  { name: 'ROUNDS', levels: 1, rounds: 5, points: 2, cards: 5, think: 30 },
   { name: 'SNEAK', levels: 1, sneak: 1, goal: 5 }]; // seconds: until coming back, safe after that, until a broken obstacle stands again, until ALL MAPS changes the map
 // SNEAK: hidden in a crowd that walks along a street, while the picture keeps moving to the right. The last one who was not found wins the round, `goal` rounds win the game.
 const SNEAK = {
@@ -43,7 +43,9 @@ const ARSENAL = [
   STARTER = { id: 'ranger', name: 'RANGER RIFLE', dmg: 11, cd: .45, mag: 5, reload: 1, range: 760, spr: 1 }; // weak on purpose, the upgrades make it good: slow, five shots, not accurate (see arsenal.js)
 const HIDDEN = { ...ARSENAL[0], name: 'HIDDEN PISTOL' }; // the gun of SNEAK: one hit is enough there, its other numbers are in SNEAK
 // The upgrades of ROUNDS: name, what is good, what is bad about it, what it changes. s starts as 1 for everything that is multiplied:
-// dmg, rate (shots a second), mag, load (time to reload), err (how far shots miss), size, run. Added: rounds, armor, hp, shots, boom, heal
+// dmg, rate (shots a second), mag, load (time to reload), err (how far shots miss), size, run, fast (speed of the shots). Added: rounds, armor, hp, shots, boom, heal.
+// The other names are the special ones, see perks.js. A 1 at the end: it can be had only once, because a second one would do nothing. All others stack.
+// The last 17 are modeled on cards of the Steam game ROUNDS, sources in ../upgrades/SOURCES.md. ../upgrades/ has the same upgrades with the numbers of the main game
 const UPGRADES = [
   ['STEADY HANDS', '35% LESS SPREAD', '', s => { s.err *= .65 }],
   ['SNIPER BARREL', '60% LESS SPREAD', '20% SLOWER FIRE', s => { s.err *= .4; s.rate *= .8 }],
@@ -63,10 +65,27 @@ const UPGRADES = [
   ['SMALL FRAME', '12% SMALLER', '', s => { s.size *= .88 }],
   ['POCKET SIZE', '28% SMALLER', '15 LESS HEALTH', s => { s.size *= .72; s.hp -= 15 }],
   ['TWIN BARREL', 'ONE MORE BULLET A SHOT', '35% LESS DAMAGE EACH', s => { s.shots++; s.dmg *= .65 }],
-  ['BURST KIT', 'THREE SHOTS A PULL', 'LONG PAUSE AFTER IT', s => { s.burst = 3 }],
+  ['BURST KIT', 'THREE SHOTS A PULL', 'LONG PAUSE AFTER IT', s => { s.burst = 3 }, 1],
   ['EXPLOSIVE TIPS', 'SHOTS EXPLODE', '30% SLOWER FIRE', s => { s.boom += 26; s.rate *= .7 }],
   ['LIFE DRAIN', 'HEALS 25% OF YOUR DAMAGE', '10% LESS DAMAGE', s => { s.heal += .25; s.dmg *= .9 }],
   ['RUNNING SHOES', '15% FASTER ON FOOT', '', s => { s.run *= 1.15 }],
+  ['VENOM ROUNDS', 'POISON: 60% MORE OVER 3 SECONDS', '1 FEWER ROUND', s => { s.poison += .6; s.rounds-- }],
+  ['COLD ROUNDS', 'HITS SLOW FOR 3 SECONDS', '20% SLOWER RELOAD', s => { s.cold = 3; s.load *= 1.2 }, 1],
+  ['STUN ROUNDS', '1 HIT IN 6 STUNS', '15% SLOWER RELOAD', s => { s.stun += 1 / 6; s.load *= 1.15 }],
+  ['SCAVENGER', 'A HIT GIVES THE ROUND BACK', '25% SLOWER RELOAD', s => { s.refill = 1; s.load *= 1.25 }, 1],
+  ['GROWING SHOTS', 'UP TO TWICE THE DAMAGE FAR AWAY', '20% SLOWER RELOAD', s => { s.grow++; s.load *= 1.2 }],
+  ['SMART ROUNDS', 'SHOTS TURN TOWARD ENEMIES', '25% LESS DAMAGE, 20% SLOWER FIRE', s => { s.home = 1; s.dmg *= .75; s.rate *= .8 }, 1],
+  ['RUBBER ROUNDS', '2 BOUNCES, 25% MORE DAMAGE', '20% SLOWER RELOAD', s => { s.bounce += 2; s.dmg *= 1.25; s.load *= 1.2 }],
+  ['TRICK SHOT', '2 BOUNCES, EACH ADDS 80% DAMAGE', '20% LESS DAMAGE', s => { s.bounce += 2; s.trick += .8; s.dmg *= .8 }],
+  ['BANK SHOT', '1 BOUNCE, THEN AT AN ENEMY', '20% LESS DAMAGE', s => { s.bounce++; s.bank = 1; s.dmg *= .8 }, 1],
+  ['HIGH VELOCITY', 'SHOTS FLY 60% FASTER AND FURTHER', '15% SLOWER FIRE', s => { s.fast = 1.6; s.rate *= .85 }, 1],
+  ['BIG CALIBER', 'TWICE THE DAMAGE', '2 FEWER ROUNDS, 30% SLOWER RELOAD', s => { s.dmg *= 2; s.rounds -= 2; s.load *= 1.3 }],
+  ['SECOND LIFE', 'GET UP AGAIN, ONCE A FIGHT', '20 LESS HEALTH', s => { s.again = 1; s.hp -= 20 }, 1],
+  ['SLOW BLEED', 'DAMAGE REACHES YOU OVER 4 SECONDS', '', s => { s.late = 4 }, 1],
+  ['ADRENALINE', 'A HIT: 35% LESS DAMAGE TAKEN, 3 S', '8 LESS HEALTH', s => { s.nerve = .35; s.hp -= 8 }, 1],
+  ['BLOOD RUSH', 'A HIT: 40% FASTER ON FOOT, 3 S', '', s => { s.rush = .4 }, 1],
+  ['UNTOUCHED', 'HALF DAMAGE ABOVE 90% HEALTH', '', s => { s.clean = .5 }, 1],
+  ['LIFE LEECH', 'DRAINS ENEMIES WITHIN 8 M', '', s => { s.leech += 5 }],
 ];
 const PCOL = ['#38e8ff', '#ff4fa8', '#ffb02e', '#5cf07a'];
 // what can be chosen before the game starts. The clothes, hair and colors are those of the Characters app

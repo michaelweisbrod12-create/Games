@@ -53,7 +53,7 @@ function point(p) {
 }
 function offer() { // some upgrades by lot for everybody who chooses
   const w = GAME.winner; GAME.round++; for (const p of GAME.players) p.points = 0; GAME.state = 'pick'; GAME.time = mode().think;
-  GAME.pick = GAME.players.filter(p => p !== w).map(p => ({ p, at: 0, done: false, wait: p.bot ? rnd(.8, 2) : .5, cards: UPGRADES.map((q, i) => i).sort(() => Math.random() - .5).slice(0, mode().cards) }));
+  GAME.pick = GAME.players.filter(p => p !== w).map(p => ({ p, at: 0, done: false, wait: p.bot ? rnd(.8, 2) : .5, cards: UPGRADES.map((q, i) => i).filter(i => !UPGRADES[i][4] || !p.ups.includes(i)).sort(() => Math.random() - .5).slice(0, mode().cards) }));
 }
 function pickTick(dt) {
   GAME.time -= dt; for (const q of GAME.pick) { if (q.done) continue; q.wait -= dt; const d = q.p.dev, n = q.cards.length; if (d) { if (d.nudge('up')) q.at = (q.at + n - 1) % n; if (d.nudge('down')) q.at = (q.at + 1) % n } else if (q.wait <= 0) q.at = Math.random() * n | 0;
@@ -71,7 +71,7 @@ function playTick(dt) {
     const L = F.filter(f => !f.dead); if (L.length < 2) { S.state = 'won'; S.time = RULE.after; S.winner = L[0]?.p || null; S.won = false; if (S.winner) S.winner.wins++; if (mode().rounds) point(S.winner); else if (S.winner) { if (S.winner.level === LADDER.length - 1) S.won = true; else S.winner.level++ } } } }
   else if (S.state === 'won') { S.time -= dt; const skip = S.time < S.after - 1.6 && S.players.some(p => p.dev && p.dev.hit('a')); if (S.time <= 0 || skip) { if (S.won) { S.screen = 'champ'; S.time = 1; return } if (mode().rounds && S.took) return offer(); return nextMatch() } }
   else if (S.state === 'pick') return pickTick(dt);
-  fightersTick(dt); bulletsTick(dt); ribStep(dt); thingsTick(dt); housesTick(dt); fxTick(dt); cameraTick(dt);
+  fightersTick(dt); bulletsTick(dt); if (mode().rounds && S.state === 'fight') perkTick(dt); ribStep(dt); thingsTick(dt); housesTick(dt); fxTick(dt); cameraTick(dt);
 }
 function champTick(dt) { GAME.time -= dt; GAME.carry = null; if (GAME.time > 0) return; for (const p of GAME.players) if (p.dev) { if (p.dev.hit('a') || p.dev.hit('start')) { rollPath(); return newGame() } if (p.dev.hit('b')) { GAME.screen = 'join'; for (const q of SLOT) if (q) q.ready = false; return } } }
 function step(dt) { if (!GAME.paused) t += dt; if (lateTick()) return; const s = GAME.screen; if (s === 'join') joinTick(); else if (s === 'map') mapTick(); else if (s === 'play') playTick(dt); else champTick(dt); if (GAME.screen === 'join' || GAME.screen === 'map') { if (MAP.flat) loadMap(MAPS[0]); CAM.x = W / 2 + Math.sin(t * .1) * 500; CAM.y = 760; CAM.z = 2.4; placeCamera() } }

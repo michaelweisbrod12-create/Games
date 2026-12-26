@@ -33,7 +33,8 @@ function rollPath() {
 const gunOfP = p => p.gun || GUN[p.level], gunOf = f => f.p.gun || GUN[f.lv];
 // ROUNDS: the gun and the body somebody has with all upgrades so far
 function fit(p) {
-  const s = { dmg: 1, rate: 1, mag: 1, load: 1, err: 1, size: 1, run: 1, rounds: 0, armor: 0, hp: 0, shots: 0, boom: 0, heal: 0, burst: 0 }, w = GUN[0]; for (const i of p.ups) UPGRADES[i][3](s);
-  p.gun = { ...w, dmg: w.dmg * s.dmg, cd: Math.max(.04, w.cd / s.rate * (s.burst ? 2.6 : 1)), mag: Math.max(2, Math.round(w.mag * s.mag + s.rounds)), reload: Math.max(.25, w.reload * s.load), spr: s.err, base: w.base * s.err + (s.shots ? .03 : 0), pellets: 1 + s.shots, boom: s.boom || undefined, burst: s.burst, heal: s.heal };
+  const s = { dmg: 1, rate: 1, mag: 1, load: 1, err: 1, size: 1, run: 1, rounds: 0, armor: 0, hp: 0, shots: 0, boom: 0, heal: 0, burst: 0, fast: 1, poison: 0, cold: 0, stun: 0, refill: 0, grow: 0, home: 0, bounce: 0, trick: 0, bank: 0, again: 0, late: 0, nerve: 0, rush: 0, clean: 0, leech: 0 }, w = GUN[0]; for (const i of p.ups) UPGRADES[i][3](s);
+  p.gun = { ...w, dmg: w.dmg * s.dmg, cd: Math.max(.04, w.cd / s.rate * (s.burst ? 2.6 : 1)), mag: Math.max(2, Math.round(w.mag * s.mag + s.rounds)), reload: Math.max(.25, w.reload * s.load), spr: s.err, base: w.base * s.err + (s.shots ? .03 : 0), pellets: 1 + s.shots, boom: s.boom || undefined, burst: s.burst, heal: s.heal, speed: w.speed * s.fast };
+  for (const k of ['poison', 'cold', 'stun', 'refill', 'grow', 'home', 'bounce', 'trick', 'bank', 'again', 'late', 'nerve', 'rush', 'clean', 'leech']) p.gun[k] = s[k]; // see perks.js
   p.body = { hp: Math.max(25, RULE.hp + s.hp), armor: s.armor, size: clamp(s.size, .5, 1.35), run: clamp(s.run, .6, 1.6) };
 }

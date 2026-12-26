@@ -33,7 +33,7 @@ function move(f, c, dt) {
   for (const k of ['slideCd', 'slide', 'land', 'drop', 'hurt']) f[k] = Math.max(0, f[k] - dt); f.kick = Math.max(0, f.kick - dt * 8); f.coyote = f.ground ? .09 : Math.max(0, f.coyote - dt);
   if (c.duck && hit('duck') && f.ground && !f.slideCd && Math.abs(f.vx) > 100) { f.slide = .62; f.slideCd = .9; f.sdir = Math.sign(f.vx); puff(f.x, f.y - 2, 6, '#8a86a8', 40) }
   f.duck = (c.duck || f.slide > 0) && f.ground; if (wallAt(f.x, f.y, tall(f))) { if (!f.duck && !wallAt(f.x, f.y, 21)) f.duck = true; else freeUp(f) } // no room to stand up, or something fell on them
-  const top = f.duck ? RULE.duck : mix(w.knife ? RULE.knifeRun : Math.abs(ix) > .75 ? RULE.run : RULE.walk, RULE.aimWalk, f.ads) * (w.slow || 1) * (f.p.body?.run ?? 1);
+  const top = f.duck ? RULE.duck : mix(w.knife ? RULE.knifeRun : Math.abs(ix) > .75 ? RULE.run : RULE.walk, RULE.aimWalk, f.ads) * (w.slow || 1) * (f.p.body?.run ?? 1) * runNow(f);
   if (f.slide > 0) f.vx = f.sdir * (70 + 190 * Math.pow(clamp(f.slide / .62, 0, 1), 1.3)); else f.vx += (Math.sign(ix) * Math.max(.45, Math.abs(ix)) * top * (ix ? 1 : 0) - f.vx) * Math.min(1, dt * (f.ground ? 14 : 7));
   if (hit('jump')) f.want = .12; f.want = Math.max(0, (f.want || 0) - dt);
   if (f.want > 0 && f.coyote > 0) { f.want = 0; f.coyote = 0; if (c.duck && under(f, f.y) === 2) { f.drop = .2; f.ground = false; f.vy = 40 } else if (!wallAt(f.x, f.y - 6, 27)) { f.vy = -RULE.jump; f.ground = false; f.slide = 0; f.duck = false } }
@@ -67,7 +67,7 @@ function shoot(f, c, dt) {
   if (w.burst) { f.burst = f.burst > 0 ? f.burst - 1 : w.burst - 1; if (f.mag <= 1) f.burst = 0 } f.cd = f.burst > 0 ? .06 : w.cd; f.mag--; f.safe = 0; f.kick = 1; f.sinceShot = 0; const e = errOf(f), m = muzzle(f), all = []; f.inst = Math.min(1, f.inst + (w.kickI || 0)); f.spread = Math.min(w.maxB, f.spread + w.bloom);
   // from the shoulder to the muzzle first: a barrel pushed into a wall hits the wall
   let ox = m.x, oy = m.y; for (let i = 0; i <= 12; i++) { const x = mix(f.x, m.x, i / 12), y = mix(m.hy, m.y, i / 12); if (stops(x, y)) { ox = x; oy = y; break } }
-  for (let i = 0; i < w.pellets; i++) { const a = f.ang + (Math.random() * 2 - 1) * e * (w.pellets > 1 ? 1 : Math.sqrt(Math.random())); all.push(a); BUL.push({ by: f, x: ox, y: oy, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, l: w.life * (w.pellets > 1 ? rnd(.85, 1.1) : 1), dmg: w.dmg, big: w.dmg > 40, trc: w.trc, boom: w.boom, drop: w.drop, trail: w.trail }) }
+  for (let i = 0; i < w.pellets; i++) { const a = f.ang + (Math.random() * 2 - 1) * e * (w.pellets > 1 ? 1 : Math.sqrt(Math.random())); all.push(a); BUL.push({ by: f, x: ox, y: oy, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, l: w.life * (w.pellets > 1 ? rnd(.85, 1.1) : 1), dmg: w.dmg, big: w.dmg > 40, trc: w.trc, boom: w.boom, drop: w.drop, trail: w.trail, ...shotPerks(w) }) }
   FL.push({ x: ox, y: oy, a: w.pellets > 1 ? f.ang : all[0], as: all, sp: w.speed, pw: clamp(Math.sqrt(w.dmg * w.pellets / 10) * w.speed / 700, .6, 2.4), l: w.flash || .07 });
   SHL.push({ x: m.hx + Math.cos(f.ang) * 7, y: m.hy + Math.sin(f.ang) * 7 - 1, vx: -f.face * rnd(45, 90) + f.vx * .5, vy: -rnd(90, 150), r: 0, vr: rnd(-20, 20), t: w.shell || 1, l: 4 }); f.p.dev?.shake(w.dmg * w.pellets > 40 ? .5 : .15, 60);
 }
@@ -86,7 +86,7 @@ function stab(f, k) { // the moment the knife lands
     for (const v of F) if (v !== f && !v.dead && Math.abs(v.dz - f.dz) < RULE.lineKnife && Math.abs(v.x - x) < 6 && v.y > y0 - 12 && v.y - tall(v) < y0 + 14) { if (blocks(v, f, k)) return parry(v, f, y0); hurt(v, f, RULE.knife, { x, y: y0, vx: f.face * 300, vy: 0 }); return } }
 }
 function hurt(v, by, dmg, b, zone = 'body') {
-  if (v.dead || v.safe > 0 || GAME.state !== 'fight') return; const head = zone === 'head', d = Math.max(1, Math.round(dmg * RULE.zones[zone])), a = Math.min(v.armor, d); v.armor -= a; v.hp -= d - a; const w = by && by.p !== v.p && gunOf(by); if (w?.heal && !by.dead) by.hp = Math.min(by.max, by.hp + d * w.heal); v.hurt = .15; v.last = by; v.hb = { h: v.y - b.y, vx: b.vx, vy: b.vy, t };
+  if (v.dead || v.safe > 0 || GAME.state !== 'fight') return; const head = zone === 'head', d = Math.max(1, Math.round(dmg * RULE.zones[zone] * softer(v))), a = Math.min(v.armor, d); v.armor -= a; const late = perk(v).late; if (late) { v.late = (v.late || 0) + d - a; v.lateRate = v.late / late; v.lateBy = by } else v.hp -= d - a; if (by && by.p !== v.p) struck(by, v, d); v.hurt = .15; v.last = by; v.hb = { h: v.y - b.y, vx: b.vx, vy: b.vy, t };
   if (head) headshot(v, d, b); else TX.push({ x: v.x + rnd(-4, 10), y: v.y - 40, s: '-' + d, l: .8, c: a === d ? '#8ad0ff' : '#ffe0a0' }); for (let k = 0; k < 6; k++) P.push({ x: b.x, y: b.y, vx: rnd(-40, 40) + Math.sign(b.vx) * 20, vy: rnd(-80, -20), g: 320, l: .5, m: .5, s0: 2, s1: 2, c: '#a01818', a: 1 }); v.p.dev?.shake(.8, 120);
   if (v.hp <= 0) die(v, by);
 }
@@ -100,15 +100,16 @@ function headText(q, x, y, k) { // k = how large text is at this zoom
   for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.fillStyle = i % 2 ? '#ff4a3a' : '#ffd23e'; g.fillRect(r * .75, -k * .7, r * (i % 2 ? .5 : .85) * (1 - Math.min(.8, age)), Math.max(1, k * 1.4)) } g.restore(); g.globalAlpha = fade; say(q.s, x, y - S, (age * 14 | 0) % 2 && age < .5 ? '#ffffff' : q.c, S, 1); say('HEADSHOT', x, y - S - 7 * Math.max(1, Math.round(k)), '#ff5a48', Math.max(1, Math.round(k)), 1); g.globalAlpha = 1;
 }
 function die(v, by) {
+  if (rise(v)) return;
   v.hp = 0; v.dead = true; v.dt = 0; v.thud = 0; v.atk = null; v.ads = 0; const k = by && by.p !== v.p ? by.p : null; if (k) k.kills++; if (mode().on) score(v.p, k); const p = gunPic(v.lv);
   DEB.push({ x: v.x + v.face * 8, y: v.y - 21, vx: v.face * rnd(40, 80), vy: -rnd(80, 120), r: v.ang, vr: v.face * rnd(8, 14), img: p, ox: p.width >> 1, oy: p.height >> 1, l: 20 });
 }
 const inBody = (v, x, y) => { if (Math.abs(v.dz - ZO) > RULE.line) return false; const h = v.y - y, T1 = tall(v) + 2; return Math.abs(x - v.x) < (h > T1 - 9 * v.sz ? 5.5 : 6.5) * v.sz && h > 0 && h < T1 };
 function bulletsTick(dt) {
-  for (let i = BUL.length; i--;) { const b = BUL[i]; ZO = b.dz; const sp = Math.hypot(b.vx, b.vy), n = Math.max(1, Math.ceil(sp * BSP * dt / 2)), d = dt / n; let gone = false;
-    for (let s = 0; s < n && !gone; s++) { if (b.drop) b.vy += b.drop * d * BSP; b.x += b.vx * d * BSP; b.y += b.vy * d * BSP; b.l -= d * BSP; if (b.trail && Math.random() < .3) P.push({ x: b.x, y: b.y, vx: rnd(-8, 8), vy: rnd(-14, 2), g: 0, l: rnd(.3, .7), m: .7, s0: 2, s1: 4, c: Math.random() < .3 ? '#ffb040' : '#8a86a0', a: .8 }); if (b.l <= 0 || b.y < -200) { gone = true; break }
-      if (b.boom) { const o = stops(b.x, b.y) || F.some(v => v !== b.by && !v.dead && inBody(v, b.x, b.y)); if (o) gone = true; continue }
-      const o = objAt(b.x, b.y); if (o) { ricochet(b); hurtThing(THINGS[o - 1], b.dmg, b.x, b.y); gone = true } else if (stops(b.x, b.y)) { ricochet(b); gone = true } else for (const v of F) if (v !== b.by && !v.dead && inBody(v, b.x, b.y)) { const o = behind(v, b.x, b.y, Math.sign(b.vx)); if (o) { ricochet(b); hurtThing(THINGS[o - 1], b.dmg, b.x, b.y) } else hurt(v, b.by, b.dmg, b, zoneOf(v, b.x, v.y - (v.y - b.y) / v.sz)); gone = true; break } }
+  for (let i = BUL.length; i--;) { const b = BUL[i]; ZO = b.dz; if (b.home) steer(b, dt); const sp = Math.hypot(b.vx, b.vy), n = Math.max(1, Math.ceil(sp * BSP * dt / 2)), d = dt / n; let gone = false;
+    for (let s = 0; s < n && !gone; s++) { if (b.drop) b.vy += b.drop * d * BSP; b.x += b.vx * d * BSP; b.y += b.vy * d * BSP; b.l -= d * BSP; if (b.grow) { b.way += sp * d * BSP; b.dmg = b.d1 * (1 + b.grow * Math.min(1, b.way / 320)) } if (b.trail && Math.random() < .3) P.push({ x: b.x, y: b.y, vx: rnd(-8, 8), vy: rnd(-14, 2), g: 0, l: rnd(.3, .7), m: .7, s0: 2, s1: 4, c: Math.random() < .3 ? '#ffb040' : '#8a86a0', a: .8 }); if (b.l <= 0 || b.y < -200) { gone = true; break }
+      if (b.boom) { const o = stops(b.x, b.y) || F.some(v => v !== b.by && !v.dead && inBody(v, b.x, b.y)); if (o) { if (b.bn > 0 && stops(b.x, b.y)) { boom(b); ZO = b.dz; if (bounceOff(b)) break } gone = true } continue }
+      const o = objAt(b.x, b.y); if (o) { ricochet(b); hurtThing(THINGS[o - 1], b.dmg, b.x, b.y); if (b.bn > 0 && bounceOff(b)) break; gone = true } else if (stops(b.x, b.y)) { ricochet(b); if (b.bn > 0 && bounceOff(b)) break; gone = true } else for (const v of F) if (v !== b.by && !v.dead && inBody(v, b.x, b.y)) { const o = behind(v, b.x, b.y, Math.sign(b.vx)); if (o) { ricochet(b); hurtThing(THINGS[o - 1], b.dmg, b.x, b.y) } else hurt(v, b.by, b.dmg, b, zoneOf(v, b.x, v.y - (v.y - b.y) / v.sz)); gone = true; break } }
     if (gone) { BUL.splice(i, 1); if (b.boom) boom(b) } } ZO = 0;
 }
 // a grenade: hurts everybody near it, whatever the lane, the shooter half as much. A floor or wall in between protects
@@ -137,7 +138,7 @@ function comeBack(p) { const f = newFighter(p, placeFor(p)), i = F.findIndex(q =
 function fightersTick(dt) {
   for (const f of F) { pl = f; ZO = f.dz;
     if (f.dead) { f.dt += dt; f.vx *= 1 - Math.min(1, dt * 5); f.drop = 0; if (!under(f, f.y)) { f.vy = Math.min(460, f.vy + RULE.gravity * dt); for (let n = Math.round(f.vy * dt); n > 0 && !under(f, f.y); n--) f.y++; f.ground = false } else { f.vy = 0; f.ground = true } continue }
-    const c = GAME.state === 'fight' || GAME.state === 'won' ? f.p.bot ? botThink(f, dt) : f.p.dev.now : { mx: 0, ax: 0, ay: 0, ...(f.p.dev?.now.mouse ? { mouse: 1 } : {}) };
+    let c = GAME.state === 'fight' || GAME.state === 'won' ? f.p.bot ? botThink(f, dt) : f.p.dev.now : { mx: 0, ax: 0, ay: 0, ...(f.p.dev?.now.mouse ? { mouse: 1 } : {}) }; if (f.stun > 0) c = { mx: 0, ax: 0, ay: 0 };
     f.safe = Math.max(0, (f.safe || 0) - dt); f.open = Math.max(0, (f.open || 0) - dt); f.blocked = 0; depth(f, c, dt); move(f, c, dt); aimAt(f, c, dt); if (GAME.state === 'fight') shoot(f, c, dt); atkTick(f, dt); f.was = { ...c }; f.shown += (f.hp - f.shown) * Math.min(1, dt * 6);
   } ZO = 0;
 }
