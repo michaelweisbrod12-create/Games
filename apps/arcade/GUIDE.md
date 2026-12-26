@@ -23,6 +23,7 @@ In Matches and Continuous the guns are drawn by lot for every game and are the s
 | Buttons of the controllers, keyboard and mouse | `pads.js` |
 | Join and look, map choice, health bars, results, podium, pause | `screens.js` |
 | Sneak: the street, the crowd, hidden guns, its bots and its screens | `sneak.js` |
+| The kinds of Sneak: roadblocks, errands, searchlight and so on | `sneakmodes.js` |
 | Order of the game, rounds, main loop | `game.js` |
 | Pictures, sparks, small helpers, stand-ins for the borrowed code | `engine.js` |
 
@@ -44,6 +45,8 @@ The gun of a fighter is always `gunOf(f)`, never `GUN[f.lv]`, and heights of a b
 - Players do not wear the look they chose. Everybody on the street, player or stranger, gets a random one every round (`nextFace`), and nothing on the screen shows who looks how (Michael's wish).
 - One hit is enough. There are few bullets, a shot scares the people around it, and whoever drops out of the picture on the left is out. Late in a round the crowd gets smaller, so that every round ends.
 - `furnish` places stands, parked cars and other things in five rows with ways between them. They stop shots and never break, so they have no amber edge. The computer opponents judge only by what can be seen (`watch`).
+- The kinds of Sneak are in `sneakmodes.js`, one entry of `SNEAKS` each, chosen on the map screen; the last choice there is MIXED. Its first lines say what an entry can have. Numbers are `SKIND` in `rules.js`, where the ideas come from is in `SOURCES.md`.
+- A kind may change how the crowd behaves (`mind`), never mark a player.
 - The parked cars come from the Cars app: `node apps/arcade/bake.mjs cars`.
 
 **A new gun** needs its numbers in `ARSENAL`, and a drawing and handling in `arsenal.js` unless the Guns app has it. `../guns/empire.js` is loaded as it is.

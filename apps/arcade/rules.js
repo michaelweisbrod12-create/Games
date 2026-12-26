@@ -22,6 +22,18 @@ const SNEAK = {
   draw: .22, hide: 1.1, fear: 190, // seconds to draw the gun, how long it stays in the hand afterwards, how far around a shot people are frightened
   find: 6, late: 75, few: 12, after: 4.5, // seconds to find yourself, until the crowd gets smaller, how many stay in the end, seconds the result is shown
 };
+// The kinds of SNEAK (sneakmodes.js). Times in seconds, lengths in pixels, [from, to] = by lot in between
+const SKIND = {
+  roadblocks: { every: [290, 370], gap: 30 }, // how far apart, how wide a gap is
+  errands: { stay: .8, told: 2.5 }, // how long to stand at a stand, how much later the others see it on your list
+  cold: { reach: 50, push: 1.5, blind: .25 }, // from how far away people avoid a player, how strongly, how many of them notice nothing
+  searchlight: { wide: 62, deep: 36 },
+  speaker: { pause: [3, 6], hold: [2, 3], lag: [.15, .75], deaf: .07 }, // between two orders, how long one lasts, how late people obey, how many never do
+  trigger: { guns: 6, pause: [5, 13], wait: .8, err: .13 }, // how many strangers carry a gun, between their shots, how long they aim, how far they miss
+  glitch: .7, // how much of the time something is wrong with somebody
+  raid: { pause: 2.3, fast: 1, fall: 1.6, wide: 36, deep: 22 }, // between two bombs at the start and after a minute, how long one falls, how far it reaches
+  race: { far: 900 }, // where the finish line is
+};
 // Every gun of the arcade. Each game draws as many as it has levels by lot. The numbers replace those of the Guns app for this mode only.
 // range in pixels, burst = shots in one pull, boom = radius of the explosion, drop = how fast it falls, slow = how fast you walk with it
 const ARSENAL = [
