@@ -17,7 +17,7 @@ Object.assign(WEAP, {
   thump: { speed: 300, bloom: .1, maxB: .2, base: 0, pellets: 1, col: '#ff8a30', flash: .1, shell: 2, acc: .05, kickI: .5 },
   dmr: { speed: 1000, bloom: .006, maxB: .04, base: 0, pellets: 1, col: '#8affc0', shell: 3, acc: .022, kickI: .03 },
   hornet: { speed: 700, bloom: .025, maxB: .2, base: 0, pellets: 1, col: '#ffd040', shell: 1, acc: .09, kickI: .05 },
-  ranger: { speed: 720, bloom: .05, maxB: .3, base: .03, pellets: 1, col: '#ffb040', shell: 3, acc: .16, kickI: .12 },
+  ranger: { speed: 720, bloom: .05, maxB: .3, base: .042, pellets: 1, col: '#ffb040', shell: 3, acc: .2, kickI: .12 },
   rocket: { speed: 400, bloom: .1, maxB: .2, base: 0, pellets: 1, col: '#ff8a30', flash: .14, shell: 2, acc: .04, kickI: .6 },
 });
 for (const id of ['smg', 'burst', 'mini', 'thump', 'rocket', 'dmr', 'hornet', 'ranger']) { const G = GUNART[id], w = WEAP[id]; w.grid = G.g.map(r => '......' + r); w.grid.gun = G; w.muzzle = G.m[0] - G.gx + 5 }
@@ -34,6 +34,6 @@ const gunOfP = p => p.gun || GUN[p.level], gunOf = f => f.p.gun || GUN[f.lv];
 // ROUNDS: the gun and the body somebody has with all upgrades so far
 function fit(p) {
   const s = { dmg: 1, rate: 1, mag: 1, load: 1, err: 1, size: 1, run: 1, rounds: 0, armor: 0, hp: 0, shots: 0, boom: 0, heal: 0, burst: 0 }, w = GUN[0]; for (const i of p.ups) UPGRADES[i][3](s);
-  p.gun = { ...w, dmg: w.dmg * s.dmg, cd: Math.max(.04, w.cd / s.rate * (s.burst ? 2.6 : 1)), mag: Math.max(3, Math.round(w.mag * s.mag + s.rounds)), reload: Math.max(.25, w.reload * s.load), spr: s.err, base: w.base * s.err + (s.shots ? .03 : 0), pellets: 1 + s.shots, boom: s.boom || undefined, burst: s.burst, heal: s.heal };
+  p.gun = { ...w, dmg: w.dmg * s.dmg, cd: Math.max(.04, w.cd / s.rate * (s.burst ? 2.6 : 1)), mag: Math.max(2, Math.round(w.mag * s.mag + s.rounds)), reload: Math.max(.25, w.reload * s.load), spr: s.err, base: w.base * s.err + (s.shots ? .03 : 0), pellets: 1 + s.shots, boom: s.boom || undefined, burst: s.burst, heal: s.heal };
   p.body = { hp: Math.max(25, RULE.hp + s.hp), armor: s.armor, size: clamp(s.size, .5, 1.35), run: clamp(s.run, .6, 1.6) };
 }

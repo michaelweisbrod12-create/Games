@@ -40,7 +40,7 @@ const ARSENAL = [
   { id: 'hornet', name: 'HORNET', dmg: 10, cd: .55, mag: 25, reload: 1.5, range: 620, spr: 1, burst: 5 },
   { id: 'rocket', name: 'ROCKET LAUNCHER', dmg: 100, cd: .5, mag: 1, reload: 1.7, range: 1500, spr: 1, boom: 68, trail: 1, slow: .85 },
 ], BLADE = { id: 'knife', name: 'KNIFE', dmg: 45, cd: .34, mag: 0, reload: 0, range: 38, spr: 0 },
-  STARTER = { id: 'ranger', name: 'RANGER RIFLE', dmg: 13, cd: .2, mag: 12, reload: 1, range: 760, spr: 1 }; // the Pulse Pistol as a rifle, only less accurate (see arsenal.js)
+  STARTER = { id: 'ranger', name: 'RANGER RIFLE', dmg: 11, cd: .45, mag: 5, reload: 1, range: 760, spr: 1 }; // weak on purpose, the upgrades make it good: slow, five shots, not accurate (see arsenal.js)
 const HIDDEN = { ...ARSENAL[0], name: 'HIDDEN PISTOL' }; // the gun of SNEAK: one hit is enough there, its other numbers are in SNEAK
 // The upgrades of ROUNDS: name, what is good, what is bad about it, what it changes. s starts as 1 for everything that is multiplied:
 // dmg, rate (shots a second), mag, load (time to reload), err (how far shots miss), size, run. Added: rounds, armor, hp, shots, boom, heal
@@ -53,10 +53,10 @@ const UPGRADES = [
   ['LIGHT TRIGGER', '20% FASTER FIRE', '', s => { s.rate *= 1.2 }],
   ['HAIR TRIGGER', '45% FASTER FIRE', '30% MORE SPREAD', s => { s.rate *= 1.45; s.err *= 1.3 }],
   ['BULLET HOSE', '80% FASTER FIRE', '25% LESS DAMAGE', s => { s.rate *= 1.8; s.dmg *= .75 }],
-  ['BIG MAGAZINE', '6 MORE ROUNDS', '', s => { s.rounds += 6 }],
+  ['BIG MAGAZINE', '3 MORE ROUNDS', '', s => { s.rounds += 3 }],
   ['DRUM MAGAZINE', 'TWICE THE ROUNDS', '35% SLOWER RELOAD', s => { s.mag *= 2; s.load *= 1.35 }],
   ['QUICK HANDS', '30% FASTER RELOAD', '', s => { s.load *= .7 }],
-  ['SPEED LOADER', '55% FASTER RELOAD', '3 FEWER ROUNDS', s => { s.load *= .45; s.rounds -= 3 }],
+  ['SPEED LOADER', '55% FASTER RELOAD', '1 FEWER ROUND', s => { s.load *= .45; s.rounds -= 1 }],
   ['PADDED VEST', '20 ARMOR', '', s => { s.armor += 20 }],
   ['PLATE ARMOR', '45 ARMOR', '12% SLOWER WALK', s => { s.armor += 45; s.run *= .88 }],
   ['JUGGERNAUT', '35 ARMOR, 30 HEALTH', '15% BIGGER', s => { s.armor += 35; s.hp += 30; s.size *= 1.15 }],
