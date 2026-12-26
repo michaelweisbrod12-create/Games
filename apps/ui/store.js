@@ -47,7 +47,7 @@ if(id.startsWith('P:')){const pk=id.slice(2);if(OWNED.has(pk)){msg='Already in y
 const it={id,n};if(!canAdd(it)){msg='Your bag is full';msgT=1.2;return}
 if(h.buy!==undefined){if(gold<price){msg='Not enough gold';msgT=1.2;return}gold-=price;addTo(HB,it);msg='Bought '+WEAP[id].name;msgT=1.2}
 else{addTo(HB,it);shopOpen=null;if(v){v.angry=90;TX.push({x:v.x,y:v.y-46,s:'THIEF!',l:1.2,c:'#ff5040'})}crime(12);alertPolice(800)}}
-//@ drawShop 64e6hm
+//@ drawShop 1fhmha2
 function drawShop(){if(shopOpen.gp){gpDraw();return}if(shopOpen.desk){drawDesk();return}const S=shopOpen,dk=S.tabs[S.tab];if(DEPT[dk].ws){shopOpen=null;openWS(S);drawWS();return}const rows=shopRows(),hv=shopHit(mx,my),TX0=shopTX();g.globalAlpha=.6;R(g,0,0,VW,VH,'#000');g.globalAlpha=1;panel(SHP.x,SHP.y,SHP.w,SHP.h);
 txt(b2n(S)&&S.f&&S.f.n?S.n.split(' ')[0]+' · '+S.f.n:S.n,SHP.x+10,SHP.y+7,'#8ff0ff');txt(goldTxt(),SHP.x+SHP.w-10,SHP.y+7,'#ffd040','right');
 S.tabs.forEach((d,i)=>{const [tx,tw]=TX0[i],ty=SHP.y+20,on=i===S.tab,ho=hv&&hv.tab===i;R(g,tx,ty,tw,14,on?'#3a2c8a':ho?'#2a2460':'#111126');R(g,tx,ty,tw,on?2:1,on?DEPT[d].c:'#2e3254');txt(DEPT[d].t,tx+(tw>>1),ty+4,on?'#a2ebfd':'#52577d','center')});

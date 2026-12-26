@@ -328,7 +328,7 @@ const h=OSO.hatch-camX,f=OPF-camY,o=OSC.open||0;R(g,h-15,f-40,30,40,'#0a0a13');R
 // a boarder on the rope
 //@ osRope zp3fji
 function osRope(x,y,i,f){const a=OSC.rope[i]||=({L:boardLook(i),vx:0,vy:0,walk:0,ang:0,ox:i*9,rest:1,climb:true});a.x=x;a.y=y;a.face=f;a.walk+=OSC.dt*3;drawRig(a,a.L,{noArm:1,noShadow:1})}
-//@ osHud 186952i
+//@ osHud 18240x5
 function osHud(W,H){const q=OSC,k=W/VWz;g.font='8px "Press Start 2P", monospace';
 if(q.nr<0){const B=osMenu(W,H);B.forEach((b,i)=>{const on=q.sel===i;panel(b.x,b.y,b.w,b.h);if(on)R(g,b.x+1,b.y+1,b.w-2,b.h-2,'#4a3aa0');txt(b.s,W/2,b.y+7,on?'#ffffff':'#97e8fc','center')});if(!paused)osArrow()}
 if(q.tq>=0)drawTitle(W,H,q.tq);

@@ -11,7 +11,7 @@ const scopeWheel=d=>{SC.mi=clamp(SC.mi+(d>0?-1:1),0,SCM.length-1)};
 const scZoom=()=>1.15/SCM[SC.mi];
 //@ scMz 5iuviw
 const scMz=()=>pl.mzp||{x:pl.x+pl.face*26,y:pl.y-22},scAng=(x,y)=>{const m=scMz();return Math.atan2(SC.y-dzOf(pl)-(y??m.y),SC.x-(x??m.x))};
-//@ scopeTick xblmof
+//@ scopeTick 1a4p872
 function scopeTick(dt){const it=HB[sel],W=it&&WEAP[it.id],on=!!(W&&W.scope&&!SC.iron&&!CIN.on&&!(CIN.k>.05)&&pl.adsOn&&!inside&&!inPal&&!pl.car&&!pl.plane&&!(pl.u>0)&&!chestOpen&&!shopOpen);SC.rk*=Math.exp(-7*dt);
 if(on&&!SC.on){SC.mx=mx;SC.my=my;if(!(t-SC.last<9&&SC.sec===curSec&&Math.sign(SC.x-pl.x)===pl.face)){const S=rayScene(),r=castRay(S,pl.ang),c=Math.cos(pl.ang),d=clamp(r.d,440,1100);SC.x=S.ox+c*d;SC.y=Math.min(S.oy+Math.sin(pl.ang)*d,gAt(SC.x)-10);if(SM())SC.y=clamp(SC.y,gAt(SC.x)-40,gAt(SC.x)-10);SC.y+=dzOf(pl)}}
 SC.on=on;SC.k=clamp(SC.k+(on?dt/.3:-dt/.2),0,1);if(on){SC.last=t;SC.sec=curSec}
@@ -29,7 +29,7 @@ const k=SC.k*SC.k*(3-2*SC.k),S=SEC[curSec],tx=clamp(SC.cx-VWz/2,S.x0*T,S.x1*T-VW
 SC.hit={x:R0.ox+Math.cos(a)*r.d,y:R0.oy+Math.sin(a)*r.d+R0.D,k:r.k,d:r.d,o:r.o,blk:!!r.k&&r.d<dS-16,dS}}
 //@ scName 1novs7x
 const scName=h=>h.k==='game'?GMK[h.o.k].n:h.k==='who'?(h.o.hu?'HUNTER':h.o.civ?'CIVILIAN':h.o.cg?'GUARD':'POLICE'):h.k==='car'?'CAR':h.k==='air'?'AIRCRAFT':'';
-//@ scopeHud 1ngjays
+//@ scopeHud fmm9t
 function scopeHud(W,H){if(SC.k<=.02)return false;const k=SC.k,S=HUDC.width/VW,cx=W/2,cy=H/2,a=W*.41,b=H*.455,q=26*S,h=SC.hit||{},tg=h.k==='game'||h.k==='who'||h.k==='car'||h.k==='air',col=h.blk?'#ffb040':tg?'#ff5040':'#8ff0ff',it=HB[sel],Wp=it&&WEAP[it.id],P8=[[cx-a+q,cy-b],[cx+a-q,cy-b],[cx+a,cy-b+q],[cx+a,cy+b-q],[cx+a-q,cy+b],[cx-a+q,cy+b],[cx-a,cy+b-q],[cx-a,cy-b+q]];
 g.save();g.globalAlpha=k;g.fillStyle='#04050b';g.beginPath();g.rect(0,0,W,H);P8.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill('evenodd');
 // a soft dark rim inside the glass

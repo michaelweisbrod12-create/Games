@@ -1,5 +1,5 @@
 // Chest and bag, the slots, which menu is open, the mouse pointer. Keep the "//@" lines as they are.
-//@ drawMenus 4v0a0c
+//@ drawMenus hvyjgg
 function drawMenus(){if(chestOpen){g.globalAlpha=.6;R(g,0,0,VW,VH,'#000');g.globalAlpha=1;panel(VW/2-140,14,280,196);txt(CB.n,VW/2,22,'#8ff0ff','center');
 const hv=chestHit(mx,my);CB.a.forEach((it,i)=>slotDraw(CSX(i),CSY(i),it,hv&&hv.A===CB.a&&hv.i===i));
 txt('YOUR BAG',VW/2,133,'#8ff0ff','center');HB.forEach((it,i)=>slotDraw(HBX(i),HBY,it,hv&&hv.A===HB&&hv.i===i));
@@ -26,7 +26,7 @@ function slotDraw(x,y,it,hi){R(g,x,y,26,26,hi?'#232050':'#15152c');R(g,x,y,26,1,
 const PNTR=['#','##','#+#','#++#','#+++#','#++++#','#+++++#','#++++++#','#+++++++#','#++++####','#+#++#','##.#++#','#...#++#','....###'];
 //@ menuOn 6emuec
 const menuOn=()=>paused||chestOpen||!!shopOpen||wsOpen||!!aptUI;
-//@ drawPointer 1qshbys
+//@ drawPointer 9sk6w
 function drawPointer(s){if(!menuOn()||aimMode==='pad'&&!PAD.ptr)return;const x=Math.round(mx*s),y=Math.round(my*s);for(let j=0;j<PNTR.length;j++){const r=PNTR[j];for(let i=0;i<r.length;i++)if(r[i]!=='.')R(g,x+i,y+j,1,1,r[i]==='#'?'#0a0a16':'#ffffff')}}
 //@ CBH 1yo13ku
 const CBH={get a(){return CS},n:'STORAGE LOCKER'};

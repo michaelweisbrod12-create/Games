@@ -85,7 +85,7 @@ if(o.police){Q(-9,-10,8,3,OL);Q(-8,-10,3,2,(t*4|0)%2?'#ff3050':'#401020');Q(-4,-
 if(o.hit>0){c.globalCompositeOperation='source-atop';c.globalAlpha=.6;c.fillStyle='#ffffff';c.fillRect(0,0,96,56);c.globalAlpha=1;c.globalCompositeOperation='source-over'}}
 //@ blitPlane 9x8ump
 function blitPlane(x,y,r,sx,sy){g.save();g.translate(Math.round(x-camX),Math.round(y-camY));g.rotate(r);g.scale(sx||1e-3,sy||1e-3);g.drawImage(PBUF,-48,-28);g.restore()}
-//@ planeBuf 1oypgql
+//@ planeBuf 13uz3wh
 function planeBuf(){const p=plane;{const q=PTYPES[p.type]||PTYPES.moi;paintPlane(pbc,q.pal==='PLP'?PLP:q.pal,{...q.opt,prop:p.prop,pv:p.pv,flap:p.ground||p.sink?0:Math.sin(t*3)*1.1,gr:1-(p.gu||0),pilot:coHead('plane')?headPart(coHead('plane')):null,hit:p.hit})}}
 //@ litPlane 1yh103z
 function litPlane(f){g.imageSmoothingEnabled=false;g.globalAlpha=.34-.26*DAYK;f();g.globalAlpha=1;g.imageSmoothingEnabled=true}

@@ -9,7 +9,7 @@ const armPrice=(a,s)=>Math.round(ARMG[a]*ARMF[s]/5)*5,armName=(a,s)=>ARMN[a]+' '
 const OWNA=new Set();
 //@ OWNA+1 1ri1jnv
 try{const q=JSON.parse(localStorage.getItem('geneva_armor')||'null');if(q){for(const k of q.own||[]){const [a,s]=k.split(':');if(ARMT.includes(a)&&ARMS.includes(s))OWNA.add(k)}for(const s of ARMS)if(q.on&&OWNA.has(q.on[s]+':'+s))GEAR[s]=q.on[s]}}catch(e){}
-//@ saveArm z92dlo
+//@ saveArm uxw0sn
 function saveArm(){try{localStorage.setItem('geneva_armor',JSON.stringify({own:[...OWNA],on:CO.cur?CO.S[0].gear:GEAR}))}catch(e){}}
 //@ armorDef jwsv6j
 function armorDef(){let d=0;for(const s of ARMS)if(GEAR[s])d+=ARMD[GEAR[s]]*ARMW[s];if(GEAR.head&&ARMS.every(s=>GEAR[s]===GEAR.head))d+=.04;return d}

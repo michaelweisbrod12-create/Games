@@ -9,9 +9,9 @@ if(clr&&!(c.ko>0)&&wanted){c.aim+=dt;if(c.aim>=1.2&&c.cd<=0){const a=c.ang+wob(.
 FL.push({x:bx,y:by,a,l:.12});c.kick=1;c.cd=2.4;c.aim=0;SHL.push({x:c.x+c.face*7,y:c.y-16,vx:-c.face*60,vy:-110,r:0,vr:15,t:3,len:2,l:5,rest:0})}}
 else if(c.ko>0){if(c.cd<=0&&Math.random()<dt*.5){const a=c.ang+(Math.random()-.5)*1.2;EB.push({x:c.x,y:c.y-12,vx:Math.cos(a)*1100,vy:Math.sin(a)*1100,l:1,dmg:40,c:'#ff6a50',c2:'#ffc0a0'});c.cd=2.4}}else c.aim=Math.max(0,c.aim-dt*2)}
 else{c.aim=0;if(c.hostile){c.face=LK.x>=c.x?1:-1;const ta=c.face>0?.12:Math.PI-.12;c.ang+=(((ta-c.ang)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*3)}else{c.ang=c.face>0?.08:Math.PI-.08;if(Math.random()<dt*.08)c.face*=-1}}}
-//@ spotArmed new
+//@ spotArmed 7at78h
 function spotArmed(dt){if(!wanted&&!arrestW&&armed()&&!(pl.dying>0))for(const c of COPS)if(!c.pg&&canSee(c)&&!(c.ko>0)&&!c.wk&&!noCops(curSec)&&(c.rx=(c.rx??-.25-Math.random()*1.1)+dt)>0){c.rx=undefined;crime(6);c.hostile=true;TX.push({dz:dzOf(c),x:c.x,y:c.y-46,s:'HALT!',l:1,c:'#ffd040'});break}}
-//@ updCops pynhu0
+//@ updCops 1hr1nwh
 function updCops(dt){spotArmed(dt);
 if(wanted||arrestW){let any=false;for(const c of COPS)if(coSee(c)){any=true;if(!c.hostile)c.cd=Math.max(c.cd||0,.35+Math.random()*1.1);c.hostile=true}coHeat(any,dt)}else for(const c of COPS)c.hostile=false;for(const c of COPS){coAim(c);dzNpc(c,dt);if(!c.dead&&hillCop(c)){const y=c.dz>DZM?hrGnd(c.x):stairY(c.x,c.dz)??c.oy;c.y+=clamp(y-c.y,-170*dt,170*dt)}ZO=dzOf(c);c.kick=Math.max(0,c.kick-dt*10);c.slow=Math.max(0,(c.slow||0)-dt);c.hurt=Math.max(0,c.hurt-dt);
 if(c.dead){c.dt+=dt*(c.mur&&c.dt>8?.35:1);if(c.dt>.5&&c.dt<26&&Math.random()<dt*(3+14*Math.exp(-c.dt/5)))bleed(c);if(c.dt>30)resetCop(c);continue}if(c.ko>0)c.ko-=dt;
