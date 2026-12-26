@@ -25,7 +25,7 @@ for (const id of ['smg', 'burst', 'mini', 'thump', 'rocket', 'dmr', 'hornet', 'r
 // --- the path of a game: guns drawn by lot, the same for everybody, and the knife at the end ---
 const LADDER = [], GUN = [];
 function rollPath() {
-  const M = mode(), pool = ARSENAL.filter(q => q.id !== M.always), L = ARSENAL.filter(q => q.id === M.always); while (L.length < M.levels - 1) L.push(...pool.splice(Math.random() * pool.length | 0, 1)); L.sort(() => Math.random() - .5); L.push(M.rounds ? STARTER : BLADE);
+  const M = mode(), pool = ARSENAL.filter(q => q.id !== M.always), L = ARSENAL.filter(q => q.id === M.always); while (L.length < M.levels - 1) L.push(...pool.splice(Math.random() * pool.length | 0, 1)); L.sort(() => Math.random() - .5); L.push(M.sneak ? HIDDEN : M.rounds ? STARTER : BLADE);
   LADDER.splice(0, LADDER.length, ...L); GUN.splice(0, GUN.length, ...L.map(q => { const w = WEAP[q.id]; return q === BLADE ? { ...w, ...q, knife: 1, grid: null } : { ...w, ...q, life: q.range / w.speed, nameUp: q.name } }));
 }
 

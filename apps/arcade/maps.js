@@ -6,10 +6,10 @@
 // on the front, houses = buildings with a front that opens, things = the breakable obstacles (things.js), spawn = four places to start.
 const W = 2048, H = 1152, DM = 18, MAT = new Uint8Array(W * H), PLT = new Uint8Array(W * H); // MAT: material, 0 = air. PLT: a floor you can jump up through, 1 = its top, 2 = below that. Nothing can be shot through
 const CONC = 1, EARTH = 2, ROCK = 3, STEEL = 4, WOOD = 5;
-let MAP = null, BACK = null, FACE = null, SLABS = [];
-const matAt = (x, y) => { x |= 0; y |= 0; return x < 0 || x >= W || y >= H ? STEEL : y < 0 ? 0 : MAT[y * W + x] };
+let MAP = null, BACK = null, FACE = null, SLABS = []; // MAP.flat = the endless street of SNEAK (sneak.js): only level ground at this height
+const matAt = (x, y) => { x |= 0; y |= 0; if (MAP?.flat) return y >= MAP.flat ? CONC : 0; return x < 0 || x >= W || y >= H ? STEEL : y < 0 ? 0 : MAT[y * W + x] };
 const solid = (x, y) => matAt(x, y) > 0 || objAt(x, y) > 0; // obstacles count only in the lane ZO
-const pltAt = (x, y) => { x |= 0; y |= 0; return x >= 0 && y >= 0 && x < W && y < H && PLT[y * W + x] === 1 };
+const pltAt = (x, y) => { x |= 0; y |= 0; return !MAP?.flat && x >= 0 && y >= 0 && x < W && y < H && PLT[y * W + x] === 1 };
 const stops = (x, y) => solid(x, y) || y >= 0 && y < H && x >= 0 && x < W && PLT[(y | 0) * W + (x | 0)] > 0; // for shots and sight
 const floorAt = (x, y) => solid(x, y) || pltAt(x, y);
 const dropTo = (x, y) => { while (y < H && !floorAt(x, y)) y++; return y };
