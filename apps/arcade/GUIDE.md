@@ -5,7 +5,7 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 Local versus game for 1 to 4 players on one screen, each with a controller. Press A to join, choose a look, choose the map and the kind of game (`MODES` in `rules.js`):
 - **Matches**: the last one standing wins the match and goes up one gun. Five levels.
 - **Continuous**: everybody comes back after two seconds. Three kills go one gun up, three deaths in a row without a kill one gun back. Ten levels, the rocket launcher is always among them. Broken obstacles stand again after a while, and new players drop straight in.
-- **Rounds**: everybody has the same inaccurate rifle (`STARTER`). The last one standing gets a point, two points win a round, five rounds win the game. After each round all who did not win it choose one of five upgrades (39 `UPGRADES` in `rules.js`, put together by `fit` in `arsenal.js`: `p.gun` and `p.body`). No knife here.
+- **Rounds**: everybody has the same inaccurate rifle (`STARTER`). The last one standing gets a point, two points win a round, five rounds win the game. After each round all who did not win it choose one of five upgrades (39 `UPGRADES` in `rules.js`, put together by `fit` in `arsenal.js`: `p.gun` and `p.body`). No knife here. A shot that has bounced can hit whoever fired it (`canHit`), and explosions always could, with half the damage.
 - **Sneak**: everybody is hidden in a crowd (see below). The last one not found wins the round, five rounds win the game.
 
 In Matches and Continuous the guns are drawn by lot for every game and are the same for everybody (`rollPath`). The last one is always the knife, and going up from it wins the game.
@@ -43,6 +43,7 @@ The gun of a fighter is always `gunOf(f)`, never `GUN[f.lv]`, and heights of a b
 **Sneak** (`sneak.js`) has a world of its own: an endless street (`STREET`, `MAP.flat`), always at the same zoom, that moves to the right by itself. None of the six maps and nothing of `fighters.js` is used there.
 - Players and strangers walk through the same `walkOn` and are drawn by the same `drawPerson`. Keep it that way: any difference gives a player away. No edge, name or color in the picture until somebody aims, is found, or the round is over. The only way to find yourself is that your person does what your controller says (Michael's rule), so the controller gives no hint either.
 - Players do not wear the look they chose. Everybody on the street, player or stranger, gets a random one every round (`nextFace`), and nothing on the screen shows who looks how (Michael's wish).
+- Ducking is LB on the controller in every game of the arcade (Michael's wish), B still does the same. Aiming closely is LT only.
 - Ducking out of a run is a slide (`walkOn`), in every kind: fast, low and hard to hit. Some strangers who run slide too.
 - One hit is enough. There are few bullets (when all players still in the round have none, each gets one, in every kind), a shot scares the people around it, and whoever drops out of the picture on the left is out. Late in a round the crowd gets smaller, so that every round ends.
 - `furnish` places stands, parked cars and other things in five rows with ways between them. They stop shots and never break, so they have no amber edge. The computer opponents judge only by what can be seen (`watch`).
