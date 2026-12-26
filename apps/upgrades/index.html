@@ -5,11 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Upgrades · Seattle</title>
 <link rel="stylesheet" href="../lib/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 </head>
 <body>
 <div class="wrap">
 <header><h1>Upgrades</h1><a href="../../">Back to all apps</a></header>
-<main class="empty"><h2>No upgrades yet</h2><p>Skill upgrades appear here once they are planned in this app's chat.</p></main>
+<div class="stage"><canvas id="c" tabindex="0" aria-label="Test fight with upgrades"></canvas><div class="load" role="status">Starting the game</div></div>
+<p>Click fires, right click aims, R reloads, A and D walk, Shift runs, Space jumps, C crouches. Beaten guards fill the yellow bar. When it is full, press U and choose one of three upgrades.</p>
+<div class="bar"><label>Gun <select id="gun"></select></label><label><input type="checkbox" id="shoot" checked> Guards shoot back</label><button type="button" class="plain" id="draw">Choose 1 of 3 now</button><button type="button" class="plain" id="off">Take all upgrades off</button></div>
+<dl class="facts" id="facts"></dl>
+<h2>Upgrades of the arcade</h2>
+<p>Click one to put it on right away. Click again to stack it.</p>
+<div class="list" id="ups"></div>
+<h2>Extra upgrades</h2>
+<p>Modeled on cards of the Steam game ROUNDS. The name of the card is in brackets.</p>
+<div class="list" id="extra"></div>
 </div>
+<script type="module">
+import { boot, $, el } from '../base/boot.js';
+try {
+  await boot(); await document.fonts.load('8px "Press Start 2P"').catch(() => {});
+  const back = () => $('#c').focus({ preventScroll: true }), low = s => s[0] + s.slice(1).toLowerCase();
+  $('#gun').append(...Object.keys(WEAP).filter(k => WEAP[k].mag).map(k => new Option(WEAP[k].name, k))); $('#gun').onchange = e => { useGun(e.target.value); shown = ''; back() };
+  $('#shoot').onchange = e => { shooting = e.target.checked; back() }; $('#draw').onclick = () => { if (!UPC) { UPP++; upOpen(); if (!UPC) UPP-- } back() }; $('#off').onclick = () => { UPL = []; UPX = UPP = 0; UPC = null; upWait = []; refit(); back() };
+  const cards = UPG.map(u => { const b = el('button', { type: 'button' }, u.n.split(' ').map(low).join(' ') + (u.from ? ` (${u.from})` : ''), el('small', { textContent: '+ ' + low(u.good) }), u.bad ? el('small', { textContent: '− ' + low(u.bad) }) : '', el('small')); b.onclick = () => { if (upCount(u.id) < (u.max || 3)) { UPL.push(u.id); refit() } back() }; $(u.from ? '#extra' : '#ups').append(b); return b });
+  let shown = '';
+  const show = () => { // the page follows the game, because upgrades are also taken there
+    const key = UPL + gun; if (key === shown) return; shown = key; const w = WEAP[gun], pc = v => Math.round(v * 100) + '%';
+    UPG.forEach((u, i) => { const n = upCount(u.id); cards[i].setAttribute('aria-pressed', n > 0); cards[i].lastChild.textContent = `${n} of ${u.max || 3} taken` });
+    $('#facts').replaceChildren(...[['Damage', +w.dmg.toFixed(1) + (w.pellets > 1 ? ' x ' + w.pellets : '')], ['Rounds', w.mag], ['Shots a second', (UPS.burst ? 3 / (w.cd + .12) : 1 / w.cd).toFixed(1)], ['Reload', w.reload.toFixed(1) + ' s'], ['Spread', pc(UPS.err)], ['Health', upMax()], ['Damage taken', pc(UPS.take)], ['Size', pc(UPS.size)], ['Speed on foot', pc(UPS.run)]].map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
+  };
+  fresh(); show(); setInterval(show, 200); run(); $('.load').hidden = true;
+} catch (e) { $('.load').textContent = 'The game could not start. ' + e.message; throw e }
+</script>
 </body>
 </html>
