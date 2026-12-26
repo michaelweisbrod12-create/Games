@@ -12,9 +12,11 @@ function steer(b, dt) { // SMART ROUNDS: also a little towards the lane of the e
 }
 function bounceOff(b) { // back out of the wall, then off it. Says whether that worked
   const v = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / v, uy = b.vy / v; let x = b.x, y = b.y, n = 0; while (n++ < 14 && stops(x, y)) { x -= ux; y -= uy } if (n > 14) return false;
-  const sx = stops(x + ux * 2, y), sy = stops(x, y + uy * 2); if (sx || !sy) b.vx = -b.vx; if (sy || !sx) b.vy = -b.vy; b.x = x; b.y = y; b.bn--; b.d1 *= 1 + (b.trick || 0); b.dmg = b.d1; b.l = Math.max(b.l, .3);
+  const sx = stops(x + ux * 2, y), sy = stops(x, y + uy * 2); if (sx || !sy) b.vx = -b.vx; if (sy || !sx) b.vy = -b.vy; b.x = x; b.y = y; b.bn--; b.own = true; b.d1 *= 1 + (b.trick || 0); b.dmg = b.d1; b.l = Math.max(b.l, .3);
   if (b.bank) { const q = aimFrom(b, 0, 3.2, 420); if (q) { b.vx = Math.cos(q.a) * v; b.vy = Math.sin(q.a) * v } } return true;
 }
+// who a shot can hit: everybody else, and after a bounce also whoever fired it (Michael's wish)
+const canHit = (b, v) => !v.dead && (v !== b.by || b.own);
 // the share of the damage that gets through to somebody right now
 const softer = v => { const w = perk(v); return (w.nerve && v.hot > 0 ? 1 - w.nerve : 1) * (w.clean && v.hp > v.max * .5 ? w.clean : 1) };
 const runNow = f => (f.cold > 0 ? .4 : 1) * (f.hot > 0 ? 1 + (perk(f).rush || 0) : 1);
