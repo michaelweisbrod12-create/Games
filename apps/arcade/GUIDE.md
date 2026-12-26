@@ -40,7 +40,7 @@ The gun of a fighter is always `gunOf(f)`, never `GUN[f.lv]`, and heights of a b
 
 **Sneak** (`sneak.js`) has a world of its own: an endless street (`STREET`, `MAP.flat`), always at the same zoom, that moves to the right by itself. None of the six maps and nothing of `fighters.js` is used there.
 - Players and strangers walk through the same `walkOn` and are drawn by the same `drawPerson`. Keep it that way: any difference gives a player away. No edge, name or color in the picture until somebody aims, is found, or the round is over. Only the player's own controller shakes, near the left edge.
-- Every player has `SNEAK.doubles` strangers with exactly the same look. Players see everybody's look at the top of the screen.
+- Players do not wear the look they chose. Everybody on the street, player or stranger, gets a random one every round (`nextFace`), and nothing on the screen shows who looks how (Michael's wish).
 - One hit is enough. There are few bullets, a shot scares the people around it, and whoever drops out of the picture on the left is out. Late in a round the crowd gets smaller, so that every round ends.
 - `furnish` places stands, parked cars and other things in five rows with ways between them. They stop shots and never break, so they have no amber edge. The computer opponents judge only by what can be seen (`watch`).
 - The parked cars come from the Cars app: `node apps/arcade/bake.mjs cars`.

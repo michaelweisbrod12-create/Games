@@ -15,7 +15,7 @@ const MODES = [{ name: 'MATCHES', levels: 5 }, { name: 'CONTINUOUS', levels: 10,
 // SNEAK: hidden in a crowd that walks along a street, while the picture keeps moving to the right. The last one who was not found wins the round, `goal` rounds win the game.
 const SNEAK = {
   zoom: 1.5, scroll: 17, // the picture always shows 384 * zoom pixels of the street and moves this many pixels a second
-  crowd: 42, doubles: 5, // people in the picture, players too, and how many strangers look exactly like each player
+  crowd: 42, // people in the picture, players too
   walk: 40, run: 92, duck: 20, // pixels a second, for players and strangers alike
   bullets: 6, refill: 7, cd: .45, err: .07, // bullets, seconds until one comes back (finding a player gives all of them back), pause between shots, how far a shot misses without aiming
   draw: .22, hide: 1.1, fear: 190, // seconds to draw the gun, how long it stays in the hand afterwards, how far around a shot people are frightened
