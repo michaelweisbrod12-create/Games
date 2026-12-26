@@ -1,6 +1,6 @@
 // The course of the game: join and choose a look, choose the map, matches until somebody wins one with the knife. And the main loop.
 const SLOT = [null, null, null, null]; // who plays: { slot, dev, cfg, L, row, ready }
-const GAME = { screen: 'join', state: '', row: 0, set: { map: 0, mode: 0, bots: 3, skill: 1 }, skill: 1, after: RULE.after, round: 1, players: [], match: 0, time: 0, clock: 0, winner: null, paused: false, lost: '' };
+const GAME = { screen: 'join', state: '', row: 0, set: { map: 0, mode: 0, sneak: 0, bots: 3, skill: 1 }, skill: 1, after: RULE.after, round: 1, players: [], match: 0, time: 0, clock: 0, winner: null, paused: false, lost: '' };
 
 const mode = () => MODES[GAME.set.mode];
 function join(dev) {
@@ -31,8 +31,8 @@ function joinTick() {
 }
 function mapTick() {
   const S = GAME.set, n = SLOT.filter(Boolean).length, lo = n === 1 ? 1 : 0, hi = 4 - n;
-  for (const p of SLOT) { if (!p) continue; const d = p.dev; if (mode().sneak && !GAME.row) GAME.row = 1; if (d.nudge('up')) { if (GAME.row > (mode().sneak ? 1 : 0)) GAME.row--; else if (S.map > 3) S.map -= 4 } if (d.nudge('down')) { if (!GAME.row && S.map < 4) S.map = Math.min(MAPS.length, S.map + 4); else GAME.row = Math.min(3, GAME.row + 1) } if (d.hit('y') && !GAME.carry && !mode().rounds && !mode().sneak) rollPath(); const v = d.nudge('right') ? 1 : d.nudge('left') ? -1 : 0;
-    if (v) { if (GAME.row === 0) S.map = (S.map + v + MAPS.length + 1) % (MAPS.length + 1); else if (GAME.row === 1) { if (!GAME.carry) { S.mode = (S.mode + v + MODES.length) % MODES.length; rollPath() } } else if (GAME.row === 2) S.bots = clamp(S.bots + v, lo, hi); else S.skill = (S.skill + v + 3) % 3 }
+  for (const p of SLOT) { if (!p) continue; const d = p.dev; if (d.nudge('up')) { if (GAME.row) GAME.row--; else if (!mode().sneak && S.map > 3) S.map -= 4 } if (d.nudge('down')) { if (!GAME.row && !mode().sneak && S.map < 4) S.map = Math.min(MAPS.length, S.map + 4); else GAME.row = Math.min(3, GAME.row + 1) } if (d.hit('y') && !GAME.carry && !mode().rounds && !mode().sneak) rollPath(); const v = d.nudge('right') ? 1 : d.nudge('left') ? -1 : 0;
+    if (v) { if (GAME.row === 0 && mode().sneak) S.sneak = (S.sneak + v + SNEAKS.length + 1) % (SNEAKS.length + 1); else if (GAME.row === 0) S.map = (S.map + v + MAPS.length + 1) % (MAPS.length + 1); else if (GAME.row === 1) { if (!GAME.carry) { S.mode = (S.mode + v + MODES.length) % MODES.length; rollPath() } } else if (GAME.row === 2) S.bots = clamp(S.bots + v, lo, hi); else S.skill = (S.skill + v + 3) % 3 }
     if (d.hit('b')) { GAME.screen = 'join'; for (const q of SLOT) if (q) q.ready = false; return } if (d.hit('a') || d.hit('start')) return newGame() }
   S.bots = clamp(S.bots, lo, hi);
 }

@@ -32,16 +32,16 @@ function furnish(x0, x1) {
   const cars = Object.keys(IMG.cars), clear = (x, z0, z1) => !STUFF.some(o => Math.abs((o.x0 + o.x1) / 2 - x) < 62 && o.z0 < z1 + 12 && o.z1 > z0 - 12); if (!STUFF.length) STR.next = [40, 70, 90, 140, 100].map(q => x0 + rnd(0, q));
   // each row remembers where its next thing goes, so that nothing overlaps from one stretch of the street to the next
   const row = (i, a, b, f) => { for (; STR.next[i] < x1; STR.next[i] += rnd(a, b)) f(STR.next[i]) };
-  row(0, 95, 170, x => put(pickOf(['stall0', 'stall1', 'stall2', 'stall3', 'stall0', 'stall2', 'dumpster', 'kiosk', 'booth', 'crates2', 'bags', 'barrels']), x, 16, 14));
+  row(0, 95, 170, x => put(kind().stalls ? 'stall' + (STR.stall = (STR.stall + 1 || 0) % 4) : pickOf(['stall0', 'stall1', 'stall2', 'stall3', 'stall0', 'stall2', 'dumpster', 'kiosk', 'booth', 'crates2', 'bags', 'barrels']), x, 16, 14));
   row(1, 84, 190, x => put('car:' + pickOf(cars), x, 92, 17)); row(2, 100, 230, x => put('car:' + pickOf(cars), x, 194, 17));
   row(3, 130, 280, x => { const z = rnd(130, 146); if (clear(x, z - 14, z)) put(pickOf(['barricade', 'cones', 'tires', 'crate', 'fire', 'trunks', 'coalcart', 'cones', 'dumpster']), x, z, 12) });
-  row(4, 120, 220, x => { if (clear(x, 40, 50)) put(pickOf(['mailbox', 'planter', 'fire', 'bags', 'column']), x, 50, 8) }); STR.made = x1;
+  row(4, 120, 220, x => { if (clear(x, 40, 50)) put(pickOf(['mailbox', 'planter', 'fire', 'bags', 'column']), x, 50, 8) }); STR.made = x1; kind().built?.(x0, x1);
 }
 const stuffAt = (x, z, m = 0) => STUFF.find(o => x > o.x0 - m && x < o.x1 + m && z > o.z0 - m && z < o.z1 + m);
 
 // --- the people ---
 const nextFace = () => lookOf(anyLook()); // players and strangers alike: a new random look for everybody, every round
-function person(L, x, z, p) { const s = Math.random() < .5 ? 1 : -1; return { L, p, x, y: WY, dz: z, vx: 0, vz: 0, dv: 0, face: s, ang: s > 0 ? 0 : Math.PI, ground: true, walk: rnd(0, 9), ox: rnd(0, 9), rt: t, ads: 0, kick: 0, spread: 0, inst: 0, col: p?.col, plan: null, left: 0, fear: 0, wait: 0, odd: 0, seen: 0, draw: 0, out: 0, cd: 0, mag: SNEAK.bullets, more: 0, was: {} } }
+function person(L, x, z, p) { const s = Math.random() < .5 ? 1 : -1; return { L, p, x, y: WY, dz: z, vx: 0, vz: 0, dv: 0, face: s, ang: s > 0 ? 0 : Math.PI, ground: true, walk: rnd(0, 9), ox: rnd(0, 9), rt: t, ads: 0, kick: 0, spread: 0, inst: 0, col: p?.col, plan: null, left: 0, fear: 0, wait: 0, odd: 0, seen: 0, draw: 0, out: 0, cd: 0, mag: maxMag(), more: 0, was: {} } }
 const freeSpot = (x0, x1) => { for (let i = 0; i < 60; i++) { const x = rnd(x0, x1), z = rnd(10, SD - 8); if (!stuffAt(x, z, 7)) return [x, z] } return [x0, 112] };
 const walkers = () => CROWD.filter(m => !m.p && !m.dead);
 
@@ -57,7 +57,7 @@ function nextPlan(m) {
   const w = viewW(), x = m.x - camX, r = Math.random(), go = (a, s, run) => { m.plan = { ix: Math.cos(a), iz: Math.sin(a), run }; m.left = s }, stay = s => { m.plan = { ix: 0, iz: 0 }; m.left = s };
   if (m.block) return go(pickOf([-1, 1]) * Math.PI / 2 + rnd(-.3, .1), rnd(.4, .9)); if (x > w + 6 && !m.p) return r < .35 ? stay(rnd(.5, 2)) : go(Math.PI + rnd(-.5, .5), rnd(.8, 2));
   if (m.home) return r < .5 ? stay(rnd(1, 3)) : go(Math.PI + rnd(-.4, .4), rnd(1, 3)); if (x < 70 && r < .75) return go(rnd(-.4, .4), rnd(1.5, 3.5));
-  const o = r > .93 && STUFF.find(o => o.k.startsWith('stall') && o.x0 > m.x - 40 && o.x1 < m.x + 90); if (o) { m.plan = { to: [rnd(o.x0 + 6, o.x1 - 6), o.z1 + rnd(7, 12)] }; m.left = 5; return }
+  const o = r > (kind().stalls ? .68 : .93) && STUFF.find(o => o.k.startsWith('stall') && o.x0 > m.x - 40 && o.x1 < m.x + 90); if (o) { m.plan = { to: [rnd(o.x0 + 6, o.x1 - 6), o.z1 + rnd(7, 12)] }; m.left = 5; return }
   if (r < .5) go(Math.random() < .5 ? pickOf([0, 0, 0, Math.PI / 4, -Math.PI / 4]) : rnd(-.7, .7), rnd(.8, 3.4)); else if (r < .53) go(rnd(-.4, .4), rnd(.6, 1.5), true); else if (r < .62) go(Math.PI + rnd(-.8, .8), rnd(.4, 1.8)); else if (r < .72) go(pickOf([-1, 1]) * Math.PI / 2 + rnd(-.3, .3), rnd(.4, 1.5)); else stay(rnd(.4, 3.2));
 }
 function stroll(m, dt) { // returns where to, for strangers and for calm bots
@@ -65,12 +65,14 @@ function stroll(m, dt) { // returns where to, for strangers and for calm bots
   m.fear = Math.max(0, m.fear - dt); if ((m.left -= dt) <= 0 || !m.plan) nextPlan(m); else if (m.block && !m.plan.duck) { m.stuck = (m.stuck || 0) + dt; if (m.stuck > .22) { m.stuck = 0; nextPlan(m) } } const q = m.plan;
   if (q.to) { const dx = q.to[0] - m.x, dz = q.to[1] - m.dz; if (Math.hypot(dx, dz) < 4) { m.plan = { ix: 0, iz: 0 }; m.left = rnd(1.5, 4); return m.plan } return { ix: dx, iz: dz } } return q;
 }
-function scare(x, z) { for (const m of CROWD) if (!m.dead && Math.hypot(m.x - x, m.dz - z) < SNEAK.fear && Math.random() < .85) { m.wait = rnd(.08, .6); m.from = [x, z] } }
+// where somebody of the crowd goes: their own plan, changed by the kind of game
+const wish = (m, dt) => { const q = stroll(m, dt), k = kind(); return k.mind ? k.mind(m, q, dt) : q };
+function scare(x, z) { for (const m of CROWD) if (!m.dead && Math.hypot(m.x - x, m.dz - z) < SNEAK.fear && Math.random() < (kind().calm ?? .85)) { m.wait = rnd(.08, .6); m.from = [x, z] } }
 
 // --- the guns: hidden until somebody aims or fires ---
 const chest = m => (m.duck ? 11 : 20);
 function gunTick(m, c, dt) {
-  const w = GUN[0], can = GAME.state === 'fight'; m.cd -= dt; m.kick = Math.max(0, m.kick - dt * 8); m.seen = Math.max(0, m.seen - dt); if (m.mag < SNEAK.bullets && (m.more += dt) > SNEAK.refill) { m.more = 0; m.mag++ }
+  const w = GUN[0], can = GAME.state === 'fight'; m.cd -= dt; m.kick = Math.max(0, m.kick - dt * 8); m.seen = Math.max(0, m.seen - dt); if (!kind().once && m.mag < maxMag() && (m.more += dt) > SNEAK.refill) { m.more = 0; m.mag++ }
   if (can && c.fire && !m.was.fire) m.want = .5; m.want = Math.max(0, (m.want || 0) - dt); const up = can && (c.aim || m.want > 0); m.out = up ? SNEAK.hide : Math.max(0, m.out - dt); m.draw = m.out > 0 ? Math.min(1, m.draw + dt / SNEAK.draw) : 0; m.ads = clamp(m.ads + (c.aim && m.out ? dt : -dt) * 6, 0, 1);
   if (m.out > 0) { m.seen = 1; let to = null; if (c.mouse) to = Math.atan2(camY + MS.y * VHz - (WY + m.dz - chest(m)), camX + MS.x * VWz - m.x); else if (c.ang != null) to = c.ang; else if (Math.hypot(c.ax, c.ay) > .12) to = Math.atan2(c.ay, c.ax); else if (!c.aim && Math.hypot(c.mx, c.mz) > .3) to = Math.atan2(c.mz, c.mx); if (to != null) m.ang += wrapA(to - m.ang) * Math.min(1, dt * (c.mouse ? 40 : m.ads > .5 ? 11 : 26)); m.ang = wrapA(m.ang); m.face = Math.cos(m.ang) >= 0 ? 1 : -1 } else m.ang = m.face > 0 ? 0 : Math.PI;
   if (m.want > 0 && m.draw >= 1 && m.cd <= 0) { m.want = 0; if (m.mag < 1) { m.cd = .3; ZO = m.dz; TX.push({ x: m.x, y: WY - 42, s: 'EMPTY', l: .8, c: '#c8d0f8' }); return } fireAt(m, w) }
@@ -78,7 +80,7 @@ function gunTick(m, c, dt) {
 function fireAt(m, w) {
   const e = SNEAK.err * (1 - .75 * m.ads) + (Math.hypot(m.vx, m.vz) > 10 ? .03 : 0), a = m.ang + rnd(-e, e), G = gunAt(m), x = m.x + m.face * G[0] + Math.cos(m.ang) * (w.muzzle || 8), y = WY + G[1] + Math.sin(m.ang) * (w.muzzle || 8); m.mag--; m.cd = SNEAK.cd; m.kick = 1; m.seen = 4;
   BUL.push({ by: m, x: m.x + Math.cos(a) * 8, y: WY + m.dz - chest(m) + Math.sin(a) * 8, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, l: 1.2, h: chest(m), dz: 0, trc: w.trc }); ZO = m.dz;
-  FL.push({ x, y, a, as: [a], sp: w.speed, pw: 1, l: .07 }); LGT.push({ x, y, r: 40, c: '#ffb050', l: .1, m: .1 }); SHL.push({ x: m.x, y: WY - 21, vx: -m.face * rnd(40, 80), vy: -rnd(90, 140), r: 0, vr: rnd(-20, 20), t: 1, l: 4 }); m.p.dev?.shake(.4, 80); scare(m.x, m.dz); ZO = 0;
+  FL.push({ x, y, a, as: [a], sp: w.speed, pw: 1, l: .07 }); LGT.push({ x, y, r: 40, c: '#ffb050', l: .1, m: .1 }); SHL.push({ x: m.x, y: WY - 21, vx: -m.face * rnd(40, 80), vy: -rnd(90, 140), r: 0, vr: rnd(-20, 20), t: 1, l: 4 }); m.p?.dev?.shake(.4, 80); scare(m.x, m.dz); ZO = 0;
 }
 const bodyHit = (m, x, z) => Math.abs(m.x - x) < 7 && Math.abs(m.dz - z) < (m.duck ? 6 : 9); // z = the lane under the shot
 function flyShots(dt) {
@@ -88,24 +90,24 @@ function flyShots(dt) {
 }
 function fall(v, by, b) {
   Object.assign(v, { dead: true, dt: 0, thud: 0, hb: { h: clamp(WY + v.dz - b.y, 6, 28), vx: b.vx, vy: b.vy, t }, ads: 0, out: 0, duck: false }); ZO = v.dz; for (let k = 0; k < 9; k++) P.push({ x: v.x, y: WY - 20, vx: rnd(-40, 40) + Math.sign(b.vx) * 24, vy: rnd(-80, -20), g: 320, l: .5, m: .5, s0: 2, s1: 2, c: '#a01818', a: 1 }); ZO = 0;
-  if (!v.p) { ZO = v.dz; TX.push({ x: v.x, y: WY - 44, s: 'WRONG ONE', l: 1.1, c: '#c8d0f8' }); ZO = 0; return } by.p.kills++; by.mag = SNEAK.bullets; v.p.dev?.shake(1, 260); by.p.dev?.shake(.6, 160); news(`${by.p.name} FOUND ${v.p.name}`, by.p.col); LGT.push({ x: v.x, y: WY + v.dz - 20, r: 60, c: v.p.col, l: .4, m: .4 });
+  if (!v.p) { if (by?.p && !kind().white) { ZO = v.dz; TX.push({ x: v.x, y: WY - 44, s: 'WRONG ONE', l: 1.1, c: '#c8d0f8' }); ZO = 0 } return } v.p.dev?.shake(1, 260); if (!by?.p) return news(`${v.p.name} ${b.why || 'WAS SHOT BY A STRANGER'}`, v.p.col); by.p.kills++; if (!kind().once) by.mag = maxMag(); by.p.dev?.shake(.6, 160); news(`${by.p.name} FOUND ${v.p.name}`, by.p.col); LGT.push({ x: v.x, y: WY + v.dz - 20, r: 60, c: v.p.col, l: .4, m: .4 });
 }
 const news = (s, c) => STR.feed.push({ s, c, l: 4 });
 
 // --- computer opponents: they watch the crowd as a person would and know nothing more. Whoever turns often, runs without reason or shows a gun is suspicious ---
 function watch(m, dt) { // the same for everybody, stranger or player
-  const a = Math.atan2(m.vz, m.vx), mv = Math.hypot(m.vx, m.vz) > 12; m.odd = Math.max(0, m.odd - dt * .3); if (mv && m.lastA != null && Math.abs(wrapA(a - m.lastA)) > .7) { m.odd += .4; m.lastA = a } else if (mv) m.lastA ??= a; if (Math.hypot(m.vx, m.vz) > SNEAK.walk * 1.3 && !(STR.panic > 0)) m.odd += dt * .7; if (m.block) m.odd += dt * .5;
+  const a = Math.atan2(m.vz, m.vx), mv = Math.hypot(m.vx, m.vz) > 12; m.odd = GAME.state === 'fight' ? clamp(m.odd - dt * .3, 0, 7) : 0; if (mv && m.lastA != null && Math.abs(wrapA(a - m.lastA)) > .7) { m.odd += .4; m.lastA = a } else if (mv) m.lastA ??= a; if (Math.hypot(m.vx, m.vz) > SNEAK.walk * 1.3 && !(STR.panic > 0)) m.odd += dt * .7; if (m.block) m.odd += dt * .5; kind().odd?.(m, dt);
 }
 function botWalk(m, dt) {
-  const S = SKILL[GAME.skill], b = m.ai ??= { calm: rnd(10, 22), look: 0, foe: null, t: 0 }, out = { mx: 0, mz: 0, ax: 0, ay: 0, ang: null, fire: false, aim: false, jump: false, duck: false };
-  if (GAME.state === 'fight') { b.calm -= dt; b.look -= dt; if (!b.foe && b.look <= 0 && m.mag > 0 && GAME.clock > 5) { b.look = rnd(.3, .7); let best = null, most = 0; for (const v of CROWD) { if (v === m || v.dead || v.x < camX || v.x > camX + viewW()) continue; const q = v.odd + (v.seen > 0 ? 5 : 0) + rnd(0, .5) - Math.hypot(v.x - m.x, v.dz - m.dz) / 500; if (q > most) { most = q; best = v } } if (best && (most > 3 + S.err * 6 || b.calm < 0)) { b.foe = best; b.t = -S.react - rnd(0, .4); b.calm = rnd(11, 24); b.err = rnd(-1, 1) * S.err } }
+  const S = SKILL[GAME.skill], b = m.ai ??= { calm: rnd(10, 22), look: rnd(5, 13), foe: null, t: 0 }, out = { mx: 0, mz: 0, ax: 0, ay: 0, ang: null, fire: false, aim: false, jump: false, duck: false };
+  if (GAME.state === 'fight') { b.calm -= dt; b.look -= dt; if (!b.foe && b.look <= 0 && m.mag > 0) { b.look = rnd(.3, .7); let best = null, most = 0; for (const v of CROWD) { if (v === m || v.dead || v.x < camX || v.x > camX + viewW()) continue; const q = v.odd + (v.seen > 0 ? 5 : 0) + rnd(0, .5) - Math.hypot(v.x - m.x, v.dz - m.dz) / 500; if (q > most) { most = q; best = v } } if (best && (most > 3 + S.err * 6 || b.calm < 0)) { b.foe = best; b.t = -S.react - rnd(0, .4); b.calm = rnd(11, 24); b.err = rnd(-1, 1) * S.err } }
     if (b.foe) { const v = b.foe, a = Math.atan2(v.dz - m.dz, v.x - m.x) + b.err * .7; b.t += dt; if (v.dead || b.t > 1.4 || v.x < camX) { b.foe = null; b.look = 1.2; m.wait = .01; m.from = [m.x - 20, m.dz + rnd(-20, 20)] } else if (b.t > 0) { out.ang = a; out.aim = true; if (b.t > .55 && !b.shot) { out.fire = true; b.shot = true } return out } else b.shot = false } }
-  const q = stroll(m, dt); out.mx = q.ix; out.mz = q.iz; out.jump = !!q.run; out.duck = !!q.duck; if (m.x < camX + 50) { b.round = (b.round || 0) - dt; if (m.block && b.round <= 0) { b.round = .7; const o = stuffAt(m.x + 8, m.dz, 6); b.side = o && (o.z0 < 12 || o.z1 < SD - 12 && m.dz > (o.z0 + o.z1) / 2) ? 1 : -1 } out.mx = b.round > 0 ? .3 : 1; out.mz = b.round > 0 ? b.side : 0; out.jump = m.x < camX + 24; out.duck = false } else if (m.x > camX + viewW() - 40 && out.mx > 0) out.mx = -.5; return out;
+  const q = wish(m, dt); out.mx = q.ix; out.mz = q.iz; out.jump = !!q.run; out.duck = !!q.duck; if (m.x < camX + 50) { b.round = (b.round || 0) - dt; if (m.block && b.round <= 0) { b.round = .7; const o = stuffAt(m.x + 8, m.dz, 6); b.side = o && (o.z0 < 12 || o.z1 < SD - 12 && m.dz > (o.z0 + o.z1) / 2) ? 1 : -1 } out.mx = b.round > 0 ? .3 : 1; out.mz = b.round > 0 ? b.side : 0; out.jump = m.x < camX + 24; out.duck = false } else if (m.x > camX + viewW() - 40 && out.mx > 0) out.mx = -.5; if (STR.gates) out.mz = throughGate(m, { ix: out.mx, iz: out.mz }).iz, out.mx = throughGate(m, { ix: out.mx, iz: 0 }).ix; return out;
 }
 
 // --- a round ---
 function startSneak() {
-  MAP = STREET; THINGS.length = 0; binIt(); for (const L of [P, BUL, FL, LGT, TX, SHL, DEB, RIB, F, CROWD, STUFF]) L.length = 0; HOUSES = []; streetView(rnd(0, 4000) | 0); STR.feed = []; STR.crowd = SNEAK.crowd; STR.panic = 0; STR.made = camX; furnish(camX, camX + viewW() + 300); for (const k of [...PCACHE.keys()]) if (!/^(thing|own)/.test(k)) PCACHE.delete(k); RCACHE.clear(); // the bodies of the last round, or they would pile up
+  MAP = STREET; THINGS.length = 0; binIt(); for (const L of [P, BUL, FL, LGT, TX, SHL, DEB, RIB, F, CROWD, STUFF]) L.length = 0; HOUSES = []; streetView(rnd(0, 4000) | 0); Object.assign(STR, { gates: null, first: null, how: '', age: rnd(0, 50) }); rollKind(); kind().start?.(); STR.feed = []; STR.crowd = SNEAK.crowd; STR.panic = 0; STR.made = camX; furnish(camX, camX + viewW() + 300); for (const k of [...PCACHE.keys()]) if (!/^(thing|own)/.test(k)) PCACHE.delete(k); RCACHE.clear(); // the bodies of the last round, or they would pile up
   const spots = []; for (const p of GAME.players) { let s; for (let i = 0; i < 40; i++) { s = freeSpot(camX + 90, camX + viewW() - 90); if (spots.every(q => Math.hypot(q[0] - s[0], q[1] - s[1]) > 90)) break } spots.push(s); CROWD.push(person(nextFace(), s[0], s[1], p)) }
   while (CROWD.length < SNEAK.crowd) CROWD.push(person(nextFace(), ...freeSpot(camX + 10, camX + viewW() + 20))); for (const m of CROWD) if (!m.p || m.p.bot) nextPlan(m);
   Object.assign(GAME, { state: 'ready', time: SNEAK.find, clock: 0, winner: null, won: false, took: false }); GAME.round = GAME.match;
@@ -116,15 +118,15 @@ function sneakTick(dt) {
   if (S.state !== 'ready') STR.x += SNEAK.scroll * dt; streetView(STR.x); STR.panic = CROWD.some(m => m.fear > 0) ? 1 : Math.max(0, STR.panic - dt);
   if (STR.made < camX + w + 200) furnish(STR.made, STR.made + 400); for (let i = STUFF.length; i--;) if (STUFF[i].x1 < camX - 60) STUFF.splice(i, 1);
   // the crowd: whoever drops out on the left or lies on the ground is replaced from the right. Late in a round it thins out
-  STR.crowd = mix(SNEAK.crowd, SNEAK.few, clamp((S.clock - SNEAK.late) / 40, 0, 1)); for (let i = CROWD.length; i--;) { const m = CROWD[i]; if (!m.p && (m.x < camX - 24 || m.x > camX + w + 140) || m.dead && m.x < camX - 40) CROWD.splice(i, 1) }
+  STR.crowd = mix(SNEAK.crowd, SNEAK.few, clamp((S.clock - SNEAK.late) / 40, 0, 1)); if (S.clock > SNEAK.late * 2) STR.crowd = mix(SNEAK.few, 5, clamp((S.clock - SNEAK.late * 2) / 30, 0, 1)); for (let i = CROWD.length; i--;) { const m = CROWD[i]; if (!m.p && (m.x < camX - 24 || m.x > camX + w + 140) || m.dead && m.x < camX - 40) CROWD.splice(i, 1) }
   const L = walkers(), n = CROWD.filter(m => !m.dead).length; if (n < STR.crowd) { const [x, z] = freeSpot(camX + w + 14, camX + w + 60), m = person(nextFace(), x, z); nextPlan(m); CROWD.push(m) } else if (n > STR.crowd + 2 && L.filter(m => m.home).length < 4) pickOf(L).home = 1;
-  for (const m of CROWD) { pl = m; ZO = m.dz; if (m.dead) { m.dt += dt; continue } watch(m, dt);
-    if (!m.p) { const q = stroll(m, dt); walkOn(m, q.ix, q.iz, q.run, !!q.duck, dt); m.ang = m.face > 0 ? 0 : Math.PI; continue }
+  STR.age += dt; kind().tick?.(dt); for (const m of CROWD) { pl = m; ZO = m.dz; if (m.dead) { m.dt += dt; continue } watch(m, dt);
+    if (!m.p) { ZO = 0; const busy = m.armed && gunman(m, dt), q = busy ? HALT : wish(m, dt); walkOn(m, q.ix, q.iz, q.run, !!q.duck, dt); if (!m.out) m.ang = m.face > 0 ? 0 : Math.PI; continue }
     const c = m.p.bot ? botWalk(m, dt) : m.p.dev.now, slow = m.out > 0 && c.aim; ZO = 0; gunTick(m, c, dt); walkOn(m, slow ? 0 : c.mx || 0, slow ? 0 : c.mz || 0, c.jump, !!c.duck, dt); m.was = { ...c };
     m.x = Math.min(m.x, camX + w - 9);
     if (m.x < camX - 6 && S.state === 'fight') { m.dead = true; m.lost = true; m.dt = 0; m.p.dev?.shake(1, 260); news(`${m.p.name} WAS LEFT BEHIND`, m.p.col) } }
   ZO = 0; flyShots(dt); fxTick(dt); for (const q of STR.feed) q.l -= dt; STR.feed = STR.feed.filter(q => q.l > 0);
-  if (S.state === 'fight') { const A = CROWD.filter(m => m.p && !m.dead); if (A.length < 2) { S.state = 'won'; S.after = S.time = SNEAK.after; S.winner = A[0]?.p || null; if (S.winner) S.won = ++S.winner.points >= mode().goal } }
+  if (S.state === 'fight') { const A = CROWD.filter(m => m.p && !m.dead); if (A.length < 2 || STR.first) { S.state = 'won'; S.after = S.time = SNEAK.after; S.winner = STR.first || A[0]?.p || null; if (S.winner) S.won = ++S.winner.points >= mode().goal } }
   else if (S.state === 'won') { S.time -= dt; const skip = S.time < S.after - 1.6 && S.players.some(p => p.dev && p.dev.hit('a')); if (S.time <= 0 || skip) { if (S.won) { S.screen = 'champ'; S.time = 1 } else nextMatch() } }
 }
 
@@ -168,32 +170,33 @@ function drawPerson(m) { // no edge, no name: a player looks exactly like the ot
   drawRig(m, m.L, { ...(gun ? { gun: gunSpec(gunGrid(0)) } : m.dead ? { noArm: 1 } : {}), a: 0, noShadow: 1 }); g.save(); g.translate(sx, sy); g.scale(m.face, 1); g.drawImage(RB, -ROX, -ROY); g.restore(); ZO = 0;
 }
 function drawSight(m) { // the aiming line of whoever aims closely, in the color of the player: it gives them away anyway
-  if (m.dead || m.ads < .05) return; const e = SNEAK.err * (1 - .75 * m.ads), y0 = WY + m.dz - chest(m), k = m.ads, cast = a => { const c = Math.cos(a), s = Math.sin(a); for (let d = 12; d < 520; d += 3) { const x = m.x + c * d, z = m.dz + s * d; if (z < 0 || z > SD || stuffAt(x, z)) return [d, 1]; if (CROWD.some(v => v !== m && !v.dead && bodyHit(v, x, z))) return [d, 2] } return [520, 0] };
-  g.save(); g.globalCompositeOperation = 'lighter'; g.lineWidth = 1; const at = (a, d) => [m.x + Math.cos(a) * d - camX, y0 + Math.sin(a) * d - camY]; g.fillStyle = m.col; g.globalAlpha = .16 * k; g.beginPath(); g.moveTo(...at(m.ang, 14)); for (let i = 0; i <= 6; i++) { const a = m.ang - e + e * i / 3; g.lineTo(...at(a, cast(a)[0])) } g.closePath(); g.fill();
-  const [d, hit] = cast(m.ang), [x, y] = at(m.ang, d); g.strokeStyle = m.col; g.globalAlpha = .75 * k; g.beginPath(); g.moveTo(...at(m.ang, 14)); g.lineTo(x, y); g.stroke(); if (hit) { g.globalAlpha = k; R(g, Math.round(x) - 1, Math.round(y) - 1, 3, 3, hit > 1 ? '#ffffff' : m.col) } g.restore();
+  if (m.dead || m.ads < .05) return; const col = kind().white ? '#e8ecff' : m.col, e = SNEAK.err * (1 - .75 * m.ads), y0 = WY + m.dz - chest(m), k = m.ads, cast = a => { const c = Math.cos(a), s = Math.sin(a); for (let d = 12; d < 520; d += 3) { const x = m.x + c * d, z = m.dz + s * d; if (z < 0 || z > SD || stuffAt(x, z)) return [d, 1]; if (CROWD.some(v => v !== m && !v.dead && bodyHit(v, x, z))) return [d, 2] } return [520, 0] };
+  g.save(); g.globalCompositeOperation = 'lighter'; g.lineWidth = 1; const at = (a, d) => [m.x + Math.cos(a) * d - camX, y0 + Math.sin(a) * d - camY]; g.fillStyle = col; g.globalAlpha = .16 * k; g.beginPath(); g.moveTo(...at(m.ang, 14)); for (let i = 0; i <= 6; i++) { const a = m.ang - e + e * i / 3; g.lineTo(...at(a, cast(a)[0])) } g.closePath(); g.fill();
+  const [d, hit] = cast(m.ang), [x, y] = at(m.ang, d); g.strokeStyle = col; g.globalAlpha = .75 * k; g.beginPath(); g.moveTo(...at(m.ang, 14)); g.lineTo(x, y); g.stroke(); if (hit) { g.globalAlpha = k; R(g, Math.round(x) - 1, Math.round(y) - 1, 3, 3, hit > 1 ? '#ffffff' : col) } g.restore();
 }
 function paintStreet(w, h, live) {
   for (let n = Math.floor(camX / 256); n * 256 < camX + w; n++) { let q = STR.walls.get(n); if (!q) { if (STR.walls.size > 7) STR.walls.delete(STR.walls.keys().next().value); STR.walls.set(n, q = streetPiece(n)) } g.drawImage(q, n * 256 - camX, -camY) }
   const lamp = (f) => { for (let n = Math.floor(camX / LAMPS) - 1; n * LAMPS < camX + w + 160; n++) f(n * LAMPS + 60 - camX, n) }, dim = n => n % 5 === 3 ? hsh(t * 9 | 0, n) % 4 ? .9 : .25 : 1; g.globalCompositeOperation = 'lighter'; lamp((x, n) => { g.globalAlpha = .34 * dim(n); g.drawImage(gspr('#ffc880'), x - 105, WY - 14, 210, 116); g.globalAlpha = .2 * dim(n); g.drawImage(gspr(n % 2 ? '#ff4fa8' : '#38a8ff'), x - 10, WY + 60, 240, 130) }); for (const o of STUFF) if (o.k === 'fire') glow((o.x0 + o.x1) / 2 - camX, WY + o.z1 - 10, 46 + Math.sin(t * 9 + o.sd) * 4, '#ff8a30', .5); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  const E = STUFF.filter(o => o.x < camX + w && o.x + o.pic.width > camX).map(o => ({ z: o.z1, draw: () => drawStuff(o) })); if (live) for (const m of CROWD) if (m.x > camX - 30 && m.x < camX + w + 30) E.push({ z: m.dead ? m.dz - 1 : m.dz, draw: () => drawPerson(m) });
+  if (live) kind().under?.(); const E = STUFF.filter(o => o.x < camX + w && o.x + o.pic.width > camX).map(o => ({ z: o.z1, draw: () => drawStuff(o) })); if (live) for (const m of CROWD) if (m.x > camX - 30 && m.x < camX + w + 30) E.push({ z: m.dead ? m.dz - 1 : m.dz, draw: () => drawPerson(m) });
   lamp((x, n) => E.push({ z: 54, draw() { x = Math.round(x); R(g, x - 2, WY - 40, 4, 94, '#0c0a18'); R(g, x - 1, WY - 40, 2, 94, '#5c5a80'); R(g, x - 9, WY - 43, 18, 4, '#0c0a18'); R(g, x - 7, WY - 40, 14, 2, dim(n) > .5 ? '#ffe8b8' : '#7a6a58'); R(g, x - 4, WY + 50, 8, 4, '#0c0a18') } }));
   E.sort((a, b) => a.z - b.z); for (const e of E) e.draw(); g.globalCompositeOperation = 'lighter'; lamp((x, n) => glow(x, WY - 38, 34, '#ffd090', .5 * dim(n))); g.globalCompositeOperation = 'source-over'; if (!live) return;
-  if (GAME.state === 'fight') for (const m of CROWD) if (m.p) drawSight(m); fxPaint();
+  if (GAME.state === 'fight') for (const m of CROWD) if (m.p || m.armed) drawSight(m); fxPaint(); kind().over?.();
 }
 
 // --- what is written on the screen ---
 function drawSneakHud() {
   const S = GAME, L = S.players, w = 84, x0 = UW / 2 - (L.length * (w + 6) - 6) / 2, k = UW / VWz, M = mode();
   L.forEach((p, i) => { const m = CROWD.find(m => m.p === p), out = !m || m.dead, x = Math.round(x0 + i * (w + 6)), y = 4; pane(x, y, w, 27, out ? '#3a3568' : p.col, .82); if (out) g.globalAlpha = .4; R(g, x + 1, y + 1, 17, 9, p.col); ptxt(g, p.name.replace('BOT ', 'B'), x + 5, y + 3, '#0b0918');
-    for (let j = 0; j < SNEAK.bullets; j++) { const on = m && !m.dead && j < m.mag; R(g, x + 24 + j * 6, y + 5, 3, 6, on ? '#ffe08a' : '#2d2856'); if (on) R(g, x + 24 + j * 6, y + 5, 3, 2, '#ff9640') } if (out) say(m?.lost ? 'LEFT BEHIND' : 'FOUND', x + w - 4, y + 5, '#ffffff', 1, 2);
+    for (let j = 0; j < maxMag(); j++) { const on = m && !m.dead && j < m.mag; R(g, x + 24 + j * 6, y + 5, 3, 6, on ? '#ffe08a' : '#2d2856'); if (on) R(g, x + 24 + j * 6, y + 5, 3, 2, '#ff9640') } if (kind().stalls && m && !out) listOf(m).forEach((q, j) => { const on = q.told > SKIND.errands.told; R(g, x + 61 + j * 6, y + 4, 4, 8, on ? ['#ff6a4a', '#8ad0ff', '#ffd23e', '#ff4fa8'][j] : '#2d2856') }); if (out) say(m?.lost ? 'LEFT BEHIND' : 'OUT', x + w - 4, y + 5, '#ffffff', 1, 2);
     for (let j = 0; j < M.goal; j++) { R(g, x + 24 + j * 11, y + 17, 9, 5, j < p.points ? p.col : '#2d2856') } g.globalAlpha = 1 });
   for (const m of CROWD) if (m.p && !m.lost && (m.dead || S.state === 'won')) { const x = (m.x - camX) * k, y = (WY + m.dz) * k - (m.dead ? 18 : 40); if (x < 4 || x > UW - 4) continue; say(m.p.name, x, y, m.p.col, 1, 1); for (let i = 0; i < 3; i++) R(g, x - 2 + i, y + 7 + i, 5 - i * 2, 1, m.p.col) }
   STR.feed.forEach((q, i) => say(q.s, UW / 2, 38 + i * 13, q.c, 2, 1)); if (S.paused) return;
-  if (S.state === 'ready') { say('ROUND ' + S.match, UW / 2, 44, '#8ff0ff', 2, 1); say('WALK A LITTLE AND FIND YOURSELF', UW / 2, 60, '#ffffff', 2, 1); say(Math.ceil(S.time), UW / 2, 76, '#ffc02e', 3, 1); if (S.match < 4) { g.globalAlpha = .8; R(g, 60, 236, 360, 25, '#0b0918'); g.globalAlpha = 1; say('LOOK LIKE ONE OF THE CROWD. SHOOT THE OTHER PLAYERS. STAY IN THE PICTURE', UW / 2, 240, '#ffffff', 1, 1); say('RT: DRAW AND FIRE   LT: AIM   RIGHT STICK: WHERE TO   A: RUN   B: DUCK', UW / 2, 251, '#8ff0ff', 1, 1) } } else if (S.state === 'fight' && S.clock < 1) say('FIND THEM', UW / 2, 52, '#ffffff', 4, 1);
+  if (S.state === 'ready') { pane(76, 35, 328, 60, '#4a4585', .84); say(`ROUND ${S.match}: ${kind().name}`, UW / 2, 40, '#8ff0ff', 2, 1); kind().text.forEach((s, i) => say(s, UW / 2, 55 + i * 9, '#ffffff', 1, 1)); say('WALK A LITTLE AND FIND YOURSELF', UW / 2 - 14, 78, '#ffc02e', 2, 1); say(Math.ceil(S.time), 386, 76, '#ffc02e', 3, 1); if (S.match < 4) { g.globalAlpha = .8; R(g, 60, 236, 360, 25, '#0b0918'); g.globalAlpha = 1; say('LOOK LIKE ONE OF THE CROWD. SHOOT THE OTHER PLAYERS. STAY IN THE PICTURE', UW / 2, 240, '#ffffff', 1, 1); say('RT: DRAW AND FIRE   LT: AIM   RIGHT STICK: WHERE TO   A: RUN   B: DUCK', UW / 2, 251, '#8ff0ff', 1, 1) } } else if (S.state === 'fight' && S.clock < 1) say(kind().once ? 'GO' : 'FIND THEM', UW / 2, 52, '#ffffff', 4, 1);
+  if (STR.order && S.state === 'fight') { say(STR.order.k, UW / 2, 58, '#ffc02e', 4, 1); say('LOUDSPEAKER', UW / 2, 49, '#ffffff', 1, 1) }
   if (S.state === 'fight' && S.clock > SNEAK.late && S.clock < SNEAK.late + 5) say('THE CROWD IS GOING HOME', UW / 2, 66, '#ffc02e', 1, 1); if (S.late) say('NEW PLAYER COMES IN AFTER THIS ROUND', UW / 2, 262, (t * 3 | 0) % 2 ? '#8ff0ff' : '#ffffff', 1, 1);
 }
 function drawSneakResult() {
-  drawSneakHud(); const S = GAME, p = S.winner; if (S.after - S.time < .7) return; pane(90, 52, 300, 34, p ? p.col : '#4a4585', .92); say(p ? p.name + (S.won ? ' WINS THE GAME' : ' WAS NOT FOUND') : 'NOBODY IS LEFT', UW / 2, 59, p ? p.col : '#ffffff', 2, 1); say(p ? S.won ? `FIRST TO ${mode().goal} ROUNDS` : `${p.points} OF ${mode().goal} ROUNDS` : 'NO POINT THIS ROUND', UW / 2, 74, '#ffffff', 1, 1);
+  drawSneakHud(); const S = GAME, p = S.winner; if (S.after - S.time < .7) return; pane(90, 52, 300, 34, p ? p.col : '#4a4585', .92); say(p ? p.name + (S.won ? ' WINS THE GAME' : ' WINS THE ROUND') : 'NOBODY IS LEFT', UW / 2, 59, p ? p.col : '#ffffff', 2, 1); say(p ? S.won ? `FIRST TO ${mode().goal} ROUNDS` : `${STR.first ? STR.how : 'NOT FOUND'}. ${p.points} OF ${mode().goal} ROUNDS` : 'NO POINT THIS ROUND', UW / 2, 74, '#ffffff', 1, 1);
 }
 // the card on the screen where the map is chosen: this game has one place of its own
 let STREETPIC = null;
