@@ -64,7 +64,7 @@ function lifeSprite(key,w,h,thr,al,fn){let c=LSPR.get(key);if(c)return c;c=docum
 const id=x.getImageData(0,0,w,h),d=id.data;for(let i=0;i<d.length;i+=4){if(d[i+3]<thr)d[i+3]=0;else{d[i+3]=al;}}x.putImageData(id,0,0);c.ox=w>>1;c.oy=h>>1;LSPR.set(key,c);return c}
 //@ blitLife xsr6e7
 function blitLife(c,wx,wy,dir,k,SX,SY){wq.save();wq.imageSmoothingEnabled=false;wq.translate(SX(Math.round(wx)),SY(Math.round(wy)));wq.scale(dir*k,k);wq.drawImage(c,-c.ox,-c.oy);wq.restore()}
-//@ drawWaterFX b2fecw
+//@ drawWaterFX 1w04772
 function drawWaterFX(){const W=Math.round(WFX.width*CO.w/VW),H=WFX.height;wq.setTransform(1,0,0,1,Math.round(WFX.width*CO.x/VW),0);wq.clearRect(0,0,W,H);if(inside)return;
 const vw=Math.abs(zoom-1)>.001?VWz:VW,k=W/vw,SX=x=>(x-camX)*k,SY=y=>(y-camY)*k;
 for(const w of WATERS){if(w.canal&&covA>.5)continue;const X0=Math.max(0,SX(w.x0)),X1=Math.min(W,SX(w.x1)),Y0=SY(w.y0),YB=SY(w.y1),Y1=Math.min(H,YB);if(X1<=X0||Y1<=0||Y0>=H)continue;

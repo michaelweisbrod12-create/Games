@@ -69,8 +69,8 @@ function txt(s,x,y,col='#e6ecff',al='left'){g.font='8px "Press Start 2P", monosp
 function panel(x,y,w,h){g.globalAlpha*=.92;R(g,x,y,w,h,'#0c0c1c');g.globalAlpha/=.92;if(h>40)for(let yy=y+2;yy<y+h;yy+=3)R(g,x+1,yy,w-2,1,'#101026');R(g,x-1,y-1,4,1,'#38e8ff');R(g,x-1,y-1,1,4,'#38e8ff');R(g,x+w-3,y+h,4,1,'#ff3fb4');R(g,x+w,y+h-3,1,4,'#ff3fb4');R(g,x,y,w,1,'#8045ff');R(g,x,y+h-1,w,1,'#8045ff');R(g,x,y,1,h,'#8045ff');R(g,x+w-1,y,1,h,'#8045ff')}
 //@ vis2 uljehj
 const vis2=(x,y,mg=40)=>x>camX-mg&&x<camX+VWz+mg&&y>camY-mg&&y<camY+VHz+mg;
-//@ BUFS ibzlg6
-const BUFS=[448,640,900,1732],bufCv=(L,w,h)=>{let i=0;while(i<3&&BUFS[i]<w)i++;let c=L[i];if(!c){c=L[i]=document.createElement('canvas');c.width=BUFS[i];c.height=Math.ceil(BUFS[i]*.5626)+4;c.k=c.getContext('2d')}return c};
+//@ BUFS gtr95t
+const BUFS=[448,640,900,1732],bufCv=(L,w,h)=>{w=Math.max(w,(h-4)/.5626);let i=0;while(i<3&&BUFS[i]<w)i++;let c=L[i];if(!c){c=L[i]=document.createElement('canvas');c.width=BUFS[i];c.height=Math.ceil(BUFS[i]*.5626)+4;c.k=c.getContext('2d')}return c};
 //@ CINB 1klndgj
 let CINB=null;
 //@ cinBuf 10c3ynd

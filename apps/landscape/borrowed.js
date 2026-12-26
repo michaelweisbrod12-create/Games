@@ -96,8 +96,8 @@ const BUSX={17:66,18:66,19:66,20:128,21:80};
 function districtLights(){if(curSec<3)return;for(const q of BULB){if(!vis2(q.x,q.y,8))continue;const on=((t*6+q.p)|0)%3!==0;g.globalAlpha=on?.95:.25;R(g,Math.round(q.x-camX),Math.round(q.y-camY),2,2,q.c);g.globalAlpha=1;if(on)glow(q.x-camX+1,q.y-camY+1,q.g,'#ffb040',.5)}
 const nk=1-DAYK*.8;for(const q of BEAM)if(vis2(q.x,q.y,260)){const a=-Math.PI/2+Math.sin(t*.5+q.p)*.55,c=Math.cos(a),s=Math.sin(a);for(let i=0;i<16;i++)glow(q.x-camX+c*i*15,q.y-camY+s*i*15,6+i*2.1,'#ffe6b0',.13*nk*(1-i/17))}
 }
-//@ fireLights 3yznjh
-function fireLights(){if(curSec<3)return;for(const q of FIREB)if(vis2(q.x,q.y,80)){const f=.62+.12*Math.sin(t*11+q.x);rayGlow(q.x,q.y-6,52,'#ff7a28',f);gPool(q.x,-DZM+5,56,'#ff7a28',f);glow(q.x-camX,q.y-camY-4,10,'#ffe0a0',.8)}}
+//@ fireLights 1y2lbvb
+function fireLights(){if(curSec<3)return;for(const q of FIREB)if(vis2(q.x,q.y,80)){const f=.62+.12*Math.sin(t*11+q.x);rayGlow(q.x,q.y-6,52,'#ff7a28',f);onFloor(q.x-camX,RY(q.x)-DZM+5-camY,58,24,()=>gPool(q.x,-DZM+5,56,'#ff7a28',f));glow(q.x-camX,q.y-camY-4,10,'#ffe0a0',.8)}}
 //@ covA 1q4xu0k
 let covA=1;
 //@ NEON jtsxv1
@@ -132,8 +132,8 @@ const TOPY=new Float32Array(MW);
 const gAt=px=>px>=NX0?GY*T-GH(px):TOPY[clamp(Math.floor(px/T),0,MW-1)];
 //@ vis2 uljehj
 const vis2=(x,y,mg=40)=>x>camX-mg&&x<camX+VWz+mg&&y>camY-mg&&y<camY+VHz+mg;
-//@ BUFS ibzlg6
-const BUFS=[448,640,900,1732],bufCv=(L,w,h)=>{let i=0;while(i<3&&BUFS[i]<w)i++;let c=L[i];if(!c){c=L[i]=document.createElement('canvas');c.width=BUFS[i];c.height=Math.ceil(BUFS[i]*.5626)+4;c.k=c.getContext('2d')}return c};
+//@ BUFS gtr95t
+const BUFS=[448,640,900,1732],bufCv=(L,w,h)=>{w=Math.max(w,(h-4)/.5626);let i=0;while(i<3&&BUFS[i]<w)i++;let c=L[i];if(!c){c=L[i]=document.createElement('canvas');c.width=BUFS[i];c.height=Math.ceil(BUFS[i]*.5626)+4;c.k=c.getContext('2d')}return c};
 //@ PMET xjvyi7
 const PMET=2,AHS=8500/PMET,SKYTOP=12500,PGE=80,altOf=y=>GY*T-PW-y,airD=h=>Math.exp(-Math.max(0,h)/AHS);
 //@ PTYPE 83dsrh
@@ -154,12 +154,17 @@ const OLSB=[];
 let OLS=null,olg=null;
 //@ LTK 19efokf
 let LTK=2,LITQ=1;
-//@ litOpen u2jyna
-function litOpen(c,VW,VH){LTK=LIT.width/VW;c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,LIT.width,LIT.height);c.setTransform(LTK,0,0,LTK,0,0);c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=true;return c}
+//@ litOpen 1oankg4
+function litOpen(c,VW,VH){LTK=CO.w<384?LIT.height/VH:LIT.width/VW;c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,LIT.width,LIT.height);c.setTransform(LTK,0,0,LTK,0,0);c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=true;return c}
 //@ streetLayer 15a2n0z
 function streetLayer(VW,VH,f){const G=g;OLS=bufCv(OLSB,VW*WN,VH*WN);olg=OLS.k;olg.imageSmoothingEnabled=false;olg.setTransform(WN,0,0,WN,0,0);olg.globalAlpha=1;olg.globalCompositeOperation='source-over';olg.clearRect(0,0,VW+2,VH+2);g=olg;f();g=G;g.drawImage(OLS,0,0,VW*WN,VH*WN,0,0,VW,VH)}
 //@ cutOut 2bid2y
 const cutOut=(cv,x,y,w,h,a)=>{const s=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.globalCompositeOperation='destination-out';g.globalAlpha=a;const n=cv===OLS?WN:1;g.drawImage(cv,0,0,w*n,h*n,x,y,w,h);g.globalAlpha=1;g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=s};
+//@ onFloor 5eo7tq
+function onFloor(x,y,rx,ry,f){if(LI2.width!==LIT.width||LI2.height!==LIT.height){LI2.width=LIT.width;LI2.height=LIT.height}const X=Math.max(0,Math.floor((x-rx)*LTK)),Y=Math.max(0,Math.floor((y-ry)*LTK)),W=Math.min(LIT.width,Math.ceil((x+rx)*LTK))-X,H=Math.min(LIT.height,Math.ceil((y+ry)*LTK))-Y;if(W<=0||H<=0)return;
+const G=g,k=li2;k.save();k.setTransform(1,0,0,1,0,0);k.globalAlpha=1;k.clearRect(X,Y,W,H);k.beginPath();k.rect(X,Y,W,H);k.clip();k.setTransform(LTK,0,0,LTK,0,0);k.globalCompositeOperation='lighter';k.imageSmoothingEnabled=true;g=k;f();
+for(let i=0;i<2;i++){cutOut(OLS,0,0,VWz,VHz,1);for(const q of RDI)if(q.x<x+rx&&q.x+q.w>x-rx&&q.y<y+ry&&q.y+q.h>y-ry)cutOut(q.q,q.x,q.y,q.w,q.h,1)}
+k.restore();g=G;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(LI2,X,Y,W,H,X,Y,W,H);g.restore()}
 //@ RDI 1xz3unf
 const RDI=[],RDC=[],RDW=[];
 //@ rdN 1dm4ppy
@@ -211,14 +216,18 @@ const LSP=new Map(),LSS=3;
 let lspN=-1;
 //@ LAR 1xwpcht
 const LAR=50,LGRR=52;
-//@ lampParts v2basv
-function lampParts(l,c,f=1){const st=!l.u&&l.fy===undefined&&(curSec===0||curSec>2)&&l.y>GY*T-110&&l.y<GY*T;rayGlow(l.x,l.y,l.u?30:LAR,c,.62*f);if(st)gPool(l.x,-DZM+4,LGRR,c,.62*f);else if(!l.u)glowE(l.x-camX,(l.fy||GY*T)-camY,36,7,c,.5*f)}
-//@ lampSprite 1s4f7gd
-function lampSprite(l,i,c){if(lspN!==OBS.length){LSP.clear();lspN=OBS.length}let q=LSP.get(i);if(q){LSP.delete(i);LSP.set(i,q);return q}const x0=Math.floor(l.x)-56,y0=Math.floor(l.y)-52,w=112,h=Math.max(104,(l.fy||GY*T)+30-y0>220?104:(l.fy||GY*T)+30-y0),cv=mkCv(w*LSS,h*LSS),k=cv.getContext('2d'),G=g,cx=camX,cy=camY,P0=PPL.splice(0),G0=GRC.splice(0);for(const o of G0)if(o.obs)GRC.push(o);
-k.setTransform(LSS,0,0,LSS,0,0);k.globalCompositeOperation='lighter';g=k;camX=x0;camY=y0;try{lampParts(l,c)}finally{g=G;camX=cx;camY=cy;PPL.push(...P0);GRC.length=0;GRC.push(...G0)}q={cv,x0,y0,w,h};LSP.set(i,q);if(LSP.size>36)LSP.delete(LSP.keys().next().value);return q}
-//@ lampLights 4al1m8
-function lampLights(){for(let i=0;i<LAMPS.length;i++){const l=LAMPS[i];if(!vis2(l.x,l.y,60)||(l.u&&covA>.5)||(l.pal&&!inPal))continue;const f=(.93+.07*Math.sin(t*11+i*3.1))*(l.u?1:LF),c=l.c||(l.u===2?'#2affc0':l.u?'#ff5ac0':'#a07aff');
-const near=PPL.some(q=>Math.abs(q.x-l.x)<56&&q.y1>l.y-50&&q.y0<l.y+80);if(near)lampParts(l,c,f);else{const q=lampSprite(l,i,c);g.globalAlpha=Math.min(1,f);g.drawImage(q.cv,q.x0-camX,q.y0-camY,q.w,q.h)}g.globalAlpha=1;glow(l.x-camX,l.y-camY,l.c?5:7,'#f4f6ff',l.c?.7:.8)}}
+//@ lampParts ivruml
+function lampParts(l,c,f=1,fl=0){if(!fl){rayGlow(l.x,l.y,l.u?30:LAR,c,.62*f);return}const st=!l.u&&l.fy===undefined&&(curSec===0||curSec>2)&&l.y>GY*T-110&&l.y<GY*T;if(st)gPool(l.x,-DZM+4,LGRR,c,.62*f);else if(!l.u)glowE(l.x-camX,(l.fy||GY*T)-camY,36,7,c,.5*f)}
+//@ lampSprite jv51hd
+function lampSprite(l,i,c,fl=0){if(lspN!==OBS.length){LSP.clear();lspN=OBS.length}const id=fl?-1-i:i;let q=LSP.get(id);if(q){LSP.delete(id);LSP.set(id,q);return q}const x0=Math.floor(l.x)-56,y0=Math.floor(fl?lampFloor(l)-24:l.y-52),w=112,h=fl?48:104,cv=mkCv(w*LSS,h*LSS),k=cv.getContext('2d'),G=g,cx=camX,cy=camY,P0=PPL.splice(0),G0=GRC.splice(0);for(const o of G0)if(o.obs)GRC.push(o);
+k.setTransform(LSS,0,0,LSS,0,0);k.globalCompositeOperation='lighter';g=k;camX=x0;camY=y0;try{lampParts(l,c,1,fl)}finally{g=G;camX=cx;camY=cy;PPL.push(...P0);GRC.length=0;GRC.push(...G0)}q={cv,x0,y0,w,h};LSP.set(id,q);if(LSP.size>64)LSP.delete(LSP.keys().next().value);return q}
+//@ lampFloor 1a235bq
+const lampFloor=l=>l.fy||(l.y>GY*T-110&&l.y<GY*T&&(curSec===0||curSec>2)?RY(l.x)-DZM+4:GY*T);
+//@ lampLights ol7d28
+function lampLights(){const F=new Map();for(let i=0;i<LAMPS.length;i++){const l=LAMPS[i];if(!vis2(l.x,l.y,60)||(l.u&&covA>.5)||(l.pal&&!inPal))continue;const f=(.93+.07*Math.sin(t*11+i*3.1))*(l.u?1:LF),c=l.c||(l.u===2?'#2affc0':l.u?'#ff5ac0':'#a07aff');
+const near=PPL.some(q=>Math.abs(q.x-l.x)<56&&q.y1>l.y-50&&q.y0<l.y+80);const part=fl=>{if(near)lampParts(l,c,f,fl);else{const q=lampSprite(l,i,c,fl);g.globalAlpha=Math.min(1,f);g.drawImage(q.cv,q.x0-camX,q.y0-camY,q.w,q.h);g.globalAlpha=1}};part(0);if(!l.u){const y=lampFloor(l),q=F.get(y);if(q){q.a=Math.min(q.a,l.x);q.b=Math.max(q.b,l.x);q.L.push(part)}else F.set(y,{a:l.x,b:l.x,L:[part]})}g.globalAlpha=1;glow(l.x-camX,l.y-camY,l.c?5:7,'#f4f6ff',l.c?.7:.8)}
+// pools at the same height go down together
+for(const [y,q] of F)onFloor((q.a+q.b)/2-camX,y-camY,(q.b-q.a)/2+56,24,()=>{for(const f of q.L)f(1)})}
 //@ signalHeads 18tgfst
 function signalHeads(){const q=xHere();if(!q)return;const X=q.cx-camX,Y=GY*T-camY;if(X<-120||X>VWz+120)return;const l=xMain(q),c=XCOL[l],sb=xSide(q),b=XCOL[sb],pu=l==='y'?.8+.2*Math.sin(t*14):1;for(const s of [-1,1]){const hx=X+s*50+(s<0?-13:14),hy=Y-69+(l==='r'?0:l==='y'?7:14),h2=Y-47+(sb==='r'?0:sb==='y'?4:8);glow(hx,hy,20,c,.8*pu);glow(hx,hy,6,'#ffffff',.6);glowE(hx,Y+2,26,6,c,.4);glow(X+s*50+(s<0?5:-5),h2,10,b,.75)}}
 //@ onRd 1evzi73
@@ -349,7 +358,7 @@ if(ALP&&DAYK<.7)for(let i=0;i<5;i++){const x=(((i*430-camX*.012)%2150)+2150)%215
 function forAmb(a){if(curSec!==24||inside)return a;const k=Math.round(FDL(camX+VWz/2)*60)/60,key=a+k;if(key===AMBFK)return AMBF;AMBFK=key;const n=parseInt(a.slice(1),16),f=[lerp1(1,DAYK>.4?.37:.55,k),lerp1(1,DAYK>.4?.49:.65,k),lerp1(1,DAYK>.4?.5:.68,k)];return AMBF='#'+[n>>16&255,n>>8&255,n&255].map((v,i)=>Math.round(v*f[i]).toString(16).padStart(2,'0')).join('')}
 //@ lerp1 16zsvxu
 const lerp1=(a,b,k)=>a+(b-a)*k;
-//@ wildLights 1gginfa
+//@ wildLights 13p4q22
 function wildLights(){if(curSec<23||inside)return;if(curSec===24){const col=['#ffe2a0','#ffaa82','#96b4ff'][shCol()],A=shA();
 // light on the ground where a shaft lands, and the shaft itself once more, falling over whoever stands in it
 const o=g.globalCompositeOperation;for(const q of WSH){const x=q.x-camX;if(x<-300||x>VWz+320)continue;const y=GY*T-GH(q.x)+24-camY,k=A*q.a*(.75+.25*Math.sin(t*.4+q.p));glowE(x,y,q.w*.95,15,col,.42*k);const L=Math.min(y+20,420),c=WLA.S[shCol()];g.globalAlpha=.2*k;g.save();g.transform(1,0,-.42,1,x-q.w/2+L*.42,y-L);g.drawImage(c,0,0,q.w,L);g.restore();
@@ -361,7 +370,7 @@ const e=EVT;if(e&&!e.dead&&vis2(e.x,e.y,40)&&(e.st==='omen'||e.st==='stalk')&&(t
 if(e&&e.k==='hollow'&&!e.dead&&vis2(e.x,e.y,60)){const h=headOf(e);glow(h.x-camX,h.y-18-camY,20,'#58f0ff',.3)}}
 if(DK0<.6)for(let i=Math.floor(camX/70);i<(camX+VWz)/70;i++){const x=i*70+hsh(i,1,899)%60+Math.sin(t*.6+i)*14,y=GY*T-GH(x)-14-hsh(i,2,899)%50+Math.sin(t*.9+i*2)*7,f=Math.max(0,Math.sin(t*2+i*3));if(f>.2){glow(x-camX,y-camY,6,'#d8ff70',.7*f*(1-DK0));R(g,Math.round(x-camX),Math.round(y-camY),1,1,'#f4ffc0')}}
 for(const q of WCH.keys());}
-else{const G0=GY*T-GH(CMX+600)+3;if(camX<CMX+CMW)for(const l of CMPL){const x=CMX+l.x-camX,y=G0+l.y-camY;if(x<-80||x>VWz+80)continue;if(l.e)glowE(x,y,l.r,14,l.c,l.a*LF);else glow(x,y,l.r,l.c,l.a*LF);if(l.p)gPool(CMX+l.x,-DZM+6,54,l.c,.5*LF)}
+else{const G0=GY*T-GH(CMX+600)+3;if(camX<CMX+CMW)for(const l of CMPL){const x=CMX+l.x-camX,y=G0+l.y-camY;if(x<-80||x>VWz+80)continue;if(l.e)onFloor(x,y,l.r,14,()=>glowE(x,y,l.r,14,l.c,l.a*LF));else glow(x,y,l.r,l.c,l.a*LF);if(l.p)onFloor(x,RY(CMX+l.x)-DZM+6-camY,56,24,()=>gPool(CMX+l.x,-DZM+6,54,l.c,.5*LF))}
 for(let x=Math.ceil(camX/192)*192;x<camX+VWz;x+=192)if(x>CMX+CMW)glow(x-camX,GY*T-GH(x)+65-camY,4,'#ff7a3a',.5*LF)}
 for(const c of HUS)if(c.hostile&&!c.dead&&c.aim>.15&&c.sec===curSec&&c.mzp){const k=c.aim/1.05;glow(c.mzp.x-camX,c.mzp.y+c.dz-camY,3+7*k,'#ff5020',.4+.6*k)}}
 //@ seg k7aahp
@@ -375,9 +384,10 @@ cog:['...##...','.#.##.#.','..####..','###..###','###..###','..####..','.#.##.#.
 function drawHolos(){for(const h of HOLO){if(!vis2(h.x,h.y,60))continue;const gr=HGR[h.k],w=gr[0].length,H=gr.length,S=2.4,sq=Math.cos(t*1.1+h.x),fk=Math.sin(t*31+h.x)>.93?.35:1,x=h.x-camX,y=h.y-camY+Math.sin(t*1.6+h.x)*2;
 for(let i=0;i<H;i++)for(let k=0;k<w;k++){if(gr[i][k]!=='#')continue;const px=(k-w/2+.5)*S*sq,py=(i-H/2)*S;g.globalAlpha=fk*(.62+.2*Math.sin(t*6-i));R(g,Math.round(x+px-1),Math.round(y+py),Math.max(1,Math.round(S*Math.abs(sq))),2,h.c)}
 g.globalAlpha=1;glow(x,y,34,h.c,.42*fk);for(let i=0;i<9;i++){g.globalAlpha=.16*(1-i/9)*fk;const hw=2+i*1.3;R(g,Math.round(x-hw),Math.round(y+H*S/2+13-i*1.4),Math.round(hw*2),1,h.c)}g.globalAlpha=1}}
-//@ neonLights 2vyxpt
-function neonLights(){const nk=.62+.38*(1-DAYK);for(let i=0;i<NL.length;i++){const n=NL[i];if(n.x+n.rx<camX||n.x-n.rx>camX+VWz||n.y+n.ry<camY-20||n.y-n.ry>camY+VHz+20||(n.pal&&inPal)||(n.ug&&covA>.5))continue;let a=n.a*nk*(.93+.07*Math.sin(t*7+i*1.7));if(n.fl&&Math.sin(t*23+n.x)>.6&&Math.sin(t*3.1+n.x*.7)>0)a*=.15;glowE(n.x-camX,n.y-camY,n.rx,n.ry,n.c,a);
-if(n.rf&&covA>.5&&(curSec===0&&n.x<300*T||curSec>2)){const ry=GY*T+11-camY;glowE(n.x-camX,ry,Math.min(26,n.rx),9,n.c,a*.8);glowE(n.x-camX,ry+2,5,12,n.c,a*.9)}}
+//@ neonLights 1bmyygm
+function neonLights(){const nk=.62+.38*(1-DAYK),F=[],ry=GY*T+11-camY;for(let i=0;i<NL.length;i++){const n=NL[i];if(n.x+n.rx<camX||n.x-n.rx>camX+VWz||n.y+n.ry<camY-20||n.y-n.ry>camY+VHz+20||(n.pal&&inPal)||(n.ug&&covA>.5))continue;let a=n.a*nk*(.93+.07*Math.sin(t*7+i*1.7));if(n.fl&&Math.sin(t*23+n.x)>.6&&Math.sin(t*3.1+n.x*.7)>0)a*=.15;glowE(n.x-camX,n.y-camY,n.rx,n.ry,n.c,a);
+if(n.rf&&covA>.5&&(curSec===0&&n.x<300*T||curSec>2))F.push([n,a])}
+if(F.length)onFloor(VWz/2,ry+1,VWz/2,14,()=>{for(const [n,a] of F){glowE(n.x-camX,ry,Math.min(26,n.rx),9,n.c,a*.8);glowE(n.x-camX,ry+2,5,12,n.c,a*.9)}});
 g.imageSmoothingEnabled=false;for(const q of SGN){if(q.x+q.w<camX||q.x>camX+VWz||q.y<camY-12||q.y>camY+VHz)continue;if(q.fl&&Math.sin(t*23+q.sx+4)>.6&&Math.sin(t*3.1+(q.sx+4)*.7)>0)continue;g.globalAlpha=.85;ptxt(g,q.s,q.x-camX,q.y-camY,q.c,q.sc);g.globalAlpha=1}g.imageSmoothingEnabled=true;
 for(const q of BLK)if(vis2(q.x,q.y,20)&&((t*.9+q.x*.013)%1)<.5){R(g,Math.round(q.x-camX),Math.round(q.y-camY),1,1,'#ff5060');glow(q.x-camX,q.y-camY,9,'#ff3050',.9)}
 if(!inside)for(const o of OBS){const L=OBL[o.k];if(!L||o.x1<camX-20||o.x0>camX+VWz+20)continue;glow(o.x0+L[0]-camX,GY*T+(o.dz||0)+L[1]-camY,L[2],L[3],.5*nk)}}

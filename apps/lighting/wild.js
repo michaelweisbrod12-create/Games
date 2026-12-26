@@ -8,7 +8,7 @@ for(let d=2000;d<HWL;d+=4000)if(vis2(HX1-d,GY*T,60))glow(HX1-d-camX,G-37,16,'#ff
 if(ALP&&DAYK<.7)for(let i=0;i<5;i++){const x=(((i*430-camX*.012)%2150)+2150)%2150;if((t+i*.4)%2<.25&&x<VWz)glow(x,G*.3-60+i*9,5,'#ff3050',.9)}}
 //@ forAmb xeonva
 function forAmb(a){if(curSec!==24||inside)return a;const k=Math.round(FDL(camX+VWz/2)*60)/60,key=a+k;if(key===AMBFK)return AMBF;AMBFK=key;const n=parseInt(a.slice(1),16),f=[lerp1(1,DAYK>.4?.37:.55,k),lerp1(1,DAYK>.4?.49:.65,k),lerp1(1,DAYK>.4?.5:.68,k)];return AMBF='#'+[n>>16&255,n>>8&255,n&255].map((v,i)=>Math.round(v*f[i]).toString(16).padStart(2,'0')).join('')}
-//@ wildLights 1gginfa
+//@ wildLights 13p4q22
 function wildLights(){if(curSec<23||inside)return;if(curSec===24){const col=['#ffe2a0','#ffaa82','#96b4ff'][shCol()],A=shA();
 // light on the ground where a shaft lands, and the shaft itself once more, falling over whoever stands in it
 const o=g.globalCompositeOperation;for(const q of WSH){const x=q.x-camX;if(x<-300||x>VWz+320)continue;const y=GY*T-GH(q.x)+24-camY,k=A*q.a*(.75+.25*Math.sin(t*.4+q.p));glowE(x,y,q.w*.95,15,col,.42*k);const L=Math.min(y+20,420),c=WLA.S[shCol()];g.globalAlpha=.2*k;g.save();g.transform(1,0,-.42,1,x-q.w/2+L*.42,y-L);g.drawImage(c,0,0,q.w,L);g.restore();

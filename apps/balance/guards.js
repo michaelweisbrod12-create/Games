@@ -4,7 +4,7 @@
 // the watch of the fishing village, all on the street: six who walk, then a still one with a rifle at each end
 mk(968,GY*T,{rng:2*T});mk(976,GY*T,{rng:4*T});mk(986,GY*T,{rng:5*T});mk(992,GY*T,{rng:3*T});mk(998,GY*T,{rng:5*T});mk(1007,GY*T,{rng:2*T,face:1});
 mk(965,GY*T,{sn:1,rng:0});mk(1011,GY*T,{sn:1,rng:0,face:1})}
-//@ updCastle et7i6
+//@ updCastle dkqec7
 function updCastle(dt){castleW=Math.max(0,castleW-dt);wildTick(dt);
 for(const c of CG){if(c.hu)continue;coAim(c);c.kick=Math.max(0,c.kick-dt*10);c.slow=Math.max(0,(c.slow||0)-dt);c.hurt=Math.max(0,c.hurt-dt);
 if(c.dead){c.dt+=dt*(c.mur&&c.dt>8?.35:1);if(c.dt>.5&&c.dt<26&&Math.random()<dt*(3+14*Math.exp(-c.dt/5)))bleed(c);if(c.dt>40)resetCG(c);continue}if(c.ko>0){c.ko-=dt;continue}
@@ -31,7 +31,7 @@ if(tg){if(!(o.hostile&&(wanted||arrestW))){o.face=tg.x>=o.x?1:-1;o.ang=Math.atan
 if(b.side==='castle'){for(const o of COPS){if(o.dead||o.pg)continue;if(Math.abs(b.x-o.x)<6&&b.y>o.y-33&&b.y<o.y){npcDmg(o,b.dmg,b.x,b.y);hit=true;break}}if(!hit)hit=npcAirHit(b)}
 else for(const c of CG){if(c.dead)continue;if(Math.abs(b.x-c.x)<6&&b.y>c.y-33&&b.y<c.y){npcDmg(c,b.dmg,b.x,b.y);hit=true;break}}
 if(hit){sparks(b.x,b.y,b);FB.splice(i,1);continue}const o=O(Math.floor(b.x/T),Math.floor(b.y/T));if(b.l<=0||b.y<-200||solidT(o)){if(b.l>0&&b.y>0)ricochet(b);FB.splice(i,1)}}}}}
-//@ updHunters dsfniw
+//@ updHunters 6f29r4
 function updHunters(dt){HUW=Math.max(0,HUW-dt);for(const c of HUS){coAim(c);const pd=pl.dying>0||inside||pl.plane;c.grid=WEAP.hunt.grid;c.kick=Math.max(0,c.kick-dt*6);c.slow=Math.max(0,(c.slow||0)-dt);c.hurt=Math.max(0,c.hurt-dt);if(c.say)c.say=Math.max(0,c.say-dt);c.sayC=(c.sayC||0)-dt;
 if(c.dead){c.dt+=dt;if(c.dt>.5&&c.dt<26&&Math.random()<dt*(3+14*Math.exp(-c.dt/5)))bleed(c);if(c.dt>75&&(c.sec!==curSec||Math.abs(c.ox-pl.x)>700))resetCG(c);continue}
 if(c.sec!==curSec){if(c.hostile&&HUW<=0)c.hostile=false;continue}

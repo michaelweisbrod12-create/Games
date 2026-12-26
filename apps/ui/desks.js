@@ -14,7 +14,7 @@ function gpGo(alt){const S=shopOpen;if(S.gp==='deal'){if(S.own)sellCar(S.sel);el
 function gpSide(d){const S=shopOpen;if(S.gp==='gas'||S.gp==='deal'||S.gp==='air'){S.own=S.own?0:1;S.sel=0}else if(S.gp==='tune')S.ci=(S.ci+d+CARS.length)%CARS.length}
 //@ gpClick soelqt
 function gpClick(){for(const b of GPB)if(mx>=b.x&&mx<b.x+b.w&&my>=b.y&&my<b.y+b.h){b.f();return}}
-//@ gpDraw 1h8v4r8
+//@ gpDraw l06es4
 function gpDraw(){const S=shopOpen,D=GPR;GPB.length=0;g.font='8px "Press Start 2P", monospace';g.globalAlpha=.6;R(g,0,0,VW,VH,'#000');g.globalAlpha=1;panel(D.x,D.y,D.w,D.h);const X=D.x,Y=D.y,rx=X+186;
 txt({deal:'Puget Motors',tune:'Volta Tuning',build:'Dawson Construction',air:'Aero Shop',gas:'Puget Fuel',pro:'Puget Pro Body Shop',tow:'Ghost Towing',hosp:'Seattle City Hospital',ins:'Second Life Insurance'}[S.gp],X+10,Y+7,'#8ff0ff');txt(SET.dev?'Infinite gold':num(gold)+' gold',X+D.w-10,Y+7,'#ffd040','right');const mv=S.mx!==mx||S.my!==my;S.mx=mx;S.my=my;
 const row=(i,y,h,f)=>{GPB.push({x:X+8,y,w:172,h,f});if(mv&&mx>=X+8&&mx<X+180&&my>=y&&my<y+h)S.sel=i;const on=S.sel===i;R(g,X+8,y,172,h-1,on?'#262058':'#15152c');if(on){R(g,X+8,y,2,h-1,'#38e8ff');R(g,X+8,y+h-2,172,1,'#8045ff')}return on};let help='';
