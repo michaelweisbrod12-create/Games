@@ -48,6 +48,7 @@ The gun of a fighter is always `gunOf(f)`, never `GUN[f.lv]`, and heights of a b
 - The kinds of Sneak are in `sneakmodes.js`, one entry of `SNEAKS` each, chosen on the map screen; the last choice there is MIXED. Its first lines say what an entry can have. Numbers are `SKIND` in `rules.js`, where the ideas come from is in `SOURCES.md`.
 - The settings screen (Y on the screen where the kind is chosen) has one slider for each line of `TUNE` in `rules.js`. A slider writes into `SNEAK` or `SKIND`, so read those numbers while playing and never copy them at the start. The values are kept in the browser (`arcade_sneak`), `SNEAK0` holds the original ones.
 - A kind may change how the crowd behaves (`mind`), never mark a player.
+- FINDERS KEEPERS: the guns on the street and how each is fired are `SGUNS` in `rules.js`. Guns appear slowly. Whoever walks over one takes it, strangers too, but strangers never go for one and never fire (Michael's rules), and nobody bends down or does anything else that shows it. The screen shows a new gun some seconds late, so that a gun that is gone gives nobody away. All shots go through `gunNow(m)`: the hidden pistol, or what was picked up.
 - The parked cars come from the Cars app: `node apps/arcade/bake.mjs cars`.
 
 **A new gun** needs its numbers in `ARSENAL`, and a drawing and handling in `arsenal.js` unless the Guns app has it. `../guns/empire.js` is loaded as it is.

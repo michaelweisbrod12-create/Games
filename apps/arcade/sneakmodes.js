@@ -55,19 +55,38 @@ const SNEAKS = [
     mind(m, q, dt) { const K = SKIND.raid, b = STR.bombs.find(b => Math.hypot((m.x - b.x) / K.wide, (m.dz - b.z) / K.deep) < 1.35); if (!b) { m.alarm = 0; return q } m.nerve ??= rnd(.2, .95) / SNEAK.react; m.dull ??= Math.random() < .1; if ((m.alarm = (m.alarm || 0) + dt) < m.nerve || m.dull) return q; return { ...spin(Math.atan2((m.dz - b.z) * 1.5, m.x - b.x) + (m.block ? 1.3 : 0), true) } },
     under() { for (const b of STR.bombs) { const K = SKIND.raid, u = b.t / K.fall; g.globalAlpha = .2 + .2 * u; oval(b.x, b.z, K.wide, K.deep, '#ff3a3a'); g.globalAlpha = .55; oval(b.x, b.z, Math.round(K.wide * u) + 1, Math.round(K.deep * u) + 1, '#ff5a48'); g.globalAlpha = 1 } },
     over() { for (const b of STR.bombs) { const u = b.t / SKIND.raid.fall, x = Math.round(b.x - camX), y = Math.round(mix(-40, WY + b.z - 8, u * u)); R(g, x - 4, y - 14, 8, 14, '#0c0a18'); R(g, x - 3, y - 13, 6, 11, '#6a6888'); R(g, x - 3, y - 13, 2, 11, '#9a98b8'); R(g, x - 3, y - 4, 6, 2, '#ff4a3a'); R(g, x - 6, y - 18, 3, 6, '#3a3858'); R(g, x + 3, y - 18, 3, 6, '#3a3858') } } },
-  { name: 'RACE', get text() { return ['BE THE FIRST OF THE PLAYERS TO CROSS THE FINISH LINE', `EVERYBODY STARTS ON THE LEFT WITH ${SKIND.race.bullets} BULLET${SKIND.race.bullets > 1 ? 'S' : ''}. RUNNING IS RISKY`] }, get bullets() { return SKIND.race.bullets }, once: 1, from: SKIND.race.start,
+  { name: 'RACE', get text() { return ['BE THE FIRST OF THE PLAYERS TO CROSS THE FINISH LINE', `EVERYBODY STARTS ON THE LEFT WITH ${SKIND.race.bullets} BULLET${SKIND.race.bullets > 1 ? 'S' : ''}. RUNNING IS RISKY`] }, get bullets() { return SKIND.race.bullets }, once: 1, go: 'GO', from: SKIND.race.start,
     start() { STR.line = camX + SKIND.race.far; STR.startLine = camX + SKIND.race.start + 14 }, tick() { if (GAME.state !== 'fight') return; let best = null; for (const m of CROWD) if (m.p && !m.dead && m.x > STR.line && (!best || m.x > best.x)) best = m; if (best) finish(best, 'CROSSED THE LINE FIRST') },
     mind(m, q, dt) { if (!(m.fear > 0) && !(q.ix > .3)) m.left -= dt * (m.p ? 1.6 : 1); return q }, under() { const s = Math.round(STR.startLine - camX); g.globalAlpha = .7; R(g, s, WY, 3, SD, '#e8ecff'); g.globalAlpha = 1; const x = Math.round(STR.line - camX); if (x < -20 || x > viewW()) return; for (let i = 0; i < 3; i++) for (let z = 0; z < SD; z += 6) R(g, x + i * 6, WY + z, 6, 6, (i + z / 6) % 2 ? '#0f0d20' : '#e8ecff'); R(g, x + 7, WY - 70, 3, 70, '#c8ccec'); for (let i = 0; i < 20; i++) R(g, x + 10 + i % 5 * 5, WY - 70 + (i / 5 | 0) * 5, 5, 5, (i + (i / 5 | 0)) % 2 ? '#0f0d20' : '#e8ecff') } },
+  { name: 'FINDERS KEEPERS', text: ['NOBODY HAS A GUN. THEY APPEAR ON THE STREET, AND EACH ONE IS DIFFERENT', 'WALK OVER ONE TO TAKE IT. THE CROWD PICKS THEM UP TOO, BUT NEVER FIRES'], guns: 1, once: 1, bullets: 0, go: 'FIND A GUN',
+    start() { STR.guns = []; STR.nextGun = 1; STR.bag = [] },
+    tick(dt) { const K = SKIND.finders; STR.guns = STR.guns.filter(o => o.x > camX - 20); for (const o of STR.guns) o.age += dt; if (GAME.state === 'fight' && (STR.nextGun -= dt) <= 0) { STR.nextGun = rnd(...K.every) / SNEAK.guns; if (STR.guns.length < K.most * Math.max(1, SNEAK.guns)) layGun() }
+      for (const m of CROWD) { if (m.dead) continue; if (m.mag < 1) takeGun(m); if (m.gun !== m.shown && (m.out > 0 || (m.late = (m.late || 0) + dt) > K.told)) { m.shown = m.gun; m.late = 0 } } }, // whoever walks over a gun takes it, stranger or player, unless they have one with bullets
+    mind(m, q, dt) { // strangers do not care about guns, bots go and get one
+      if (!m.p || m.mag > 0 || m.fear > 0 || GAME.state !== 'fight') return q; if (m.eye && STR.guns.includes(m.eye) && (m.eyeT -= dt) > 0) return q.to ? q : { ix: m.eye.x - m.x, iz: m.eye.z - m.dz }; m.eye = null; if ((m.peek = (m.peek ?? rnd(.5, 3)) - dt) > 0) return q; m.peek = rnd(1, 3);
+      const far = o => Math.hypot(o.x - m.x, o.z - m.dz), L = STR.guns.filter(o => o.x > camX + 60 && o.x < camX + viewW() - 14 && far(o) < 300).sort((a, b) => far(a) - far(b)); if (L[0]) { m.eye = L[0]; m.eyeT = 8; m.plan = { to: [L[0].x, L[0].z] }; m.left = 8 } return q },
+    under() { for (const o of STR.guns) { const c = gunCanvas(gridOfGun(o.id)), x = Math.round(o.x - camX), y = WY + Math.round(o.z), k = Math.min(1, o.age / SKIND.finders.grow); const w = (c.width >> 1) + 6; g.globalCompositeOperation = 'lighter'; g.globalAlpha = k * (.75 + .25 * Math.sin(t * 3 + o.x)); g.drawImage(gspr('#ffb040'), x - w * 1.6, y - 20, w * 3.2, 40); g.globalCompositeOperation = 'source-over'; g.globalAlpha = k * .8; oval(o.x, o.z, w, 7, '#ffd070'); oval(o.x, o.z, w - 1, 6, '#3a3148'); g.globalAlpha = k; g.drawImage(c, x - (c.width >> 1), y - (c.height >> 1)) } g.globalAlpha = 1 },
+    over() { for (const o of STR.guns) if (CROWD.some(m => !m.dead && Math.hypot(m.x - o.x, m.dz - o.z) < 26)) say(o.name, o.x - camX, WY + o.z + (o.z > SD - 18 ? -16 : 9), '#ffd070', 1, 1) } },
 ];
+// --- FINDERS KEEPERS: guns on the ground. { id, name, x, z, mag, and its numbers from SGUNS } ---
+const gridOfGun = id => GFC.get(id) || (GFC.set(id, gridFor({ id, att: {} })), GFC.get(id));
+function layGun() { // each gun comes once before one comes again. It appears a little away from everybody, and never where a car or a stand hides it
+  for (let i = 0; i < 60; i++) { const [x, z] = freeSpot(camX + 120, camX + viewW() - 30); if (STUFF.some(o => x > o.x0 - 14 && x < o.x1 + 14 && z > o.z1 - o.pic.height + o.foot - 8 && z < o.z1 + 6) || CROWD.some(m => !m.dead && Math.hypot(m.x - x, m.dz - z) < 22) || STR.guns.some(o => Math.hypot(o.x - x, o.z - z) < 60)) continue;
+    if (!STR.bag.length) STR.bag = [...SGUNS].sort(() => Math.random() - .5); const q = STR.bag.pop(); return STR.guns.push({ ...WEAP[q.id], ...q, name: ARSENAL.find(a => a.id === q.id).name, mag: Math.max(1, Math.round(q.mag * SNEAK.bullets / SNEAK0.bullets)), x, z, age: 0 }) }
+}
+const gunBy = m => STR.guns.find(o => o.age > SKIND.finders.grow && Math.hypot(o.x - m.x, o.z - m.dz) < SKIND.finders.reach);
+function takeGun(m) { const o = gunBy(m); if (!o) return; dropGun(m); STR.guns.splice(STR.guns.indexOf(o), 1); m.gun = o; m.mag = o.mag; m.draw = m.burst = m.out = m.want = 0 }
+const swapGun = m => { if (GAME.state === 'fight') takeGun(m) };
+function dropGun(m) { if (m.gun && m.mag > 0) STR.guns.push({ ...m.gun, mag: m.mag, x: m.x, z: m.dz, age: 0 }); m.gun = null; m.mag = kind().guns ? 0 : m.mag }
 const kind = () => SNEAKS[STR.kind] || SNEAKS[0], maxMag = () => kind().bullets ?? SNEAK.bullets, chosen = () => SNEAKS[GAME.set.sneak] || { name: 'MIXED', text: ['ANOTHER KIND OF GAME EVERY ROUND', 'ITS RULES ARE SHOWN WHILE YOU FIND YOURSELF'] };
 function rollKind() { // MIXED deals all kinds out before one comes again
   if (GAME.set.sneak < SNEAKS.length) return STR.kind = GAME.set.sneak; if (!STR.deck?.length) STR.deck = SNEAKS.map((q, i) => i).sort(() => Math.random() - .5); STR.kind = STR.deck.pop();
 }
 // somebody reached the goal of this kind: the round is over
 function finish(m, how) { if (GAME.state !== 'fight' || STR.first) return; STR.first = m.p; STR.how = how }
-function blast(b, K) {
+function blast(b, K, by = null) {
   const x = b.x, y = WY; ZO = b.z; for (let i = 0; i < 40; i++) { const a = Math.random() * 6.3, v = rnd(30, 190); P.push({ x, y: y - 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .6 - 60, g: 170, l: rnd(.25, .8), m: .8, s0: 4 + i % 3, s1: 1, c: ['#fff0b0', '#ffb040', '#ff6a18', '#5a5468'][i % 4], a: 1 }) } puff(x, y - 6, 12, '#6a6478', 80); LGT.push({ x, y: y - 8, r: 90, c: '#ff8a30', l: .25, m: .25 }); ZO = 0;
-  for (const v of CROWD) if (!v.dead && ((v.x - x) / K.wide) ** 2 + ((v.dz - b.z) / K.deep) ** 2 < 1) fall(v, null, { x: v.x, y: WY + v.dz - 14, vx: Math.sign(v.x - x || 1) * 300, vy: -60, why: 'WAS HIT BY A BOMB' });
+  for (const v of CROWD) if (!v.dead && ((v.x - x) / K.wide) ** 2 + ((v.dz - b.z) / K.deep) ** 2 < 1) fall(v, by, { x: v.x, y: WY + v.dz - 14, vx: Math.sign(v.x - x || 1) * 300, vy: -60, why: 'WAS HIT BY A BOMB' });
 }
 // a stranger with a gun: now and then picks anybody at all, holds the gun on them for a moment and fires
 function gunman(m, dt) {

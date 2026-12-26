@@ -20,6 +20,7 @@ const SNEAK = {
   react: 1, // how readily the crowd reacts to shots, bombs, light, orders and players
   walk: 40, run: 92, duck: 20, // pixels a second, for players and strangers alike
   bullets: 6, refill: 7, cd: .45, err: .07, // bullets, seconds until one comes back (finding a player gives all of them back), pause between shots, how far a shot misses without aiming
+  guns: 1, // how quickly guns appear in FINDERS KEEPERS
   range: Infinity, shot: 1, // how far a shot flies in pixels, how fast (1 = as in the other games)
   draw: .22, hide: 1.1, fear: 190, // seconds to draw the gun, how long it stays in the hand afterwards, how far around a shot people are frightened
   find: 6, late: 75, few: 12, after: 4.5, // seconds to find yourself, until the crowd gets smaller, how many stay in the end, seconds the result is shown
@@ -33,10 +34,11 @@ const TUNE = {
   fear: ['SCARE DISTANCE', 'HOW FAR AWAY PEOPLE ARE FRIGHTENED BY A SHOT', 0, 60, 4, 24, v => v ? v + ' M' : 'NOBODY', v => { SNEAK.fear = v === 24 ? SNEAK0.fear : v * 8 }],
   walk: ['WALKING SPEED', 'FOR EVERYBODY, SO THAT IT GIVES NOBODY AWAY. THE PICTURE KEEPS UP', 60, 200, 10, 100, PC, v => { for (const k of ['walk', 'run', 'duck']) SNEAK[k] = SNEAK0[k] * v / 100 }],
   scroll: ['PICTURE SPEED', 'HOW FAST THE PICTURE MOVES RIGHT, COMPARED TO WALKING', 40, 160, 10, 100, PC, v => { SNEAK.scroll = SNEAK0.scroll * v / 100 * SNEAK.walk / SNEAK0.walk }], // after walk
-  bullets: ['BULLETS', 'AT THE START, AND THE MOST YOU CAN CARRY', 1, 12, 1, 6, v => v, v => { SNEAK.bullets = v }],
+  bullets: ['BULLETS', 'AT THE START, AND THE MOST YOU CAN CARRY. GUNS YOU PICK UP GET MORE OR FEWER TOO', 1, 12, 1, 6, v => v, v => { SNEAK.bullets = v }],
   race: ['BULLETS IN A RACE', 'FOR THE WHOLE RACE', 1, 12, 1, 5, v => v, v => { SKIND.race.bullets = v }],
-  refill: ['NEW BULLET AFTER', 'ONE BULLET COMES BACK EACH TIME. NEVER IN A RACE', 1, 21, 1, 7, v => v > 20 ? 'NEVER' : v + ' S', v => { SNEAK.refill = v > 20 ? Infinity : v }],
+  refill: ['NEW BULLET AFTER', 'ONE BULLET COMES BACK EACH TIME. NEVER IN A RACE OR IN FINDERS KEEPERS', 1, 21, 1, 7, v => v > 20 ? 'NEVER' : v + ' S', v => { SNEAK.refill = v > 20 ? Infinity : v }],
   range: ['SHOT DISTANCE', 'HOW FAR A BULLET FLIES. THE PICTURE IS 72 M WIDE', 16, 72, 4, 72, v => v > 71 ? 'NO LIMIT' : v + ' M', v => { SNEAK.range = v > 71 ? Infinity : v * 8 }],
+  guns: ['GUNS ON THE STREET', 'HOW QUICKLY NEW ONES APPEAR IN FINDERS KEEPERS', 50, 200, 25, 100, PC, v => { SNEAK.guns = v / 100 }],
   shot: ['BULLET SPEED', 'SLOW BULLETS CAN BE DODGED', 30, 150, 10, 100, PC, v => { SNEAK.shot = v / 100 }],
 };
 // The kinds of SNEAK (sneakmodes.js). Times in seconds, lengths in pixels, [from, to] = by lot in between
@@ -50,7 +52,26 @@ const SKIND = {
   glitch: .7, // how much of the time something is wrong with somebody
   raid: { pause: 2.3, fast: 1, fall: 1.6, wide: 36, deep: 22 }, // between two bombs at the start and after a minute, how long one falls, how far it reaches
   race: { far: 680, start: 170, bullets: 5 }, // where the finish line is, how wide the strip on the left is where everybody starts, bullets for the whole race
+  finders: { every: [2, 4.5], most: 6, grow: .9, reach: 8, told: 2.5 }, // between two new guns, how many lie in the picture at most, how long one takes to appear, how close somebody has to walk, how much later the screen shows it
 };
+// The guns lying around in FINDERS KEEPERS. One hit is enough with all of them, so they differ in how they are fired. They look and sound as in ARSENAL.
+// mag bullets, cd pause, err spread, range in pixels, draw seconds until it is in the hand, burst shots in one pull, pellets at once, through = how many people one bullet goes through,
+// jump = how far it leaps to one more person, boom = [wide, deep] of the explosion, loud = how far it scares people (1 = as usual)
+const SGUNS = [
+  { id: 'pistol', mag: 6, cd: .4, err: .07, range: 900, draw: .22 },
+  { id: 'epistol', mag: 4, cd: .5, err: .06, range: 420, draw: .16, loud: .25 }, // the quiet one
+  { id: 'revolver', mag: 4, cd: .7, err: .05, range: 700, draw: .25, through: 1, loud: 1.4 },
+  { id: 'smg', mag: 16, cd: .55, err: .13, range: 260, draw: .25, burst: 4 },
+  { id: 'hornet', mag: 15, cd: .7, err: .1, range: 320, draw: .22, burst: 5 },
+  { id: 'shotgun', mag: 3, cd: .9, err: .06, range: 150, draw: .35, pellets: 6, fan: .2, loud: 1.3 },
+  { id: 'burst', mag: 9, cd: .7, err: .05, range: 800, draw: .35, burst: 3 },
+  { id: 'dmr', mag: 4, cd: .7, err: .015, range: 1200, draw: .4 },
+  { id: 'rifle', mag: 2, cd: 1.2, err: .02, range: 1200, draw: .5, through: 3, loud: 1.6 },
+  { id: 'tesla', mag: 4, cd: .7, err: .05, range: 340, draw: .35, jump: 46 },
+  { id: 'mini', mag: 36, cd: .9, err: .16, range: 420, draw: .8, burst: 12, loud: 1.4 },
+  { id: 'thump', mag: 2, cd: 1, err: .05, range: 230, draw: .4, boom: [40, 25], loud: 1.4 },
+  { id: 'rocket', mag: 1, cd: 1, err: .03, range: 1200, draw: .6, boom: [56, 34], loud: 1.8 },
+];
 // Every gun of the arcade. Each game draws as many as it has levels by lot. The numbers replace those of the Guns app for this mode only.
 // range in pixels, burst = shots in one pull, boom = radius of the explosion, drop = how fast it falls, slow = how fast you walk with it
 const ARSENAL = [
