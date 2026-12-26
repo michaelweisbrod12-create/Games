@@ -16,11 +16,28 @@ const MODES = [{ name: 'MATCHES', levels: 5 }, { name: 'CONTINUOUS', levels: 10,
 // SNEAK: hidden in a crowd that walks along a street, while the picture keeps moving to the right. The last one who was not found wins the round, `goal` rounds win the game.
 const SNEAK = {
   zoom: 1.5, scroll: 17, // the picture always shows 384 * zoom pixels of the street and moves this many pixels a second
-  crowd: 42, // people in the picture, players too
+  people: 40, // strangers in the picture, the players come on top
+  react: 1, // how readily the crowd reacts to shots, bombs, light, orders and players
   walk: 40, run: 92, duck: 20, // pixels a second, for players and strangers alike
   bullets: 6, refill: 7, cd: .45, err: .07, // bullets, seconds until one comes back (finding a player gives all of them back), pause between shots, how far a shot misses without aiming
+  range: Infinity, shot: 1, // how far a shot flies in pixels, how fast (1 = as in the other games)
   draw: .22, hide: 1.1, fear: 190, // seconds to draw the gun, how long it stays in the hand afterwards, how far around a shot people are frightened
   find: 6, late: 75, few: 12, after: 4.5, // seconds to find yourself, until the crowd gets smaller, how many stay in the end, seconds the result is shown
+};
+// The sliders on the settings screen of SNEAK, for all its kinds: name, what it says below, from, to, step, start, how it is written, what it sets.
+// The start values must be those of SNEAK and SKIND. Whatever changes how people walk is the same for players and strangers.
+const PC = v => v + '%', SNEAK0 = { ...SNEAK };
+const TUNE = {
+  people: ['PEOPLE IN THE CROWD', 'STRANGERS IN THE PICTURE. MORE PEOPLE HIDE YOU BETTER', 10, 100, 5, 40, v => v, v => { SNEAK.people = v }],
+  react: ['CROWD REACTION', 'HOW MANY RUN FROM A SHOT, AND HOW FAST THE CROWD REACTS TO EVERYTHING', 25, 200, 25, 100, PC, v => { SNEAK.react = v / 100 }],
+  fear: ['SCARE DISTANCE', 'HOW FAR AWAY PEOPLE ARE FRIGHTENED BY A SHOT', 0, 60, 4, 24, v => v ? v + ' M' : 'NOBODY', v => { SNEAK.fear = v === 24 ? SNEAK0.fear : v * 8 }],
+  walk: ['WALKING SPEED', 'FOR EVERYBODY, SO THAT IT GIVES NOBODY AWAY. THE PICTURE KEEPS UP', 60, 200, 10, 100, PC, v => { for (const k of ['walk', 'run', 'duck']) SNEAK[k] = SNEAK0[k] * v / 100 }],
+  scroll: ['PICTURE SPEED', 'HOW FAST THE PICTURE MOVES RIGHT, COMPARED TO WALKING', 40, 160, 10, 100, PC, v => { SNEAK.scroll = SNEAK0.scroll * v / 100 * SNEAK.walk / SNEAK0.walk }], // after walk
+  bullets: ['BULLETS', 'AT THE START, AND THE MOST YOU CAN CARRY', 1, 12, 1, 6, v => v, v => { SNEAK.bullets = v }],
+  race: ['BULLETS IN A RACE', 'FOR THE WHOLE RACE', 1, 12, 1, 5, v => v, v => { SKIND.race.bullets = v }],
+  refill: ['NEW BULLET AFTER', 'ONE BULLET COMES BACK EACH TIME. NEVER IN A RACE', 1, 21, 1, 7, v => v > 20 ? 'NEVER' : v + ' S', v => { SNEAK.refill = v > 20 ? Infinity : v }],
+  range: ['SHOT DISTANCE', 'HOW FAR A BULLET FLIES. THE PICTURE IS 72 M WIDE', 16, 72, 4, 72, v => v > 71 ? 'NO LIMIT' : v + ' M', v => { SNEAK.range = v > 71 ? Infinity : v * 8 }],
+  shot: ['BULLET SPEED', 'SLOW BULLETS CAN BE DODGED', 30, 150, 10, 100, PC, v => { SNEAK.shot = v / 100 }],
 };
 // The kinds of SNEAK (sneakmodes.js). Times in seconds, lengths in pixels, [from, to] = by lot in between
 const SKIND = {

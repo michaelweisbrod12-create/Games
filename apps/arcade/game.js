@@ -30,6 +30,7 @@ function joinTick() {
   }
 }
 function mapTick() {
+  if (mode().sneak && SLOT.some(p => p && p.dev.hit('y'))) { GAME.screen = 'tune'; GAME.line = 0; return }
   const S = GAME.set, n = SLOT.filter(Boolean).length, lo = n === 1 ? 1 : 0, hi = 4 - n;
   for (const p of SLOT) { if (!p) continue; const d = p.dev; if (d.nudge('up')) { if (GAME.row) GAME.row--; else if (!mode().sneak && S.map > 3) S.map -= 4 } if (d.nudge('down')) { if (!GAME.row && !mode().sneak && S.map < 4) S.map = Math.min(MAPS.length, S.map + 4); else GAME.row = Math.min(3, GAME.row + 1) } if (d.hit('y') && !GAME.carry && !mode().rounds && !mode().sneak) rollPath(); const v = d.nudge('right') ? 1 : d.nudge('left') ? -1 : 0;
     if (v) { if (GAME.row === 0 && mode().sneak) S.sneak = (S.sneak + v + SNEAKS.length + 1) % (SNEAKS.length + 1); else if (GAME.row === 0) S.map = (S.map + v + MAPS.length + 1) % (MAPS.length + 1); else if (GAME.row === 1) { if (!GAME.carry) { S.mode = (S.mode + v + MODES.length) % MODES.length; rollPath() } } else if (GAME.row === 2) S.bots = clamp(S.bots + v, lo, hi); else S.skill = (S.skill + v + 3) % 3 }
@@ -74,7 +75,7 @@ function playTick(dt) {
   fightersTick(dt); bulletsTick(dt); if (mode().rounds && S.state === 'fight') perkTick(dt); ribStep(dt); thingsTick(dt); housesTick(dt); fxTick(dt); cameraTick(dt);
 }
 function champTick(dt) { GAME.time -= dt; GAME.carry = null; if (GAME.time > 0) return; for (const p of GAME.players) if (p.dev) { if (p.dev.hit('a') || p.dev.hit('start')) { rollPath(); return newGame() } if (p.dev.hit('b')) { GAME.screen = 'join'; for (const q of SLOT) if (q) q.ready = false; return } } }
-function step(dt) { if (!GAME.paused) t += dt; if (lateTick()) return; const s = GAME.screen; if (s === 'join') joinTick(); else if (s === 'map') mapTick(); else if (s === 'play') playTick(dt); else champTick(dt); if (GAME.screen === 'join' || GAME.screen === 'map') { if (MAP.flat) loadMap(MAPS[0]); CAM.x = W / 2 + Math.sin(t * .1) * 500; CAM.y = 760; CAM.z = 2.4; placeCamera() } }
+function step(dt) { if (!GAME.paused) t += dt; if (lateTick()) return; const s = GAME.screen; if (s === 'join') joinTick(); else if (s === 'map') mapTick(); else if (s === 'tune') tuneTick(); else if (s === 'play') playTick(dt); else champTick(dt); if (GAME.screen === 'join' || GAME.screen === 'map' || GAME.screen === 'tune') { if (MAP.flat) loadMap(MAPS[0]); CAM.x = W / 2 + Math.sin(t * .1) * 500; CAM.y = 760; CAM.z = 2.4; placeCamera() } }
 
 // --- picture: the world into its own canvas in whole pixels, then fitted to the window ---
 const BUF = canvas(16, 16), bg = BUF.getContext('2d'); let slow = 0, fine = 2;
@@ -84,7 +85,7 @@ function paint() {
   const bw = Math.min(MAP.flat ? 1e9 : W - camX, Math.ceil(VWz)), bh = Math.min(H - camY, Math.ceil(VHz)), k = Math.min(fine, Math.max(1, Math.ceil(w / bw))); if (BUF.width < bw * k || BUF.height < bh * k || BUF.width > bw * k * 2.2) { BUF.width = Math.ceil(bw * k * 1.15); BUF.height = Math.ceil(bh * k * 1.15) }
   const G = cv.getContext('2d'); g = bg; g.setTransform(k, 0, 0, k, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; paintWorld(bw, bh);
   g = G; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = w / (bw * k) < 2.5; g.drawImage(BUF, 0, 0, bw * k, bh * k, 0, 0, w, h); g.setTransform(w / UW, 0, 0, w / UW, 0, 0); g.imageSmoothingEnabled = false;
-  const s = GAME.screen; if (s === 'join' || s === 'map') { g.globalAlpha = .55; R(g, 0, 0, UW, UH, '#0b0918'); g.globalAlpha = 1 } if (s === 'join') drawJoin(); else if (s === 'map') drawPick(); else if (s === 'champ') drawChamp(); else { mode().sneak ? GAME.state === 'won' ? drawSneakResult() : drawSneakHud() : GAME.state === 'pick' ? drawUpgrades() : GAME.state === 'won' ? drawResult() : drawHud(); if (GAME.paused) drawPause() }
+  const s = GAME.screen; if (s === 'join' || s === 'map' || s === 'tune') { g.globalAlpha = .55; R(g, 0, 0, UW, UH, '#0b0918'); g.globalAlpha = 1 } if (s === 'join') drawJoin(); else if (s === 'map') drawPick(); else if (s === 'tune') drawTune(); else if (s === 'champ') drawChamp(); else { mode().sneak ? GAME.state === 'won' ? drawSneakResult() : drawSneakHud() : GAME.state === 'pick' ? drawUpgrades() : GAME.state === 'won' ? drawResult() : drawHud(); if (GAME.paused) drawPause() }
 }
 let frames = 0, last = 0;
 function run() { rollPath(); loadMap(MAPS[0]); thumbs(); streetThumb(); last = performance.now(); requestAnimationFrame(function f(now) { const ms = now - last, dt = Math.min(.034, ms / 1000); last = now; slow = mix(slow, Math.min(ms, 60), .03); if (slow > 26 && fine > 1) { fine = 1; slow = 16 } readDevices(dt); step(dt); paint(); frames++; requestAnimationFrame(f) }) }
