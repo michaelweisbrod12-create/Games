@@ -121,7 +121,7 @@ function sneakTick(dt) {
   for (const m of CROWD) { pl = m; ZO = m.dz; if (m.dead) { m.dt += dt; continue } watch(m, dt);
     if (!m.p) { const q = stroll(m, dt); walkOn(m, q.ix, q.iz, q.run, !!q.duck, dt); m.ang = m.face > 0 ? 0 : Math.PI; continue }
     const c = m.p.bot ? botWalk(m, dt) : m.p.dev.now, slow = m.out > 0 && c.aim; ZO = 0; gunTick(m, c, dt); walkOn(m, slow ? 0 : c.mx || 0, slow ? 0 : c.mz || 0, c.jump, !!c.duck, dt); m.was = { ...c };
-    m.x = Math.min(m.x, camX + w - 9); if (m.x < camX + 46 && S.state === 'fight') { m.warn = (m.warn || 0) - dt; if (m.warn <= 0) { m.warn = .5; m.p.dev?.shake(.5, 120) } }
+    m.x = Math.min(m.x, camX + w - 9);
     if (m.x < camX - 6 && S.state === 'fight') { m.dead = true; m.lost = true; m.dt = 0; m.p.dev?.shake(1, 260); news(`${m.p.name} WAS LEFT BEHIND`, m.p.col) } }
   ZO = 0; flyShots(dt); fxTick(dt); for (const q of STR.feed) q.l -= dt; STR.feed = STR.feed.filter(q => q.l > 0);
   if (S.state === 'fight') { const A = CROWD.filter(m => m.p && !m.dead); if (A.length < 2) { S.state = 'won'; S.after = S.time = SNEAK.after; S.winner = A[0]?.p || null; if (S.winner) S.won = ++S.winner.points >= mode().goal } }
