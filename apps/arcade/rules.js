@@ -6,9 +6,11 @@ const RULE = {
   countdown: 2.4, after: 4.2, knife: 45, knifeCd: .34,
   line: 9, lineKnife: 14, // a shot stays in the lane of the shooter and hits whoever is this close to it, in pixels
 };
-// The two ways to play. The last level is always the knife, and what takes a level up there wins the game.
-// MATCHES: the last one standing goes up. CONTINUOUS: everybody comes back all the time, `up` kills go one level up, `down` deaths in a row without a kill one level down
-const MODES = [{ name: 'MATCHES', levels: 5 }, { name: 'CONTINUOUS', levels: 10, on: 1, up: 3, down: 3, respawn: 2, safe: 1.6, rebuild: 25, always: 'rocket', newMap: 180 }]; // seconds: until coming back, safe after that, until a broken obstacle stands again, until ALL MAPS changes the map
+// The three ways to play. The last level is always the knife, and what takes a level up there wins the game.
+// MATCHES: the last one standing goes up. CONTINUOUS: everybody comes back all the time, `up` kills go one level up, `down` deaths in a row without a kill one level down.
+// ROUNDS: everybody has the STARTER. The last one standing gets a point, `points` points win a round, `rounds` rounds win the game. After a round all others choose one of `cards` upgrades, within `think` seconds
+const MODES = [{ name: 'MATCHES', levels: 5 }, { name: 'CONTINUOUS', levels: 10, on: 1, up: 3, down: 3, respawn: 2, safe: 1.6, rebuild: 25, always: 'rocket', newMap: 180 },
+  { name: 'ROUNDS', levels: 1, rounds: 5, points: 2, cards: 3, think: 25 }]; // seconds: until coming back, safe after that, until a broken obstacle stands again, until ALL MAPS changes the map
 // Every gun of the arcade. Each game draws as many as it has levels by lot. The numbers replace those of the Guns app for this mode only.
 // range in pixels, burst = shots in one pull, boom = radius of the explosion, drop = how fast it falls, slow = how fast you walk with it
 const ARSENAL = [
@@ -24,8 +26,37 @@ const ARSENAL = [
   { id: 'hunt', name: 'HUNTING RIFLE', dmg: 80, cd: 1.6, mag: 3, reload: 2.4, range: 2000, spr: 1 },
   { id: 'mini', name: 'HAILSTORM', dmg: 6, cd: .045, mag: 90, reload: 3, range: 640, spr: 1, slow: .6 },
   { id: 'thump', name: 'THUMPER', dmg: 70, cd: .9, mag: 4, reload: 2.1, range: 900, spr: 1, boom: 52, drop: 260 },
+  { id: 'dmr', name: 'LONGSIGHT RIFLE', dmg: 11, cd: .17, mag: 20, reload: 1.7, range: 1500, spr: 1 }, // the accurate one: hits exactly where it points, a little slower and weaker than the Empire Rifle
+  { id: 'hornet', name: 'HORNET', dmg: 10, cd: .55, mag: 25, reload: 1.5, range: 620, spr: 1, burst: 5 },
   { id: 'rocket', name: 'ROCKET LAUNCHER', dmg: 100, cd: .5, mag: 1, reload: 1.7, range: 1500, spr: 1, boom: 68, trail: 1, slow: .85 },
-], BLADE = { id: 'knife', name: 'KNIFE', dmg: 45, cd: .34, mag: 0, reload: 0, range: 38, spr: 0 };
+], BLADE = { id: 'knife', name: 'KNIFE', dmg: 45, cd: .34, mag: 0, reload: 0, range: 38, spr: 0 },
+  STARTER = { id: 'ranger', name: 'RANGER RIFLE', dmg: 13, cd: .2, mag: 12, reload: 1, range: 760, spr: 1 }; // the Pulse Pistol as a rifle, only less accurate (see arsenal.js)
+// The upgrades of ROUNDS: name, what is good, what is bad about it, what it changes. s starts as 1 for everything that is multiplied:
+// dmg, rate (shots a second), mag, load (time to reload), err (how far shots miss), size, run. Added: rounds, armor, hp, shots, boom, heal
+const UPGRADES = [
+  ['STEADY HANDS', '35% LESS SPREAD', '', s => { s.err *= .65 }],
+  ['SNIPER BARREL', '60% LESS SPREAD', '20% SLOWER FIRE', s => { s.err *= .4; s.rate *= .8 }],
+  ['HOLLOW POINTS', '25% MORE DAMAGE', '', s => { s.dmg *= 1.25 }],
+  ['HEAVY ROUNDS', '50% MORE DAMAGE', '20% SLOWER FIRE', s => { s.dmg *= 1.5; s.rate *= .8 }],
+  ['GLASS CANNON', '80% MORE DAMAGE', '25 LESS HEALTH', s => { s.dmg *= 1.8; s.hp -= 25 }],
+  ['LIGHT TRIGGER', '20% FASTER FIRE', '', s => { s.rate *= 1.2 }],
+  ['HAIR TRIGGER', '45% FASTER FIRE', '30% MORE SPREAD', s => { s.rate *= 1.45; s.err *= 1.3 }],
+  ['BULLET HOSE', '80% FASTER FIRE', '25% LESS DAMAGE', s => { s.rate *= 1.8; s.dmg *= .75 }],
+  ['BIG MAGAZINE', '6 MORE ROUNDS', '', s => { s.rounds += 6 }],
+  ['DRUM MAGAZINE', 'TWICE THE ROUNDS', '35% SLOWER RELOAD', s => { s.mag *= 2; s.load *= 1.35 }],
+  ['QUICK HANDS', '30% FASTER RELOAD', '', s => { s.load *= .7 }],
+  ['SPEED LOADER', '55% FASTER RELOAD', '3 FEWER ROUNDS', s => { s.load *= .45; s.rounds -= 3 }],
+  ['PADDED VEST', '20 ARMOR', '', s => { s.armor += 20 }],
+  ['PLATE ARMOR', '45 ARMOR', '12% SLOWER WALK', s => { s.armor += 45; s.run *= .88 }],
+  ['JUGGERNAUT', '35 ARMOR, 30 HEALTH', '15% BIGGER', s => { s.armor += 35; s.hp += 30; s.size *= 1.15 }],
+  ['SMALL FRAME', '12% SMALLER', '', s => { s.size *= .88 }],
+  ['POCKET SIZE', '28% SMALLER', '15 LESS HEALTH', s => { s.size *= .72; s.hp -= 15 }],
+  ['TWIN BARREL', 'ONE MORE BULLET A SHOT', '35% LESS DAMAGE EACH', s => { s.shots++; s.dmg *= .65 }],
+  ['BURST KIT', 'THREE SHOTS A PULL', 'LONG PAUSE AFTER IT', s => { s.burst = 3 }],
+  ['EXPLOSIVE TIPS', 'SHOTS EXPLODE', '30% SLOWER FIRE', s => { s.boom += 26; s.rate *= .7 }],
+  ['LIFE DRAIN', 'HEALS 25% OF YOUR DAMAGE', '10% LESS DAMAGE', s => { s.heal += .25; s.dmg *= .9 }],
+  ['RUNNING SHOES', '15% FASTER ON FOOT', '', s => { s.run *= 1.15 }],
+];
 const PCOL = ['#38e8ff', '#ff4fa8', '#ffb02e', '#5cf07a'];
 // what can be chosen before the game starts. The clothes, hair and colors are those of the Characters app
 const ARMS = [null, 'scrap', 'bronze', 'steel', 'carbon', 'titan'], SKINN = ['LIGHT', 'PALE', 'TAN', 'BROWN', 'DARK'], EYEC = ['#24222e', '#2a5ab0', '#2a7a4a', '#c02040', '#20e8ff'];

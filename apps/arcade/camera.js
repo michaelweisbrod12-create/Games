@@ -12,7 +12,7 @@ function placeCamera() { zoom = CAM.z; VWz = Math.min(W, VW * zoom); VHz = Math.
 // follows one path from the muzzle until something stops it
 function castAim(f, x, y, a, far, w) { const c = Math.cos(a), s = Math.sin(a), G = w.drop ? w.drop / 2 / w.speed ** 2 : 0; for (let d = 0; d < far; d += 2) { const X = x + c * d, Y = y + s * d + G * d * d; if (stops(X, Y)) return { a, d, hit: 1 }; for (const v of F) if (v !== f && !v.dead && inBody(v, X, Y) && !behind(v, X, Y, Math.sign(c))) return { a, d, hit: 2 } } return { a, d: far, hit: 0 } }
 function drawAim(f) {
-  ZO = f.dz; const w = GUN[f.lv]; if (f.dead || w.knife || f.ads < .02) return; const m = f.mzp || muzzle(f), k = f.ads * f.ads * (3 - 2 * f.ads), e = Math.max(.005, errOf(f)), far = Math.min(w.range, 1500), n = e > .08 ? 34 : 14, L = [];
+  ZO = f.dz; const w = gunOf(f); if (f.dead || w.knife || f.ads < .02) return; const m = f.mzp || muzzle(f), k = f.ads * f.ads * (3 - 2 * f.ads), e = Math.max(.005, errOf(f)), far = Math.min(w.range, 1500), n = e > .08 ? 34 : 14, L = [];
   if (stops(m.x, m.y)) return; for (let i = 0; i <= n; i++) L.push(castAim(f, m.x, m.y, f.ang - e + 2 * e * i / n, far, w));
   if (w.drop) { // a grenade flies in an arc: dots along its way, a ring where it would go off
     const r = castAim(f, m.x, m.y, f.ang, far, w), G = w.drop / 2 / w.speed ** 2, c = Math.cos(f.ang), s = Math.sin(f.ang), at = d => [m.x + c * d - camX, m.y + s * d + G * d * d + f.dz - camY], z = Math.max(1, zoom * .7); g.globalAlpha = .8 * k; for (let d = 6; d < r.d; d += 12) { const [x, y] = at(d); R(g, Math.round(x), Math.round(y), Math.ceil(z), Math.ceil(z), f.col) }
