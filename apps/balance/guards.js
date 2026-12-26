@@ -6,7 +6,7 @@ mk(968,GY*T,{rng:2*T});mk(976,GY*T,{rng:4*T});mk(986,GY*T,{rng:5*T});mk(992,GY*T
 mk(965,GY*T,{sn:1,rng:0});mk(1011,GY*T,{sn:1,rng:0,face:1})}
 //@ updCastle et7i6
 function updCastle(dt){castleW=Math.max(0,castleW-dt);wildTick(dt);
-for(const c of CG){if(c.hu)continue;c.kick=Math.max(0,c.kick-dt*10);c.slow=Math.max(0,(c.slow||0)-dt);c.hurt=Math.max(0,c.hurt-dt);
+for(const c of CG){if(c.hu)continue;coAim(c);c.kick=Math.max(0,c.kick-dt*10);c.slow=Math.max(0,(c.slow||0)-dt);c.hurt=Math.max(0,c.hurt-dt);
 if(c.dead){c.dt+=dt*(c.mur&&c.dt>8?.35:1);if(c.dt>.5&&c.dt<26&&Math.random()<dt*(3+14*Math.exp(-c.dt/5)))bleed(c);if(c.dt>40)resetCG(c);continue}if(c.ko>0){c.ko-=dt;continue}
 const R0=c.sn?560:330,hx=c.x,hy=c.y-21;let tg=null,tk=null,best=1e9;
 if(castleW>0&&!(pl.dying>0)&&!inside&&!pl.plane){const d=Math.hypot(pl.x-hx,pl.y-18-hy);if(d<R0&&lineClear(hx,hy,pl.x,pl.y-18)){tg={x:pl.x,y:pl.y-(pl.duck?13:18)};tk='pl';best=d}}
@@ -22,6 +22,7 @@ else if(!c.sn){if(Math.abs(c.x-c.ox)>c.rng+4)c.home=1;if(c.home){const d=c.ox-c.
 else c.ang=c.face>0?.12:Math.PI-.12;
 if(c.slow>0)vx*=.3;if(vx){const nx=clamp(c.x+vx*dt,c.minX,c.maxX);if(nx!==c.x+vx*dt&&!tg){c.dir=-Math.sign(vx);c.pause=1}c.x=nx;if(!tg)c.face=Math.sign(vx);c.walk+=dt*clamp(Math.abs(vx)*.19,4.5,16)*(Math.sign(vx)*c.face||1)}c.vx=vx;
 if(c.kb){c.x=clamp(c.x+c.kb*dt,c.minX,c.maxX);c.kb*=Math.pow(.002,dt);if(Math.abs(c.kb)<6)c.kb=0}}
+coAim();
 // city police answer the castle's fire
 for(const o of COPS){if(o.dead||o.pg||o.ko>0)continue;o.fcd=(o.fcd??1+Math.random())-dt;const R0=o.sn?560:330;let tg=null,best=1e9;
 for(const c of CG){if(c.dead)continue;const d=Math.hypot(c.x-o.x,c.y-o.y);if(d<R0&&d<best&&lineClear(o.x,o.y-21,c.x,c.y-21)){best=d;tg=c}}
@@ -31,7 +32,7 @@ if(b.side==='castle'){for(const o of COPS){if(o.dead||o.pg)continue;if(Math.abs(
 else for(const c of CG){if(c.dead)continue;if(Math.abs(b.x-c.x)<6&&b.y>c.y-33&&b.y<c.y){npcDmg(c,b.dmg,b.x,b.y);hit=true;break}}
 if(hit){sparks(b.x,b.y,b);FB.splice(i,1);continue}const o=O(Math.floor(b.x/T),Math.floor(b.y/T));if(b.l<=0||b.y<-200||solidT(o)){if(b.l>0&&b.y>0)ricochet(b);FB.splice(i,1)}}}}}
 //@ updHunters dsfniw
-function updHunters(dt){HUW=Math.max(0,HUW-dt);const pd=pl.dying>0||inside||pl.plane;for(const c of HUS){c.grid=WEAP.hunt.grid;c.kick=Math.max(0,c.kick-dt*6);c.slow=Math.max(0,(c.slow||0)-dt);c.hurt=Math.max(0,c.hurt-dt);if(c.say)c.say=Math.max(0,c.say-dt);c.sayC=(c.sayC||0)-dt;
+function updHunters(dt){HUW=Math.max(0,HUW-dt);for(const c of HUS){coAim(c);const pd=pl.dying>0||inside||pl.plane;c.grid=WEAP.hunt.grid;c.kick=Math.max(0,c.kick-dt*6);c.slow=Math.max(0,(c.slow||0)-dt);c.hurt=Math.max(0,c.hurt-dt);if(c.say)c.say=Math.max(0,c.say-dt);c.sayC=(c.sayC||0)-dt;
 if(c.dead){c.dt+=dt;if(c.dt>.5&&c.dt<26&&Math.random()<dt*(3+14*Math.exp(-c.dt/5)))bleed(c);if(c.dt>75&&(c.sec!==curSec||Math.abs(c.ox-pl.x)>700))resetCG(c);continue}
 if(c.sec!==curSec){if(c.hostile&&HUW<=0)c.hostile=false;continue}
 if(c.kb){c.x=clamp(c.x+c.kb*dt,c.minX,c.maxX);c.kb*=Math.pow(.002,dt);if(Math.abs(c.kb)<6)c.kb=0}c.y=c.oy=GY*T-GH(c.x);if(c.ko>0){c.ko-=dt;c.aim=0;continue}
@@ -44,4 +45,4 @@ else{c.aim=0;c.ang=c.face>0?.2:Math.PI-.2;if(Math.abs(dx)>60)vx=c.face*58}}
 else{c.aim=0;if(Math.abs(dx)<70&&!pd&&!pl.car){c.face=dx>=0?1:-1;if(c.sayC<=0&&!c.role&&Math.abs(dx)<56){c.sayC=9+Math.random()*9;c.say=3.2;c.ln=HLINES[(c.id*3+(t|0))%HLINES.length]}}
 else if(Math.abs(c.x-c.ox)>c.rng+6)vx=Math.sign(c.ox-c.x)*30;else if(c.rng>8){if(c.pause>0)c.pause-=dt;else{vx=c.dir*20;if((c.x-c.ox)*c.dir>=c.rng){c.dir*=-1;c.pause=2+Math.random()*4}else if(Math.random()<dt*.2)c.pause=2+Math.random()*4}}
 c.ang=c.face>0?.7:Math.PI-.7}
-if(c.slow>0)vx*=.3;if(vx){c.x=clamp(c.x+vx*dt,c.minX,c.maxX);if(!c.hostile)c.face=Math.sign(vx);c.walk+=dt*clamp(Math.abs(vx)*.19,4.5,16)*(Math.sign(vx)*c.face||1)}c.vx=vx;c.y=c.oy=GY*T-GH(c.x)}}
+if(c.slow>0)vx*=.3;if(vx){c.x=clamp(c.x+vx*dt,c.minX,c.maxX);if(!c.hostile)c.face=Math.sign(vx);c.walk+=dt*clamp(Math.abs(vx)*.19,4.5,16)*(Math.sign(vx)*c.face||1)}c.vx=vx;c.y=c.oy=GY*T-GH(c.x)}coAim()}

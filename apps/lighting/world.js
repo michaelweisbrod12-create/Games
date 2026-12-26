@@ -115,3 +115,6 @@ function paintWorld() {
 }
 let noLight = false;
 function paintHud() { const G = g; g = cv.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); drawCut(cv.width, cv.height); g.restore(); g = G } // the blackout of User Interface lies over everything
+
+// one player only here: stand-ins for the two-player code of Movement (coop.js, coopdraw.js)
+const CO = { on: 0, w: 384 };

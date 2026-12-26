@@ -17,7 +17,7 @@ if(on&&!SC.on){SC.mx=mx;SC.my=my;if(!(t-SC.last<9&&SC.sec===curSec&&Math.sign(SC
 SC.on=on;SC.k=clamp(SC.k+(on?dt/.3:-dt/.2),0,1);if(on){SC.last=t;SC.sec=curSec}
 if(!SC.k){SC.hit=null;return}
 if(on){const x0=SC.x,Sx=SEC[curSec];let dx=0,dy=0,u=0,v=0;if(aimMode==='pad'){u=PAD.ax;v=PAD.ay}
-else{dx=(mx-SC.mx)*zoom;dy=(my-SC.my)*zoom;SC.mx=mx;SC.my=my;const e=(q,n)=>{const w=q/n*2-1;return Math.sign(w)*clamp((Math.abs(w)-.8)/.18,0,1)};u=e(mx,VW);v=e(my,VH)}
+else{dx=(mx-SC.mx)*zoom;dy=(my-SC.my)*zoom;SC.mx=mx;SC.my=my;const e=(q,n)=>{const w=q/n*2-1;return Math.sign(w)*clamp((Math.abs(w)-.8)/.18,0,1)};u=e(mx,coW());v=e(my,VH)}
 const sp=780*Math.sqrt(zoom)*dt;SC.x=clamp(SC.x+dx+u*sp,Math.max(Sx.x0*T+20,pl.x-3000),Math.min(Sx.x1*T-20,pl.x+3000));
 if(SM())SC.y+=gAt(SC.x)-gAt(x0);const g0=gAt(SC.x);SC.y=clamp(SC.y+dy+v*sp*.7,Math.max(-SKYUP+20,g0-620),Math.min(MH*T-20,g0+(SM()?FDZ:DZM+RH)+30))}
 const R0=rayScene(),a=scAng(R0.ox,R0.oy),r=castRay(R0,a);let dS=Math.hypot(SC.x-R0.ox,SC.y-R0.D-R0.oy);
@@ -30,7 +30,7 @@ SC.hit={x:R0.ox+Math.cos(a)*r.d,y:R0.oy+Math.sin(a)*r.d+R0.D,k:r.k,d:r.d,o:r.o,b
 //@ scName 1novs7x
 const scName=h=>h.k==='game'?GMK[h.o.k].n:h.k==='who'?(h.o.hu?'HUNTER':h.o.civ?'CIVILIAN':h.o.cg?'GUARD':'POLICE'):h.k==='car'?'CAR':h.k==='air'?'AIRCRAFT':'';
 //@ scopeHud 1ngjays
-function scopeHud(W,H){if(SC.k<=.02)return false;const k=SC.k,S=W/VW,cx=W/2,cy=H/2,a=W*.41,b=H*.455,q=26*S,h=SC.hit||{},tg=h.k==='game'||h.k==='who'||h.k==='car'||h.k==='air',col=h.blk?'#ffb040':tg?'#ff5040':'#8ff0ff',it=HB[sel],Wp=it&&WEAP[it.id],P8=[[cx-a+q,cy-b],[cx+a-q,cy-b],[cx+a,cy-b+q],[cx+a,cy+b-q],[cx+a-q,cy+b],[cx-a+q,cy+b],[cx-a,cy+b-q],[cx-a,cy-b+q]];
+function scopeHud(W,H){if(SC.k<=.02)return false;const k=SC.k,S=HUDC.width/VW,cx=W/2,cy=H/2,a=W*.41,b=H*.455,q=26*S,h=SC.hit||{},tg=h.k==='game'||h.k==='who'||h.k==='car'||h.k==='air',col=h.blk?'#ffb040':tg?'#ff5040':'#8ff0ff',it=HB[sel],Wp=it&&WEAP[it.id],P8=[[cx-a+q,cy-b],[cx+a-q,cy-b],[cx+a,cy-b+q],[cx+a,cy+b-q],[cx+a-q,cy+b],[cx-a+q,cy+b],[cx-a,cy+b-q],[cx-a,cy-b+q]];
 g.save();g.globalAlpha=k;g.fillStyle='#04050b';g.beginPath();g.rect(0,0,W,H);P8.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill('evenodd');
 // a soft dark rim inside the glass
 const rg0=g.createRadialGradient(cx,cy,b*.75,cx,cy,a*1.12);rg0.addColorStop(0,'rgba(4,5,11,0)');rg0.addColorStop(1,'rgba(4,5,11,.62)');g.fillStyle=rg0;g.beginPath();P8.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();

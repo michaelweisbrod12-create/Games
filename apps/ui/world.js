@@ -81,3 +81,6 @@ cv.addEventListener('mousedown', e => {
   else if (chestOpen) { const h = chestHit(mx, my); if (h === 'close') chestOpen = false; else if (h) clickSlot(h.A, h.i, e.shiftKey) }
 });
 addEventListener('keydown', e => { if (paused && e.target === cv) menuKey(e.code) });
+
+// one player only here: stand-ins for the two-player code of Movement (coop.js, coopdraw.js)
+const CO = { on: 0 }, coPads = L => L, coPanel = () => {}, coHalf = () => true, coFit = () => false, coWait = () => {}, coLeave = () => {};

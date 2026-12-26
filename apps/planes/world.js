@@ -76,3 +76,6 @@ const SHARE = () => ({ airship: { img: warPic().toDataURL(), w: WSP.w, h: WSP.h,
   rebel: { img: rebPic(0, 0).toDataURL(), w: 96, h: 56, hp: REBT.hp, guns: REBT.guns.map(([x, y]) => [48 + x, 28 + y]), engine: [48 + REBT.engine[0], 28 + REBT.engine[1]] },
   gunship: { img: gunPic(0).toDataURL(), w: GNS.w, h: GNS.h, lamp: GNS.lamp, gun: GNS.gun, pods: GNS.pods, lights: GNS.lights, note: 'points from the middle' },
   planes: Object.keys(PTYPES).map(id => { const S = planeSim(id, STD), q = PTYPES[id]; return { id, name: q.n, price: q.price, hp: q.hp, kg: Math.round(S.kg), topKmh: Math.round(S.top), ceilingM: Math.round(S.ceil), runwayM: Math.round(S.run), tankL: S.tank, picture: pictureOf(id) } }) });
+
+// one player only here: stand-ins for the two-player code of Movement (coop.js, coopdraw.js)
+const CO = { on: 0 }, coHead = k => pl[k] ? MYL : null;

@@ -19,6 +19,8 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | The rest of the big step function: reading keys, doors, menus, shooting, bullets, hints (not in the mini game) | `update.js` | 21 |
 | The camera at crossings, alleys and the turning circle. Health and jetpack fuel at the start (not in the mini game) | `places.js` | 1 |
 | Game controllers, for the whole game: what each button does, the arrow in the menus, the words of the hints | `pads.js` | 16 |
+| **Two players**: who is who, the second controller joining, one picture or two halves, riding along, getting back up | `coop.js` | 15 |
+| Two players on the screen: halves, bars, name tags. Also pieces of the demo no other app holds (`draw`, `drawStreet`) (not in the mini game) | `coopdraw.js` | 7 |
 | The first 12 scenarios on the page, the tile map, the keys | `world.js` | 10 |
 
 **A new scenario**: add an entry to `SCENES` in world.js. Either `hill(x)` gives the height of the ground in pixels, or `build()` sets tiles, platforms and boxes. A tile is 16 pixels, 8 pixels are 1 metre, a storey is 5 tiles.
@@ -32,6 +34,10 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 **A stretch of a long function**: the demo does everything in one function, `update`. foot.js and camera.js each hold a stretch of it, between `//@ update:foot` and `//@/`. Edit there. `push` puts the stretch back into its place. The rest of `update` is in update.js, with a mark where each stretch belongs. Leave the marks alone, and only read update.js for the order of things or for shooting, doors and hints.
 
 **Controllers** (pads.js) press the keys and mouse buttons the game already knows (`padKey`), so a new feature that listens to a key works at once if a button is mapped to that key. `padPlay` holds the buttons on foot, in the car, in the plane and in the opening scene, `padMenu` those in menus. The arrow finds the buttons of a menu by itself (`padSpots`). A new kind of menu needs its name in `padWhere` and `padMenus`. Hints are written for the keyboard, `padTxt('E  Exit')` turns them into the controller's words. `aimMode` is `pad` or `mouse`, whichever was used last. The list of buttons in the pause menu is `CTRLP` in User Interface (pause.js): change it together with pads.js.
+
+**Two players** (coop.js). The game code knows one player (`pl`, `HB`, `camX`, `prompt`). `CO.S` keeps a set of these for each player and `coBe(0)` or `coBe(1)` puts one in place. `coGet` and `coSet` list what belongs to a player: a new variable that is about one player goes into both, in the same order. Every step, `coTick` runs `update` for the leader with the whole world, then for the partner with only the parts about a player (`CO.two` is set). So a new line in `update` about the world must be skipped when `CO.two` is set. To draw something for both players wrap it in `coBoth(...)`. Guards that look for the player call `coAim(c)` first, which picks the nearer one. The picture splits at half a screen apart (`coFrame`), and the halves start exactly where the single picture was. Both players share the scene: whoever leaves it takes the other along (`coGather`).
+
+**Pushing two players into the demo**: movement, ui, guns, cars, planes, landscape, lighting, balance and armor belong together. None of them works alone.
 
 **Poses** (how the legs move) belong to Animation. Falling damage is `fallLand` in solid.js.
 

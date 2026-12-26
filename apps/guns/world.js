@@ -80,3 +80,6 @@ function paintHud(W, H) {
 // --- what Guns shares with the other apps (apps/pool/guns.json) ---
 const gunPicture = id => gunCanvas(WEAP[id].grid).toDataURL();
 const SHARE = () => ({ guns: Object.keys(GUNART).filter(id => WEAP[id].mag || WEAP[id].knife).map(id => { const w = WEAP[id]; return { id, name: w.name, damage: w.dmg, pellets: w.pellets || 1, rounds: w.mag || 0, secondsPerShot: w.cd, reload: w.reload || 0, picture: gunPicture(id) } }), zones: ZM, tiers: GTR.map(q => ({ name: q.name, color: q.col, damage: q.dmg, aimError: q.spr, reload: q.rel, per100: q.odds })) });
+
+// one player only here: stand-ins for the two-player code of Movement (coop.js, coopdraw.js)
+const CO = { on: 0 }, coW = () => VW;

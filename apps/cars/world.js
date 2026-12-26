@@ -51,3 +51,6 @@ function paintHud(W, H) { drawCarHUD(W, H); if (!pl.car && nearCar()) txt('E  ge
 // --- what Cars shares with the other apps (apps/pool/cars.json), always from the standard car without extra parts ---
 const picture = st => { const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = 60; c.height = 48; k.drawImage(car3d(st, 0, false, 0), -(C3X - 30), -(C3Y - 40)); return c.toDataURL() };
 const SHARE = () => ({ cars: CARL0.map(id => { const c = newCar(id), S = simCar(c); return { id, name: CARM[id].n, price: CARM[id].price, kg: S.kg, topKmh: Math.round(S.top), to80: +S.t80.toFixed(1), hp: carHpMax(c), thrownOutKmh: ejKmh(c), length: CARL * 2, picture: picture(CARM[id].st) } }) });
+
+// one player only here: stand-ins for the two-player code of Movement (coop.js, coopdraw.js)
+const CO = { on: 0 }, coRoad = () => [], coHead = k => pl[k] ? MYL : null, coFar = () => true;

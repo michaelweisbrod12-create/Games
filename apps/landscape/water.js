@@ -65,7 +65,7 @@ const id=x.getImageData(0,0,w,h),d=id.data;for(let i=0;i<d.length;i+=4){if(d[i+3
 //@ blitLife xsr6e7
 function blitLife(c,wx,wy,dir,k,SX,SY){wq.save();wq.imageSmoothingEnabled=false;wq.translate(SX(Math.round(wx)),SY(Math.round(wy)));wq.scale(dir*k,k);wq.drawImage(c,-c.ox,-c.oy);wq.restore()}
 //@ drawWaterFX b2fecw
-function drawWaterFX(){const W=WFX.width,H=WFX.height;wq.setTransform(1,0,0,1,0,0);wq.clearRect(0,0,W,H);if(inside)return;
+function drawWaterFX(){const W=Math.round(WFX.width*CO.w/VW),H=WFX.height;wq.setTransform(1,0,0,1,Math.round(WFX.width*CO.x/VW),0);wq.clearRect(0,0,W,H);if(inside)return;
 const vw=Math.abs(zoom-1)>.001?VWz:VW,k=W/vw,SX=x=>(x-camX)*k,SY=y=>(y-camY)*k;
 for(const w of WATERS){if(w.canal&&covA>.5)continue;const X0=Math.max(0,SX(w.x0)),X1=Math.min(W,SX(w.x1)),Y0=SY(w.y0),YB=SY(w.y1),Y1=Math.min(H,YB);if(X1<=X0||Y1<=0||Y0>=H)continue;
 const depth=w.y1-w.y0,surf=x=>SY(w.y0+wvOff(x/k+camX)),open=!w.canal;wq.save();wq.beginPath();if(w.lake){wq.moveTo(SX(w.x0),surf(SX(w.x0)));for(let x=Math.max(SX(w.x0),-8);x<Math.min(SX(w.x1),W+8);x+=2)wq.lineTo(x,surf(x));wq.lineTo(SX(w.x1),surf(SX(w.x1)));for(let tx=Math.min(LK1,Math.ceil((camX+W/k)/T));tx>=Math.max(LK0,Math.floor(camX/T)-1);tx--){const by=SY(Math.max(LKS,LBED(tx))*T);wq.lineTo(SX((tx+1)*T),by);wq.lineTo(SX(tx*T),by)}wq.closePath()}else if(open){wq.moveTo(X0,surf(X0));for(let x=X0;x<X1;x+=2)wq.lineTo(x,surf(x));wq.lineTo(X1,surf(X1));wq.lineTo(X1,Y1);wq.lineTo(X0,Y1);wq.closePath()}else wq.rect(X0,Math.max(0,Y0-4*k),X1-X0,Y1-Math.max(0,Y0-4*k));wq.clip();wq.globalCompositeOperation='source-over';wq.globalAlpha=1;if(!w.canal)drawWeeds(w,k);if(w.lake)drawLakeLife(k,SX,SY);
