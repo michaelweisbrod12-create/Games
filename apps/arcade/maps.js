@@ -84,7 +84,7 @@ function caveWall(c, x, y, w, h, A, B, step = 9, top = null) { const im = c.getI
 const ST = 880, SY = 1030, BW = 340; // height of the street and of the subway, width of a building
 function rooms(c, x, w, A, B, seed) { // the walls inside a building, one storey after the other
   for (let i = 1; i < 4; i++) { const y1 = ST - 264 + i * 88, y0 = y1 - 80; R(c, x, y0, w, 80, i % 2 ? A : B); for (let k = 0; k < w; k += 34) R(c, x + k, y0, 1, 80, 'rgba(0,0,0,.18)'); R(c, x, y1 - 12, w, 1, 'rgba(255,255,255,.16)'); R(c, x, y1 - 11, w, 11, 'rgba(0,0,0,.2)');
-    for (let k = 30; k < w - 50; k += 92) { const q = hsh(k, i, seed) % 3; R(c, x + k, y1 - 50, 40, 26, '#0c0a1a'); R(c, x + k + 1, y1 - 49, 38, 24, ['#35508c', '#27305e', '#54408c'][q]); R(c, x + k + 1, y1 - 49, 38, 4, ['#6a90d0', '#3a4884', '#8a68c8'][q]); R(c, x + k + 20, y1 - 49, 1, 24, '#0c0a1a') }
+    for (let k = 20; k < w - 44; k += 62) { const X = x + k, Y = y1 - 54; c.clearRect(X, Y, 44, 34); R(c, X, Y, 44, 34, 'rgba(120,170,255,.14)'); for (let q = 0; q < 14; q++) R(c, X + 24 - q, Y + 2 + q * 2, 5, 2, 'rgba(210,235,255,.13)'); for (const [a, b, p, q] of [[0, 0, 44, 2], [0, 32, 44, 2], [0, 0, 2, 34], [42, 0, 2, 34], [21, 0, 2, 34]]) R(c, X + a, Y + b, p, q, '#0c0a1a'); R(c, X - 2, Y + 34, 48, 2, '#9aa4d8') } // real windows: the city shows through
     for (const k of [80, 250]) { R(c, x + k - 9, y1 - 61, 18, 2, '#f4fbff'); shine(c, x + k, y1 - 56, 60, '#9ab8ff', .55) } }
 }
 const CITY_MAP = {
@@ -95,7 +95,7 @@ const CITY_MAP = {
   shape() {
     M.ground(CONC, () => ST); M.hole(560, SY - 88, 928, 88);
     both((X) => { // three storeys and a roof; hatches lead up, a door leads to the street and one to the balcony
-      for (const y of [ST - 88, ST - 176, ST - 264]) M.slab(CONC, X(0, BW), y, BW); M.box(CONC, X(BW - 12, 12), ST - 264, 12, 264); for (const y of [ST, ST - 88]) M.hole(X(BW - 12, 12), y - 58, 12, 58);
+      for (const y of [ST - 88, ST - 176, ST - 264]) M.slab(CONC, X(0, BW), y, BW); M.box(CONC, X(BW - 12, 12), ST - 264, 12, 264); for (const y of [ST, ST - 88]) M.hole(X(BW - 12, 12), y - 58, 12, 58); M.hole(X(BW - 12, 12), ST - 176 - 60, 12, 42); // the window upstairs: break the glass to shoot or climb out
       for (const [x, y] of [[50, ST - 88], [220, ST - 176], [50, ST - 264]]) { M.hole(X(x, 56), y, 56, 8); M.floor(X(x, 56), y, 56) }
       M.floor(X(BW, 110), ST - 88, 110); M.floor(X(620, 150), ST - 88, 150);
       M.shaft(X(580, 56), ST, SY, 56, [ST, 955]);
@@ -111,7 +111,7 @@ const CITY_MAP = {
     R(c, 924, ST - 78, 200, 78, '#1b1628'); for (let x = 940; x < 1120; x += 40) R(c, x, ST - 78, 1, 78, '#2b2440'); for (const x of [964, 1084]) { R(c, x - 9, ST - 59, 18, 2, '#d8b0ff'); shine(c, x, ST - 54, 56, '#a050ff', .7) }
   },
   front(c) { both((X) => { for (const x of [480]) { R(c, X(x, 2), ST - 62, 2, 78, '#8c8ebc'); R(c, X(x, 2) - 5, ST - 64, 12, 3, '#c8ccec'); shine(c, X(x, 2), ST - 58, 64, '#c8b8ff', .5) } }) }, frontAt: 8,
-  things: [['panel', 334, ST, 'f'], ['crate', 180, ST, 'w'], ['trunks', 250, ST - 88, 'k'], ['boiler', 150, ST - 176, 'w'], ['sandbag', 250, ST - 264, 'k'], ['coalcart', 540, ST, 'k'], ['kiosk', 690, ST, 'w'], ['sandbag', 820, ST, 'k'], ['crates2', 740, SY, 'w'], ['panel2', 900, SY, 'f'], ['crate', 900, ST - 176, 'k']],
+  things: [['panel', 334, ST, 'f'], ['window', 334, ST - 194, 'f'], ['crate', 180, ST, 'w'], ['trunks', 250, ST - 88, 'k'], ['boiler', 150, ST - 176, 'w'], ['sandbag', 250, ST - 264, 'k'], ['coalcart', 540, ST, 'k'], ['kiosk', 690, ST, 'w'], ['sandbag', 820, ST, 'k'], ['crates2', 740, SY, 'w'], ['panel2', 900, SY, 'f'], ['crate', 900, ST - 176, 'k']],
 };
 
 // --- 2. the redwood forest: a wide floor, a log cabin on each side, tree decks and a bridge, a burrow below ---
