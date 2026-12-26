@@ -104,7 +104,7 @@ function die(v, by) {
   v.hp = 0; v.dead = true; v.dt = 0; v.thud = 0; v.atk = null; v.ads = 0; const k = by && by.p !== v.p ? by.p : null; if (k) k.kills++; if (mode().on) score(v.p, k); const p = gunPic(v.lv);
   DEB.push({ x: v.x + v.face * 8, y: v.y - 21, vx: v.face * rnd(40, 80), vy: -rnd(80, 120), r: v.ang, vr: v.face * rnd(8, 14), img: p, ox: p.width >> 1, oy: p.height >> 1, l: 20 });
 }
-const inBody = (v, x, y) => { if (Math.abs(v.dz - ZO) > RULE.line) return false; const h = v.y - y, T1 = tall(v) + 2; return Math.abs(x - v.x) < (h > T1 - 9 * v.sz ? 5.5 : 6.5) * v.sz && h > 0 && h < T1 };
+const inBody = (v, x, y) => { if (Math.abs(v.dz - ZO) > RULE.line) return false; const h = v.y - y, T1 = tall(v) + RULE.tallHit; return Math.abs(x - v.x) < (h > T1 - 9 * v.sz ? 5.5 : 6.5) * v.sz && h > 0 && h < T1 };
 function bulletsTick(dt) {
   for (let i = BUL.length; i--;) { const b = BUL[i]; ZO = b.dz; if (b.home) steer(b, dt); const sp = Math.hypot(b.vx, b.vy), n = Math.max(1, Math.ceil(sp * BSP * dt / 2)), d = dt / n; let gone = false;
     for (let s = 0; s < n && !gone; s++) { if (b.drop) b.vy += b.drop * d * BSP; b.x += b.vx * d * BSP; b.y += b.vy * d * BSP; b.l -= d * BSP; if (b.grow) { b.way += sp * d * BSP; b.dmg = b.d1 * (1 + b.grow * Math.min(1, b.way / 320)) } if (b.trail && Math.random() < .3) P.push({ x: b.x, y: b.y, vx: rnd(-8, 8), vy: rnd(-14, 2), g: 0, l: rnd(.3, .7), m: .7, s0: 2, s1: 4, c: Math.random() < .3 ? '#ffb040' : '#8a86a0', a: .8 }); if (b.l <= 0 || b.y < -200) { gone = true; break }
