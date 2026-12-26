@@ -52,7 +52,7 @@ const SKIND = {
   glitch: .7, // how much of the time something is wrong with somebody
   raid: { pause: 2.3, fast: 1, fall: 1.6, wide: 36, deep: 22 }, // between two bombs at the start and after a minute, how long one falls, how far it reaches
   race: { far: 680, start: 170, bullets: 5 }, // where the finish line is, how wide the strip on the left is where everybody starts, bullets for the whole race
-  finders: { every: [2, 4.5], most: 6, grow: .9, reach: 8, told: 2.5 }, // between two new guns, how many lie in the picture at most, how long one takes to appear, how close somebody has to walk, how much later the screen shows it
+  finders: { every: [2, 4.5], most: 6, grow: .9, reach: 8, told: 2.5, punch: 20, rest: .6, hunt: 100 }, // between two new guns, how many lie in the picture at most, how long one takes to appear, how close somebody has to walk, how much later the screen shows it. How far a punch reaches, the pause after it, from how far away a bot goes for somebody
 };
 // The guns lying around in FINDERS KEEPERS. One hit is enough with all of them, so they differ in how they are fired. They look and sound as in ARSENAL.
 // mag bullets, cd pause, err spread, range in pixels, draw seconds until it is in the hand, burst shots in one pull, pellets at once, through = how many people one bullet goes through,
