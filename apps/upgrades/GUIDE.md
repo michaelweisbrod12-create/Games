@@ -2,13 +2,13 @@
 
 Read this page, then open only the file you need. Never open `geneva/index.html` or `borrowed.js` for a change here.
 
-The 22 upgrades of the arcade's Rounds mode for the main game, and 17 extra ones modeled on cards of the Steam game ROUNDS: choose 1 of 3 random ones, most of the strong ones with a drawback. **Not in the demo yet.**
+The 22 upgrades of the arcade's Rounds mode for the main game, and 17 extra ones modeled on cards of the Steam game ROUNDS: choose 1 of 5 random ones, most of the strong ones with a drawback. **Not in the demo yet.**
 
 | What | Open |
 | --- | --- |
 | The 39 upgrades with their numbers and texts, how often each can be taken (`UPG`), how fast they are earned (`UPR`), saving | `upgrades.js` |
 | What they do to guns, shots, hits, health | `effects.js` |
-| The three cards, keys and mouse for them, the bar | `cards.js` |
+| The five cards, keys and mouse for them, the bar | `cards.js` |
 | The test fight and the hooks into code of other apps | `fight.js` |
 | Where the extra upgrades come from, and which cards were left out | `SOURCES.md` |
 | Stand-ins for the rest of the game | `world.js` |
