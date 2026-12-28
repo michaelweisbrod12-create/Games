@@ -3,7 +3,7 @@
 function buildStreets(){const G=GY*T;
 // the old town side: the road runs out over the gorge, and one alley leads up past the garden
 R(m,0,(GY+3)*T,11*T,9,'#2a2e48');R(m,0,(GY+3)*T,11*T,1,'#5a6690');for(let x=0;x<176;x+=22){for(let i=0;i<11;i++){R(m,x+i,(GY+3)*T+9+i,2,1,'#3a4060');R(m,x+21-i,(GY+3)*T+9+i,2,1,'#3a4060')}}R(m,0,(GY+3)*T+20,176,3,'#2a2e48');R(m,0,G-13,160,2,'#38406a');for(let x=2;x<160;x+=8)R(m,x,G-12,1,12,'#2c3252');R(m,0,G-13,160,1,'#8f5cff');neonL(80,G-12,90,10,'#8f5cff',.4);
-alleyUp(300,150,'town','JACKSON STREET','#ffb860',{w:76,x0:293.6,x1:304.8});
+alleyUp(300,150,'town','PIKE STREET','#ffb860',{w:76,x0:293.6,x1:304.8});
 mTo(1);for(let y=GY;y<GY+9;y++)for(let x=OW;x<HWT0;x++)if(SEC.some(q=>x>=q.x0&&x<q.x1)){wTo(x);tileArt(x,y)}
 for(let i=3;i<22;i++){wTo(SEC[i].x0);groundFill(SEC[i].x0,SEC[i].x1,GY+1,GY+10)}mTo(1);
 for(const [i,k] of [[4,'slum'],[5,'slum'],[6,'town'],[7,'town'],[8,'town'],[9,'villa']]){const q=QUAYS.find(z=>z[0]===i);pave(SEC[i].x0,q?SEC[i].x0+q[1]:SEC[i].x1,k);southRoofs(SEC[i].x0,q?SEC[i].x0+q[1]-1:SEC[i].x1,GY*T+24,k)}southRoofs(SEC[3].x0,PIT0-1,GY*T+48+SWK,'slum');
@@ -52,7 +52,7 @@ const s='CAFE',w=pfw(s)+6,sx=Math.round(dx+8-w/2);R(m,sx,G-46,w,11,'#0a0a14');R(
 mTo(2);for(const [i,k] of [[10,'town'],[11,'slum']]){const p=SEC[i].x0;southRoofs(p,SEC[i].x1,GY*T+48+SWK,k);endWall(p,p+3,150);endWall(p+147,p+150,150)}
 // ----- the newer streets: Rhône (smart), Carouge (mixed) and the quay below the main road
 mTo(3);for(const [i,k] of [[14,'town'],[15,'town'],[16,'slum']]){const p=SEC[i].x0;southRoofs(p,SEC[i].x1,GY*T+48+SWK,k);endWall(p,p+3,150);endWall(p+147,p+150,150)}
-{let p=SEC[14].x0;for(let x=p+6;x<p+146;x+=11)oldLamp(x,'#ffcf80');p=SEC[15].x0;for(let x=p+6;x<p+146;x+=12)oldLamp(x,'#ffe0b0');graffiti((p+91)*T+4,GY*T-40,9,2);p=SEC[16].x0;for(let x=p+6;x<p+146;x+=13)if(noDoor(x))lampAt(x,PAQC[hsh(x,2,98)%6]);for(const q of [14,51.2,124.2])drum(p+q);graffiti((p+53)*T+4,GY*T-40,9,3)}
+{let p=SEC[14].x0;alleyUp(p+117,130,'town','JACKSON STREET','#ffb860');for(let x=p+6;x<p+146;x+=11)if(Math.abs(x-p-117)>3)oldLamp(x,'#ffcf80');p=SEC[15].x0;for(let x=p+6;x<p+146;x+=12)oldLamp(x,'#ffe0b0');graffiti((p+91)*T+4,GY*T-40,9,2);p=SEC[16].x0;for(let x=p+6;x<p+146;x+=13)if(noDoor(x))lampAt(x,PAQC[hsh(x,2,98)%6]);for(const q of [14,51.2,124.2])drum(p+q);graffiti((p+53)*T+4,GY*T-40,9,3)}
 mTo(4);for(let i=17;i<22;i++){const p=SEC[i].x0,z=SEC[i].x1;southRoofs(p,z,GY*T+48+SWK,'villa');for(const [a,s] of [[p,1],[z,-1]])for(let k=0;k<5;k++)pine(m,a*T+s*(6+k*11),GY*T+2,70-k*9+hsh(k,i,699)%14,'#22394e','#1a2c42',k<3)}
 {const X=(SEC[21].x0+13)*T,G=GY*T;R(m,X-34,G-30,3,30,'#4a3a34');R(m,X+32,G-30,3,30,'#4a3a34');R(m,X-44,G-58,88,30,'#241a18');R(m,X-43,G-57,86,28,'#6a4a38');for(let y=G-52;y<G-31;y+=6)R(m,X-43,y,86,1,'#573b2d');ptxt(m,'HUNTING CAMP',X-26,G-52,'#fff0d0');ptxt(m,'MOUNTAIN ROAD',X-26,G-42,'#ffb060');for(let i=0;i<5;i++)R(m,X-39+i,G-44-i,1,1+i*2,'#ffb060');R(m,X-34,G-45,5,3,'#ffb060');LAMPS.push({x:X,y:G-60,c:'#ffd090'})}{let p=SEC[17].x0;keep((p+45)*T,0);p=SEC[18].x0;steeple((p+44)*T,170,120);p=SEC[19].x0;keep((p+45)*T,1);p=SEC[21].x0;steeple((p+52)*T,140,150);}
 for(let i=17;i<22;i++){benchBus(i);for(let x=SEC[i].x0+8;x<SEC[i].x1-8;x+=13)if(noDoor(x)&&Math.abs(x-SEC[i].x0-BUSX[i])>4)oldLamp(x,'#ffd090')}
