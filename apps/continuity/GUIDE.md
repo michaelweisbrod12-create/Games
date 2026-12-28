@@ -11,9 +11,16 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | The stairs of the old town (not in the mini game) | `stairs.js` | 1 |
 | The named places of the developer menu | `places.js` | 1 |
 | Jumping to one of those places (not in the mini game) | `teleport.js` | 1 |
-| Where each scene stands on the map, line colors, and `ways()`, which works out every way from the lists above | `world.js` | 3 |
+| Where each scene stands on the map (`WMAP`), and the map that opens with M in the game | `map.js` | 17 |
+| Line colors, `ways()`, which works out every way from the lists above, and `gridCheck()` | `world.js` | 5 |
 
 **Units**: a tile is 16 pixels, 8 pixels are 1 metre. `x` in the lists is in pixels, counted over the whole game. Every scene starts at its `x0` (tiles), see scenes.js.
+
+**The grid** (Michael, 2026-12-28: no end of a scene leads to one in the opposite direction). `WMAP` in map.js gives every scene a row (0 north, 5 south) and columns (0 west, 22.6 east), so both this page and the map in the game come from one list. Whoever leaves at a right end arrives at a left end and the other way round, in the same row. Alleys and crossings run straight north or south. `gridCheck()` tests all of this, and the page does not start when a way breaks it. Between Downtown and Jackson Street the streets run 11, 15, 14, 10 from west to east. `rt:1` at a crossing in `XC` means: you come out at the right end of the street (Fifth Avenue).
+
+**The map on M**: `drawMap` in map.js, open while `aptUI` is `'map'`, so the game stands still as with every other window. `MPL` holds the name, look and color of each scene. `mapArt` draws the big picture once for each window size, and finds room for the names by itself. `drawMap` adds you, your car, your home and the scene under the pointer. Z or the wheel makes it larger, WASD or dragging moves it, M, E or Esc closes it. User Interface calls it from `drawAptUI` and has a Map line in the pause menu, which is how a controller opens it.
+
+**The push**: Continuity, Landscape (alley between Pike Street and Downtown, one house and two signs) and User Interface go in together.
 
 **A new alley**: add a line `j(scene, tile, scene, tile)` in ways.js, at `ALE+1`. The first one is where you go down, the second where you come up. It appears on the map by itself. In the demo the picture of the alley is made by Landscape, also from this list, so check the look there.
 

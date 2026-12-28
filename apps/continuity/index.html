@@ -5,16 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Continuity · Seattle</title>
 <link rel="stylesheet" href="../lib/app.css">
-<style>.map button img,.map button .undrawn{width:100%!important}.undrawn{display:grid;place-items:center;background:#07060f;color:var(--dim);font-size:14px;font-weight:500}.map .undrawn{width:132px;height:74px;border-radius:6px;outline:2px dashed var(--line)}.map button[aria-pressed=true] .undrawn{outline:3px solid var(--go)}</style>
+<style>.map button img,.map button .undrawn{width:100%!important}.undrawn{display:grid;place-items:center;background:#07060f;color:var(--dim);font-size:14px;font-weight:500}.map .undrawn{width:132px;height:74px;border-radius:6px;outline:2px dashed var(--line)}.map button[aria-pressed=true] .undrawn{outline:3px solid var(--go)}.game{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#000c}.game[hidden]{display:none}.game canvas{width:min(96vw,170vh);image-rendering:pixelated}</style>
 </head>
 <body>
 <div class="wrap">
 <header><h1>Continuity</h1><a href="../../">Back to all apps</a></header>
 <p class="load" role="status">Reading the scenes</p>
+<p><button type="button" class="ingame">Open the map of the game (M)</button></p>
 <div class="key"></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Map of the scenes"><div class="map"></div></div>
 <section class="scene" aria-live="polite"><h2></h2><div class="scroll" tabindex="0" role="region" aria-label="The scene from left to right"><div class="strip"></div></div><div class="list"></div></section>
 </div>
+<div class="game" hidden></div>
 <script type="module">
 import { boot, $, el } from '../base/boot.js';
 try {
@@ -38,6 +40,8 @@ try {
     strip.style.cssText = `width:${width}px;height:${44 + ends.length * 24}px`; $('.scene .scroll').scrollLeft = 0;
     $('.scene .list').replaceChildren(...mine.map(q => { const b = el('button', { type: 'button', disabled: q.to === null }, ...(q.to === null ? [] : [shot(q.to, 'shot')]), q.to === null ? 'Fenced off' : SEC[q.to].n, el('small', { textContent: `${q.how}, at ${metres(q.x)} m` }), ...(q.to === null ? [] : [el('small', { textContent: `You come out at ${metres(q.out)} m` })])); if (q.to !== null) b.onclick = () => { open(q.to); cards[q.to].scrollIntoView({ block: 'nearest', inline: 'center' }) }; return b }));
   }
+  // the map that opens with M in the game
+  curSec = 3; $('.game').append(cv); $('.ingame').onclick = e => { e.target.blur(); mapOpen() }; (function tick() { $('.game').hidden = aptUI !== 'map'; if (aptUI) drawMap(); requestAnimationFrame(tick) })();
   open(0); $('.map').parentElement.scrollLeft = X(9); $('.load').hidden = true;
 } catch (e) { $('.load').textContent = 'The page could not start. ' + e.message; throw e }
 </script>

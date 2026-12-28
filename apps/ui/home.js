@@ -22,7 +22,7 @@ function rigShot(L,o=PVO,opt={noShadow:1}){const G0=g,cx=camX,cy=camY;pvx.clearR
 //@ preview 701xg2
 function preview(x,y){R(g,x-8,y-8,76,140,'#0a0c16');for(let i=0;i<9;i++)R(g,x-8,y+104-i*i,76,1,'#1c1440');R(g,x-8,y-8,76,1,'#8045ff');R(g,x-8,y+131,76,1,'#38e8ff');const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.drawImage(rigShot(MYL),6,3,28,40,x-12,y+2,84,120);g.imageSmoothingEnabled=sm}
 //@ drawAptUI 14i4r54
-function drawAptUI(){UIB.length=0;g.font='8px "Press Start 2P", monospace';g.globalAlpha=.6;R(g,0,0,VW,VH,'#000');g.globalAlpha=1;panel(32,12,320,194);
+function drawAptUI(){if(aptUI==='map'){drawMap();return}UIB.length=0;g.font='8px "Press Start 2P", monospace';g.globalAlpha=.6;R(g,0,0,VW,VH,'#000');g.globalAlpha=1;panel(32,12,320,194);
 if(aptUI==='ward'||aptUI==='armor'){txt('WARDROBE',42,20,'#b48cff');preview(46,46);const ar=aptUI==='armor';ubtn(158,16,86,15,()=>{aptUI='ward'},false);ubtn(253,16,86,15,()=>{aptUI='armor'},false);txt('Clothes',201,20,ar?'#8f96c8':'#38e8ff','center');txt('Armor',296,20,ar?'#38e8ff':'#8f96c8','center');R(g,ar?253:158,30,86,1,'#38e8ff')}
 if(aptUI==='armor'){drawArmWard();if(ARMH)ptxt(g,OWNA.has(ARMH.join(':'))?armName(...ARMH)+' · STOPS '+Math.round(ARMD[ARMH[0]]*ARMW[ARMH[1]]*100)+'%':armName(...ARMH)+': '+armHint(...ARMH),42,181,ARMCOL[ARMH[0]]);else ptxt(g,padTxt('ARMOUR '+Math.round(armorDef()*100)+'% · CLICK A PIECE TO PUT IT ON OR TAKE IT OFF · POINT AT A ? FOR A CLUE'),42,181,'#a4a8d8')}
 else if(aptUI==='ward'){

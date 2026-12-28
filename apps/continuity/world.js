@@ -1,5 +1,9 @@
 // Stand-ins for the Continuity page, and what it works out from the game's own lists. Nothing in this file goes into the demo.
-const T = 16, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), GY = 30, VW = 384, OW = 1700, HMX = 1532, spawnApt = () => {};
+const T = 16, GY = 30, VW = 384, OW = 1700, HMX = 1532, spawnApt = () => {};
+// for the map on M: you stand in Georgetown, the car is in Downtown
+const cv = document.createElement('canvas'), HUDC = cv, g = cv.getContext('2d'), K = {}, UIB = [], OSC = { on: false }, plane = { x: 0 }, pl = { x: 1500 * T, dying: 0 }, CAR = { x: 150 * T, gar: 0 };
+let mx = -99, my = -99, aptUI = null, aimMode = 'mouse', paused = false, AT = null, JAM = null, wsOpen = false, shopOpen = null, chestOpen = false, mdown = false, rdown = false, prevUse = false;
+cv.width = 768; cv.height = 432; cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width * VW; my = (e.clientY - r.top) / r.height * 216 });
 const COLOR = { 'Walk or fly on': '#5ac8ff', Road: '#ffffff', Highway: '#ffb03a', Crossing: '#54f08c', Alley: '#ff4fb0', Bridge: '#a48cff', 'Fenced off': '#8a86a8' };
 const len = s => SEC[s].x1 - SEC[s].x0, metres = tiles => Math.round(tiles * T / 8);
 
