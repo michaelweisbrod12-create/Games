@@ -84,3 +84,5 @@ function SHARE() {
 
 // one player only here: stand-ins for the two-player code of Movement (coop.js, coopdraw.js)
 const CO = { on: 0, x: 0, w: 384 }, coBoth = f => f(), coWith = () => false, coAs = () => {}, myLaser = () => {};
+// the light traced on the graphics card (Lighting, trace.js) stays off here, this page shows the older light
+const LX = { on: 0 }, lxOpen = () => {}, lxAdd = () => {};
