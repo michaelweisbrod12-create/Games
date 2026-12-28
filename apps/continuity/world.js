@@ -1,7 +1,5 @@
 // Stand-ins for the Continuity page, and what it works out from the game's own lists. Nothing in this file goes into the demo.
-const T = 16, GY = 30, VW = 384, OW = 1700, HMX = 1532, spawnApt = () => {};
-// where each scene stands on the map: column and row. A new scene without a place goes to the bottom row.
-const MAP = { 25: [0, 0], 24: [1, 0], 23: [2, 0], 21: [3, 0], 20: [4, 0], 22: [5, 1], 19: [3, 1], 18: [4, 2], 17: [5, 2.6], 5: [6, 3.2], 4: [6, 2.2], 3: [7, 1], 0: [9, 1], 1: [10, 1], 2: [11, 1], 11: [8, 2.2], 15: [8, 3.4], 14: [10, 3.5], 10: [10, 2.5], 16: [8, 0], 8: [7, 4.4], 6: [8, 5], 7: [9, 4.4], 9: [10, 4.4], 12: [10, 0], 13: [11, 0] };
+const T = 16, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), GY = 30, VW = 384, OW = 1700, HMX = 1532, spawnApt = () => {};
 const COLOR = { 'Walk or fly on': '#5ac8ff', Road: '#ffffff', Highway: '#ffb03a', Crossing: '#54f08c', Alley: '#ff4fb0', Bridge: '#a48cff', 'Fenced off': '#8a86a8' };
 const len = s => SEC[s].x1 - SEC[s].x0, metres = tiles => Math.round(tiles * T / 8);
 
@@ -14,6 +12,18 @@ function ways() {
   for (const k in ENDS) { const e = ENDS[k], a = parseInt(k), ax = k.endsWith('+') ? len(a) : 0;
     if (Array.isArray(e)) add(a, ax, e[0], e[1] > 0 ? len(e[0]) : 0, 'Road'); else if (e.hw >= 0) add(a, ax, 22, tile(22, HEX[e.hw].cx), 'Highway'); else if (e.hw === -1) add(a, ax, 22, 0, 'Highway') }
   return L;
+}
+// does the map make sense? Whoever leaves a scene at its left end must arrive at a right end and the other way round, straight on in the
+// same row. Alleys and crossings run straight north or south, and a street that goes down leads to a row further south.
+function gridCheck() {
+  const bad = [], end = (s, x) => x <= 4 ? -1 : x >= len(s) - 4 ? 1 : 0;
+  for (const { a, ax, b, bx, how } of ways()) if (b !== null) {
+    const ea = end(a, ax), eb = end(b, bx), [ra] = WMAP[a], [rb] = WMAP[b], dx = Math.abs(mapCol(a, ax) - mapCol(b, bx)), name = `${SEC[a].n} to ${SEC[b].n}`;
+    if (a === 22 || b === 22) { if (ea && ea === eb) bad.push(name + ': turns you around'); if (ea && eb && (ra !== rb || dx > .05)) bad.push(name + ': not side by side'); else if (!(ea && eb) && dx > .8) bad.push(name + ': exit too far away'); continue }
+    if (ra === rb) { if (ea !== -eb || !ea) bad.push(name + ': turns you around'); if (dx > .05) bad.push(name + ': not side by side') } else if (dx > .1) bad.push(name + ': not straight north or south, ' + dx.toFixed(2));
+  }
+  for (const e of ALE) if (e.to && Math.sign(WMAP[e.to.s][0] - WMAP[e.s][0]) !== (e.d === 'dn' ? 1 : -1)) bad.push(`${SEC[e.s].n} to ${SEC[e.to.s].n}: goes ${e.d}, but the map says otherwise`);
+  return bad;
 }
 // the named places of a scene: houses from Landscape, and the list of the developer menu
 const spots = s => [...(POOL.landscape.scenes[s]?.houses || '').split('|').filter(Boolean).map(q => { const i = q.indexOf(' '); return { x: +q.slice(0, i), name: q.slice(i + 1) } }), ...DVL().filter(q => q[1] === s && !q[3]).map(q => ({ x: Math.round(q[2]), name: q[0], place: 1 }))].sort((a, b) => a.x - b.x);
