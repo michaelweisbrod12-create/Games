@@ -36,3 +36,27 @@ for(const s of [-1,1]){const sx=HZ.x+s*r-camX;if(sx<-20||sx>VWz+20)continue;for(
 function jetpackLights(){pl.jpw=(pl.jpw||0)+(((pl.glide&&(pl.fuel??FUEL)>0)?1:0)-(pl.jpw||0))*.25;if(pl.jpw<.03)return;const f=pl.face,a=(pl.jd??-Math.PI/2)+Math.PI;for(const o of [[-10,-11],[-5,-11]])drawJet(pl.x+f*o[0]-camX,pl.y+dzOf(pl)+o[1]-camY,a+Math.sin(t*9+o[0])*.03,26,2.6,pl.jpw);jetGround(pl.x-f*8,pl.y-10,pl.jpw,1)}
 //@ pickLights xn0h5a
 function pickLights(){for(const q of PICK){if(!pickOn(q)||!vis2(q.x,q.y,60)||(q.ug&&covA>.5))continue;const x=q.x-camX,y=q.y-camY,c=ARMCOL[q.a];glow(x,y-14,30,c,.55+.15*Math.sin(t*3));glowE(x,y-2,20,6,c,.8);for(let i=0;i<5;i++){const u=(t*.6+i/5)%1;g.globalAlpha=(1-u)*.8;R(g,Math.round(x+Math.sin(i*2.4)*8),Math.round(y-4-u*30),1,2,c)}g.globalAlpha=1}}
+//@ lxKind new
+// ---- what the traced light needs to know about the game ----
+// where are we: street, room, ug (below the street), os (rooms of the opening). null = this picture keeps the older light
+const lxKind=()=>OSC.on?OSC.mode==='room'?(LX.amb='#b8b0d0','os'):null:inside?(LX.amb='#c4c0dc','room'):!pl.wk&&!pl.ej&&pl.y>(GY+1)*T&&covA<.5?(LX.amb='#8c88b8','ug'):(LX.amb=forAmb(ambNow()),LX.half=CO.on&&CO.half,'street');
+//@ lxGround new
+const lxGround=x=>LX.kind!=='street'?camY+4000:curSec===1||curSec===2?gAt(x):GY*T-roadLv(x)*T;
+//@ lxWall new
+// what light can fall on behind the street (everything else is sky), and what is solid through and through
+function lxWall(k,W,H){const wall=()=>{k.globalCompositeOperation='source-in';k.fillStyle='rgb(0,255,0)';k.fillRect(0,0,W,H);k.globalCompositeOperation='source-over';k.fillStyle='rgb(1,40,255)'};
+if(LX.kind==='street'){const nw=curSec>2,c=curSec>16?wc5:curSec>13?wc4:curSec>9?wc3:nw?wc2:wc,ox=curSec>16?camX-OX5*T:curSec>13?camX-OX4*T:curSec>9?camX-OX3*T:nw?camX-OW*T:camX,y=Math.max(0,camY),d=Math.max(0,-camY),h=Math.min(H-d,c.height-y);if(h>0)k.drawImage(c,ox,y,W,h,0,d,W,h);wall();const q=xHere();if(q)k.clearRect(q.cx-camX-47,0,94,GY*T-camY);return}
+if(LX.kind==='room'){const b=inside;k.fillRect(b.x*T-camX,b.top*T-camY,b.w*T,b.icv.height);wall();for(let i=1;i<b.fl.length;i++)k.fillRect(b.x*T-camX,(b.top+b.sr[i])*T-camY,b.w*T,T);k.fillRect(b.x*T-camX,(b.top+b.sr[0])*T+10-camY,b.w*T,60);return}
+k.fillRect(0,0,W,H);wall();if(LX.kind==='os'){k.fillRect(0,OPF+18-camY,W,200);return}
+for(let y=camY>>4;y<=(camY+H)>>4;y++)for(let x=camX>>4;x<=(camX+W)>>4;x++)if(tAt(x*T+8,y*T+8)===1)k.fillRect(x*T-camX,y*T-camY,T,T)}
+//@ lxSun new
+// where sun or moon stand, and how strong the shadows are that they throw
+function lxSun(){if(LX.kind!=='street')return null;const day=DAYK>.12,u=day?clamp((TOD-5.5)/13.5,0,1):((TOD-18.5+24)%24)/12,k=(day?clamp(DAYK*1.5,0,1):.3)*(1-STM.k*.9);if(k<.05||u>1)return null;const x=2*u-1,y=.4+Math.sin(Math.PI*u)*.9,z=.75,n=Math.hypot(x,y,z);return{d:[x/n,y/n,z/n],k}}
+//@ lxFog new
+const lxFog=()=>LX.kind==='street'?(curSec>22?1.25:.95)*(1-DAYK*.55)+STM.k*.8:LX.kind==='ug'?1.1:.7;
+//@ lxRidge new
+// what stands in front of the sun in the opening: the mountains, and a little the clouds
+function lxRidge(W,H){if(!OSC.on||!OSC.o)return null;const L=opLayers(OSC.o),b=bufCv(LX.B[2],W,H),G=g;g=b.k;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.imageSmoothingEnabled=false;g.clearRect(0,0,b.width,b.height);L[1][1](W,H);g.globalAlpha=1;g=G;return b}
+//@ lxShade new
+// the mountains stand against the light: darker and cooler, except where clouds or the falcon are in front of them
+function lxShade(b,W,H){const G=g,k=b.k,L=opLayers(OSC.o);g=k;g.save();g.globalCompositeOperation='destination-out';for(let i=2;i<L.length;i++){L[i][1](W,H);g.globalAlpha=1}if(OLS)g.drawImage(OLS,0,0,W*WN,H*WN,0,0,W,H);g.globalCompositeOperation='source-in';g.fillStyle='#8c78b4';g.fillRect(0,0,W,H);g.restore();g=WB.k;g.save();g.globalCompositeOperation='multiply';g.globalAlpha=.8;g.drawImage(b,0,0,W,H,0,0,W,H);g.restore();g=G}

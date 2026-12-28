@@ -21,4 +21,4 @@ function gFill(ox,ol,R,F,col,a,k,full){if(F.length<2||a<=0)return;const Y=RY(ox)
 //@ RY 1u2mt8
 const RY=x=>roadTop(x);
 //@ gPool apq071
-function gPool(ox,ol,R,col,a,skip){const F=gFan(ox,ol,-Math.PI,Math.PI,R,40,skip);if(!F.some(r=>r.o)){gFill(ox,ol,R,F,col,a,'r',1);return}gFill(ox,ol,R,F.map(r=>r.o?{...r,d:r.s<0?Math.min(R,(-DZM-.5-ol)/r.s):R}:r),col,a*.35,'r',1);gFill(ox,ol,R,F,col,a*.65,'r',1)}
+function gPool(ox,ol,R,col,a,skip){if(LX.on)return;const F=gFan(ox,ol,-Math.PI,Math.PI,R,40,skip);if(!F.some(r=>r.o)){gFill(ox,ol,R,F,col,a,'r',1);return}gFill(ox,ol,R,F.map(r=>r.o?{...r,d:r.s<0?Math.min(R,(-DZM-.5-ol)/r.s):R}:r),col,a*.35,'r',1);gFill(ox,ol,R,F,col,a*.65,'r',1)}

@@ -21,11 +21,11 @@ k.setTransform(LSS,0,0,LSS,0,0);k.globalCompositeOperation='lighter';g=k;camX=x0
 //@ lampFloor 1a235bq
 const lampFloor=l=>l.fy||(l.y>GY*T-110&&l.y<GY*T&&(curSec===0||curSec>2)?RY(l.x)-DZM+4:GY*T);
 //@ lampLights ol7d28
-function lampLights(){const F=new Map();for(let i=0;i<LAMPS.length;i++){const l=LAMPS[i];if(!vis2(l.x,l.y,60)||(l.u&&covA>.5)||(l.pal&&!inPal))continue;const f=(.93+.07*Math.sin(t*11+i*3.1))*(l.u?1:LF),c=l.c||(l.u===2?'#2affc0':l.u?'#ff5ac0':'#a07aff');
+function lampLights(){const F=new Map();for(let i=0;i<LAMPS.length;i++){const l=LAMPS[i];if(!vis2(l.x,l.y,60)||(l.u&&covA>.5)||(l.pal&&!inPal))continue;const f=(.93+.07*Math.sin(t*11+i*3.1))*(l.u?1:LF),c=l.c||(l.u===2?'#2affc0':l.u?'#ff5ac0':'#a07aff');if(LX.on){lxAdd(l.x,l.y+3,l.u?5:8,l.u?90:l.fy===-999?60:190,c,f*(l.u?.8:1.2));glow(l.x-camX,l.y-camY,16,c,.5*f);glow(l.x-camX,l.y-camY,l.c?5:7,'#f4f6ff',l.c?.7:.8);continue}
 const near=PPL.some(q=>Math.abs(q.x-l.x)<56&&q.y1>l.y-50&&q.y0<l.y+80);const part=fl=>{if(near)lampParts(l,c,f,fl);else{const q=lampSprite(l,i,c,fl);g.globalAlpha=Math.min(1,f);g.drawImage(q.cv,q.x0-camX,q.y0-camY,q.w,q.h);g.globalAlpha=1}};part(0);if(!l.u){const y=lampFloor(l),q=F.get(y);if(q){q.a=Math.min(q.a,l.x);q.b=Math.max(q.b,l.x);q.L.push(part)}else F.set(y,{a:l.x,b:l.x,L:[part]})}g.globalAlpha=1;glow(l.x-camX,l.y-camY,l.c?5:7,'#f4f6ff',l.c?.7:.8)}
 // pools at the same height go down together
 for(const [y,q] of F)onFloor((q.a+q.b)/2-camX,y-camY,(q.b-q.a)/2+56,24,()=>{for(const f of q.L)f(1)})}
 //@ flashLights efyyqf
-function flashLights(){let n=0;for(const L of LGT){const k=L.l/L.m,y=L.y+(L.dz||0),R=L.r*(1.2-k*.2);if(R>=24&&n<4){n++;rayGlow(L.x,y,Math.min(R,170),L.c,.7*k)}else glow(L.x-camX,y-camY,R,L.c,.7*k);glow(L.x-camX,y-camY,L.w||24,L.w?'#ffd8b0':'#ffffff',k)}}
+function flashLights(){let n=0;for(const L of LGT){const k=L.l/L.m,y=L.y+(L.dz||0),R=L.r*(1.2-k*.2);if(R>=24&&n<4){n++;rayGlow(L.x,y,Math.min(R,170),L.c,.7*k)}else glow(L.x-camX,y-camY,R,L.c,.7*k);glow(L.x-camX,y-camY,L.w||24,L.w?'#ffd8b0':'#ffffff',k)};lxRun()}
 //@ aptLights 129a7wm
 function aptLights(){glow(CHX-camX,CHY-14-camY,26,'#68e4f7',chestOpen?.6:.2);glow(AX*0+APX*T+28-camX,APTOP*T+20-camY,40,'#c8d8ff',.18*DAYK+.05)}
