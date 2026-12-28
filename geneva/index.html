@@ -3194,10 +3194,10 @@ if(!hv){const r=p.rho||1,pw=planeDry()?0:Math.min(1,r/S.sc)**.9;[['AIR',r,'#8ac0
 // on the road from far to near, each with its own lamps. Lamps, fires, flashes and headlights are fans of rays that stop at whatever they hit.
 const LIT=document.createElement('canvas'),litg=LIT.getContext('2d'),mkCv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},LI2=mkCv(8,8),li2=LI2.getContext('2d');
 const OLSB=[];let OLS=null,olg=null;let LTK=2,LITQ=1;
-function litOpen(c,VW,VH){LTK=CO.w<384?LIT.height/VH:LIT.width/VW;c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,LIT.width,LIT.height);c.setTransform(LTK,0,0,LTK,0,0);c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=true;return c}
+function litOpen(c,VW,VH){LTK=CO.w<384?LIT.height/VH:LIT.width/VW;c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,LIT.width,LIT.height);c.setTransform(LTK,0,0,LTK,0,0);c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=true;if(c===litg)lxOpen(VW,VH);return c}
 // things that stand around (people, crates, kiosks, planes) go through a layer of their own, so their outline is known
 function streetLayer(VW,VH,f){const G=g;OLS=bufCv(OLSB,VW*WN,VH*WN);olg=OLS.k;olg.imageSmoothingEnabled=false;olg.setTransform(WN,0,0,WN,0,0);olg.globalAlpha=1;olg.globalCompositeOperation='source-over';olg.clearRect(0,0,VW+2,VH+2);g=olg;f();g=G;g.drawImage(OLS,0,0,VW*WN,VH*WN,0,0,VW,VH)}
-const cutOut=(cv,x,y,w,h,a)=>{const s=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.globalCompositeOperation='destination-out';g.globalAlpha=a;const n=cv===OLS?WN:1;g.drawImage(cv,0,0,w*n,h*n,x,y,w,h);g.globalAlpha=1;g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=s};
+const cutOut=(cv,x,y,w,h,a)=>{if(LX.on)a=1;const s=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.globalCompositeOperation='destination-out';g.globalAlpha=a;const n=cv===OLS?WN:1;g.drawImage(cv,0,0,w*n,h*n,x,y,w,h);g.globalAlpha=1;g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=s};
 // light that lies on the floor, f draws it: whoever and whatever stands there is in front of it, with the shadow at the feet (cut twice, so the faint shadow shows too).
 // x, y = middle on the screen, rx, ry = how far it can reach
 function onFloor(x,y,rx,ry,f){if(LI2.width!==LIT.width||LI2.height!==LIT.height){LI2.width=LIT.width;LI2.height=LIT.height}const X=Math.max(0,Math.floor((x-rx)*LTK)),Y=Math.max(0,Math.floor((y-ry)*LTK)),W=Math.min(LIT.width,Math.ceil((x+rx)*LTK))-X,H=Math.min(LIT.height,Math.ceil((y+ry)*LTK))-Y;if(W<=0||H<=0)return;
@@ -3208,6 +3208,126 @@ k.restore();g=G;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage
 const RDI=[],RDC=[],RDW=[];let rdN=0,rdW=0;
 function rdItem(c,f){const o=c.o||c,wide=c.lot||c.fk===drawYard||c.fk===drawRail||c.wk||o===pl&&(!pl.ground||pl.ej)||c.ej,G=g;let q,x=0,y=0,w=VWz,h=VHz;if(wide){q=bufCv(RDW[rdW]=RDW[rdW]||[],w+2,h+2);rdW++}else{q=RDC[rdN]=RDC[rdN]||mkCv(172,168);rdN++;const X=c.isl?CDS.cx:c.fk===drawTruck?TRK.x:o.x,L=c.isl?CDS.y:dly(c),b=c.xq?c.b:roadTop(X)+L;w=172;h=168;x=Math.round(X-camX)-86;y=Math.round(b-camY)-130;if(x>VWz||x+w<0||y>VHz||y+h<0)return}
 const k=q.k=q.k||q.getContext('2d');k.setTransform(1,0,0,1,0,0);k.globalAlpha=1;k.globalCompositeOperation='source-over';k.imageSmoothingEnabled=false;k.clearRect(0,0,Math.min(q.width,w+2),h+2);k.translate(-x,-y);g=k;f();g=G;g.drawImage(q,0,0,w,h,x,y,w,h);RDI.push({c,o,q,x,y,w,h})}
+// q = quality (3 fine, 2, 1 coarse, 0 = older light). on = this picture is traced. L = lights of this picture
+const LX={q:3,on:0,L:[],gl:null,bad:0,W:0,H:0,t0:0,slow:0,n:0,H2:[{},{}],amb:'#ffffff',B:[[],[],[],[]]};
+// one light. x, y in the world, z = how far it stands in front of the wall (0 to 18 pavement, from 18 road), R = reach, a = strength.
+// o.w = half its width (signs). o.dir = [x, up, away from you] and o.half = angle make it a beam, o.flat = a beam in the plane of the picture. o.fog = how much it shows in the air
+function lxAdd(x,y,z,R,c,a,o){if(a<=.01||R<4)return;const X=x-camX,Y=y-camY;if(X<-R||X>LX.W+R||Y<-R||Y>LX.H+R)return;const n=parseInt(c.slice(1,7),16),p=v=>(v/255)**1.3;LX.L.push({x:X,y:Y,z,R,c:[p(n>>16&255),p(n>>8&255),p(n&255)],a,w:0,fog:1,s:a*R,...o})}
+// the programs for the graphics card. Sizes are in pixels of the game, y runs down. P = place in space: x, height above the ground, depth.
+const lxSrc=(()=>{const head=`#version 300 es
+precision highp float;precision highp int;
+uniform sampler2D tZ,tO,tG,tA,tE,tD,tF,tR,tI,tP;uniform vec2 uW,uAs,uEs,uDs,uFs,uRs,uIs;uniform float uT,uRd,uX,uNight;uniform vec3 uAmb;uniform vec2 uCam;uniform float uFg;
+const float XIN=.27;
+vec4 zAt(vec2 p){if(p.x<0.||p.y<0.||p.x>=uW.x||p.y>=uW.y)return vec4(0);return texelFetch(tZ,ivec2(p),0);}
+float gAt(float x){return uFg>-1e6?uFg: texelFetch(tG,ivec2(clamp(x,0.,uW.x-1.)*.5,0),0).r;}
+// a picture point that belongs to a thing: r = depth, g = thickness, b = solid through and through
+bool thing(vec4 q){return q.a>.6&&q.r+q.b>.001;}
+float zOf(vec4 q){return q.r*127.5;}float thOf(vec4 q){return q.b>.9?999.:q.g*63.75;}
+// kind: 0 sky, 1 wall, 2 ground, 3 thing, 4 near side
+int surf(vec2 p,out vec3 P,out float th){vec4 q=zAt(p);float g=gAt(p.x);th=0.;if(thing(q)){float z=zOf(q);th=min(thOf(q),30.);P=vec3(p.x,g+z-p.y,(z+min(th,4.))/XIN);return 3;}
+if(p.y<g){P=vec3(p.x,g-p.y,0);return q.a>.3?1:0;}float z=p.y-g;if(z<uRd||abs(p.x-uX)<46.){P=vec3(p.x,0,z/XIN);return 2;}P=vec3(p.x,uRd-z,uRd/XIN);return 4;}
+float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+// how much light gets from P to L: walk along the ray and look at each step whether a thing of that depth has a picture point there
+float march(vec3 P,vec3 L,float self,float n0,float jit){vec3 d=L-P;float ln=length(vec2(d.x,d.y-d.z*XIN)),o=0.,l=jit*1.8,end=ln-4.;
+for(float i=0.;i<n0;i++){if(l>end)break;float s=l/ln;vec3 Q=P+d*s;float z=Q.z*XIN;vec2 u=vec2(Q.x,gAt(Q.x)+z-Q.y);if(texelFetch(tO,ivec2(clamp(u,vec2(0),uW-1.)*.125),0).r<.5){l+=7.;continue;}l+=1.9;vec4 q=zAt(u);if(!thing(q))continue;float zo=zOf(q),e=abs(z-zo);if(e>thOf(q)+.6)continue;if(self>=0.&&abs(zo-self)<.7&&q.b<.9){o=max(o,l>8.?.62:.2);continue;}return 0.;}return 1.-o;}
+vec2 hash2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.xx+p.yx)*p.yx);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash2(i).x,hash2(i+vec2(1,0)).x,f.x),mix(hash2(i+vec2(0,1)).x,hash2(i+vec2(1,1)).x,f.x),f.y);}
+vec3 alb(vec2 p){return min(texelFetch(tA,ivec2(clamp(p,vec2(0),uW-.01)*uAs.x),0).rgb/uAmb,1.);}
+float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
+`,light=`uniform vec3 uL,uC,uDir;uniform vec4 uO;uniform float uR,uFlat,uD0;
+// x = reach and beam at P, L = the nearest point of the lamp
+float fall(vec3 P,out vec3 L){L=vec3(uL.x+clamp(P.x-uL.x,-uO.x,uO.x),uL.y,uL.z);vec3 d=L-P;if(uFlat>.5)d.z*=.35;float r=length(d);float w=clamp(1.-pow(r/uR,3.),0.,1.);float k=w*w/(1.+pow(r/(uR*.24),2.)*1.6);
+if(uO.y>0.){vec3 v=uFlat>.5?vec3(P.xy-uL.xy,0):P-uL;float l=length(v);float c=dot(v/max(l,.01),uDir);float a=acos(clamp(c,-1.,1.));k=w*w*smoothstep(uO.y*1.12,uO.y*.55,a)*step(uD0,l)/(1.+pow(r/(uR*.55),2.));}return k;}
+`,vs=`#version 300 es
+uniform vec4 uBox;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Position=vec4(mix(uBox.xy,uBox.zw,p)*2.-1.,0,1);}`;
+return{vs,
+// light that falls on surfaces
+direct:head+light+`uniform float uSc;out vec4 o;void main(){vec2 f=gl_FragCoord.xy/uSc,p=floor(f)+.5;vec3 P,L;float th;int k=surf(p,P,th);if(k==0)discard;P.x=f.x;float a=fall(P,L);if(a<.012)discard;
+float A0=lum(alb(p)),bx=lum(alb(p+vec2(1,0)))-lum(alb(p-vec2(1,0))),by=lum(alb(p+vec2(0,1)))-lum(alb(p-vec2(0,1)));vec3 d=normalize(L-P),N=k==2?vec3(0,1,0):normalize(vec3(-bx*1.6,by*1.6,1));
+if(k==3){float l=float(thing(zAt(p-vec2(2,0)))),r=float(thing(zAt(p+vec2(2,0)))),u=float(thing(zAt(p-vec2(0,2))));N=normalize(N+vec3((l-r)*1.1,(1.-u)*1.3,0));}
+float nl=max(dot(N,d),0.);nl=k==3?.34+.8*nl:k==2?(uO.y>0.?max(nl,.42):.12+nl):k==4?.3*nl+.1:.25+.75*nl;if(uFlat>.5)nl=.8;
+float j=ign(gl_FragCoord.xy);vec3 T=L+vec3((j-.5)*4.,(fract(j*7.3)-.5)*4.,0);float s=march(P+(k==3?vec3(0):N*.6),T,k==3?zOf(zAt(p)):-1.,uO.w,fract(j*3.7+.13));o=vec4(uC*a*nl*s,0);}`,
+// light in the air between, for fog and beams. It is traced in the plane of the lamp
+air:head+light+`uniform float uSc;out vec4 o;void main(){vec2 p=gl_FragCoord.xy/uSc;float g=gAt(p.x),z=uL.z*XIN;vec3 P=vec3(p.x,g+z-p.y,uL.z),L;if(P.y<-3.)discard;if(uO.y>0.&&uFlat<.5){P.z=uL.z+(p.x-uL.x)/(abs(uDir.x)<.05?1e5:uDir.x)*uDir.z;P.y=gAt(p.x)+P.z*XIN-p.y;if(P.y<-1.)discard;}
+float a=fall(P,L);if(a<.012)discard;vec4 q=zAt(p);if(thing(q)&&zOf(q)-thOf(q)>z+3.)a*=.35;float s=march(P,L,-1.,uO.w*.7,ign(gl_FragCoord.xy));o=vec4(uC*a*s*uO.z,0);}`,
+// where are things at all: one point per 8 by 8 pixels, a little wider than they are
+occ:head+`out vec4 o;void main(){vec2 c=floor(gl_FragCoord.xy)*8.;float m=0.;for(int i=0;i<64;i++){vec2 p=c+vec2(i&7,i>>3)*3.-6.;m=max(m,float(thing(zAt(p+.5))));}o=vec4(m);}`,
+// sun or moon: only the shadow is kept
+sun:head+`uniform float uSc,uK;uniform vec3 uDir;out vec4 o;void main(){vec2 p=gl_FragCoord.xy/uSc;vec3 P;float th;int k=surf(floor(p)+.5,P,th);if(k==0||k==4){o=vec4(0);return;}P.x=p.x;float self=k==3?zOf(zAt(p)):-1.;float s=march(P+(k==2?vec3(0,.7,0):vec3(0,0,.7)),P+uDir*110.,self,30.,ign(gl_FragCoord.xy));o=vec4(0,0,0,(1.-s)*uK);}`,
+// what every spot of the picture sends out: lit surfaces, bright paint, glowing signs and the light that has already bounced
+send:head+`uniform vec2 uOut,uMv;out vec4 o;void main(){vec2 p=gl_FragCoord.xy/uOut*uW;vec3 a=vec3(0);float m=0.;for(int i=0;i<4;i++){vec2 q=p+vec2(float(i&1)-.5,float(i>>1)-.5);a+=alb(q)*.25;m+=thing(zAt(q))?.25:0.;}
+vec3 P;float th;int k=surf(p,P,th);vec3 e=texture(tE,p*uEs).rgb,d=texture(tD,p*uDs).rgb;vec2 q=(p+uMv)*uIs;vec3 b=(uMv.x>1e5||q.x<0.||q.y<0.)?vec3(0):texture(tP,q).rgb;float l=lum(a);vec3 glow=a*smoothstep(.42,.95,max(a.r,max(a.g,a.b)))*(k==0?.1:1.)*uNight*1.1;
+o=vec4(min(a*(d*1.3+b*.9)+e*1.5+glow,vec3(6)),k==3?1.:m*.6);}`,
+// gather: 16 rays from each spot, each reads what it passes, and a thing in the way stops it
+gather:head+`uniform vec2 uOut;uniform float uMix;uniform vec2 uMv;out vec4 o;void main(){vec2 p=gl_FragCoord.xy/uOut*uW;vec3 s=vec3(0);float ao=0.;float own=textureLod(tR,p*uRs,0.).a;for(int i=0;i<16;i++){float an=(float(i)+.5)*.3926991;vec2 d=vec2(cos(an),sin(an));float T=1.,r=2.5;for(int j=0;j<9;j++){float dr=r*.62;vec2 q=p+d*(r+dr*.5);if(q.x<0.||q.y<0.||q.x>uW.x||q.y>uW.y)break;vec4 c=textureLod(tR,q*uRs,clamp(log2(r*.2),0.,5.));
+float w=26.*r*dr/pow(r*r+676.,1.5);s+=T*c.rgb*w;if(j<4)ao+=c.a*(1.-own)*(j<2?.16:.07);T*=1.-clamp(c.a-own*float(j<2),0.,1.)*min(1.,dr*.22);r+=dr;}}
+vec4 n=vec4(s/16.*1.9,ao/16.);vec2 q=(p+uMv)*uIs;if(uMv.x<1e5&&q.x>0.&&q.y>0.)n=mix(texture(tP,q),n,uMix);o=n;}`,
+// the sun of the opening: haze and shafts only where the way to the sun is free, a bright rim on the ridge in front of it
+rays:head+`uniform vec2 uOut,uS;uniform float uK;out vec4 o;float m(vec2 p){return p.x<0.||p.y<0.||p.x>=uW.x||p.y>=uW.y?0.:smoothstep(.45,.75,texture(tZ,p*uAs).a);}
+void main(){vec2 p=vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uOut*uW,d=uS-p;float r=length(d),j=ign(gl_FragCoord.xy),v=0.,vis=0.;for(int i=0;i<24;i++){float a=float(i)*2.4,q=sqrt((float(i)+.5)/24.)*17.;vis+=1.-m(uS+vec2(cos(a),sin(a))*q);}vis/=24.;
+float T=1.;for(int i=0;i<44;i++){float s=(float(i)+j)/44.;float k=1.-m(p+d*s);v+=k*(.35+.65*s);T=min(T,k+.0);}v/=44.*.675;float an=atan(d.y,d.x),own=m(p);
+float beam=pow(.5+.5*sin(an*11.+sin(an*5.+uT*.05)*2.+uT*.06),2.)*(.7+.3*sin(an*31.-uT*.045));float open=pow(v,1.6);
+vec3 c=vec3(1.,.78,.5)*(.55*exp(-r/120.)*open+.85*exp(-r/260.)*open*beam)+vec3(1.,.93,.78)*(1.-own)*(.5*exp(-r/34.)*(.4+.6*vis)+1.1*exp(-pow(r/19.,4.)));
+vec2 n=d/max(r,.01);float rim=own*(1.-m(p+n*1.6))*exp(-r/130.);float rim2=own*(1.-m(p+n*4.5))*exp(-r/90.);c+=vec3(1.,.86,.62)*(rim*.75+rim2*.22);c+=vec3(1.,.9,.7)*vis*vis*(.35*exp(-r/60.)+.22*exp(-abs(d.y)/2.5-abs(d.x)/150.));c*=uK*1.6;c/=1.+1.1*lum(c);o=vec4(min(c,1.),1);}`,
+// all together
+last:head+`uniform vec2 uOut;uniform float uFog,uRoom,uFlash,uDark,uDy;out vec4 o;void main(){vec2 f=vec2(gl_FragCoord.x,uOut.y-(gl_FragCoord.y-uDy))/uOut*uW,p=floor(f)+.5;vec3 P;float th;int k=surf(p,P,th);vec4 z0=zAt(p);
+// smooth out the grain of the rays, but never across an edge
+vec4 D=vec4(0);float n=0.;for(int i=0;i<9;i++){vec2 q=f+vec2(float(i%3)-1.,float(i/3)-1.)*.75;vec4 z=zAt(q);float w=(thing(z)==thing(z0)&&abs(z.r-z0.r)<.01?1.:.002)*((q.y<gAt(q.x))==(p.y<gAt(p.x))?1.:.02)*(i==4?2.:1.);D+=texture(tD,q*uDs)*w;n+=w;}D/=n;D.rgb/=1.+.95*lum(D.rgb);
+vec4 I=vec4(0);for(int i=0;i<4;i++)I+=texture(tI,(f+vec2(float(i&1)*4.-2.,float(i>>1)*4.-2.))*uIs)*.25;vec3 F=vec3(0);for(int i=0;i<4;i++)F+=texture(tF,(f+vec2(float(i&1)*2.-1.,float(i>>1)*2.-1.))*uFs).rgb*.25;F/=1.+2.6*lum(F);
+vec3 A=texelFetch(tA,ivec2(clamp(f,vec2(0),uW-.01)*uAs.x),0).rgb,a=min(A/uAmb,1.);vec3 lit=k==0?vec3(0):(a*.93+.035)*(D.rgb*2.05+I.rgb*.8);
+// corners: where the wall meets the ground, and close to things that stand there
+float ao=0.;if(uRoom<.5&&k==1)ao+=.3*exp(-P.y/5.);if(k==2)ao+=.34*exp(-P.z*XIN/2.2);if(k==1||k==2)ao+=min(.55,I.a*1.5);float dark=clamp(1.-(1.-clamp(ao,0.,.7))*(1.-D.a*.5),0.,.8);if(uDark>.5){o=vec4(vec3(1.-dark),1);return;}
+// fog: drifting banks, thicker near the ground, and dust that lights up in a beam
+vec2 w=f+uCam;float h=max(0.,P.y),fg=vn(w*vec2(.011,.03)+vec2(uT*.09,0))*.6+vn(w*vec2(.03,.07)-vec2(uT*.16,uT*.02))*.4;float den=(.35+.9*fg)*(uRoom>.5?.55:.55+.75*exp(-h/42.))*uFog;
+vec3 fog=F*den*.5+I.rgb*den*.06+uAmb*vec3(.10,.10,.15)*den*(k==0?.12:.09)*(uRoom>.5?.3:1.);
+vec2 c=floor(w/22.),mo=hash2(c),mp=(c+.5+.42*vec2(sin(uT*(.2+mo.x*.4)+mo.y*40.),cos(uT*(.15+mo.y*.35)+mo.x*40.)))*22.;float mt=smoothstep(1.1,.2,length(w-mp))*step(.45,mo.x)*(.5+.5*sin(uT*(1.+mo.y)+mo.x*30.));fog+=(F*1.5+I.rgb*.25)*mt*min(uFog,1.3);
+// bright paint and lit windows shine by themselves, a lamp adds little there. Then a soft top, so nothing burns out
+vec3 B=A*(1.-dark),e=texture(tE,f*uEs).rgb,tot=B+lit*(1.-.9*smoothstep(.25,.62,max(A.r,max(A.g,A.b))))+fog*(1.-.88*smoothstep(.22,.6,lum(A)))+a*uFlash+e*(1.-.75*smoothstep(.25,.65,lum(A)));float m=max(tot.r,max(tot.g,tot.b));if(m>.72){float n2=.72+.3*(1.-exp(-(m-.72)/.45));tot=mix(tot*n2/m,vec3(n2),smoothstep(.9,2.6,m)*.45);}vec3 add=tot-B;
+o=vec4(clamp(add,0.,1.),1);}`}})();
+// opens the graphics card, once. No card, or only a slow stand-in for one: the older light stays
+function lxInit(){if(LX.gl||LX.bad)return!!LX.gl;try{const c=mkCv(8,8),gl=c.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!self.LXSOFT});if(!gl||!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')))throw 0;gl.getExtension('OES_texture_half_float_linear');
+const sh=(k,s)=>{const q=gl.createShader(k);gl.shaderSource(q,s);gl.compileShader(q);return q},P={},vs=sh(gl.VERTEX_SHADER,lxSrc.vs);for(const k in lxSrc)if(k!=='vs'){const p=gl.createProgram();gl.attachShader(p,vs);const f=sh(gl.FRAGMENT_SHADER,lxSrc[k]);gl.attachShader(p,f);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(k+': '+gl.getShaderInfoLog(f));p.u=new Proxy({},{get:(o,n)=>n in o?o[n]:o[n]=gl.getUniformLocation(p,n)});P[k]=p}
+const tex=(lin,mip)=>{const q=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,q);for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:lin?gl.LINEAR:gl.NEAREST],[gl.TEXTURE_MAG_FILTER,lin?gl.LINEAR:gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return q};
+const buf=mip=>({t:tex(1,mip),f:gl.createFramebuffer(),w:0,h:0});
+Object.assign(LX,{gl,c,P,T:{Z:tex(0),G:tex(0),A:tex(0),E:tex(1)},D:buf(),F:buf(),O:buf(),R:buf(1),H2:[0,1].map(()=>({a:buf(),b:buf(),x:1e9,y:0,W:0}))});gl.bindVertexArray(gl.createVertexArray());gl.disable(gl.DEPTH_TEST);c.addEventListener('webglcontextlost',()=>{LX.gl=null;LX.bad=1;LX.on=0});return true}catch(e){LX.bad=1;if(e)console.warn('LIGHT '+(e.message||e));return false}}
+// a new picture. Called from litOpen when the light canvas opens
+function lxOpen(W,H){LX.L.length=0;LX.on=0;LX.front=null;LX.kind=lxKind();if(!LX.kind||LX.q<1||!lxInit())return;LX.on=1;LX.W=W;LX.H=H;
+// too slow for a while: coarser, and in the end the older light
+const n=performance.now(),d=n-LX.t0;LX.t0=n;if(d>4&&d<120&&!(LX.half&&LX.n&1)){LX.slow=Math.max(0,LX.slow+(d>(LX.q>1?21.5:36)?d:-d*1.5));if(LX.slow>(LX.q>1?1800:4000)){LX.slow=0;LX.q--}}}
+// everything the picture src has gets one color: depth, thickness, solid. Goes onto the depth picture k
+function lxTint(k,src,sx,sy,w,h,x,y,W,H,z,th,solid){const b=bufCv(LX.B[1],W,H),q=b.k;q.setTransform(1,0,0,1,0,0);q.imageSmoothingEnabled=false;q.globalCompositeOperation='copy';q.drawImage(src,sx,sy,w,h,0,0,W,H);q.globalCompositeOperation='source-in';q.fillStyle=`rgb(${Math.max(1,Math.min(255,Math.round(z*2)))},${Math.min(255,Math.round(th*4))},${solid?255:0})`;q.fillRect(0,0,W,H);k.drawImage(b,0,0,W,H,x,y,W,H)}
+// the depth picture: which picture point belongs to which thing, and how far in front of the wall it stands. Made from the drawn pictures of people, crates and cars
+function lxDepth(W,H){const b=bufCv(LX.B[0],W,H),k=b.k;k.setTransform(1,0,0,1,0,0);k.globalCompositeOperation='source-over';k.globalAlpha=1;k.imageSmoothingEnabled=false;k.clearRect(0,0,b.width,b.height);lxWall(k,W,H);const street=LX.kind==='street';
+if(OLS){lxTint(k,OLS,0,0,W*WN,H*WN,0,0,W,H,9,4);const L=[];for(const q of PPL)if(q.g&&!q.flat)L.push([q.x0-7,q.y0-7,q.x1+7,q.y1+1,dzOf(q.o),3]);if(street&&(curSec===0||curSec>2))for(const o of OBS)L.push([o.x0-3,GY*T+(o.dz||0)-o.h-6,o.x1+3,GY*T+(o.dz||0)+1,o.dz||0,6]);
+L.sort((a,b)=>a[4]-b[4]);for(const [x0,y0,x1,y1,z,th] of L){const a=Math.max(0,Math.floor(x0-camX)),c=Math.max(0,Math.floor(y0-camY)),w=Math.min(W,Math.ceil(x1-camX))-a,h=Math.min(H,Math.ceil(y1-camY))-c;if(w>0&&h>0)lxTint(k,OLS,a*WN,c*WN,w*WN,h*WN,a,c,w,h,z,th)}}
+if(street)for(const q of RDI){const o=q.c,w=o.lot||o.fk||o.isl,yw=o.xq?90:o.yw??(o.me&&pl.trn?pl.trn.yaw:o.perp>.08?90*o.perp:0),si=Math.abs(Math.sin(yw*Math.PI/180)),K=o.k||1,z=o.xq||o.me&&pl.trn?Math.max(1,(o.xq?o.b:CAR.b)-GY*T):DZM+dly(o);lxTint(k,q.q,0,0,q.w,q.h,q.x,q.y,q.w,q.h,clamp(z,1,126),o.wk||q.o===pl?2.5:o.fk===drawTruck?4:w?2:(3+2*si)*K)}
+if(LX.front)lxTint(k,LX.front,0,0,W,H,0,0,W,H,100,20,1);return b}
+// trace: surfaces, air, bounced light, all together. The result goes onto the light canvas, the dark corners and sun shadows onto the picture itself
+function lxRun(){if(!LX.on||g!==litg)return;LX.on=0;const gl=LX.gl,{W,H,P,T:X}=LX,Q=LX.q,rs=Math.min(1,900/W),K=(Q>2?1.75:Q>1?1.4:1)*rs,street=LX.kind==='street',zb=lxDepth(W,H);
+const G=LX.G&&LX.G.length>=W/2+2?LX.G:LX.G=new Float32Array(900);for(let i=0;i<=W/2+1;i++)G[i]=lxGround(camX+i*2)-camY;
+const flat=G.subarray(0,W/2+1).every(v=>v===G[0]);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);const up=(t,s,pm)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!!pm);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s)};up(X.A,WB,1);up(X.E,LIT,1);up(X.Z,zb,0);gl.bindTexture(gl.TEXTURE_2D,X.G);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.R32F,900,1,0,gl.RED,gl.FLOAT,G);
+const size=(b,w,h,mip)=>{w=Math.ceil(w);h=Math.ceil(h);if(b.w<w||b.h<h||b.w>w*2.6){b.w=Math.ceil(w/64)*64;b.h=Math.ceil(h/64)*64;gl.bindTexture(gl.TEXTURE_2D,b.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,b.w,b.h,0,gl.RGBA,gl.HALF_FLOAT,null);gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,b.t,0);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(mip)gl.generateMipmap(gl.TEXTURE_2D);b.n=1}b.vw=w;b.vh=h;return b};
+const hi=LX.half?+(CO.x>0):0,h2=LX.H2[hi],gw=W/4*Math.min(1,rs*1.4),gh=H/4*Math.min(1,rs*1.4),D=size(LX.D,W*K,H*K),F=size(LX.F,W*rs*(Q>1?1:.5),H*rs*(Q>1?1:.5)),R1=size(LX.R,W/2*rs,H/2*rs,1),old=h2.a,I=size(h2.b,gw,gh);if(!old.w)size(old,gw,gh);const fresh=old.n||Math.abs(h2.W-W)>1||Math.abs(camX-h2.x)>90||Math.abs(camY-h2.y)>90;old.n=I.n=0;
+const am=parseInt((LX.amb||'#ffffff').slice(1),16),amb=[am>>16&255,am>>8&255,am&255].map(v=>Math.max(.2,v/255)),fogK=lxFog(),night=clamp(1.15-DAYK*.95,.12,1);
+const U=(p,o)=>{for(const n in o){const v=o[n],l=p.u[n];if(l===null)continue;Array.isArray(v)?gl['uniform'+v.length+'f'](l,...v):gl.uniform1f(l,v)}};
+const use=(p,o,dst)=>{gl.useProgram(p);let i=0;for(const [n,t] of [['tZ',X.Z],['tO',dst===LX.O?null:LX.O.t],['tG',X.G],['tA',X.A],['tE',X.E],['tD',dst===D?null:D.t],['tF',dst===F?null:F.t],['tR',dst===R1?null:R1.t],['tI',dst===I?null:I.t],['tP',old.t]]){const l=p.u[n];if(l!==null){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(l,i++)}}
+U(p,{uW:[W,H],uAs:[WN,WN],uEs:[LTK/LIT.width,LTK/LIT.height],uDs:[D.vw/W/D.w,D.vh/H/D.h],uFs:[F.vw/W/F.w,F.vh/H/F.h],uRs:[R1.vw/W/R1.w,R1.vh/H/R1.h],uIs:[I.vw/W/I.w,I.vh/H/I.h],uT:t%1e4,uRd:street?74:1e6,uX:lxSide(),uFg:flat?G[0]:-1e7,uNight:night,uAmb:amb,uCam:[camX%65536,camY],uBox:[0,0,1,1],...o})},to=(b,w,h)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,b?b.f:null);gl.viewport(0,0,w||b.vw,h||b.vh)},quad=()=>gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+to(size(LX.O,W/8,H/8));use(P.occ,{},LX.O);quad();
+// the strongest lights first
+const L=LX.L.sort((a,b)=>b.s-a.s).slice(0,Q>2?26:Q>1?18:12),steps=Q>2?34:Q>1?24:16;LX.n1=L.length;
+for(const [b,pr] of [[D,P.direct],[F,P.air]]){to(b);gl.disable(gl.BLEND);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);use(pr,{uSc:b.vw/W},b);
+for(const l of L){const gy=G[clamp(l.x/2|0,0,W/2|0)],r=l.R+(l.w||0),x0=clamp((l.x-r)/W,0,1),x1=clamp((l.x+r)/W,0,1),y0=clamp((l.y-l.R)/H,0,1),y1=clamp((l.y+l.R)/H,0,1);if(x1<=x0||y1<=y0||b===F&&!l.fog)continue;U(pr,{uL:[l.x,gy+l.z-l.y,l.z/.27],uC:l.c.map(v=>v*l.a),uDir:l.dir||[1,0,0],uO:[l.w||0,l.half||0,l.fog,steps],uR:l.R,uFlat:l.flat?1:0,uD0:l.d0||0,uBox:[x0,y0,x1,y1]});quad()}}
+const sun=lxSun();if(sun){to(D);use(P.sun,{uSc:D.vw/W,uDir:sun.d,uK:sun.k},D);quad()}gl.disable(gl.BLEND);
+const mv=fresh?[1e6,0]:[camX-h2.x,camY-h2.y];to(R1);use(P.send,{uOut:[R1.vw,R1.vh],uMv:mv},R1);quad();gl.bindTexture(gl.TEXTURE_2D,R1.t);gl.generateMipmap(gl.TEXTURE_2D);
+to(I);use(P.gather,{uOut:[I.vw,I.vh],uMv:mv,uMix:.45},I);quad();[h2.a,h2.b]=[I,old];h2.x=camX;h2.y=camY;h2.W=W;
+const lw=Math.round(W*LTK),lh=Math.round(H*LTK),c=LX.c,dw=Math.min(lw,Math.ceil(W)),dh=Math.round(dw*H/W);if(c.width<lw||c.height<lh+dh||c.width>lw*2.5){c.width=lw;c.height=lh+dh}
+to(null,lw,lh);gl.viewport(0,dh,lw,lh);const all={uOut:[lw,lh],uDy:dh,uFog:fogK,uRoom:street?0:1,uFlash:STM.fl*.5*(LX.kind==='street'),uDark:0};use(P.last,all);quad();gl.viewport(0,0,dw,dh);use(P.last,{...all,uOut:[dw,dh],uDy:0,uDark:1});quad();
+g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(c,0,c.height-dh-lh,lw,lh,0,0,lw,lh);g.restore();
+const k=WB.k;k.save();k.setTransform(1,0,0,1,0,0);k.globalAlpha=1;k.globalCompositeOperation='multiply';k.imageSmoothingEnabled=true;k.drawImage(c,0,c.height-dh,dw,dh,0,0,W*WN,H*WN);k.restore();LX.n++}
+// the sun of the opening. m = picture of what stands in front of it (the mountains). false: no graphics card
+function lxRays(x,y,k,W,H,m){if(!m||LX.q<1||!lxInit())return false;const gl=LX.gl,p=LX.P.rays,c=LX.c,w=Math.min(800,Math.round(W*LTK)),h=Math.round(w*H/W),u=p.u;if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}
+gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,LX.T.Z);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,m);gl.useProgram(p);gl.uniform1i(u.tZ,0);gl.uniform2f(u.uW,W,H);gl.uniform2f(u.uAs,1/m.width,1/m.height);gl.uniform2f(u.uOut,w,h);gl.uniform2f(u.uS,x,y);gl.uniform1f(u.uK,k);gl.uniform1f(u.uT,t%1e4);gl.uniform4f(u.uBox,0,0,1,1);
+gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.disable(gl.BLEND);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);g.drawImage(c,0,c.height-h,w,h,0,0,W,H);lxShade(m,W,H);return true}
 
 // ----- rays on the ground: x along the street, l across it. Cars, people and crates are boxes there
 const GRC=[];
@@ -3227,7 +3347,7 @@ function fallOff(col,k){const id=k+col;let q=LGR.get(id);if(q)return q;q=litg.cr
 function gFill(ox,ol,R,F,col,a,k,full){if(F.length<2||a<=0)return;const Y=RY(ox)+ol-camY,sy=XIN*R;g.save();g.translate(ox-camX,Y);g.scale(R,sy);g.beginPath();if(!full)g.moveTo(0,0);let st=0;for(const r of F){const x=r.c*r.d,y=(RY(ox+x)-RY(ox)+r.s*r.d)/sy;st++||!full?g.lineTo(x/R,y):g.moveTo(x/R,y)}g.closePath();g.fillStyle=fallOff(col,k);g.globalAlpha=Math.min(1,a);g.fill();g.restore();g.globalAlpha=1}
 const RY=x=>roadTop(x);
 // a pool of light on the pavement and the road under a lamp
-function gPool(ox,ol,R,col,a,skip){const F=gFan(ox,ol,-Math.PI,Math.PI,R,40,skip);if(!F.some(r=>r.o)){gFill(ox,ol,R,F,col,a,'r',1);return}gFill(ox,ol,R,F.map(r=>r.o?{...r,d:r.s<0?Math.min(R,(-DZM-.5-ol)/r.s):R}:r),col,a*.35,'r',1);gFill(ox,ol,R,F,col,a*.65,'r',1)}
+function gPool(ox,ol,R,col,a,skip){if(LX.on)return;const F=gFan(ox,ol,-Math.PI,Math.PI,R,40,skip);if(!F.some(r=>r.o)){gFill(ox,ol,R,F,col,a,'r',1);return}gFill(ox,ol,R,F.map(r=>r.o?{...r,d:r.s<0?Math.min(R,(-DZM-.5-ol)/r.s):R}:r),col,a*.35,'r',1);gFill(ox,ol,R,F,col,a*.65,'r',1)}
 
 // ----- rays through the air: people and crates with their real outline
 const PPL=[];
@@ -3244,14 +3364,14 @@ function aFan(ox,oy,R,L){const A=[],n=L.length?36:20;for(let i=0;i<n;i++)A.push(
 for(const q of L){const m=Math.atan2((q.y0+q.y1)/2-oy,(q.x0+q.x1)/2-ox);let lo=0,hi=0;for(const x of [q.x0,q.x1])for(const y of [q.y0,q.y1]){let a=Math.atan2(y-oy,x-ox)-m;if(a>Math.PI)a-=2*Math.PI;if(a<-Math.PI)a+=2*Math.PI;lo=Math.min(lo,a);hi=Math.max(hi,a)}const k=Math.min(26,Math.max(8,Math.ceil((hi-lo)*30)));for(let i=0;i<=k;i++){let a=m+lo-.01+(hi-lo+.02)*i/k;if(a>Math.PI)a-=2*Math.PI;if(a<-Math.PI)a+=2*Math.PI;A.push(a)}}
 A.sort((a,b)=>a-b);return A.map(a=>{const c=Math.cos(a),s=Math.sin(a);return[c,s,aRay(ox,oy,c,s,R,L)]})}
 // a round light in the air at a world position; a lamp has some size, so its shadows get a soft rim
-function rayGlow(x,y,R,col,a,L){L=L||airList(x,y,R);if(!L.length){g.save();g.translate(x-camX,y-camY);g.scale(R,R);g.fillStyle=fallOff(col,'r');g.globalAlpha=Math.min(1,a);g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();g.globalAlpha=1;return}const J=[[-1.6,0],[1.6,.6]];g.fillStyle=fallOff(col,'r');g.save();g.translate(x-camX,y-camY);g.scale(R,R);g.globalAlpha=Math.min(1,a*.3);g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();a*=.7;for(const [u,v] of J){const F=aFan(x+u,y+v,R,L);g.save();g.translate(x-camX,y-camY);g.scale(R,R);g.beginPath();F.forEach((r,i)=>{const X=(u+r[0]*r[2])/R,Y=(v+r[1]*r[2])/R;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath();g.globalAlpha=Math.min(1,a/J.length);g.fill();g.restore()}g.globalAlpha=1}
+function rayGlow(x,y,R,col,a,L){if(LX.on){if(g===litg)lxAdd(x,y,9,R*2.3,col,a*1.2);return}L=L||airList(x,y,R);if(!L.length){g.save();g.translate(x-camX,y-camY);g.scale(R,R);g.fillStyle=fallOff(col,'r');g.globalAlpha=Math.min(1,a);g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();g.globalAlpha=1;return}const J=[[-1.6,0],[1.6,.6]];g.fillStyle=fallOff(col,'r');g.save();g.translate(x-camX,y-camY);g.scale(R,R);g.globalAlpha=Math.min(1,a*.3);g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();a*=.7;for(const [u,v] of J){const F=aFan(x+u,y+v,R,L);g.save();g.translate(x-camX,y-camY);g.scale(R,R);g.beginPath();F.forEach((r,i)=>{const X=(u+r[0]*r[2])/R,Y=(v+r[1]*r[2])/R;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath();g.globalAlpha=Math.min(1,a/J.length);g.fill();g.restore()}g.globalAlpha=1}
 // the police gunship: glow of its lamps and engines, and a searchlight that people, crates and the ground stop. GNS and gunPic belong to Planes.
 function gunLights(z){const f=z.f,x=z.x-camX,y=z.y-camY,r=(z.rot||0)+clamp(z.vx*.0022,-.14,.14),c=Math.cos(r),s=Math.sin(r),at=(u,v)=>[x+u*f*c-v*s,y+u*f*s+v*c];
 g.save();g.imageSmoothingEnabled=false;g.globalAlpha=.2;g.translate(Math.round(x),Math.round(y));g.rotate(r);g.scale(f,1);g.drawImage(gunPic(0),-GNS.w/2,-GNS.h/2);g.restore();
 if(z.dead){glow(x,y,100,'#ff6a20',.55);return}
 const bl=(t*5|0)%2;GNS.lights.forEach(([u,v],i)=>{const [lx,ly]=at(u,v-4);glow(lx,ly,16,(i+bl)%2?'#ff3050':'#3a8cff',.6)});
 for(const [u,v] of GNS.pods){const [px,py]=at(u,v+20);glow(px,py,24,'#8adfff',.5);const [qx,qy]=at(u,v+11);glow(qx,qy,9,'#e8f6ff',.7)}
-const [sx,sy]=at(...GNS.lamp),wx=sx+camX,wy=sy+camY,D=340,L=airList(wx,wy,D);
+const [sx,sy]=at(...GNS.lamp);if(LX.on){lxAdd(sx+camX,sy+camY,9,460,'#fff2c0',2.2,{flat:1,dir:[Math.cos(z.la),-Math.sin(z.la),0],half:.15,fog:1.2});glow(sx,sy,10,'#fffbe0',.95);return}const wx=sx+camX,wy=sy+camY,D=340,L=airList(wx,wy,D);
 const G=g.createRadialGradient(sx,sy,2,sx,sy,D);G.addColorStop(0,'rgba(255,242,192,.1)');G.addColorStop(.5,'rgba(255,242,192,.05)');G.addColorStop(1,'rgba(255,242,192,0)');g.fillStyle=G;
 for(let k=0;k<7;k++){const w=.17-k*.018;g.beginPath();g.moveTo(sx,sy);for(let i=0;i<=16;i++){const a=z.la+(i/8-1)*w,ca=Math.cos(a),sa=Math.sin(a);let d=aRay(wx,wy,ca,sa,D,L);if(sa>.05)d=Math.min(d,Math.max(0,(gAt(wx+ca*d)+14-wy)/sa));g.lineTo(sx+ca*d,sy+sa*d)}g.closePath();g.fill()}
 const sa=Math.sin(z.la),gd=sa>.2?(gAt(wx)+9-wy)/sa:D;if(gd<D&&aRay(wx,wy,Math.cos(z.la),sa,gd,L)>=gd){const x=sx+Math.cos(z.la)*gd,y=sy+sa*gd;onFloor(x,y,gd*.2,9,()=>glowE(x,y,gd*.2,9,'#fff2c0',.6*(1-gd/D)))}
@@ -3264,7 +3384,7 @@ function lampParts(l,c,f=1,fl=0){if(!fl){rayGlow(l.x,l.y,l.u?30:LAR,c,.62*f);ret
 function lampSprite(l,i,c,fl=0){if(lspN!==OBS.length){LSP.clear();lspN=OBS.length}const id=fl?-1-i:i;let q=LSP.get(id);if(q){LSP.delete(id);LSP.set(id,q);return q}const x0=Math.floor(l.x)-56,y0=Math.floor(fl?lampFloor(l)-24:l.y-52),w=112,h=fl?48:104,cv=mkCv(w*LSS,h*LSS),k=cv.getContext('2d'),G=g,cx=camX,cy=camY,P0=PPL.splice(0),G0=GRC.splice(0);for(const o of G0)if(o.obs)GRC.push(o);
 k.setTransform(LSS,0,0,LSS,0,0);k.globalCompositeOperation='lighter';g=k;camX=x0;camY=y0;try{lampParts(l,c,1,fl)}finally{g=G;camX=cx;camY=cy;PPL.push(...P0);GRC.length=0;GRC.push(...G0)}q={cv,x0,y0,w,h};LSP.set(id,q);if(LSP.size>64)LSP.delete(LSP.keys().next().value);return q}
 const lampFloor=l=>l.fy||(l.y>GY*T-110&&l.y<GY*T&&(curSec===0||curSec>2)?RY(l.x)-DZM+4:GY*T);
-function lampLights(){const F=new Map();for(let i=0;i<LAMPS.length;i++){const l=LAMPS[i];if(!vis2(l.x,l.y,60)||(l.u&&covA>.5)||(l.pal&&!inPal))continue;const f=(.93+.07*Math.sin(t*11+i*3.1))*(l.u?1:LF),c=l.c||(l.u===2?'#2affc0':l.u?'#ff5ac0':'#a07aff');
+function lampLights(){const F=new Map();for(let i=0;i<LAMPS.length;i++){const l=LAMPS[i];if(!vis2(l.x,l.y,60)||(l.u&&covA>.5)||(l.pal&&!inPal))continue;const f=(.93+.07*Math.sin(t*11+i*3.1))*(l.u?1:LF),c=l.c||(l.u===2?'#2affc0':l.u?'#ff5ac0':'#a07aff');if(LX.on){lxAdd(l.x,l.y+3,l.u?5:8,l.u?90:l.fy===-999?60:190,c,f*(l.u?.8:1.2));glow(l.x-camX,l.y-camY,16,c,.5*f);glow(l.x-camX,l.y-camY,l.c?5:7,'#f4f6ff',l.c?.7:.8);continue}
 const near=PPL.some(q=>Math.abs(q.x-l.x)<56&&q.y1>l.y-50&&q.y0<l.y+80);const part=fl=>{if(near)lampParts(l,c,f,fl);else{const q=lampSprite(l,i,c,fl);g.globalAlpha=Math.min(1,f);g.drawImage(q.cv,q.x0-camX,q.y0-camY,q.w,q.h);g.globalAlpha=1}};part(0);if(!l.u){const y=lampFloor(l),q=F.get(y);if(q){q.a=Math.min(q.a,l.x);q.b=Math.max(q.b,l.x);q.L.push(part)}else F.set(y,{a:l.x,b:l.x,L:[part]})}g.globalAlpha=1;glow(l.x-camX,l.y-camY,l.c?5:7,'#f4f6ff',l.c?.7:.8)}
 // pools at the same height go down together
 for(const [y,q] of F)onFloor((q.a+q.b)/2-camX,y-camY,(q.b-q.a)/2+56,24,()=>{for(const f of q.L)f(1)})}
@@ -3279,7 +3399,7 @@ else{d.yaw=c.turn<0?180:0;d.b=roadTop(c.x)+c.ly;d.sy=c.sy||0}
 if(c.pk&&!(c.stop>0))d.off=1;if(c.me&&!pl.car)d.off=2;if(c.me&&pl.car&&carDry())d.off=2;d.rev=c.me&&pl.car&&c.rv;return d}
 // what a beam falls on: the near side of whoever is hit gets a patch of light
 const PAT=new Map(),patch=(o,x,l,i,col)=>{const L=PAT.get(o)||[];L.push([x,l,i,col]);PAT.set(o,L)};
-function beam(s,ox,ol,yaw,R,half,col,a){const a0=-yaw*Math.PI/180,F=gFan(ox,ol,a0-half,a0+half,R,14,s.c);for(const [w,q] of [[1,.34],[.62,.36],[.3,.3]]){const G=w===1?F:F.filter(r=>Math.abs(r.a-a0)<=half*w+1e-6);gFill(ox,ol,R,G,col,a*q,'b')}
+function beam(s,ox,ol,yaw,R,half,col,a){const a0=-yaw*Math.PI/180;if(LX.on){const zl=ol+Math.sin(a0)*1.5;lxAdd(ox,RY(ox)+zl-7+4*Math.abs(Math.sin(a0)),DZM+zl,R*1.7,col,a*(1.4+2.2*Math.abs(Math.sin(a0))),{dir:[Math.cos(a0),-.03,Math.sin(a0)],half:half*(1.15+.6*Math.abs(Math.sin(a0))),fog:.45});return}const F=gFan(ox,ol,a0-half,a0+half,R,14,s.c);for(const [w,q] of [[1,.34],[.62,.36],[.3,.3]]){const G=w===1?F:F.filter(r=>Math.abs(r.a-a0)<=half*w+1e-6);gFill(ox,ol,R,G,col,a*q,'b')}
 const H=new Map();for(let i=0;i+1<F.length;i++){const r=F[i];if(!r.o||F[i+1].o!==r.o)continue;const w=F[i+1].a-r.a,h=H.get(r.o)||{w:0,d:1e9};h.w+=w;if(r.d<h.d){h.d=r.d;h.r=r}H.set(r.o,h)}
 for(const [o,h] of H)if(h.w>.02)patch(o.o,ox+h.r.c*h.d,ol+h.r.s*h.d,a*Math.min(1,h.w/half*1.4)*(1-h.d/R)**1.6,col);return F}
 function carGround(s){const X=s.x-camX,Y=s.b-camY,k=s.k,a=s.yaw*Math.PI/180,co=Math.cos(a),si=Math.sin(a),nk=DAYK<.6||STM.k>.4,dk=1-DAYK*.5;glowE(X,Y-1,(36*Math.abs(co)+20*Math.abs(si))*k,(6+4*Math.abs(si))*k,s.nc,s.dead?.15:s.c.me?.75:.5);if(s.dead||s.off)return;
@@ -3300,7 +3420,7 @@ function signalHeads(){const q=xHere();if(!q)return;const X=q.cx-camX,Y=GY*T-cam
 // everybody on the road takes the walls' light away behind them, and brings their own
 const onRd=()=>!inside&&covA>=.5&&hasRoad(curSec);
 function roadCut(){for(const q of RDI)cutOut(q.q,q.x,q.y,q.w,q.h,.74)}
-function roadLight(VW,VH){if(!onRd())return;if(LI2.width!==LIT.width||LI2.height!==LIT.height){LI2.width=LIT.width;LI2.height=LIT.height}const G=g;g=litOpen(li2,VW,VH);PAT.clear();signalPools();cdsLights();lotLights();
+function roadLight(VW,VH){if(!onRd())return;if(LI2.width!==LIT.width||LI2.height!==LIT.height){LI2.width=LIT.width;LI2.height=LIT.height}const G=g;g=litOpen(li2,VW,VH);PAT.clear();signalPools();cdsLights();lotLights();if(LX.on)cutOut(OLS,0,0,VWz,VHz,1);
 const S=new Map();for(const q of RDI){const c=q.c;if(c.fk===drawTruck){S.set(c,{c:TRK,x:TRK.x,l:TRK.ly,k:1,yaw:TRK.d>0?0:180,b:roadTop(TRK.x)+TRK.ly,nc:TWST.nc,dead:0,brk:TRK.ph==='hook'?1:0,haz:0,off:0});continue}if(c.fk||c.isl||c.lot||c.ej||c.wk||q.o===pl||!(c.me||c.st))continue;const s=carSrc(c);if(s)S.set(c,s)}
 // lights of cars just outside the picture reach into it
 for(const c of allCars())if(!c.xq&&!RDI.some(q=>q.c===c)&&c.x>camX-230&&c.x<camX+VWz+230&&!(c.me&&pl.trn)){const s=carSrc(c);if(s&&c.yw==null)carGround(s)}
@@ -3310,11 +3430,11 @@ for(const q of RDI){cutOut(q.q,q.x,q.y,q.w,q.h,1);const s=S.get(q.c);if(s)carBul
 for(const q of PPL)if(q.g&&PAT.has(q.o)&&!RDI.some(r=>r.o===q.o))for(const p of PAT.get(q.o))glowE(p[0]-camX,q.b-15-camY,5.5,18,p[3],Math.min(.7,p[2]));
 g=G;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(LI2,0,0);g.restore()}
 // the police lights on the houses
-function polWash(){if(inside||!onRd())return;for(const c of TRAF){if(!c.pol||!carSeen(c)||c.dead||!siren(c))continue;const x=c.x-camX,u=(t*7|0)%2;glowE(x+(u?50:-50),GY*T-20-camY,80,54,'#2868ff',.2);glowE(x+(u?-50:50),GY*T-20-camY,80,54,'#ff2838',.2)}}
+function polWash(){if(LX.on||inside||!onRd())return;for(const c of TRAF){if(!c.pol||!carSeen(c)||c.dead||!siren(c))continue;const x=c.x-camX,u=(t*7|0)%2;glowE(x+(u?50:-50),GY*T-20-camY,80,54,'#2868ff',.2);glowE(x+(u?-50:50),GY*T-20-camY,80,54,'#ff2838',.2)}}
 // flashes of gunfire and explosions: a traced light for the big ones
-function flashLights(){let n=0;for(const L of LGT){const k=L.l/L.m,y=L.y+(L.dz||0),R=L.r*(1.2-k*.2);if(R>=24&&n<4){n++;rayGlow(L.x,y,Math.min(R,170),L.c,.7*k)}else glow(L.x-camX,y-camY,R,L.c,.7*k);glow(L.x-camX,y-camY,L.w||24,L.w?'#ffd8b0':'#ffffff',k)}}
+function flashLights(){let n=0;for(const L of LGT){const k=L.l/L.m,y=L.y+(L.dz||0),R=L.r*(1.2-k*.2);if(R>=24&&n<4){n++;rayGlow(L.x,y,Math.min(R,170),L.c,.7*k)}else glow(L.x-camX,y-camY,R,L.c,.7*k);glow(L.x-camX,y-camY,L.w||24,L.w?'#ffd8b0':'#ffffff',k)};lxRun()}
 // the alleys on this side of the street stand in front of all light behind them
-function frontCut(){const s=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.globalCompositeOperation='destination-out';drawDnAlleys();drawAirFront();g.globalCompositeOperation='lighter';g.globalAlpha=1;g.imageSmoothingEnabled=s}
+function frontCut(){if(LX.on){const G=g,b=bufCv(LX.B[3],VWz,VHz);b.k.setTransform(1,0,0,1,0,0);b.k.clearRect(0,0,b.width,b.height);b.k.imageSmoothingEnabled=false;g=b.k;drawDnAlleys();drawAirFront();g=G;LX.front=b}const s=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.globalCompositeOperation='destination-out';drawDnAlleys();drawAirFront();g.globalCompositeOperation='lighter';g.globalAlpha=1;g.imageSmoothingEnabled=s}
 function drawWorld(VW,VH){RDI.length=0;rdN=rdW=0;
 const groundS=GY*T-camY;
 // sky
@@ -5637,8 +5757,12 @@ for(let x=Math.ceil(camX/192)*192;x<camX+VWz;x+=192)if(x>CMX+CMW)glow(x-camX,GY*
 for(const c of HUS)if(c.hostile&&!c.dead&&c.aim>.15&&c.sec===curSec&&c.mzp){const k=c.aim/1.05;glow(c.mzp.x-camX,c.mzp.y+c.dz-camY,3+7*k,'#ff5020',.4+.6*k)}}
 const OPC={emp:['#9a62ff','#d9c4ff'],reb:['#ff8a30','#ffe2a8'],amb:{calm:'#ffffff',battle:'#a098bc',gun:'#b0aad0',hall:'#8078a8',cell:'#5e5788',deck:'#8c84ae'}};
 const OPSH=[],OPRB=[];
-function opSun(x,y,k,VW){if(k<=0)return;glow(x,y,150,'#ffc07a',.3*k);glow(x,y,44,'#ffe3b4',.5*k);glow(x,y,17,'#ffffff',k);glowE(x,y,VW*.5,4,'#ffe4c0',.3*k);
-g.save();g.translate(x,y);g.scale(330,330);g.fillStyle=fallOff('#ffdca8','r');for(let i=0;i<9;i++){const a=.35+i*.3+Math.sin(t*.12+i*1.7)*.05,w=.035+.03*(i*5%3);g.globalAlpha=k*(.085+.04*Math.sin(t*.4+i*2.1));for(const e of [1,.55]){g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a-w*e),Math.sin(a-w*e));g.lineTo(Math.cos(a+w*e),Math.sin(a+w*e));g.fill()}}g.restore();g.globalAlpha=1}
+// what stands in front of the sun in the opening: the mountains and the sea of clouds
+function lxRidge(W,H){if(!OSC.on||!OSC.o)return null;const L=opLayers(OSC.o),b=bufCv(LX.B[2],W,H),G=g;g=b.k;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.imageSmoothingEnabled=false;g.clearRect(0,0,b.width,b.height);for(let i=1;i<4;i++){L[i]?.[1](W,H);g.globalAlpha=1}g=G;return b}
+// the mountains stand against the light: darker and cooler, except where clouds or the falcon are in front of them
+function lxShade(b,W,H){const G=g,k=b.k,L=opLayers(OSC.o);g=k;g.save();g.globalCompositeOperation='destination-out';for(let i=2;i<L.length;i++){L[i][1](W,H);g.globalAlpha=1}if(OLS)g.drawImage(OLS,0,0,W*WN,H*WN,0,0,W,H);g.globalCompositeOperation='source-in';g.fillStyle='#8c78b4';g.fillRect(0,0,W,H);g.restore();g=WB.k;g.save();g.globalCompositeOperation='multiply';g.globalAlpha=.8;g.drawImage(b,0,0,W,H,0,0,W,H);g.restore();g=G}
+function opSun(x,y,k,VW){if(k<=0)return;const m=lxRidge(VW,VHz);if(lxRays(x,y,k,VW,VHz,m))return;glow(x,y,150,'#ffc07a',.3*k);glow(x,y,44,'#ffe3b4',.5*k);glow(x,y,17,'#ffffff',k);glowE(x,y,VW*.5,4,'#ffe4c0',.3*k);
+g.save();g.translate(x,y);g.scale(330,330);g.fillStyle=fallOff('#ffdca8','r');for(let i=0;i<9;i++){const a=.35+i*.3+Math.sin(t*.12+i*1.7)*.05,w=.035+.03*(i*5%3);g.globalAlpha=k*(.085+.04*Math.sin(t*.4+i*2.1));for(const e of [1,.55]){g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a-w*e),Math.sin(a-w*e));g.lineTo(Math.cos(a+w*e),Math.sin(a+w*e));g.fill()}}g.restore();g.globalAlpha=1;if(m){g.globalCompositeOperation='destination-out';g.drawImage(m,0,0,VW,VHz,0,0,VW,VHz);g.globalCompositeOperation='lighter'}}
 function opRim(ux,uy,col,a,VW,VH,s=OLS){if(a<=0||!s)return;const q=bufCv(OPRB,VW*WN,VH*WN),k=q.k,w=VW*WN,h=VH*WN;k.setTransform(1,0,0,1,0,0);k.globalAlpha=1;k.imageSmoothingEnabled=false;k.globalCompositeOperation='source-over';k.clearRect(0,0,w+2,h+2);k.drawImage(s,0,0,w,h,0,0,w,h);k.globalCompositeOperation='destination-out';k.drawImage(s,0,0,w,h,-Math.round(ux*WN),-Math.round(uy*WN),w,h);k.globalCompositeOperation='source-in';k.fillStyle=col;k.fillRect(0,0,w+2,h+2);k.globalCompositeOperation='source-over';
 const m=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.globalAlpha=Math.min(1,a);g.drawImage(q,0,0,w,h,0,0,VW,VH);g.globalAlpha=1;g.imageSmoothingEnabled=m}
 function opWhite(k,VW,VH,v=1){if(k<=0)return;g.globalAlpha=Math.min(1,k*k*1.1);R(g,0,0,VW,VH,'#f4f2ff');g.globalAlpha=1;const n=Math.min(1,k*1.6);for(let i=0;i<14;i++){const r=70+hsh(i,1,61)%70,w=VW+r*4,x=w-r*2-((t*(420+hsh(i,2,61)%260)*v+hsh(i,3,61)%w)%w),y=hsh(i,4,61)%VH;glowE(x,y,r*1.7,r*.6,'#ffffff',.5*n)}}
@@ -5649,7 +5773,7 @@ function opFire(L=OPSH){let n=0;for(const q of L){const u=q.l/q.m,x=q.x-camX,y=q
 if(q.k==='trc'){const L=q.b?26:15,f=Math.min(1,u*2.2);g.lineCap='round';for(const [w,o,h] of [[q.b?7:4.5,.16,q.c[0]],[q.b?3:2,.5,q.c[0]],[q.b?1.6:1,1,q.c[1]]]){g.globalAlpha=o*f;g.strokeStyle=h;g.lineWidth=w;g.beginPath();g.moveTo(x-c*L,y-s*L);g.lineTo(x,y);g.stroke()}g.globalAlpha=1;glow(x,y,q.b?16:9,q.c[0],.45*f);continue}
 if(q.k==='muz'){const r=q.b?150:95;if(n++<4)rayGlow(q.x,q.y,r,q.c[0],.6*u);else glow(x,y,r,q.c[0],.5*u);for(let i=1;i<6;i++)glow(x+c*i*(q.b?8:5),y+s*i*(q.b?8:5),(q.b?17:11)-i*1.6,q.c[0],.55*u);glow(x+c*3,y+s*3,q.b?18:11,'#ffffff',u);continue}
 const e=1-u,k=u*u;glow(x,y,q.r*(1.1+e*1.3),q.c[0],.55*k);glow(x,y,q.r*(.35+e*.5),q.c[1],.85*k);if(e<.25)glow(x,y,q.r*.5,'#ffffff',1-e*4)}}
-function opWedge(x,y,a0,a1,rad,col,a,d0=0){const L=airList(x,y,rad),d=typeof d0==='number'?()=>d0:d0,mid=(a0+a1)/2,far=rad/Math.cos(Math.min(1.2,(a1-a0)/2))*1.02,W=[];for(let i=0;i<4;i++){const h=(a1-a0)/2*(1.09-i*.06),p=new Path2D();for(const [b,q] of [[mid-h,0],[mid-h,1],[mid+h,1],[mid+h,0]])p.lineTo(Math.cos(b)*(q?far:d(b)),Math.sin(b)*(q?far:d(b)));p.closePath();W.push(p)}
+function opWedge(x,y,a0,a1,rad,col,a,d0=0){if(LX.on){const m=(a0+a1)/2;lxAdd(x,y,5,rad*1.5,col,a*1.7,{flat:1,dir:[Math.cos(m),-Math.sin(m),0],half:Math.abs(a1-a0)/2,d0:typeof d0==='number'?d0:d0(m),fog:.9});return}const L=airList(x,y,rad),d=typeof d0==='number'?()=>d0:d0,mid=(a0+a1)/2,far=rad/Math.cos(Math.min(1.2,(a1-a0)/2))*1.02,W=[];for(let i=0;i<4;i++){const h=(a1-a0)/2*(1.09-i*.06),p=new Path2D();for(const [b,q] of [[mid-h,0],[mid-h,1],[mid+h,1],[mid+h,0]])p.lineTo(Math.cos(b)*(q?far:d(b)),Math.sin(b)*(q?far:d(b)));p.closePath();W.push(p)}
 for(const [u,v] of L.length?[[-1.4,-.8],[1.4,.8]]:[[0,0]]){const q=new Path2D();for(const r of aFan(x+u,y+v,rad,L))q.lineTo(u+r[0]*r[2],v+r[1]*r[2]);q.closePath();for(const p of W){g.save();g.translate(x-camX,y-camY);g.clip(p);g.globalAlpha=Math.min(1,a/(L.length?8:4));g.clip(q);g.scale(rad,rad);g.fillStyle=fallOff(col,'r');g.fillRect(-1,-1,2,2);g.restore()}}}
 function opLamps(L,k=1,box){if(box){g.save();g.beginPath();g.rect(box.x-camX,box.y-camY,box.w,box.h);g.clip();opLamps(L,k);g.restore();return}for(const [i,q] of L.entries()){const f=k*(q.a??1)*(q.fl?(Math.sin(t*23+i)>.75&&Math.sin(t*2.7+i*2)>.1?.25:.93+.07*Math.sin(t*13+i)):1),c=q.c||OPC.emp[0],e=q.e||OPC.emp[1],x=q.x-camX,y=q.y-camY,fl=q.k==='door'||q.k==='bars';if(f<=0||!vis2(q.x,q.y,260))continue;if(fl){g.save();g.beginPath();g.rect(0,0,VWz,(q.fy??(q.k==='door'?q.y+q.h:OPF))+16-camY);g.clip()}
 if(q.k==='lamp'){rayGlow(q.x,q.y,q.r||64,c,.62*f);if(q.fy)glowE(x,q.fy-camY,(q.r||64)*.75,9,c,.5*f);glow(x,y,7,e,.9*f)}
@@ -6888,7 +7012,7 @@ cog:['...##...','.#.##.#.','..####..','###..###','###..###','..####..','.#.##.#.
 function drawHolos(){for(const h of HOLO){if(!vis2(h.x,h.y,60))continue;const gr=HGR[h.k],w=gr[0].length,H=gr.length,S=2.4,sq=Math.cos(t*1.1+h.x),fk=Math.sin(t*31+h.x)>.93?.35:1,x=h.x-camX,y=h.y-camY+Math.sin(t*1.6+h.x)*2;
 for(let i=0;i<H;i++)for(let k=0;k<w;k++){if(gr[i][k]!=='#')continue;const px=(k-w/2+.5)*S*sq,py=(i-H/2)*S;g.globalAlpha=fk*(.62+.2*Math.sin(t*6-i));R(g,Math.round(x+px-1),Math.round(y+py),Math.max(1,Math.round(S*Math.abs(sq))),2,h.c)}
 g.globalAlpha=1;glow(x,y,34,h.c,.42*fk);for(let i=0;i<9;i++){g.globalAlpha=.16*(1-i/9)*fk;const hw=2+i*1.3;R(g,Math.round(x-hw),Math.round(y+H*S/2+13-i*1.4),Math.round(hw*2),1,h.c)}g.globalAlpha=1}}
-function neonLights(){const nk=.62+.38*(1-DAYK),F=[],ry=GY*T+11-camY;for(let i=0;i<NL.length;i++){const n=NL[i];if(n.x+n.rx<camX||n.x-n.rx>camX+VWz||n.y+n.ry<camY-20||n.y-n.ry>camY+VHz+20||(n.pal&&inPal)||(n.ug&&covA>.5))continue;let a=n.a*nk*(.93+.07*Math.sin(t*7+i*1.7));if(n.fl&&Math.sin(t*23+n.x)>.6&&Math.sin(t*3.1+n.x*.7)>0)a*=.15;glowE(n.x-camX,n.y-camY,n.rx,n.ry,n.c,a);
+function neonLights(){const nk=.62+.38*(1-DAYK),F=[],ry=GY*T+11-camY;for(let i=0;i<NL.length;i++){const n=NL[i];if(n.x+n.rx<camX||n.x-n.rx>camX+VWz||n.y+n.ry<camY-20||n.y-n.ry>camY+VHz+20||(n.pal&&inPal)||(n.ug&&covA>.5))continue;let a=n.a*nk*(.93+.07*Math.sin(t*7+i*1.7));if(n.fl&&Math.sin(t*23+n.x)>.6&&Math.sin(t*3.1+n.x*.7)>0)a*=.15;if(LX.on)lxAdd(n.x,n.y,6,36+Math.min(130,n.rx*1.2+n.ry),n.c,a*.5*nk,{w:n.rx*.65,fog:.45});glowE(n.x-camX,n.y-camY,n.rx,n.ry,n.c,LX.on?a*.45:a);
 if(n.rf&&covA>.5&&(curSec===0&&n.x<300*T||curSec>2))F.push([n,a])}
 if(F.length)onFloor(VWz/2,ry+1,VWz/2,14,()=>{for(const [n,a] of F){glowE(n.x-camX,ry,Math.min(26,n.rx),9,n.c,a*.8);glowE(n.x-camX,ry+2,5,12,n.c,a*.9)}});
 g.imageSmoothingEnabled=false;for(const q of SGN){if(q.x+q.w<camX||q.x>camX+VWz||q.y<camY-12||q.y>camY+VHz)continue;if(q.fl&&Math.sin(t*23+q.sx+4)>.6&&Math.sin(t*3.1+(q.sx+4)*.7)>0)continue;g.globalAlpha=.85;ptxt(g,q.s,q.x-camX,q.y-camY,q.c,q.sc);g.globalAlpha=1}g.imageSmoothingEnabled=true;
@@ -6938,6 +7062,21 @@ const pickOn=q=>!OWNA.has(q.a+':'+q.s)&&(q.b?inside===q.b:!inside&&(q.pal?inPal:
 function updPick(){if(pl.plane||pl.car||pl.dying>0)return;for(const q of PICK)if(pickOn(q)&&Math.abs(pl.x-q.x)<14&&pl.y>q.y-26&&pl.y-34<q.y){gainArm(q.a,q.s);msg='Found the '+armName(q.a,q.s)+'!';msgT=3;TX.push({x:q.x,y:q.y-44,s:armName(q.a,q.s),l:2,c:ARMCOL[q.a]});for(let i=0;i<26;i++){const an=i*.242;P.push({x:q.x,y:q.y-14,vx:Math.cos(an)*80,vy:Math.sin(an)*80,g:0,l:.7,m:.7,s0:1,s1:1,c:ARMCOL[q.a],a:1,add:1,gr:2})}}}
 function drawPick(){for(const q of PICK){if(!pickOn(q)||!vis2(q.x,q.y,40))continue;const x=Math.round(q.x-camX),y=Math.round(q.y-camY),ic=armIcon(q.a,q.s),b=Math.round(Math.sin(t*2.2)*2);R(g,x-9,y-3,18,3,'#07070f');R(g,x-8,y-3,16,1,ARMCOL[q.a]);g.drawImage(ic,x-(ic.width>>1),y-14-(ic.height>>1)+b)}}
 function pickLights(){for(const q of PICK){if(!pickOn(q)||!vis2(q.x,q.y,60)||(q.ug&&covA>.5))continue;const x=q.x-camX,y=q.y-camY,c=ARMCOL[q.a];glow(x,y-14,30,c,.55+.15*Math.sin(t*3));glowE(x,y-2,20,6,c,.8);for(let i=0;i<5;i++){const u=(t*.6+i/5)%1;g.globalAlpha=(1-u)*.8;R(g,Math.round(x+Math.sin(i*2.4)*8),Math.round(y-4-u*30),1,2,c)}g.globalAlpha=1}}
+// ---- what the traced light needs to know about the game ----
+// where are we: street, room, ug (below the street), os (rooms of the opening). null = this picture keeps the older light
+const lxKind=()=>OSC.on?OSC.mode==='room'?(LX.amb='#b8b0d0','os'):null:inside?(LX.amb='#c4c0dc','room'):!pl.wk&&!pl.ej&&pl.y>(GY+1)*T&&covA<.5?(LX.amb='#8c88b8','ug'):(LX.amb=forAmb(ambNow()),LX.half=CO.on&&CO.half,'street');
+const lxGround=x=>LX.kind!=='street'?camY+4000:curSec===1||curSec===2?gAt(x):GY*T-roadLv(x)*T;
+// what light can fall on behind the street (everything else is sky), and what is solid through and through
+function lxWall(k,W,H){const wall=()=>{k.globalCompositeOperation='source-in';k.fillStyle='rgb(0,255,0)';k.fillRect(0,0,W,H);k.globalCompositeOperation='source-over';k.fillStyle='rgb(1,40,255)'};
+if(LX.kind==='street'){const nw=curSec>2,c=curSec>16?wc5:curSec>13?wc4:curSec>9?wc3:nw?wc2:wc,ox=curSec>16?camX-OX5*T:curSec>13?camX-OX4*T:curSec>9?camX-OX3*T:nw?camX-OW*T:camX,y=Math.max(0,camY),d=Math.max(0,-camY),h=Math.min(H-d,c.height-y);if(h>0)k.drawImage(c,ox,y,W,h,0,d,W,h);wall();const q=xHere();if(q)k.clearRect(q.cx-camX-47,0,94,GY*T-camY);return}
+if(LX.kind==='room'){const b=inside;k.fillRect(b.x*T-camX,b.top*T-camY,b.w*T,b.icv.height);wall();for(let i=1;i<b.fl.length;i++)k.fillRect(b.x*T-camX,(b.top+b.sr[i])*T-camY,b.w*T,T);k.fillRect(b.x*T-camX,(b.top+b.sr[0])*T+10-camY,b.w*T,60);return}
+k.fillRect(0,0,W,H);wall();if(LX.kind==='os'){k.fillRect(0,OPF+18-camY,W,200);return}
+for(let y=camY>>4;y<=(camY+H)>>4;y++)for(let x=camX>>4;x<=(camX+W)>>4;x++)if(tAt(x*T+8,y*T+8)===1)k.fillRect(x*T-camX,y*T-camY,T,T)}
+// where sun or moon stand, and how strong the shadows are that they throw
+function lxSun(){if(LX.kind!=='street')return null;const day=DAYK>.12,u=day?clamp((TOD-5.5)/13.5,0,1):((TOD-18.5+24)%24)/12,k=(day?clamp(DAYK*1.5,0,1):.3)*(1-STM.k*.9);if(k<.05||u>1)return null;const x=2*u-1,y=.4+Math.sin(Math.PI*u)*.9,z=.75,n=Math.hypot(x,y,z);return{d:[x/n,y/n,z/n],k}}
+const lxFog=()=>LX.kind==='street'?(curSec>22?1.25:.95)*(1-DAYK*.55)+STM.k*.8:LX.kind==='ug'?1.1:.7;
+// where a side street goes down towards us: the road does not end at the near kerb there
+function lxSide(){const q=LX.kind==='street'?xHere():null;return q?q.cx-camX:-1e6}
 
 function fit(){let s=Math.min(innerWidth/VW,innerHeight/VH);if(SET.pixel&&s>=1)s=Math.floor(s);s=Math.max(.5,s);cv.style.width=VW*s+'px';cv.style.height=VH*s+'px';{const lw=Math.round(clamp(VW*s*Math.min(2,devicePixelRatio||1),640,1152)*LITQ);if(LIT.width!==lw){LIT.width=lw;LIT.height=Math.round(lw*VH/VW)}}for(const q of [WFX,HUDC]){q.style.width=cv.style.width;q.style.height=cv.style.height}const dp=Math.min(2,devicePixelRatio||1),ww=Math.max(VW*2,Math.min(1920,Math.round(VW*s*dp)));if(cv.width!==ww){cv.width=ww;cv.height=Math.round(ww*VH/VW)}if(WFX.width!==ww){WFX.width=ww;WFX.height=Math.round(ww*VH/VW)}const hw=Math.round(VW*hudS),hh=Math.round(VH*hudS);if(HUDC.width!==hw||HUDC.height!==hh){HUDC.width=hw;HUDC.height=hh;hudg.imageSmoothingEnabled=false}}
 addEventListener('resize',fit);fit();

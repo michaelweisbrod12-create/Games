@@ -5,6 +5,7 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | What | Open | KB |
 | --- | --- | --- |
 | The light canvas: opening it, cutting people, cars and houses out of it | `canvas.js` | 3 |
+| Traced light on the graphics card: shadows from the pictures, bounced light (GI), corner shadows (AO), fog, dust, sun rays of the opening | `trace.js` | 21 |
 | Light on the ground: rays that stop at cars, people and crates | `ground.js` | 3 |
 | Light in the air: rays that stop at people and crates; the police gunship's lamps and searchlight | `air.js` | 5 |
 | Street lamps, fire barrels, club lights, bulbs and beams, the flat, muzzle flashes | `lamps.js` | 3 |
@@ -12,7 +13,7 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 | Headlights, brake lights, police lights and traffic lights | `cars.js` | 6 |
 | Time of day, sky colors, sun and moon, storm, rain, lightning | `sky.js` | 4 |
 | Forest, hunting camp and highway tunnel | `wild.js` | 4 |
-| Lights of single places: airfield, police planes, hoverjet, parking lot, garage, van, alleys, police zone, armor to pick up, jetpack, neon of the far city (not in the mini game) | `places.js` | 7 |
+| Lights of single places: airfield, police planes, hoverjet, parking lot, garage, van, alleys, police zone, armor to pick up, jetpack, neon of the far city (not in the mini game) | `places.js` | 10 |
 | Opening scene: sun above the clouds, white-out, gunfire, ship lamps, door and cell light | `opening.js` | 7 |
 | The 8 opening places on the page. Sky and rooms are loaded from `../landscape/opening.js`, the airship and rebels are pictures from Planes | `openstage.js` | 12 |
 | Old car lights that the demo no longer uses | `unused.js` | 3 |
@@ -20,7 +21,14 @@ Read this page, then open only the file you need. Never open `geneva/index.html`
 
 **How the light works**: the picture is drawn first, then darkened with the color of the hour (`ambNow`). All light goes onto a canvas of its own (`LIT`) and is added on top. Whatever stands in front is cut out of the light first (`cutOut`). The order is in `scene` in world.js, a copy of the order in the demo's `drawWorld` (Landscape).
 
-**The two kinds of light**: `rayGlow` (air.js) is a round light that people and crates block. `gPool` and `beam` (ground.js, cars.js) lie on the ground and stop at cars and feet. `glow` and `glowE` (canvas.js) are plain soft spots without shadows, and cheap.
+**Traced light** (Michael, 2026-12-28: GI, AO, ray tracing from the pictures and not from boxes, slight fog, no light through solid things). When the browser has a graphics card, `litOpen` starts it and `flashLights` ends it (`lxRun`).
+- A light is one call: `lxAdd(x, y, z, reach, color, strength, {w: width, dir: [x,y,z], half: angle, flat: 1, fog: 0..1})`. z = distance in front of the wall. Shadows, bounce and fog follow by themselves.
+- `lxDepth` makes a depth picture out of the drawn people, crates and cars, so shadows have their exact outline. `lxWall` and `lxGround` (places.js) say where walls and ground are. The page has simple ones in world.js.
+- Overall look: the last shader `last` in `lxSrc` (`D.rgb*` lamps, `I.rgb*` bounced light, `fog`). Bright paint gets less light, so shop fronts do not burn out.
+- `LX.q` is the quality, 3 to 1. It drops by itself when pictures come too slowly; at 0, or without a graphics card, the older light below takes over. Keep both working. For tests without a card set `window.LXSOFT = 1` before the page loads.
+- The sun of the opening: `lxRays`. `lxRidge` draws what stands in front of it (mountains, clouds).
+
+**The two kinds of older light**: `rayGlow` (air.js) is a round light that people and crates block. `gPool` and `beam` (ground.js, cars.js) lie on the ground and stop at cars and feet. `glow` and `glowE` (canvas.js) are plain soft spots without shadows, and cheap.
 
 **Strengths**: the last number in `glow(x, y, size, color, strength)`. Street lamps: `lampParts`. Headlights: `carGround` for the beam, `carBulbs` for the lamps themselves.
 

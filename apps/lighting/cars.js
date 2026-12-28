@@ -9,8 +9,8 @@ else{d.yaw=c.turn<0?180:0;d.b=roadTop(c.x)+c.ly;d.sy=c.sy||0}
 if(c.pk&&!(c.stop>0))d.off=1;if(c.me&&!pl.car)d.off=2;if(c.me&&pl.car&&carDry())d.off=2;d.rev=c.me&&pl.car&&c.rv;return d}
 //@ PAT 1f4pqqv
 const PAT=new Map(),patch=(o,x,l,i,col)=>{const L=PAT.get(o)||[];L.push([x,l,i,col]);PAT.set(o,L)};
-//@ beam o7n4ah
-function beam(s,ox,ol,yaw,R,half,col,a){const a0=-yaw*Math.PI/180;if(LX.on){lxAdd(ox,RY(ox)+ol-8,DZM+ol,R*1.8,col,a*1.5,{dir:[Math.cos(a0),-.03,Math.sin(a0)],half:half*1.15,fog:.55});return}const F=gFan(ox,ol,a0-half,a0+half,R,14,s.c);for(const [w,q] of [[1,.34],[.62,.36],[.3,.3]]){const G=w===1?F:F.filter(r=>Math.abs(r.a-a0)<=half*w+1e-6);gFill(ox,ol,R,G,col,a*q,'b')}
+//@ beam 1le708x
+function beam(s,ox,ol,yaw,R,half,col,a){const a0=-yaw*Math.PI/180;if(LX.on){const zl=ol+Math.sin(a0)*1.5;lxAdd(ox,RY(ox)+zl-7+4*Math.abs(Math.sin(a0)),DZM+zl,R*1.7,col,a*(1.4+2.2*Math.abs(Math.sin(a0))),{dir:[Math.cos(a0),-.03,Math.sin(a0)],half:half*(1.15+.6*Math.abs(Math.sin(a0))),fog:.45});return}const F=gFan(ox,ol,a0-half,a0+half,R,14,s.c);for(const [w,q] of [[1,.34],[.62,.36],[.3,.3]]){const G=w===1?F:F.filter(r=>Math.abs(r.a-a0)<=half*w+1e-6);gFill(ox,ol,R,G,col,a*q,'b')}
 const H=new Map();for(let i=0;i+1<F.length;i++){const r=F[i];if(!r.o||F[i+1].o!==r.o)continue;const w=F[i+1].a-r.a,h=H.get(r.o)||{w:0,d:1e9};h.w+=w;if(r.d<h.d){h.d=r.d;h.r=r}H.set(r.o,h)}
 for(const [o,h] of H)if(h.w>.02)patch(o.o,ox+h.r.c*h.d,ol+h.r.s*h.d,a*Math.min(1,h.w/half*1.4)*(1-h.d/R)**1.6,col);return F}
 //@ carGround 168sr8d
@@ -35,7 +35,7 @@ function signalHeads(){const q=xHere();if(!q)return;const X=q.cx-camX,Y=GY*T-cam
 const onRd=()=>!inside&&covA>=.5&&hasRoad(curSec);
 //@ roadCut 1mewaf2
 function roadCut(){for(const q of RDI)cutOut(q.q,q.x,q.y,q.w,q.h,.74)}
-//@ roadLight 17lybvs
+//@ roadLight 1s5n3sp
 function roadLight(VW,VH){if(!onRd())return;if(LI2.width!==LIT.width||LI2.height!==LIT.height){LI2.width=LIT.width;LI2.height=LIT.height}const G=g;g=litOpen(li2,VW,VH);PAT.clear();signalPools();cdsLights();lotLights();if(LX.on)cutOut(OLS,0,0,VWz,VHz,1);
 const S=new Map();for(const q of RDI){const c=q.c;if(c.fk===drawTruck){S.set(c,{c:TRK,x:TRK.x,l:TRK.ly,k:1,yaw:TRK.d>0?0:180,b:roadTop(TRK.x)+TRK.ly,nc:TWST.nc,dead:0,brk:TRK.ph==='hook'?1:0,haz:0,off:0});continue}if(c.fk||c.isl||c.lot||c.ej||c.wk||q.o===pl||!(c.me||c.st))continue;const s=carSrc(c);if(s)S.set(c,s)}
 // lights of cars just outside the picture reach into it
@@ -45,7 +45,7 @@ for(const [o,L] of PAT)if(o.x0!==undefined&&o.k)for(const p of L)glowE(p[0]-camX
 for(const q of RDI){cutOut(q.q,q.x,q.y,q.w,q.h,1);const s=S.get(q.c);if(s)carBulbs(s);else if(q.o&&PAT.has(q.o)&&!q.c.isl){const D=dzOf(q.o);for(const p of PAT.get(q.o))glowE(p[0]-camX,q.o.y+D-15-camY,5.5,18,p[3],Math.min(.8,p[2]))}}
 for(const q of PPL)if(q.g&&PAT.has(q.o)&&!RDI.some(r=>r.o===q.o))for(const p of PAT.get(q.o))glowE(p[0]-camX,q.b-15-camY,5.5,18,p[3],Math.min(.7,p[2]));
 g=G;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(LI2,0,0);g.restore()}
-//@ polWash ee6eh
+//@ polWash 10pr8sy
 function polWash(){if(LX.on||inside||!onRd())return;for(const c of TRAF){if(!c.pol||!carSeen(c)||c.dead||!siren(c))continue;const x=c.x-camX,u=(t*7|0)%2;glowE(x+(u?50:-50),GY*T-20-camY,80,54,'#2868ff',.2);glowE(x+(u?-50:50),GY*T-20-camY,80,54,'#ff2838',.2)}}
-//@ frontCut 166uakn
+//@ frontCut xkszx0
 function frontCut(){if(LX.on){const G=g,b=bufCv(LX.B[3],VWz,VHz);b.k.setTransform(1,0,0,1,0,0);b.k.clearRect(0,0,b.width,b.height);b.k.imageSmoothingEnabled=false;g=b.k;drawDnAlleys();drawAirFront();g=G;LX.front=b}const s=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.globalCompositeOperation='destination-out';drawDnAlleys();drawAirFront();g.globalCompositeOperation='lighter';g.globalAlpha=1;g.imageSmoothingEnabled=s}

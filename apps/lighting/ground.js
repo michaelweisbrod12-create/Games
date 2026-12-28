@@ -20,5 +20,5 @@ function fallOff(col,k){const id=k+col;let q=LGR.get(id);if(q)return q;q=litg.cr
 function gFill(ox,ol,R,F,col,a,k,full){if(F.length<2||a<=0)return;const Y=RY(ox)+ol-camY,sy=XIN*R;g.save();g.translate(ox-camX,Y);g.scale(R,sy);g.beginPath();if(!full)g.moveTo(0,0);let st=0;for(const r of F){const x=r.c*r.d,y=(RY(ox+x)-RY(ox)+r.s*r.d)/sy;st++||!full?g.lineTo(x/R,y):g.moveTo(x/R,y)}g.closePath();g.fillStyle=fallOff(col,k);g.globalAlpha=Math.min(1,a);g.fill();g.restore();g.globalAlpha=1}
 //@ RY 1u2mt8
 const RY=x=>roadTop(x);
-//@ gPool apq071
+//@ gPool 1pqa5nd
 function gPool(ox,ol,R,col,a,skip){if(LX.on)return;const F=gFan(ox,ol,-Math.PI,Math.PI,R,40,skip);if(!F.some(r=>r.o)){gFill(ox,ol,R,F,col,a,'r',1);return}gFill(ox,ol,R,F.map(r=>r.o?{...r,d:r.s<0?Math.min(R,(-DZM-.5-ol)/r.s):R}:r),col,a*.35,'r',1);gFill(ox,ol,R,F,col,a*.65,'r',1)}

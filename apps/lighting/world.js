@@ -106,7 +106,14 @@ function scene(W, H) {
   }
   flashLights(); g.globalAlpha = 1; g = G;
 }
-const buf = document.createElement('canvas'), bufg = buf.getContext('2d');
+// for the light traced on the graphics card (trace.js): what the walls are, how high the ground is, where the sun stands
+const lxKind = () => { if (place.op) return place.op.room ? (LX.amb = '#b8b0d0', 'os') : null; LX.amb = inside ? '#c4c0dc' : forAmb(ambNow()); return inside ? 'room' : 'street' };
+const lxSun = () => null, lxSide = () => -1e6;
+const lxGround = x => LX.kind !== 'street' ? camY + 4000 : GY * T - roadLv(x) * T;
+function lxWall(k, W, H) { k.fillStyle = 'rgb(0,255,0)'; if (LX.kind !== 'street') { k.fillRect(0, 0, W, H); if (LX.kind === 'os') { k.fillStyle = 'rgb(1,40,255)'; k.fillRect(0, OPF + 18 - camY, W, 200) } } else if (place.wall !== 'none') k.fillRect(0, 0, W, GY * T - camY) }
+const OSC = { get on() { return place.op && place.op.land ? 1 : 0 }, get o() { return place.op.land } };
+const lxFog = () => LX.kind !== 'street' ? .7 : .95 * (1 - DAYK * .55) + STM.k * .8;
+const buf = document.createElement('canvas'), bufg = buf.getContext('2d'), WB = buf; WB.k = bufg;
 function paintWorld() {
   const G = g, W = VWz, H = VHz, w0 = WN, lw = Math.min(1152, cv.width); if (LIT.width !== lw) { LIT.width = lw; LIT.height = Math.round(lw * VH / VW) }
   WN = 2; if (buf.width !== W * 2 || buf.height !== H * 2) { buf.width = W * 2; buf.height = H * 2 } g = bufg; g.setTransform(2, 0, 0, 2, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; scene(W, H); g = G; WN = w0;

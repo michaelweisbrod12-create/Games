@@ -19,9 +19,9 @@ for(let e=a;e<=b;e+=1.5)if(q.A?boxHitPx(q,ox+c*e,oy+s*e):bodyHit(q,ox+c*e,oy+s*e
 function aFan(ox,oy,R,L){const A=[],n=L.length?36:20;for(let i=0;i<n;i++)A.push(-Math.PI+i/n*2*Math.PI);
 for(const q of L){const m=Math.atan2((q.y0+q.y1)/2-oy,(q.x0+q.x1)/2-ox);let lo=0,hi=0;for(const x of [q.x0,q.x1])for(const y of [q.y0,q.y1]){let a=Math.atan2(y-oy,x-ox)-m;if(a>Math.PI)a-=2*Math.PI;if(a<-Math.PI)a+=2*Math.PI;lo=Math.min(lo,a);hi=Math.max(hi,a)}const k=Math.min(26,Math.max(8,Math.ceil((hi-lo)*30)));for(let i=0;i<=k;i++){let a=m+lo-.01+(hi-lo+.02)*i/k;if(a>Math.PI)a-=2*Math.PI;if(a<-Math.PI)a+=2*Math.PI;A.push(a)}}
 A.sort((a,b)=>a-b);return A.map(a=>{const c=Math.cos(a),s=Math.sin(a);return[c,s,aRay(ox,oy,c,s,R,L)]})}
-//@ rayGlow c33d77
+//@ rayGlow ivai1u
 function rayGlow(x,y,R,col,a,L){if(LX.on){if(g===litg)lxAdd(x,y,9,R*2.3,col,a*1.2);return}L=L||airList(x,y,R);if(!L.length){g.save();g.translate(x-camX,y-camY);g.scale(R,R);g.fillStyle=fallOff(col,'r');g.globalAlpha=Math.min(1,a);g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();g.globalAlpha=1;return}const J=[[-1.6,0],[1.6,.6]];g.fillStyle=fallOff(col,'r');g.save();g.translate(x-camX,y-camY);g.scale(R,R);g.globalAlpha=Math.min(1,a*.3);g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();a*=.7;for(const [u,v] of J){const F=aFan(x+u,y+v,R,L);g.save();g.translate(x-camX,y-camY);g.scale(R,R);g.beginPath();F.forEach((r,i)=>{const X=(u+r[0]*r[2])/R,Y=(v+r[1]*r[2])/R;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath();g.globalAlpha=Math.min(1,a/J.length);g.fill();g.restore()}g.globalAlpha=1}
-//@ gunLights 7wuylg
+//@ gunLights 18rud2x
 function gunLights(z){const f=z.f,x=z.x-camX,y=z.y-camY,r=(z.rot||0)+clamp(z.vx*.0022,-.14,.14),c=Math.cos(r),s=Math.sin(r),at=(u,v)=>[x+u*f*c-v*s,y+u*f*s+v*c];
 g.save();g.imageSmoothingEnabled=false;g.globalAlpha=.2;g.translate(Math.round(x),Math.round(y));g.rotate(r);g.scale(f,1);g.drawImage(gunPic(0),-GNS.w/2,-GNS.h/2);g.restore();
 if(z.dead){glow(x,y,100,'#ff6a20',.55);return}
